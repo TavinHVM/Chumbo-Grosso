@@ -52,7 +52,11 @@ func _mat(tex: String, cor: Color, soma := false, olha := true) -> StandardMater
 		_mats[k] = m
 	return _mats[k]
 
+const POR_FILA := 7
+
+var _filas := {}
 var _processos := {}
+var _quad := QuadMesh.new()
 var _curva_some: CurveTexture
 var _curva_cresce: CurveTexture
 var _apaga: GradientTexture1D
@@ -92,25 +96,53 @@ func _jato(pos: Vector3, dir: Vector3, n: int, vida: float, vel: Vector2, tam: V
 		m.angle_max = 180.0
 		m.color_ramp = _apaga
 		_processos[k] = m
-	var p := GPUParticles3D.new()
-	var q := QuadMesh.new()
-	q.material = mat
-	p.draw_pass_1 = q
-	p.process_material = _processos[k]
-	p.amount = n
-	p.lifetime = vida
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.fixed_fps = 0
-	p.interpolate = false
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# a posicao vem antes de entrar na cena, senao a primeira particula nasce no lugar errado
+	# cada tipo de rajada tem uma fila de emissores prontos. Criar no na hora do tiro e o que travava
+	var chave := [_processos[k], mat, n, vida]
+	if not _filas.has(chave):
+		_filas[chave] = {"i": 0, "nos": []}
+	var fila: Dictionary = _filas[chave]
+	var nos: Array = fila["nos"]
+	var p: GPUParticles3D
+	if nos.size() < POR_FILA:
+		p = GPUParticles3D.new()
+		var q := QuadMesh.new()
+		q.material = mat
+		p.draw_pass_1 = q
+		p.process_material = _processos[k]
+		p.amount = n
+		p.lifetime = vida
+		p.one_shot = true
+		p.explosiveness = 1.0
+		p.fixed_fps = 0
+		p.interpolate = false
+		p.emitting = false
+		p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(p)
+		nos.append(p)
+	else:
+		p = nos[fila["i"]]
+		fila["i"] = (int(fila["i"]) + 1) % POR_FILA
 	var cima := Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
-	p.transform = Transform3D(Basis.looking_at(dir, cima), pos)
-	p.emitting = false
-	add_child(p)
-	p.finished.connect(p.queue_free)
-	p.emitting = true
+	p.global_transform = Transform3D(Basis.looking_at(dir, cima), pos)
+	p.visible = true
+	p.restart()
+
+## Dispara um de cada efeito na frente da camera, atras da tela de carregamento.
+## A placa de video compila tudo ali, e nao no meio do tiroteio.
+var quente := false
+
+func aquecer(pos: Vector3, frente: Vector3) -> void:
+	quente = true
+	for i in POR_FILA:
+		clarao(pos, -frente)
+		clarao(pos, -frente, 0.85)
+		parede(pos, -frente, true)
+		sangue(pos, frente, true)
+		poeira_chao(pos)
+		vidro(pos, frente, Color(0.4, 0.6, 0.35), true)
+	for i in 6:
+		capsula(pos, Vector3.RIGHT)
+	_marca(pos, -frente, "sangue", 0.3, Color.WHITE)
 
 func clarao(pos: Vector3, dir: Vector3, forte := 1.0) -> void:
 	_jato(pos + dir * 0.05, dir, 1, 0.045, Vector2.ZERO, Vector2(0.24, 0.36) * forte, _mat("clarao", Color(4.0, 2.7, 1.2), true), 0.0, 0.0)
@@ -122,16 +154,19 @@ func clarao(pos: Vector3, dir: Vector3, forte := 1.0) -> void:
 func faisca(pos: Vector3, normal: Vector3) -> void:
 	_jato(pos, normal, 9, 0.35, Vector2(2.0, 6.0), Vector2(0.02, 0.045), _mat("brilho", Color(5.0, 2.8, 0.9), true), 48.0, -9.0)
 
-func parede(pos: Vector3, normal: Vector3) -> void:
+func parede(pos: Vector3, normal: Vector3, mudo := false) -> void:
 	faisca(pos, normal)
 	_jato(pos + normal * 0.03, normal, 8, 0.9, Vector2(0.5, 2.2), Vector2(0.16, 0.42), _mat("fumaca", Color(0.62, 0.58, 0.52, 0.5)), 30.0, -0.4, true, 2.4)
 	_jato(pos, normal, 7, 0.7, Vector2(1.5, 4.5), Vector2(0.025, 0.06), _mat("furo", Color(8.0, 7.0, 6.0)), 40.0, -11.0)
 	_marca(pos, normal, "furo", randf_range(0.09, 0.13), Color.WHITE)
-	Som.em("parede", pos, -3.0)
+	if not mudo:
+		Som.em("parede", pos, -3.0)
 
-func sangue(pos: Vector3, dir: Vector3) -> void:
+func sangue(pos: Vector3, dir: Vector3, seco := false) -> void:
 	_jato(pos, dir, 12, 0.55, Vector2(1.0, 4.5), Vector2(0.04, 0.12), _mat("sangue", Color(1.6, 1.0, 1.0)), 26.0, -8.0)
 	_jato(pos, -dir, 5, 0.4, Vector2(0.4, 1.4), Vector2(0.14, 0.26), _mat("fumaca", Color(0.38, 0.03, 0.03, 0.55)), 35.0, -1.0, true, 1.5)
+	if seco:
+		return
 	# respinga no que estiver atras
 	var q := PhysicsRayQueryParameters3D.create(pos, pos + (dir + Vector3(0, -0.25, 0)).normalized() * 3.0, 1)
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
@@ -147,7 +182,14 @@ func poca(pos: Vector3) -> void:
 		m.scale = fim * 0.15
 		m.create_tween().tween_property(m, "scale", fim, 5.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
-func vidro(pos: Vector3, dir: Vector3, cor: Color) -> void:
+func vidro(pos: Vector3, dir: Vector3, cor: Color, mudo := false) -> void:
+	if not _mats.has(cor):
+		_mats[cor] = _caco(cor)
+	_jato(pos, (dir + Vector3.UP * 0.6).normalized(), 18, 0.9, Vector2(1.0, 4.2), Vector2(0.015, 0.06), _mats[cor], 70.0, -9.8)
+	if not mudo:
+		Som.em("vidro", pos, -4.0)
+
+func _caco(cor: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(cor, 0.75)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -156,8 +198,7 @@ func vidro(pos: Vector3, dir: Vector3, cor: Color) -> void:
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.emission_enabled = true
 	m.emission = cor * 0.25
-	_jato(pos, (dir + Vector3.UP * 0.6).normalized(), 18, 0.9, Vector2(1.0, 4.2), Vector2(0.015, 0.06), m, 70.0, -9.8)
-	Som.em("vidro", pos, -4.0)
+	return m
 
 func poeira_chao(pos: Vector3) -> void:
 	_jato(pos + Vector3.UP * 0.08, Vector3.UP, 12, 0.8, Vector2(0.6, 1.9), Vector2(0.25, 0.6), _mat("fumaca", Color(0.6, 0.57, 0.52, 0.3)), 85.0, 0.0, true, 2.5)
@@ -168,7 +209,7 @@ func _marca(pos: Vector3, normal: Vector3, tex: String, tam: float, cor: Color) 
 		m = _marcas.pop_front()
 	else:
 		m = MeshInstance3D.new()
-		m.mesh = QuadMesh.new()
+		m.mesh = _quad
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)
 	m.material_override = _mat(tex, cor, false, false)
@@ -219,3 +260,9 @@ func limpar() -> void:
 		c.queue_free()
 	_marcas.clear()
 	_capsulas.clear()
+	# a fumaca do aquecimento nao pode sobrar na frente da camera
+	for fila: Dictionary in _filas.values():
+		for p: GPUParticles3D in fila["nos"]:
+			p.emitting = false
+			p.visible = false
+	_luz.light_energy = 0.0

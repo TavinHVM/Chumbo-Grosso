@@ -68,6 +68,9 @@ void fragment() {
 	for (int i = 0; i < 6; i++) {
 		float a = float(i) * 1.0472 + 0.4;
 		vec3 s = texture(espelho, tela + d + vec2(cos(a) * 0.6, sin(a) * 1.4) * borra * (0.5 + 0.5 * float(i % 2))).rgb;
+		// no recomeco o espelho ainda nao foi desenhado e a memoria dele vem com lixo
+		if (any(isnan(s)) || any(isinf(s))) { s = vec3(0.0); }
+		s = clamp(s, vec3(0.0), vec3(30.0));
 		refl += espelho_srgb ? pow(s, vec3(2.2)) : s;
 	}
 	refl /= espelho_srgb ? 3.0 : 6.0;   // no modo leve o espelho vem mais escuro

@@ -8,7 +8,7 @@ signal acertou(cabeca: bool, matou: bool)
 enum Estado { NORMAL, MERGULHO, CHAO, ROLANDO, MORTO }
 
 # ---- numeros de sensacao: e aqui que se mexe pra deixar o jogo mais gostoso ----
-const CORRIDA := 5.8
+const CORRIDA := 5.2
 const ACELERACAO := 48.0
 const FREADA := 58.0
 const GRAVIDADE := 13.0
@@ -23,9 +23,11 @@ const BALA_VEL := 95.0
 const DANO := 34.0
 const FOLEGO_LIVRE := 15.0      ## % de camera lenta gasta por segundo real
 const FOLEGO_MERGULHO := 9.0    ## % gasta por mergulho
-const CAMERA_DIST := 2.35
-const CAMERA_OMBRO := 0.52
-const CAMERA_ALTURA := 1.58
+## Camera: longe, acima da cabeca e presa no boneco, que fica quase centrado e sempre no mesmo ponto da tela.
+const CAMERA_DIST := 3.3
+const CAMERA_OMBRO := 0.2
+const CAMERA_ALTURA := 1.86
+const CAMERA_FOV := 62.0
 
 var estado := Estado.NORMAL
 var vida := 100.0
@@ -39,7 +41,6 @@ var camera: Camera3D
 var guinada := 0.0
 var inclinacao := -0.05
 var abates_no_ar := 0
-var olhar_do_robo := false      ## usado pelos testes automaticos
 
 var _forma: CollisionShape3D
 var _capsula: CapsuleShape3D
@@ -86,7 +87,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.top_level = true
-	camera.fov = 68.0
+	camera.fov = CAMERA_FOV
 	camera.near = 0.05
 	camera.far = 90.0
 	add_child(camera)
@@ -328,7 +329,7 @@ func _atirar(d: float) -> void:
 	Efeitos.capsula(boneco.janela_da_arma(), dir.cross(Vector3.UP).normalized())
 	Som.em("tiro", boca, 0.0)
 	boneco.mira.recuo = minf(boneco.mira.recuo + 1.0, 1.5)
-	_coice += Vector2(randf_range(-0.004, 0.004), 0.013)
+	_coice += Vector2(randf_range(-0.0015, 0.0015), 0.005)
 	_tremer(0.12)
 	if balas == 0:
 		_recarregar()
@@ -380,39 +381,34 @@ func _tremer(q: float) -> void:
 	_tremor = minf(_tremor + q, 1.0)
 
 func _mover_camera(real: float) -> void:
-	if olhar_do_robo:
-		pass
 	var pos := get_global_transform_interpolated().origin
-	var altura := lerpf(CAMERA_ALTURA, 0.72, smoothstep(0.0, 1.0, _tombo))
-	if estado == Estado.ROLANDO:
-		altura = 1.15
+	# no mergulho e no chao a camera quase nao desce: quem se mexe e o boneco, nao a tela
+	var altura := lerpf(CAMERA_ALTURA, 1.35, smoothstep(0.0, 1.0, _tombo))
 	if estado == Estado.MORTO and boneco.queda and not boneco.queda.corpos.is_empty():
 		pos = (boneco.queda.corpos["peito"] as RigidBody3D).get_global_transform_interpolated().origin
 		altura = 0.9
 	var alvo := pos + Vector3.UP * altura
-	var k := 1.0 - exp(-22.0 * real)
-	_foco = Vector3(lerpf(_foco.x, alvo.x, k), lerpf(_foco.y, alvo.y, 1.0 - exp(-11.0 * real)), lerpf(_foco.z, alvo.z, k))
+	# grudada no chao (x e z sem atraso nenhum); so a altura e suavizada
+	_foco = Vector3(alvo.x, lerpf(_foco.y, alvo.y, 1.0 - exp(-7.0 * real)), alvo.z)
 
 	_coice = _coice.lerp(Vector2.ZERO, 1.0 - exp(-11.0 * real))
 	_tremor = maxf(0.0, _tremor - real * 1.9)
 	_ombro_suave = lerpf(_ombro_suave, _ombro, 1.0 - exp(-9.0 * real))
 	var t := _relogio
-	var s := _tremor * _tremor * 0.05
+	var s := _tremor * _tremor * 0.016
 	var balanco := Vector3(_semente.get_noise_2d(t, 0) * s, _semente.get_noise_2d(t, 50) * s, _semente.get_noise_2d(t, 90) * s)
 	var rot := Basis.from_euler(Vector3(inclinacao + _coice.y, guinada + _coice.x, 0) + balanco)
 
 	var espaco := get_world_3d().direct_space_state
 	var ombro := _foco + rot.x * CAMERA_OMBRO * _ombro_suave
 	ombro = _parar_na_parede(espaco, _foco, ombro)
-	var longe := CAMERA_DIST + (0.7 if estado == Estado.MORTO else 0.0) + 0.25 * _tombo
+	var longe := CAMERA_DIST + (0.6 if estado == Estado.MORTO else 0.0)
 	var fundo := _parar_na_parede(espaco, ombro, ombro + rot.z * longe)
 	var dist := ombro.distance_to(fundo)
 	_dist = dist if dist < _dist else lerpf(_dist, dist, 1.0 - exp(-7.0 * real))
 	camera.global_transform = Transform3D(rot, ombro + rot.z * _dist)
-	var fov := lerpf(68.0, 61.0, Tempo.intensidade()) + clampf(velocity.length() / Tempo.vantagem() - CORRIDA, 0.0, 3.0) * 1.2
-	camera.fov = lerpf(camera.fov, fov, 1.0 - exp(-8.0 * real))
 	# some com o boneco se a camera entrar nele
-	boneco.visible = estado == Estado.MORTO or camera.global_position.distance_to(_foco) > 0.55
+	boneco.visible = estado == Estado.MORTO or camera.global_position.distance_to(_foco) > 0.7
 
 func _parar_na_parede(espaco: PhysicsDirectSpaceState3D, de: Vector3, ate: Vector3) -> Vector3:
 	var e := SphereShape3D.new()

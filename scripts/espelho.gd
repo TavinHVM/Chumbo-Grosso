@@ -14,7 +14,8 @@ func ligar(cam: Camera3D) -> void:
 	process_priority = 200
 	_vista = SubViewport.new()
 	_vista.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_vista.positional_shadow_atlas_size = 1024
+	# sombra no reflexo ninguem nota, e cada vista com atlas proprio refaz todas as sombras da cena
+	_vista.positional_shadow_atlas_size = 0
 	_vista.use_hdr_2d = Grafico.forte
 	_vista.msaa_3d = Viewport.MSAA_DISABLED
 	add_child(_vista)

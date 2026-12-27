@@ -6,7 +6,7 @@ extends CompositorEffect
 
 const ARQUIVO := "res://shaders/desfoque.glsl"
 
-var forca := 0.55
+var forca := 0.3
 var _rd: RenderingDevice
 var _shader: RID
 var _tubo: RID

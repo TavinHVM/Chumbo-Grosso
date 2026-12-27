@@ -168,6 +168,28 @@ func _montar_menu() -> void:
 		sair.pressed.connect(func() -> void: get_tree().quit())
 		col.add_child(sair)
 
+var _pano: ColorRect
+
+## Tela preta de carregamento
+func cortina(fechada: bool) -> void:
+	if _pano == null:
+		_pano = ColorRect.new()
+		_pano.color = Color(0.012, 0.012, 0.016)
+		_pano.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(_pano)
+		var l := _rotulo(MAQUINA, 26, PAPEL)
+		l.text = "O Tonho está abrindo o bar..."
+		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_pano.add_child(l)
+	if fechada:
+		_pano.show()
+		_pano.modulate.a = 1.0
+	else:
+		var t := _pano.create_tween().set_ignore_time_scale(true)
+		t.tween_property(_pano, "modulate:a", 0.0, 0.5)
+		t.tween_callback(_pano.hide)
+
 func _apertou() -> void:
 	if _fim:
 		de_novo.emit()

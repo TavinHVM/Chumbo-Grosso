@@ -30,19 +30,18 @@ func aplicar() -> void:
 	nivel = clampi(Ajustes.qualidade, 0, 2) as Nivel
 	var v := get_viewport()
 	reflexo = nivel >= Nivel.MEDIO
-	escala_reflexo = [0.35, 0.45, 0.65][nivel]
+	escala_reflexo = [0.35, 0.4, 0.5][nivel]
 	if forte:
 		v.scaling_3d_scale = [0.75, 1.0, 1.0][nivel]
 		v.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 		v.msaa_3d = Viewport.MSAA_DISABLED
-		RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 4][nivel])
-		RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 4][nivel])
+		RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 3][nivel])
+		RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 3][nivel])
 	else:
 		v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][nivel]
 	if ambiente:
 		ambiente.volumetric_fog_enabled = forte and nivel >= Nivel.MEDIO
 		ambiente.ssao_enabled = forte and nivel >= Nivel.MEDIO
-		ambiente.ssil_enabled = forte and nivel == Nivel.BONITO
 		ambiente.glow_enabled = true
 	if espelho:
 		espelho.mudar()

@@ -9,8 +9,14 @@ layout(push_constant, std430) uniform P { vec2 tamanho; float forca; float copia
 
 float acaso(vec2 v) { return fract(52.9829189 * fract(dot(v, vec2(0.06711056, 0.00583715)))); }
 
+// um unico pixel invalido se espalha pelo brilho e pinta a tela de preto, entao tudo passa por aqui
+vec4 limpo(vec4 c) {
+	return (any(isnan(c)) || any(isinf(c))) ? vec4(0.0, 0.0, 0.0, 1.0) : min(c, vec4(200.0));
+}
+
 vec2 vel(vec2 uv) {
 	vec2 v = textureLod(velocidade, uv, 0.0).xy;
+	if (any(isnan(v)) || any(isinf(v))) return vec2(0.0);
 	return (abs(v.x) > 0.45 || abs(v.y) > 0.45) ? vec2(0.0) : v;
 }
 
@@ -18,7 +24,7 @@ void main() {
 	ivec2 px = ivec2(gl_GlobalInvocationID.xy);
 	if (px.x >= int(p.tamanho.x) || px.y >= int(p.tamanho.y)) return;
 	vec2 uv = (vec2(px) + 0.5) / p.tamanho;
-	vec4 centro = textureLod(cor, uv, 0.0);
+	vec4 centro = limpo(textureLod(cor, uv, 0.0));
 	if (p.copiar > 0.5) { imageStore(saida, px, centro); return; }
 
 	// pega a maior velocidade por perto pra borda de coisa rapida tambem borrar
@@ -48,7 +54,7 @@ void main() {
 		float junto = smoothstep(0.0, 0.5, length(vs) / max(length(v), 1e-6));
 		float atras = ds <= d0 * 1.02 ? 1.0 : 0.0;
 		float w = max(junto, atras * step(length(v0) * 0.25, length(v0) - 1e-6));
-		soma += textureLod(cor, s, 0.0) * w;
+		soma += limpo(textureLod(cor, s, 0.0)) * w;
 		peso += w;
 	}
 	imageStore(saida, px, soma / peso);

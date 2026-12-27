@@ -49,11 +49,28 @@ func _ready() -> void:
 	jogador.acertou.connect(tela.acerto)
 	jogador.morreu.connect(func() -> void: tela.fim(onda, abates))
 	Som.ambiente()
+	_aquecer()
+
+## Desenha tudo uma vez por tras da tela preta antes de liberar o menu
+func _aquecer() -> void:
+	tela.cortina(true)
+	var cam := jogador.camera
+	# na segunda rodada a placa ja conhece tudo, basta esperar a cena assentar
+	var frio := not Efeitos.quente
+	for i in 14 if frio else 6:
+		await get_tree().process_frame
+		if frio and (i == 3 or i == 7):
+			var f := -cam.global_basis.z
+			Efeitos.aquecer(cam.global_position + f * 2.4 + Vector3.UP * 0.2, f)
+			Balas.disparar(cam.global_position + f, cam.global_position + f * 1.2, f, 40.0, 0.0, i == 3)
+	Efeitos.limpar()
+	Balas.limpar()
+	tela.cortina(false)
 
 func _comecar() -> void:
 	jogador.ativo = true
 	_nova_onda()
-	tela.narrar("Goiânia, três da manhã. A chuva lavava a rua.\nO bar do Tonho não tinha mais jeito.")
+	tela.narrar("Duas e meia da manhã, o telefone tocou.\nEra o Tonho, me chamando pra tomar um café.")
 
 func _recomecar() -> void:
 	Tempo.zerar()
@@ -161,6 +178,7 @@ func _clima() -> void:
 	lua.rotation_degrees = Vector3(-58, 24, 0)
 	lua.shadow_enabled = true
 	lua.directional_shadow_max_distance = 32.0
+	lua.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(lua)
 
 func _predio() -> void:
@@ -283,6 +301,7 @@ func _rua() -> void:
 	neon.omni_range = 8.5
 	neon.position = Vector3(0.2, 4.1, 7.5)
 	neon.shadow_enabled = true
+	neon.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	neon.light_volumetric_fog_energy = 1.5
 	add_child(neon)
 	_piscantes.append([neon, 2.6, 0.02])
@@ -513,6 +532,7 @@ func _luzes() -> void:
 		o.omni_range = 9.0
 		o.omni_attenuation = 1.1
 		o.shadow_enabled = true
+		o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 		o.shadow_bias = 0.06
 		o.light_volumetric_fog_energy = 1.3
 		o.light_size = 0.05
