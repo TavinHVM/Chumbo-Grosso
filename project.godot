@@ -1,0 +1,67 @@
+config_version=5
+
+[application]
+
+config/name="Chumbo Grosso"
+config/version="0.1.0"
+run/main_scene="res://cenas/boteco.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+boot_splash/bg_color=Color(0.02, 0.02, 0.03, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Ajustes="*res://scripts/ajustes.gd"
+Grafico="*res://scripts/grafico.gd"
+Tempo="*res://scripts/tempo.gd"
+Som="*res://scripts/som.gd"
+Efeitos="*res://scripts/efeitos.gd"
+Balas="*res://scripts/balas.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="mundo"
+3d_physics/layer_2="jogador"
+3d_physics/layer_3="alvo_inimigo"
+3d_physics/layer_4="inimigo"
+3d_physics/layer_5="corpo_caido"
+3d_physics/layer_6="alvo_jogador"
+3d_physics/layer_7="miudeza"
+3d_physics/layer_8="vidraca"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[shader_globals]
+
+espelho={
+"type": "sampler2D",
+"value": ""
+}
+espelho_forca={
+"type": "float",
+"value": 0.0
+}
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.web="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/positional_shadow/atlas_size=4096
+limits/opengl/max_lights_per_object=16
+environment/volumetric_fog/volume_size=96
+environment/volumetric_fog/volume_depth=96
+textures/default_filters/anisotropic_filtering_level=3
+environment/defaults/default_clear_color=Color(0.01, 0.012, 0.02, 1)

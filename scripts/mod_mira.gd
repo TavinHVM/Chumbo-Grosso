@@ -1,0 +1,111 @@
+class_name ModMira
+extends SkeletonModifier3D
+## Roda depois da animacao e aponta tronco, cabeca, braco e arma pro alvo.
+## E isso que deixa o boneco atirar pra qualquer lado enquanto corre ou mergulha.
+
+const FRENTE := Vector3(0, 0, 1)
+
+var alvo := Vector3.ZERO
+var peso_braco := 0.0
+var peso_tronco := 0.0
+var peso_apoio := 0.0
+var recuo := 0.0
+
+## poses finais (o Godot desfaz o ajuste depois de desenhar, entao guardamos aqui)
+var poses := {}
+var osso_arma := -1
+var _ref := {}
+var _cano_ref := FRENTE
+var _tronco: Array[int] = []
+var _braco: Array[int] = []
+var _cabeca := -1
+var _sup_e := -1
+var _ant_e := -1
+var _pulso_e := -1
+var _pulso_d := -1
+
+## Chamar com o esqueleto parado na pose "Idle_Gun_Pointing"
+func guardar_referencia(sk: Skeleton3D) -> void:
+	for n in ["Abdomen", "Torso", "Chest"]:
+		_tronco.append(sk.find_bone(n))
+	for n in ["UpperArm.R", "LowerArm.R", "Wrist.R"]:
+		var b := sk.find_bone(n)
+		_braco.append(b)
+		_ref[b] = sk.get_bone_global_pose(b).basis.orthonormalized()
+	osso_arma = sk.find_bone("Middle1.R")
+	_cano_ref = sk.get_bone_global_pose(osso_arma).basis.y.normalized()
+	_cabeca = sk.find_bone("Head")
+	_sup_e = sk.find_bone("UpperArm.L")
+	_ant_e = sk.find_bone("LowerArm.L")
+	_pulso_e = sk.find_bone("Wrist.L")
+	_pulso_d = sk.find_bone("Wrist.R")
+
+static func arco(de: Vector3, para: Vector3) -> Quaternion:
+	var d := de.dot(para)
+	if d > 0.99999:
+		return Quaternion.IDENTITY
+	if d < -0.9995:
+		return Quaternion(Vector3.UP, PI)
+	var eixo := de.cross(para).normalized()
+	if not eixo.is_normalized():
+		return Quaternion.IDENTITY
+	return Quaternion(eixo, acos(clampf(d, -1.0, 1.0)))
+
+func _process_modification_with_delta(_delta: float) -> void:
+	var sk := get_skeleton()
+	if sk == null or _braco.is_empty():
+		return
+	var a := sk.global_transform.affine_inverse() * alvo
+	var dir := (a - sk.get_bone_global_pose(_braco[0]).origin).normalized()
+
+	if peso_tronco > 0.001:
+		var q := arco(FRENTE, dir)
+		var eixo := FRENTE.cross(dir).normalized()
+		if not eixo.is_normalized():
+			eixo = Vector3.UP
+		var ang := minf(q.get_angle(), 1.3) * peso_tronco
+		for b in _tronco:
+			_girar(sk, b, Quaternion(eixo, ang * 0.2))
+		_girar(sk, _cabeca, Quaternion(eixo, ang * 0.32))
+
+	if peso_braco > 0.001:
+		dir = (a - sk.get_bone_global_pose(_braco[0]).origin).normalized()
+		var q := arco(_cano_ref, dir)
+		var lado := dir.cross(Vector3.UP)
+		lado = lado.normalized() if lado.length() > 0.05 else Vector3.RIGHT
+		for i in 3:
+			var g := sk.get_bone_global_pose(_braco[i])
+			var coice := Quaternion(lado, recuo * [0.10, 0.16, 0.42][i])
+			var quer := (coice * q) * Quaternion(_ref[_braco[i]] as Basis)
+			g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(quer.normalized(), peso_braco))
+			sk.set_bone_global_pose(_braco[i], g)
+		if peso_apoio > 0.001:
+			_apoiar_mao(sk, q)
+	for b: int in [_tronco[0], _tronco[1], _tronco[2], _cabeca, _sup_e, _ant_e, _braco[0], _braco[1], _braco[2], osso_arma]:
+		poses[b] = sk.get_bone_global_pose(b)
+
+func _girar(sk: Skeleton3D, b: int, q: Quaternion) -> void:
+	var g := sk.get_bone_global_pose(b)
+	g.basis = Basis(q) * g.basis
+	sk.set_bone_global_pose(b, g)
+
+## Leva a mao esquerda ate a arma (dois ossos, lei dos cossenos)
+func _apoiar_mao(sk: Skeleton3D, q: Quaternion) -> void:
+	var o := sk.get_bone_global_pose(_sup_e).origin
+	var cot := sk.get_bone_global_pose(_ant_e).origin
+	var mao := sk.get_bone_global_pose(_pulso_e).origin
+	var l1 := o.distance_to(cot)
+	var l2 := cot.distance_to(mao)
+	var quer := sk.get_bone_global_pose(_pulso_d).origin + q * Vector3(0.055, -0.045, -0.03)
+	quer = mao.lerp(quer, peso_apoio)
+	var d := clampf(o.distance_to(quer), 0.08, l1 + l2 - 0.004)
+	var n := (quer - o).normalized()
+	quer = o + n * d
+	var polo := q * Vector3(0.75, -0.65, 0.0)
+	polo = (polo - n * polo.dot(n)).normalized()
+	var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var novo_cot := o + n * x + polo * sqrt(maxf(0.0, l1 * l1 - x * x))
+	_girar(sk, _sup_e, arco((cot - o).normalized(), (novo_cot - o).normalized()))
+	cot = sk.get_bone_global_pose(_ant_e).origin
+	mao = sk.get_bone_global_pose(_pulso_e).origin
+	_girar(sk, _ant_e, arco((mao - cot).normalized(), (quer - cot).normalized()))

@@ -1,0 +1,221 @@
+extends Node3D
+## Clarao, poeira, faisca, sangue, furo de bala, capsula no chao.
+
+const MAX_MARCAS := 90
+const MAX_CAPSULAS := 40
+
+var _marcas: Array[MeshInstance3D] = []
+var _capsulas: Array[RigidBody3D] = []
+var _mats := {}
+var _malha_capsula: CylinderMesh
+var _luz: OmniLight3D
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_malha_capsula = CylinderMesh.new()
+	_malha_capsula.top_radius = 0.0075
+	_malha_capsula.bottom_radius = 0.0085
+	_malha_capsula.height = 0.034
+	_malha_capsula.radial_segments = 8
+	_malha_capsula.rings = 1
+	var latao := StandardMaterial3D.new()
+	latao.albedo_color = Color(0.85, 0.6, 0.22)
+	latao.metallic = 0.7
+	latao.roughness = 0.3
+	latao.emission_enabled = true
+	latao.emission = Color(0.25, 0.15, 0.03)
+	_malha_capsula.material = latao
+	_luz = OmniLight3D.new()
+	_luz.light_color = Color(1.0, 0.72, 0.38)
+	_luz.omni_range = 7.0
+	_luz.light_volumetric_fog_energy = 2.0
+	_luz.light_energy = 0.0
+	add_child(_luz)
+
+func _process(delta: float) -> void:
+	_luz.light_energy = move_toward(_luz.light_energy, 0.0, delta * 60.0)
+
+func _mat(tex: String, cor: Color, soma := false, olha := true) -> StandardMaterial3D:
+	var k := "%s%s%s%s" % [tex, cor, soma, olha]
+	if not _mats.has(k):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/texturas/%s.png" % tex)
+		m.albedo_color = cor
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.vertex_color_use_as_albedo = true
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if soma else BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		if soma:
+			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		if olha:
+			m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			m.billboard_keep_scale = true
+		_mats[k] = m
+	return _mats[k]
+
+var _processos := {}
+var _curva_some: CurveTexture
+var _curva_cresce: CurveTexture
+var _apaga: GradientTexture1D
+
+func _curva(de: float, ate: float) -> CurveTexture:
+	var c := Curve.new()
+	c.add_point(Vector2(0, de))
+	c.add_point(Vector2(1, ate))
+	var t := CurveTexture.new()
+	t.curve = c
+	return t
+
+## Uma rajada de particulas simulada na placa de video
+func _jato(pos: Vector3, dir: Vector3, n: int, vida: float, vel: Vector2, tam: Vector2, mat: Material, abertura := 30.0, peso := -4.0, cresce := false, freio := 0.0) -> void:
+	if _apaga == null:
+		_curva_some = _curva(1.0, 0.0)
+		_curva_cresce = _curva(0.35, 1.0)
+		var g := Gradient.new()
+		g.set_color(0, Color.WHITE)
+		g.set_color(1, Color(1, 1, 1, 0))
+		_apaga = GradientTexture1D.new()
+		_apaga.gradient = g
+	var k := [vel, tam, abertura, peso, cresce, freio]
+	if not _processos.has(k):
+		var m := ParticleProcessMaterial.new()
+		m.direction = Vector3.FORWARD
+		m.spread = abertura
+		m.initial_velocity_min = vel.x
+		m.initial_velocity_max = vel.y
+		m.damping_min = freio
+		m.damping_max = freio
+		m.gravity = Vector3(0, peso, 0)
+		m.scale_min = tam.x
+		m.scale_max = tam.y
+		m.scale_curve = _curva_cresce if cresce else _curva_some
+		m.angle_min = -180.0
+		m.angle_max = 180.0
+		m.color_ramp = _apaga
+		_processos[k] = m
+	var p := GPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.material = mat
+	p.draw_pass_1 = q
+	p.process_material = _processos[k]
+	p.amount = n
+	p.lifetime = vida
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.fixed_fps = 0
+	p.interpolate = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# a posicao vem antes de entrar na cena, senao a primeira particula nasce no lugar errado
+	var cima := Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
+	p.transform = Transform3D(Basis.looking_at(dir, cima), pos)
+	p.emitting = false
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.emitting = true
+
+func clarao(pos: Vector3, dir: Vector3, forte := 1.0) -> void:
+	_jato(pos + dir * 0.05, dir, 1, 0.045, Vector2.ZERO, Vector2(0.24, 0.36) * forte, _mat("clarao", Color(4.0, 2.7, 1.2), true), 0.0, 0.0)
+	_jato(pos + dir * 0.02, dir, 1, 0.06, Vector2.ZERO, Vector2(0.42, 0.5) * forte, _mat("brilho", Color(2.2, 1.2, 0.45, 0.6), true), 0.0, 0.0)
+	_jato(pos, dir, 4, 0.7, Vector2(0.5, 1.8), Vector2(0.12, 0.3), _mat("fumaca", Color(0.75, 0.75, 0.8, 0.22)), 14.0, 0.5, true, 2.0)
+	_luz.global_position = pos + dir * 0.15
+	_luz.light_energy = 3.2 * forte
+
+func faisca(pos: Vector3, normal: Vector3) -> void:
+	_jato(pos, normal, 9, 0.35, Vector2(2.0, 6.0), Vector2(0.02, 0.045), _mat("brilho", Color(5.0, 2.8, 0.9), true), 48.0, -9.0)
+
+func parede(pos: Vector3, normal: Vector3) -> void:
+	faisca(pos, normal)
+	_jato(pos + normal * 0.03, normal, 8, 0.9, Vector2(0.5, 2.2), Vector2(0.16, 0.42), _mat("fumaca", Color(0.62, 0.58, 0.52, 0.5)), 30.0, -0.4, true, 2.4)
+	_jato(pos, normal, 7, 0.7, Vector2(1.5, 4.5), Vector2(0.025, 0.06), _mat("furo", Color(8.0, 7.0, 6.0)), 40.0, -11.0)
+	_marca(pos, normal, "furo", randf_range(0.09, 0.13), Color.WHITE)
+	Som.em("parede", pos, -3.0)
+
+func sangue(pos: Vector3, dir: Vector3) -> void:
+	_jato(pos, dir, 12, 0.55, Vector2(1.0, 4.5), Vector2(0.04, 0.12), _mat("sangue", Color(1.6, 1.0, 1.0)), 26.0, -8.0)
+	_jato(pos, -dir, 5, 0.4, Vector2(0.4, 1.4), Vector2(0.14, 0.26), _mat("fumaca", Color(0.38, 0.03, 0.03, 0.55)), 35.0, -1.0, true, 1.5)
+	# respinga no que estiver atras
+	var q := PhysicsRayQueryParameters3D.create(pos, pos + (dir + Vector3(0, -0.25, 0)).normalized() * 3.0, 1)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
+		_marca(r.position, r.normal, "sangue", randf_range(0.35, 0.8), Color.WHITE)
+
+func poca(pos: Vector3) -> void:
+	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos + Vector3.DOWN * 2.0, 1)
+	var r := get_world_3d().direct_space_state.intersect_ray(q)
+	if not r.is_empty():
+		var m := _marca(r.position, r.normal, "sangue", 1.5, Color.WHITE)
+		var fim := m.scale
+		m.scale = fim * 0.15
+		m.create_tween().tween_property(m, "scale", fim, 5.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+
+func vidro(pos: Vector3, dir: Vector3, cor: Color) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(cor, 0.75)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.1
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.emission_enabled = true
+	m.emission = cor * 0.25
+	_jato(pos, (dir + Vector3.UP * 0.6).normalized(), 18, 0.9, Vector2(1.0, 4.2), Vector2(0.015, 0.06), m, 70.0, -9.8)
+	Som.em("vidro", pos, -4.0)
+
+func poeira_chao(pos: Vector3) -> void:
+	_jato(pos + Vector3.UP * 0.08, Vector3.UP, 12, 0.8, Vector2(0.6, 1.9), Vector2(0.25, 0.6), _mat("fumaca", Color(0.6, 0.57, 0.52, 0.3)), 85.0, 0.0, true, 2.5)
+
+func _marca(pos: Vector3, normal: Vector3, tex: String, tam: float, cor: Color) -> MeshInstance3D:
+	var m: MeshInstance3D
+	if _marcas.size() >= MAX_MARCAS:
+		m = _marcas.pop_front()
+	else:
+		m = MeshInstance3D.new()
+		m.mesh = QuadMesh.new()
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+	m.material_override = _mat(tex, cor, false, false)
+	m.visible = true
+	var cima := Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT
+	var base := Basis.looking_at(-normal, cima).rotated(normal, randf() * TAU)
+	m.global_transform = Transform3D(base.scaled_local(Vector3.ONE * tam), pos + normal * randf_range(0.004, 0.009))
+	_marcas.append(m)
+	return m
+
+func capsula(pos: Vector3, lado: Vector3) -> void:
+	var c: RigidBody3D
+	if _capsulas.size() >= MAX_CAPSULAS:
+		c = _capsulas.pop_front()
+	else:
+		c = RigidBody3D.new()
+		c.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+		c.collision_layer = 1 << 6
+		c.collision_mask = 1
+		c.mass = 0.02
+		c.contact_monitor = true
+		c.max_contacts_reported = 1
+		var mi := MeshInstance3D.new()
+		mi.mesh = _malha_capsula
+		c.add_child(mi)
+		var f := CollisionShape3D.new()
+		var s := SphereShape3D.new()
+		s.radius = 0.013
+		f.shape = s
+		c.add_child(f)
+		c.body_entered.connect(func(_b: Node) -> void:
+			if c.get_meta("nova", false):
+				c.set_meta("nova", false)
+				Som.em("capsula", c.global_position, -10.0))
+		add_child(c)
+	c.set_meta("nova", true)
+	c.global_transform = Transform3D(Basis(Vector3.RIGHT, randf() * TAU), pos)
+	c.reset_physics_interpolation()
+	c.linear_velocity = lado * randf_range(1.4, 2.4) + Vector3.UP * randf_range(1.6, 2.6)
+	c.angular_velocity = Vector3(randf_range(-25, 25), randf_range(-25, 25), randf_range(-25, 25))
+	c.sleeping = false
+	_capsulas.append(c)
+
+func limpar() -> void:
+	for m in _marcas:
+		m.queue_free()
+	for c in _capsulas:
+		c.queue_free()
+	_marcas.clear()
+	_capsulas.clear()
