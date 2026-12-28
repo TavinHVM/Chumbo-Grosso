@@ -32,11 +32,12 @@ func soltar(b: Boneco, velocidade: Vector3, osso: String, impulso: Vector3) -> v
 	_sk = b.esqueleto
 	b.arvore.active = false
 	b.mira.active = false
-	for i: int in b.mira.poses:
-		_sk.set_bone_global_pose(i, b.mira.poses[i])
+	for i: int in (b.mira.poses if b.pose_solta.is_empty() else b.pose_solta):
+		_sk.set_bone_global_pose(i, b.mira.poses[i] if b.pose_solta.is_empty() else b.pose_solta[i])
 	var poses := {}
 	for i in _sk.get_bone_count():
 		poses[i] = _sk.get_bone_global_pose(i)
+	b._mancha.visible = false
 	b.set_process(false)
 
 	var mundo := _sk.global_transform

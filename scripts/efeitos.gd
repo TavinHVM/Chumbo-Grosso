@@ -9,6 +9,7 @@ var _capsulas: Array[RigidBody3D] = []
 var _mats := {}
 var _malha_capsula: CylinderMesh
 var _luz: OmniLight3D
+var cacos: Cacos
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -31,6 +32,8 @@ func _ready() -> void:
 	_luz.light_volumetric_fog_energy = 2.0
 	_luz.light_energy = 0.0
 	add_child(_luz)
+	cacos = Cacos.new()
+	add_child(cacos)
 
 func _process(delta: float) -> void:
 	_luz.light_energy = move_toward(_luz.light_energy, 0.0, delta * 60.0)
@@ -156,8 +159,9 @@ func faisca(pos: Vector3, normal: Vector3) -> void:
 
 func parede(pos: Vector3, normal: Vector3, mudo := false) -> void:
 	faisca(pos, normal)
-	_jato(pos + normal * 0.03, normal, 8, 0.9, Vector2(0.5, 2.2), Vector2(0.16, 0.42), _mat("fumaca", Color(0.62, 0.58, 0.52, 0.5)), 30.0, -0.4, true, 2.4)
-	_jato(pos, normal, 7, 0.7, Vector2(1.5, 4.5), Vector2(0.025, 0.06), _mat("furo", Color(8.0, 7.0, 6.0)), 40.0, -11.0)
+	_jato(pos + normal * 0.03, normal, 4, 0.7, Vector2(0.4, 1.6), Vector2(0.12, 0.28), _mat("fumaca", Color(0.62, 0.58, 0.52, 0.34)), 26.0, -0.4, true, 2.6)
+	if not mudo:
+		cacos.espalhar(pos + normal * 0.03, normal, Color("8f887b"), 4, 0.016, 1.9, 0.5, 0.01)
 	_marca(pos, normal, "furo", randf_range(0.09, 0.13), Color.WHITE)
 	if not mudo:
 		Som.em("parede", pos, -3.0)
@@ -183,22 +187,9 @@ func poca(pos: Vector3) -> void:
 		m.create_tween().tween_property(m, "scale", fim, 5.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 func vidro(pos: Vector3, dir: Vector3, cor: Color, mudo := false) -> void:
-	if not _mats.has(cor):
-		_mats[cor] = _caco(cor)
-	_jato(pos, (dir + Vector3.UP * 0.6).normalized(), 18, 0.9, Vector2(1.0, 4.2), Vector2(0.015, 0.06), _mats[cor], 70.0, -9.8)
+	cacos.espalhar(pos, dir, cor, 15, 0.028)
 	if not mudo:
 		Som.em("vidro", pos, -4.0)
-
-func _caco(cor: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(cor, 0.75)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.1
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.emission_enabled = true
-	m.emission = cor * 0.25
-	return m
 
 func poeira_chao(pos: Vector3) -> void:
 	_jato(pos + Vector3.UP * 0.08, Vector3.UP, 12, 0.8, Vector2(0.6, 1.9), Vector2(0.25, 0.6), _mat("fumaca", Color(0.6, 0.57, 0.52, 0.3)), 85.0, 0.0, true, 2.5)
@@ -259,6 +250,7 @@ func limpar() -> void:
 	for c in _capsulas:
 		c.queue_free()
 	_marcas.clear()
+	cacos.limpar()
 	_capsulas.clear()
 	# a fumaca do aquecimento nao pode sobrar na frente da camera
 	for fila: Dictionary in _filas.values():

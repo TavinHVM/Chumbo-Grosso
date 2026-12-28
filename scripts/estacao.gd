@@ -86,7 +86,8 @@ func _gente() -> void:
 	travado(Vector3(-4.6, 0.12, -1.0), 88, 1, j.CAIDO, "trava1")
 	travado(Vector3(9.0, 0, -7.6), 0, 4, j.SENTADO, "trava2")
 	travado(Vector3(12.1, 0, -1.9), 250, 2, j.EM_PE, "trava1")
-	travado(Vector3(9.4, 0, -3.8), 90, 5, j.SENTADO, "professor")
+	travado(Vector3(9.4, 0, -3.8), 90, 5, j.SENTADO, "professor",
+		"O Professor tinha a resposta na ponta da língua.\nA lição acabou antes.")
 	travado(Vector3(-13.9, 0, -14.6), 90, 1, j.SENTADO, "trava2")
 	travado(Vector3(10.0, 0, -11.75), 180, 2, j.SENTADO)
 

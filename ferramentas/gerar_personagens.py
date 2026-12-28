@@ -214,7 +214,7 @@ def animar(o, r):
     _, _, p0 = rodar(parado, np.array([0.0]), 0.0)
     desce = o[ie[0]][1] - p0[0, :, 1].min()
     for a in GJ["animations"]:
-        if a["name"] in ("Sword_Slash", "Idle_Sword", "Punch_Left", "Punch_Right", "Wave"): continue
+        if a["name"] in ("Idle_Sword", "Wave"): continue
         fim = max(acc(s["input"]).max() for s in a["samplers"]); q = np.linspace(0, fim, max(2, int(round(fim * 30)) + 1))
         saidas.append((a["name"], q, *rodar(a, q, desce)))
     return loc, saidas

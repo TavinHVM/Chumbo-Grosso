@@ -104,8 +104,10 @@ func _inicio() -> void:
 func _fases() -> void:
 	var v := _pagina("fases")
 	_cabeca(v, "FASES")
-	_item(v, "1. Bar do Tonho", func() -> void: fase.emit("res://cenas/boteco.tscn", false))
-	_item(v, "2. A Estação", func() -> void: fase.emit("res://cenas/estacao.tscn", false))
+	for i in Fase.FASES.size():
+		var f: Array = Fase.FASES[i]
+		if ResourceLoader.exists(f[1]):
+			_item(v, "%d. %s" % [i + 1, f[0]], func() -> void: fase.emit(f[1], false))
 	v.add_child(_espaco(14))
 	_item(v, "Bar sem fim", func() -> void: fase.emit("res://cenas/boteco.tscn", true))
 	v.add_child(_espaco(18))
@@ -264,7 +266,7 @@ func _controles() -> void:
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 34)
 	g.add_theme_constant_override("v_separation", 4)
-	for l: Array in [["W A S D", "Andar"], ["Mouse", "Mirar"], ["Botão esquerdo", "Atirar"], ["Botão direito ou Ctrl", "Mergulhar (segura pra ficar no chão)"], ["Shift", "Câmera lenta"], ["Espaço", "Rolar"], ["R", "Recarregar"], ["E", "Bater com o que tiver na mão"], ["Q (segurar)", "Rodela de armas"], ["1 a 4, ou a rodinha", "Trocar de arma (o mesmo número de novo: dupla)"], ["H", "Guardar ou puxar a arma"], ["F", "Tomar um café e recuperar vida"], ["V", "Trocar a câmera de ombro"], ["Esc", "Pausar"]]:
+	for l: Array in [["W A S D", "Andar"], ["Mouse", "Mirar"], ["Botão esquerdo", "Atirar"], ["Botão direito ou Ctrl", "Mergulhar (segura pra ficar no chão)"], ["Shift", "Câmera lenta"], ["Espaço", "Rolar"], ["R", "Recarregar"], ["E", "Usar o que estiver perto, ou bater"], ["Q (segurar)", "Rodela de armas"], ["1 a 4, ou a rodinha", "Trocar de arma (o mesmo número de novo: dupla)"], ["H", "Guardar ou puxar a arma"], ["F", "Tomar um café e recuperar vida"], ["V", "Trocar a câmera de ombro"], ["Esc", "Pausar"]]:
 		g.add_child(Estilo.rotulo(l[0], 22, Color.WHITE))
 		g.add_child(Estilo.rotulo(l[1], 22, Color(Estilo.PAPEL, 0.75)))
 	v.add_child(g)

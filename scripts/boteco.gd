@@ -22,7 +22,8 @@ func montar() -> void:
 	_moveis()
 	_luzes()
 	_samambaias()
-	travado(Vector3(-0.9, 0, -4.75), 8, 0, Travado.Jeito.NORMAL, "tonho")
+	travado(Vector3(-0.9, 0, -4.75), 8, 0, Travado.Jeito.NORMAL, "tonho",
+		"O Tonho era o único que sabia por que me chamou.\nVinte anos de café fiado, pagos do jeito errado.")
 	_pensamentos()
 	chuva(Vector3(0, 0, 12.0), Vector3(16, 0, 3.9))
 	sonda(Vector3(0, 1.7, 0), Vector3(16.4, 3.6, 12.4), true)

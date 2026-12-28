@@ -62,12 +62,18 @@ var _semente := FastNoiseLite.new()
 var _relogio := 0.0
 var _apertou_tiro := 0.0
 var _mira_mundo := Vector3.ZERO
+var quem := "guto"
 var _ultima := ["pistola", false]
 var _mao_da_vez := false
 var escolhendo := false         ## rodela de armas aberta: o mouse escolhe em vez de mirar
 var dedo := Vector2.ZERO        ## pra onde o mouse foi desde que a rodela abriu
 var _espera_golpe := 0.0
 var _golpe_vale := 0.0
+var _golpe := ""
+var _combo := 0
+var _giro_golpe := 0.0
+var _desde_golpe := 9.0
+var _vitima: Node3D
 
 func _ready() -> void:
 	add_to_group("abre_porta")
@@ -84,7 +90,7 @@ func _ready() -> void:
 
 	boneco = Boneco.new()
 	add_child(boneco)
-	boneco.montar("heroi", self, 1 << 5)
+	boneco.montar({"guto": "heroi", "celine": "celine"}[quem], self, 1 << 5)
 	boneco.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 
 	camera = Camera3D.new()
@@ -172,7 +178,9 @@ func _ler_acoes(quer: Vector2) -> void:
 	if Input.is_action_just_pressed("guardar"):
 		trocar_arma("" if na_mao != "" else _ultima[0], _ultima[1] if na_mao == "" else false)
 	if Input.is_action_just_pressed("bater"):
-		_bater()
+		var f := get_tree().current_scene as Fase
+		if f == null or not f.usar():
+			_bater()
 	for i in range(1, Armas.ORDEM.size()):
 		if Input.is_action_just_pressed("arma_%d" % i) and armas.has(Armas.ORDEM[i]):
 			var t: String = Armas.ORDEM[i]
@@ -192,6 +200,18 @@ func _ler_acoes(quer: Vector2) -> void:
 
 func _andar(quer: Vector2, d: float, v: float) -> void:
 	var alvo := _dir_mundo(quer) * CORRIDA * (1.0 - _tombo * 0.7)
+	if _espera_golpe > 0.0:
+		alvo *= 0.35
+		if _golpe_vale > 0.0:
+			# o passo da pancada
+			var falta := 9.0
+			var pra := _dir_mundo(Vector2(0, 1))
+			if is_instance_valid(_vitima):
+				pra = _vitima.global_position - global_position
+				pra.y = 0.0
+				falta = pra.length() - 0.85
+				pra = pra.normalized()
+			alvo = pra * clampf(falta / maxf(_golpe_vale, 0.05), 0.0, 6.5 if falta < 5.0 else 1.6)
 	if quer.y < -0.1:
 		alvo *= 0.86
 	var h := Vector3(velocity.x, 0, velocity.z) / v
@@ -288,6 +308,13 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	var giro := guinada + PI
 	if estado == Estado.ROLANDO:
 		giro = atan2(_dir_acao.x, _dir_acao.z)
+	if _espera_golpe > 0.0 and is_instance_valid(_vitima):
+		var pra := _vitima.global_position - global_position
+		if Vector2(pra.x, pra.z).length() > 0.2:
+			_giro_golpe = lerp_angle(_giro_golpe, angle_difference(giro, atan2(pra.x, pra.z)), minf(1.0, d * 22.0))
+	else:
+		_giro_golpe = move_toward(_giro_golpe, 0.0, d * 7.0)
+	giro += _giro_golpe
 	var base := Basis(Vector3.UP, giro)
 	var t := smoothstep(0.0, 1.0, _tombo)
 	if t > 0.001:
@@ -307,12 +334,12 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	var braco := 1.0
 	if estado == Estado.ROLANDO:
 		braco = 0.0
-	elif na_mao == "" and m.golpe <= 0.0:
+	elif na_mao == "" or boneco.golpeando > 0.08:
 		braco = 0.0
 	elif _recarregando > 0.0:
 		braco = 0.45
-	m.peso_braco = move_toward(m.peso_braco, braco, d * (9.0 if m.golpe <= 0.0 else 30.0))
-	m.peso_tronco = move_toward(m.peso_tronco, 0.0 if estado == Estado.ROLANDO else 1.0, d * 8.0)
+	m.peso_braco = move_toward(m.peso_braco, braco, d * (9.0 if boneco.golpeando <= 0.0 else 26.0))
+	m.peso_tronco = move_toward(m.peso_tronco, 0.0 if estado == Estado.ROLANDO else 0.25 if boneco.golpeando > 0.0 else 1.0, d * 8.0)
 	m.peso_apoio = move_toward(m.peso_apoio, 0.0 if estado == Estado.ROLANDO or na_mao == "" or quer.length() > 0.1 and _tombo < 0.1 else 1.0, d * 6.0)
 
 func _mirar() -> void:
@@ -330,6 +357,12 @@ func _frente_camera() -> Vector3:
 	return Basis.from_euler(Vector3(inclinacao, guinada, 0)) * Vector3.FORWARD
 
 # ------------------------------------------------------------------ armas
+
+func por_bagagem(b: Dictionary) -> void:
+	armas.clear()
+	for t: String in b:
+		armas[t] = {"balas": Armas.T[t]["pente"], "reserva": Armas.T[t]["reserva"], "tem": b[t]}
+	na_mao = "pistola" if armas.has("pistola") else ("" if armas.is_empty() else String(armas.keys()[0]))
 
 func tem_dupla(t: String) -> bool:
 	return armas.has(t) and armas[t]["tem"] >= 2 and Armas.T[t]["dupla"]
@@ -392,51 +425,86 @@ func pegar_arma(t: String, balas_dela: int) -> String:
 		a["reserva"] = mini(a["reserva"] + maxi(balas_dela, int(f["pente"])), int(f["pente"]) * 8)
 	return "MUNIÇÃO"
 
+## Sequencia de pancada de cada tipo de arma, e quanto cada uma machuca
+const SEQUENCIA := {"": ["soco_e", "soco_d", "chute"], "curta": ["soco_d", "chute"], "dupla": ["soco_e", "soco_d", "chute"], "longa": ["coronhada", "coronhada", "chute"], "lamina": ["corte", "corte"]}
+const MACHUCA := {"soco_e": 38.0, "soco_d": 48.0, "chute": 66.0, "coronhada": 92.0, "corte": 135.0}
+
 func _bater() -> void:
 	if estado != Estado.NORMAL or _espera_golpe > 0.0:
 		return
-	_espera_golpe = 0.52
-	_golpe_vale = 0.17
+	if _desde_golpe > 0.9:
+		_combo = 0
+	var f: Dictionary = Armas.T.get(na_mao, {})
+	var tipo := "" if na_mao == "" else "lamina" if f.get("lamina", false) else "longa" if f["longa"] else "dupla" if dupla else "curta"
+	var lista: Array = SEQUENCIA[tipo]
+	_golpe = lista[_combo % lista.size()]
+	_combo += 1
+	_desde_golpe = 0.0
 	_recarregando = 0.0
-	boneco.mira.golpe = 1.0
-	Som.em("vento", global_position + Vector3.UP * 1.3, -4.0)
+	_vitima = _quem_na_frente()
+	var t := boneco.golpear(_golpe, Vector2(velocity.x, velocity.z).length() > 1.5)
+	_golpe_vale = t[0]
+	_espera_golpe = t[1] - 0.10
+	Som.em("vento", global_position + Vector3.UP * 1.3, -4.0, 1.15 if _golpe.begins_with("soco") else 0.95)
 
-## A mao chega: acerta quem estiver na frente, a um passo
+## Quem esta mais na cara, ate dois passos e meio. A pancada puxa o Guto pra cima dele
+func _quem_na_frente() -> Node3D:
+	var frente := _dir_mundo(Vector2(0, 1))
+	var melhor: Node3D = null
+	var nota := 2.7
+	for c: Node3D in get_tree().get_nodes_in_group("capangas") + get_tree().get_nodes_in_group("parados"):
+		var ate := c.global_position - global_position
+		if absf(ate.y) > 1.2:
+			continue
+		ate.y = 0.0
+		var ang := frente.angle_to(ate) if ate.length() > 0.1 else 0.0
+		if ang < 1.1 and ate.length() + ang * 0.8 < nota:
+			nota = ate.length() + ang * 0.8
+			melhor = c
+	return melhor
+
+## O golpe chega
 func _golpear() -> void:
 	var frente := _dir_mundo(Vector2(0, 1))
-	var onde := global_position + Vector3.UP * 1.15 + frente * 0.85
-	var forte: float = 48.0 if na_mao == "" else (110.0 if Armas.T[na_mao]["longa"] else 74.0)
+	var alguem := is_instance_valid(_vitima) and (_vitima.global_position - global_position).length() < 1.75
+	if alguem:
+		frente = _vitima.global_position - global_position
+		frente.y = 0.0
+		frente = frente.normalized()
+	var alto := 1.0 if _golpe == "chute" else 1.45
+	var onde := global_position + Vector3.UP * alto + frente * 0.8
 	var bateu := false
-	for c: Capanga in get_tree().get_nodes_in_group("capangas"):
-		var ate := c.global_position + Vector3.UP * 1.15 - onde
-		if Vector2(ate.x, ate.z).length() < 0.95 and absf(ate.y) < 1.2:
-			# de costas ou distraido, uma basta
-			var d: float = 200.0 if c.estado == Capanga.Estado.FOLGADO else forte
-			c.levar_golpe(d, frente)
+	if alguem:
+		# de costas ou distraido, uma basta
+		var folgado := _vitima is Capanga and (_vitima as Capanga).estado == Capanga.Estado.FOLGADO
+		_vitima.call("levar_golpe", 200.0 if folgado else MACHUCA[_golpe], frente * (1.8 if _golpe == "chute" else 1.0))
+		if _golpe == "corte" or _combo % 2 == 0:
+			Efeitos.sangue(onde, frente)
+		bateu = true
+	var e := SphereShape3D.new()
+	e.radius = 0.5
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = e
+	q.transform = Transform3D(Basis.IDENTITY, onde)
+	q.collision_mask = 1 | (1 << 4) | (1 << 7)
+	q.exclude = [get_rid()]
+	for r: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var o: Object = r["collider"]
+		if o.has_method("estourar"):
+			o.call("estourar", onde, frente)
 			bateu = true
-	if not bateu:
-		var e := SphereShape3D.new()
-		e.radius = 0.55
-		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = e
-		q.transform = Transform3D(Basis.IDENTITY, onde)
-		q.collision_mask = 1 | (1 << 4) | (1 << 7)
-		q.exclude = [get_rid()]
-		for r: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 8):
-			var o: Object = r["collider"]
-			if o.has_method("estourar"):
-				o.call("estourar", onde, frente)
-				bateu = true
-			elif o is RigidBody3D:
-				(o as RigidBody3D).apply_impulse(frente * 16.0 + Vector3.UP * 4.0, Vector3.UP * 0.2)
-				bateu = true
+		elif o is RigidBody3D:
+			(o as RigidBody3D).apply_impulse(frente * 16.0 + Vector3.UP * 4.0, Vector3.UP * 0.2)
+			bateu = true
 	if bateu:
-		Som.em("soco", onde, 1.0)
-		_tremer(0.3)
-		Tempo.congelar(0.05)
+		Som.em("soco", onde, 2.0, 0.9 if _golpe == "chute" else 1.0)
+		_tremer(0.42 if alguem else 0.25)
+		_coice += Vector2(randf_range(-0.012, 0.012), -0.02)
+		Tempo.congelar(0.085 if alguem else 0.04)
 
 func _atirar(d: float) -> void:
 	_espera_golpe -= d
+	_desde_golpe += d
 	if _golpe_vale > 0.0:
 		_golpe_vale -= d
 		if _golpe_vale <= 0.0:

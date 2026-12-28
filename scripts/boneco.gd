@@ -9,6 +9,12 @@ const JEITO := {
 }
 
 const PASTA := "res://assets/gente/"
+## pancada: [animacao de origem, comeco, fim, hora do acerto, precisa do corpo todo]. O comeco pula a preparacao, que e lenta demais pra jogo
+const GOLPES := {
+	"soco_e": ["Punch_Left", 0.26, 0.80, 0.47, false], "soco_d": ["Punch_Right", 0.26, 0.80, 0.50, false],
+	"chute": ["Kick_Right", 0.20, 0.90, 0.53, true], "corte": ["Sword_Slash", 0.10, 0.80, 0.36, false],
+}
+const RITMO_GOLPE := 1.18
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
@@ -35,12 +41,17 @@ var arma_tipo := "pistola"
 var arma_dupla := false
 var _suporte: Array[BoneAttachment3D] = []
 var queda: Queda
+var pose_solta := {}           ## quem esta numa pose montada na mao entrega ela aqui antes de cair
 var aba: ModAba
 var _materiais: Array[ShaderMaterial] = []
 var _areas: Array[Area3D] = []
 var _osso_arma := -1
 var _boca_arma := Vector3(0, 0.33, 0)
 var _dor := 0.0
+var _mancha: MeshInstance3D
+var _no_golpe: AnimationNodeAnimation
+var _filtro_golpe: AnimationNodeOneShot
+var golpeando := 0.0            ## tempo que falta da pancada animada
 
 func montar(nome: String, dono: Node, camada: int, tom := Color.WHITE) -> void:
 	modelo = (load(PASTA + nome + ".glb") as PackedScene).instantiate()
@@ -50,6 +61,31 @@ func montar(nome: String, dono: Node, camada: int, tom := Color.WHITE) -> void:
 	_vestir(nome, tom)
 	_animar()
 	_criar_areas(dono, camada)
+	_sombra_de_contato()
+
+## Mancha escura e mole embaixo dos pes: e o que cola o boneco no chao quando a luz vem de todo lado
+func _sombra_de_contato() -> void:
+	_mancha = MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(1.15, 1.15)
+	_mancha.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = load("res://assets/texturas/sombra_pe.png")
+	m.albedo_color = Color(0, 0, 0, 0.62)
+	m.render_priority = -1
+	_mancha.material_override = m
+	_mancha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mancha.top_level = true
+	add_child(_mancha)
+
+func _por_mancha() -> void:
+	if queda:
+		_mancha.visible = false
+		return
+	var q := posicao("Hips")
+	_mancha.global_position = Vector3(q.x, (get_parent() as Node3D).global_position.y + 0.016, q.z)
 
 ## Um suporte em cada mao; empunhar() troca o que esta preso neles
 func _por_pistola() -> void:
@@ -101,7 +137,7 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("orm", load(PASTA + "tex/" + arq + "_r.jpg"))
 			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
-		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color.WHITE)
+		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color(0.5, 0.48, 0.46) if pelo and nome == "professor" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", JEITO[parte][0])
 		mat.set_shader_parameter("pele", JEITO[parte][1])
 		mat.set_shader_parameter("verniz", JEITO[parte][2])
@@ -120,6 +156,9 @@ func _animar() -> void:
 	if not ap.has_animation("voo"):
 		var bib := ap.get_animation_library(ap.get_animation_library_list()[0])
 		bib.add_animation("voo", _congelar_pose(ap.get_animation("Run"), 0.13))
+		for g: String in GOLPES:
+			if ap.has_animation(GOLPES[g][0]):
+				bib.add_animation(g, _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2]))
 
 	var corrida := AnimationNodeBlendSpace2D.new()
 	for p: Array in [["Idle_Gun", Vector2.ZERO], ["Walk", Vector2(0, 0.4)], ["Run", Vector2(0, 1)], ["Run_Back", Vector2(0, -1)], ["Run_Left", Vector2(-1, 0)], ["Run_Right", Vector2(1, 0)]]:
@@ -153,7 +192,22 @@ func _animar() -> void:
 	r.connect_node("rolar", 1, "ritmo_rolar")
 	r.connect_node("dor", 0, "rolar")
 	r.connect_node("dor", 1, "anim_dor")
-	r.connect_node("output", 0, "dor")
+	# pancada por cima de tudo
+	_no_golpe = _no("soco_d")
+	_filtro_golpe = AnimationNodeOneShot.new()
+	_filtro_golpe.fadein_time = 0.05
+	_filtro_golpe.fadeout_time = 0.22
+	for i in esqueleto.get_bone_count():
+		var n := esqueleto.get_bone_name(i)
+		if not ("Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips"] or n.begins_with("Aba")):
+			_filtro_golpe.set_filter_path(NodePath("CharacterArmature/Skeleton3D:" + n), true)
+	r.add_node("anim_golpe", _no_golpe)
+	r.add_node("ritmo_golpe", AnimationNodeTimeScale.new())
+	r.add_node("golpe", _filtro_golpe)
+	r.connect_node("ritmo_golpe", 0, "anim_golpe")
+	r.connect_node("golpe", 0, "dor")
+	r.connect_node("golpe", 1, "ritmo_golpe")
+	r.connect_node("output", 0, "golpe")
 
 	arvore = AnimationTree.new()
 	arvore.tree_root = r
@@ -170,6 +224,22 @@ func _no(nome: String) -> AnimationNodeAnimation:
 	var n := AnimationNodeAnimation.new()
 	n.animation = nome
 	return n
+
+static func _recortar(origem: Animation, de: float, ate: float) -> Animation:
+	var a := Animation.new()
+	a.length = ate - de
+	for i in origem.get_track_count():
+		var tipo := origem.track_get_type(i)
+		var j := a.add_track(tipo)
+		a.track_set_path(j, origem.track_get_path(i))
+		var n := maxi(2, roundi((ate - de) * 30.0))
+		for k in n + 1:
+			var t := (ate - de) * k / n
+			match tipo:
+				Animation.TYPE_POSITION_3D: a.position_track_insert_key(j, t, origem.position_track_interpolate(i, de + t))
+				Animation.TYPE_ROTATION_3D: a.rotation_track_insert_key(j, t, origem.rotation_track_interpolate(i, de + t))
+				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, t, origem.scale_track_interpolate(i, de + t))
+	return a
 
 static func _congelar_pose(origem: Animation, t: float) -> Animation:
 	var a := Animation.new()
@@ -218,9 +288,11 @@ func _criar_areas(dono: Node, camada: int) -> void:
 		_areas.append(area)
 
 func _process(delta: float) -> void:
+	_por_mancha()
 	mira.recuo = move_toward(mira.recuo, 0.0, delta * (3.0 + mira.recuo * 9.0))
 	mira.recuo_e = move_toward(mira.recuo_e, 0.0, delta * (3.0 + mira.recuo_e * 9.0))
-	mira.golpe = move_toward(mira.golpe, 0.0, delta * 2.3)
+	mira.golpe = move_toward(mira.golpe, 0.0, delta * 1.75)
+	golpeando = maxf(0.0, golpeando - delta)
 	var ficha: Dictionary = Armas.T.get(arma_tipo, {})
 	mira.longa = move_toward(mira.longa, 1.0 if ficha.get("longa", false) else 0.0, delta * 6.0)
 	mira.dupla = move_toward(mira.dupla, 1.0 if arma_dupla else 0.0, delta * 6.0)
@@ -243,6 +315,19 @@ func rolar(duracao: float) -> void:
 
 func parar_rolar() -> void:
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+## Comeca uma pancada. Devolve [quanto falta pro acerto, quanto dura]
+func golpear(qual: String, andando: bool) -> Array:
+	if qual == "coronhada":
+		mira.golpe = 1.0
+		return [0.23, 0.57]
+	var g: Array = GOLPES[qual]
+	_no_golpe.animation = qual
+	_filtro_golpe.filter_enabled = andando and not g[4]
+	arvore.set("parameters/ritmo_golpe/scale", RITMO_GOLPE)
+	arvore.set("parameters/golpe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	golpeando = (g[2] - g[1]) / RITMO_GOLPE
+	return [(g[3] - g[1]) / RITMO_GOLPE, golpeando]
 
 func sentir() -> void:
 	_dor = 1.0

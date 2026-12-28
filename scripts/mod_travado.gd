@@ -4,6 +4,7 @@ extends SkeletonModifier3D
 
 var sentado := false
 var fundura := 1.0               ## o quanto dobrou
+var poses := {}                  ## pose final de cada osso, pra queda comecar exatamente dela
 var _t := randf() * 10.0
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -11,6 +12,11 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
+	_posar(sk)
+	for i in sk.get_bone_count():
+		poses[i] = sk.get_bone_global_pose(i)
+
+func _posar(sk: Skeleton3D) -> void:
 	var respira := sin(_t * 0.9) * 0.018
 	var corpo := sk.find_bone("Body")
 	var g := sk.get_bone_global_pose(corpo)

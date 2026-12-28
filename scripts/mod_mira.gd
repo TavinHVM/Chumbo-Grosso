@@ -83,19 +83,11 @@ func _process_modification_with_delta(_delta: float) -> void:
 
 	if peso_braco > 0.001:
 		dir = (a - sk.get_bone_global_pose(_braco[0]).origin).normalized()
-		if golpe > 0.0:
-			# pancada: o braco vem de fora e de cima, cruza na frente e para embaixo do outro lado
-			var u := 1.0 - golpe
-			var lado_g := dir.cross(Vector3.UP).normalized()
-			var gira := lerpf(-1.15, 0.95, smoothstep(0.18, 0.62, u)) * (1.0 - smoothstep(0.7, 1.0, u))
-			dir = Quaternion(Vector3.UP, gira) * (Quaternion(lado_g, lerpf(0.75, -0.35, smoothstep(0.18, 0.62, u)) * (1.0 - smoothstep(0.7, 1.0, u))) * dir)
-			for b in _tronco:
-				_girar(sk, b, Quaternion(Vector3.UP, gira * 0.22))
 		var q := arco(_cano_ref, dir)
 		var lado := dir.cross(Vector3.UP)
 		lado = lado.normalized() if lado.length() > 0.05 else Vector3.RIGHT
 		_estender(sk, _braco, q, lado, recuo, peso_braco)
-		if longa > 0.001 and golpe <= 0.0:
+		if longa > 0.001:
 			_segurar_longa(sk, q, dir, lado)
 		elif dupla > 0.001:
 			var o := sk.get_bone_global_pose(_braco_e[0]).origin
@@ -121,17 +113,27 @@ func _estender(sk: Skeleton3D, ossos: Array[int], q: Quaternion, lado: Vector3, 
 		g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(quer.normalized(), peso))
 		sk.set_bone_global_pose(ossos[i], g)
 
-## Arma comprida: mao direita perto do peito, esquerda la na frente
+## Arma comprida: mao direita perto do peito, esquerda la na frente.
+## Na coronhada a arma gira deitada: o cano vai pro lado e pra tras e a coronha sai na frente, com o tronco junto.
 func _segurar_longa(sk: Skeleton3D, q: Quaternion, dir: Vector3, lado: Vector3) -> void:
+	var u := 1.0 - golpe if golpe > 0.0 else 0.0
+	var arma := smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.62, 1.0, u))      ## quanto a arma ja virou
+	var soca := smoothstep(0.22, 0.40, u) * (1.0 - smoothstep(0.52, 0.85, u))     ## o tranco pra frente
+	if golpe > 0.0:
+		for b in _tronco:
+			_girar(sk, b, Quaternion(Vector3.UP, 0.17 * soca - 0.13 * arma * (1.0 - soca)))
 	var ombro := sk.get_bone_global_pose(_braco[0]).origin
 	var cima := lado.cross(dir).normalized()
 	var punho := ombro + dir * (0.30 - 0.05 * recuo) - cima * 0.13 - lado * 0.045
-	var pulso := sk.get_bone_global_pose(_braco[2]).basis
+	punho += (-dir * 0.16 + cima * 0.06 + lado * 0.05) * arma * (1.0 - soca) + (dir * 0.27 + cima * 0.10 - lado * 0.16) * soca
+	var vira := Quaternion(cima, 1.95 * arma) * Quaternion(dir, -0.35 * arma)
+	var cano := vira * dir
+	var pulso := Basis(vira) * sk.get_bone_global_pose(_braco[2]).basis
 	_dois_ossos(sk, _braco[0], _braco[1], _braco[2], punho, -cima * 0.8 + lado * 0.75, longa)
 	var g := sk.get_bone_global_pose(_braco[2])
 	g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(Quaternion(pulso.orthonormalized()), longa))
 	sk.set_bone_global_pose(_braco[2], g)
-	var frente := sk.get_bone_global_pose(_braco[2]).origin + dir * 0.33 + cima * 0.0 - lado * 0.075
+	var frente := sk.get_bone_global_pose(_braco[2]).origin + cano * 0.33 - (vira * lado) * 0.075
 	_dois_ossos(sk, _sup_e, _ant_e, _pulso_e, frente, -cima * 0.9 - lado * 0.5, longa)
 
 func _dois_ossos(sk: Skeleton3D, sup: int, ant: int, pul: int, quer: Vector3, polo: Vector3, peso: float) -> void:

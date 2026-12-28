@@ -14,14 +14,26 @@ var tela: Tela
 var onda := 0
 var abates := 0
 var _vivos := 0
+var armas_da_turma: Array = []     ## de onde sai a arma de quem nao tem uma marcada; repetir o nome aumenta a chance
 var _corpos: Array[Capanga] = []
 var _ventiladores: Array[Node3D] = []
 var _piscantes: Array = []
 var _relogio := 0.0
 var _regiao: NavigationRegion3D
 var _ambiente: Environment
+var _claridade := 1.0
 var _gatilhos: Array = []
 var raio_de_andar := 0.4
+var _usaveis: Array = []
+var _falando := 0                  ## numero da conversa em andamento; conversa nova cala a velha
+
+## Todas as fases, na ordem: [nome no menu, cena, quadrinho que vem antes]
+const FASES := [
+	["Bar do Tonho", "res://cenas/boteco.tscn", "abertura"], ["A Estação", "res://cenas/estacao.tscn", "lacre"],
+	["Hotel Beira-Mar", "res://cenas/hotel.tscn", "hotel"], ["Frigorífico Boi Sereno", "res://cenas/frigorifico.tscn", "frigorifico"],
+	["Praça Cívica", "res://cenas/praca.tscn", "praca"], ["Secretaria do Frio", "res://cenas/secretaria.tscn", "secretaria"],
+	["Galeria do Botafogo", "res://cenas/galeria.tscn", "galeria"],
+]
 
 # ---- cada fase preenche a sua parte ----
 func montar() -> void: pass
@@ -31,6 +43,10 @@ func abertura() -> void: pass
 func aviso_de_espera() -> String: return "O Tonho está abrindo o bar..."
 ## De onde a camera olha enquanto o menu esta aberto: [lugar, pra onde olha, abertura da lente]
 func camera_do_menu() -> Array: return []
+## Com quem se joga: "guto" ou "celine"
+func quem_joga() -> String: return "guto"
+## Armas que o jogador ja traz: {tipo: quantas}. A municao vem cheia
+func bagagem() -> Dictionary: return {"pistola": 1}
 func soltar_onda() -> void: pass
 func onda_limpa() -> void: nova_onda()
 
@@ -41,6 +57,8 @@ func _ready() -> void:
 	montar()
 	_malha_de_caminho(area_de_andar())
 	jogador = Jogador.new()
+	jogador.quem = quem_joga()
+	jogador.por_bagagem(bagagem())
 	jogador.position = nascimento()[0]
 	jogador.guinada = nascimento()[1]
 	add_child(jogador)
@@ -113,8 +131,10 @@ func nova_onda() -> void:
 	soltar_onda()
 	tela.onda("ONDA %d" % onda)
 
-func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false) -> Capanga:
+func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false, arma := "", vida := 100.0) -> Capanga:
 	var c := Capanga.new()
+	c.arma = arma if arma != "" else ("" if armas_da_turma.is_empty() else String(armas_da_turma.pick_random()))
+	c.vida = vida
 	c.tipo = tipo
 	c.jogador = jogador
 	c.de_paz = de_paz
@@ -174,6 +194,7 @@ func gatilho(centro: Vector3, tam: Vector3, faz: Callable, numero := 0) -> void:
 func _physics_process(_d: float) -> void:
 	if jogador == null or not jogador.ativo or jogador.estado == Jogador.Estado.MORTO:
 		return
+	_procurar_usavel()
 	for g: Array in _gatilhos:
 		if (g[0] as AABB).has_point(jogador.global_position + Vector3.UP * 0.5):
 			_gatilhos.erase(g)
@@ -181,6 +202,123 @@ func _physics_process(_d: float) -> void:
 				marco = maxi(marco, g[2])
 			(g[1] as Callable).call()
 			return
+
+# ------------------------------------------------------------------ usar, ler, conversar
+
+## Coisa que se usa com E: gaveta, disjuntor, telefone, valvula. Devolve a ficha, pra apagar ou mudar o texto depois
+func usavel(pos: Vector3, texto: String, faz: Callable, raio := 1.5, repete := false) -> Dictionary:
+	var u := {"pos": pos, "texto": texto, "faz": faz, "raio": raio, "repete": repete, "ligado": true}
+	_usaveis.append(u)
+	return u
+
+var _perto := {}
+
+func _procurar_usavel() -> void:
+	var melhor := {}
+	var nota := 99.0
+	var olho := jogador.global_position + Vector3.UP * 1.2
+	for u: Dictionary in _usaveis:
+		if not u["ligado"]:
+			continue
+		var ate: Vector3 = (u["pos"] as Vector3) - olho
+		var d := Vector2(ate.x, ate.z).length()
+		if d > u["raio"] or absf(ate.y) > 1.6:
+			continue
+		var ang := jogador._dir_mundo(Vector2(0, 1)).angle_to(Vector3(ate.x, 0, ate.z)) if d > 0.35 else 0.0
+		if ang < 1.35 and d + ang < nota:
+			nota = d + ang
+			melhor = u
+	_perto = melhor
+	tela.dica(("E   " + melhor["texto"]) if not melhor.is_empty() else "")
+
+## O jogador apertou E. Devolve true se tinha o que usar
+func usar() -> bool:
+	if _perto.is_empty() or not _perto["ligado"]:
+		return false
+	var u := _perto
+	if not u["repete"]:
+		u["ligado"] = false
+	(u["faz"] as Callable).call()
+	return true
+
+## Papel que se le: bilhete, jornal, ficha. O jogo para enquanto le
+func bilhete(pos: Vector3, titulo: String, corpo: String, giro := 0.0, depois_de_ler := Callable()) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	n.rotation_degrees.y = giro
+	add_child(n)
+	Obra.caixa(n, Vector3(0.15, 0.002, 0.21), Obra.liso(Color("cfc5a8"), 0.9, 0.0, 0.05), Vector3.ZERO, Vector3.ZERO, false)
+	for i in 6:
+		Obra.caixa(n, Vector3(0.11 - 0.03 * (i % 3) * 0.6, 0.0005, 0.004), Obra.liso(Color("3a342c"), 0.9), Vector3(-0.005, 0.0014, -0.07 + i * 0.024), Vector3.ZERO, false)
+	usavel(pos, "Ler", func() -> void: tela.ler(titulo, corpo, depois_de_ler), 1.6, true)
+	return n
+
+## Falas uma atras da outra: [[texto, segundos de folga], ...]. Uma conversa nova interrompe a anterior
+func conversa(falas: Array, no_fim := Callable()) -> void:
+	_falando += 1
+	var eu := _falando
+	for f: Array in falas:
+		if eu != _falando or not is_inside_tree() or jogador.estado == Jogador.Estado.MORTO:
+			return
+		tela.narrar(f[0], f[1])
+		await get_tree().create_timer(f[1] + (f[0] as String).length() * 0.035 + 0.35, false, false, true).timeout
+	if eu == _falando and no_fim.is_valid() and is_inside_tree():
+		no_fim.call()
+
+## Conversa de inimigo distraido, ouvida de longe. Cala se o jogador se afasta ou se alguem percebe
+func papo(quem: Array, falas: Array, alcance := 11.0) -> void:
+	var p := (quem[0] as Node3D).global_position
+	while is_inside_tree() and (not jogador.ativo or jogador.global_position.distance_to(p) > alcance):
+		await get_tree().create_timer(0.3, false).timeout
+	for f: Array in falas:
+		for c: Variant in quem:
+			if not is_inside_tree() or not is_instance_valid(c) or (c as Capanga).estado != Capanga.Estado.FOLGADO:
+				return
+		if jogador.global_position.distance_to(p) > alcance * 1.6:
+			return
+		tela.narrar(f[0], f[1])
+		await get_tree().create_timer(f[1] + (f[0] as String).length() * 0.035 + 0.3, false, false, true).timeout
+
+## Fechadura de numero. faz roda quando acerta; errou roda a cada erro, com a conta de erros
+func segredo(pos: Vector3, texto: String, codigo: String, faz: Callable, errou := Callable()) -> void:
+	var u := {}
+	var erros := [0]
+	u = usavel(pos, texto, func() -> void:
+		tela.pedir_senha(codigo.length(), func(t: String) -> void:
+			if t == codigo:
+				u["ligado"] = false
+				Som.tocar("recarga", -4.0, 0.8)
+				faz.call()
+			else:
+				erros[0] += 1
+				Som.tocar("vazio", -4.0, 0.7)
+				if errou.is_valid():
+					errou.call(erros[0])), 1.5, true)
+
+func arma_no_chao(tipo: String, pos: Vector3, giro := 0.0) -> ArmaSolta:
+	var a := ArmaSolta.new()
+	a.tipo = tipo
+	a.fixa = true
+	a.position = pos
+	a.rotation_degrees = Vector3(88, giro, 0)
+	a.freeze = true
+	add_child(a)
+	return a
+
+## Apaga ou acende tudo: a luz assada e a viva. Sobra o que estiver em "menos" (letreiro, lanterna)
+func apagao(apagado: bool, menos: Array = [], resto := 0.07) -> void:
+	var alvo := _claridade * (resto if apagado else 1.0)
+	var t := create_tween()
+	t.tween_method(func(v: float) -> void: RenderingServer.global_shader_parameter_set("claridade", v), _claridade if apagado else _claridade * resto, alvo, 0.12 if apagado else 0.3)
+	for l: Light3D in find_children("*", "Light3D", true, false):
+		if l is DirectionalLight3D or l in menos or l.get_parent() is Jogador or l.get_parent() == Efeitos:
+			continue
+		if apagado and l.visible:
+			l.visible = false
+			l.set_meta("apagada", true)
+		elif not apagado and l.has_meta("apagada"):
+			l.visible = true
+			l.remove_meta("apagada")
 
 # ------------------------------------------------------------------ pecas prontas
 
@@ -239,15 +377,32 @@ func porta(pos: Vector3, giro: float, trancada := false, peca := "porta_verde") 
 	add_child(p)
 	return p
 
-func travado(p: Vector3, giro: float, tipo: int, jeito: Travado.Jeito, corpo := "") -> Travado:
+func travado(p: Vector3, giro: float, tipo: int, jeito: Travado.Jeito, corpo := "", importante := "") -> Travado:
 	var t := Travado.new()
 	t.corpo = corpo
 	t.tipo = tipo
 	t.jeito = jeito
+	t.importante = importante
+	t.caiu.connect(_caiu_parado)
 	t.position = p
 	t.rotation_degrees.y = giro
 	add_child(t)
 	return t
+
+const PESO_MORTO := [
+	"Esse não ia acordar tão cedo.\nAgora não acorda mais.", "Ele nem viu chegar.\nEu vi pelos dois.", "Não tinha arma. Não tinha nem os olhos abertos.",
+	"Todo mundo aqui já estava meio morto.\nEu só arredondei a conta.",
+]
+var _parados_mortos := 0
+
+func _caiu_parado(quem: Travado) -> void:
+	if quem.importante != "":
+		jogador.ativo = false
+		tela.perder("ACABOU AQUI", quem.importante)
+		return
+	if quem.corpo.begins_with("trava") or quem.corpo == "":
+		tela.narrar(PESO_MORTO[_parados_mortos % PESO_MORTO.size()], 2.0)
+		_parados_mortos += 1
 
 ## Garrafa termica: chegou perto, ganhou um cafe
 func cafezinho(p: Vector3) -> void:
@@ -290,10 +445,15 @@ func luz(pos: Vector3, cor: Color, forca: float, alcance: float, so_gente := tru
 	o.light_energy = forca
 	o.omni_range = alcance
 	o.shadow_enabled = sombra
+	o.shadow_normal_bias = 3.0
 	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if Grafico.forte else OmniLight3D.SHADOW_CUBE
 	if so_gente:
 		o.light_cull_mask = SO_GENTE
 		o.light_volumetric_fog_energy = 0.0
+		# so gente e objeto solto entram na conta da sombra: sai quase de graca
+		o.shadow_caster_mask = SO_GENTE
+		o.shadow_bias = 0.06
+		_luzes_de_gente.append(o)
 	add_child(o)
 	return o
 
@@ -307,6 +467,7 @@ func holofote(pos: Vector3, giro: Vector3, cor: Color, forca: float, alcance: fl
 	s.spot_angle = angulo
 	s.spot_attenuation = 0.8
 	s.shadow_enabled = true
+	s.shadow_normal_bias = 3.0
 	s.light_volumetric_fog_energy = nevoa
 	s.light_size = 0.06
 	add_child(s)
@@ -374,6 +535,7 @@ func movel(pos: Vector3, giro: float, massa: float) -> RigidBody3D:
 ## claridade = quanto a luz assada no Blender vale; molhada = z a partir do qual chove
 func clima(claridade: float, molhada: float, lua_forte := 0.32, giro_da_cidade := 0.0) -> void:
 	RenderingServer.global_shader_parameter_set("claridade", claridade)
+	_claridade = claridade
 	RenderingServer.global_shader_parameter_set("rua_molhada", molhada)
 	var e := Environment.new()
 	# luz baseada em imagem: um panorama HDR da noite ilumina e reflete em tudo
@@ -419,6 +581,7 @@ func clima(claridade: float, molhada: float, lua_forte := 0.32, giro_da_cidade :
 	lua.light_energy = lua_forte
 	lua.rotation_degrees = Vector3(-58, 24, 0)
 	lua.shadow_enabled = true
+	lua.shadow_normal_bias = 3.0
 	lua.directional_shadow_max_distance = 32.0
 	lua.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(lua)
@@ -503,8 +666,30 @@ func _malha_de_caminho(area: AABB) -> void:
 	add_child(_regiao)
 	_regiao.bake_navigation_mesh(false)
 
+var _luzes_de_gente: Array[OmniLight3D] = []
+var _rever_sombra := 0.0
+
+## As lampadas mais fortes em volta do jogador fazem sombra no rosto e na roupa; as de longe nao precisam
+func _escolher_sombras() -> void:
+	if jogador == null:
+		return
+	var p := jogador.global_position + Vector3.UP
+	var notas: Array = []
+	for l in _luzes_de_gente:
+		if is_instance_valid(l):
+			var d := l.global_position.distance_to(p)
+			notas.append([l.light_energy * maxf(0.0, 1.0 - d / l.omni_range) / (0.6 + d) if d < l.omni_range else -d * 0.01, l])
+	notas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var quantas: int = [1, 2, 4][Ajustes.sombra] if Grafico.forte else 1
+	for i in notas.size():
+		(notas[i][1] as OmniLight3D).shadow_enabled = i < quantas and notas[i][0] > 0.0
+
 func _process(delta: float) -> void:
 	_relogio += delta
+	_rever_sombra -= delta
+	if _rever_sombra <= 0.0:
+		_rever_sombra = 0.35
+		_escolher_sombras()
 	for v in _ventiladores:
 		v.rotation.y += delta * 4.2
 	for p: Array in _piscantes:

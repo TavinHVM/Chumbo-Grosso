@@ -29,6 +29,10 @@ MAT = {
  "brita": ["brita", 1.4, "8c867c", .95, 0, 0, 1.4], "vagao_v": ["lata", 1.3, "6e2a1c", .7, .2, 0, 1], "vagao_a": ["lata", 1.3, "2f4657", .5, .2, .3, 1], "vagao_c": ["lata", 1.3, "b8a878", .5, .2, .3, 1], "aco_velho": ["lata", .8, "5a5048", .7, .5, 0, 1],
  "lona": ["", 1, "8a7f62", .85, 0, 0, 0], "tabua_branca": ["tinta_madeira", 1.9, "928d7c", .75, 0, 0, 1], "taco_g": ["taco", 1.6, "b09a80", .5, 0, .5, 1], "telha": ["tijolo", .7, "8a5a44", .95, 0, 0, 1.2],
  "couro_verde": ["", 1, "26382c", .5, 0, .3, 0], "caroco": ["", 1, "d8a022", .35, 0, .6, 0], "plastico": ["", 1, "9aa0a0", .25, 0, .4, 0], "jornal": ["", 1, "a39c88", .95, 0, 0, 0], "gelo": ["", 1, "b9c6cc", .3, 0, .5, 0],
+ # armas novas (obj_armas_2.py)
+ "oxidado": ["", 1, "1e2126", .36, .75, 0, 0], "fosfato": ["", 1, "2c2f33", .55, .5, 0, 0], "polimero": ["", 1, "141516", .72, 0, .1, 0], "areia": ["", 1, "75634a", .7, 0, 0, 0], "oliva": ["", 1, "3b4130", .7, 0, 0, 0],
+ "niquel": ["", 1, "a2a4a6", .3, .9, 0, 0], "lente": ["", 1, "1c2748", .06, .3, 1, 0], "barbante": ["", 1, "8c7650", .95, 0, 0, 0], "fio": ["", 1, "cfd2d4", .26, .7, 0, 0],
+ "coronha": ["madeira", 1, "d08a58", .42, 0, .6, .5], "nogueira": ["madeira", 1, "a08c72", .5, 0, .4, .5], "lamina": ["concreto", 5, "b3b0aa", .42, .75, 0, .25],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
@@ -139,7 +143,7 @@ def denso(P, passo):
         n = max(1, round(math.dist(a, b) / passo)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
     return out
 ALT = 3.5
-PARTES = {"objetos": ["obj_pecas", "obj_armas"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"]}
+PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"]}
 CHAO, SOLTOS, OLHOS = [], None, []
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
 if "conta" in sys.argv:

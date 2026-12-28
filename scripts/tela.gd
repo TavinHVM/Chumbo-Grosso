@@ -25,6 +25,10 @@ var _folego_visto := 70.0
 var _dano := 0.0
 var _marca := 0.0
 var _recado := ""
+var _dica := ""
+var _lendo: Control
+var _ao_fechar := Callable()
+var _senha := {}
 var _recado_vale := 0.0
 var _marca_cor := Color.WHITE
 var _relogio := 0.0
@@ -112,7 +116,9 @@ func _montar_menu() -> void:
 		if sem_fim:
 			get_tree().change_scene_to_file(cena)
 		else:
-			Quadrinho.abrir(get_tree(), "abertura" if cena.contains("boteco") else "lacre"))
+			for f: Array in Fase.FASES:
+				if f[1] == cena:
+					Quadrinho.abrir(get_tree(), f[2]))
 	_menu.ir("inicio")
 	_fps = Estilo.rotulo("", 17)
 	_fps.position = Vector2(14, 10)
@@ -152,6 +158,18 @@ func escurecer(segundos: float) -> void:
 	t.tween_property(c, "color:a", 1.0, segundos)
 	await t.finished
 
+## A fase acabou mal sem o Guto morrer: matou quem nao podia, deixou alguem morrer
+func perder(titulo: String, texto: String) -> void:
+	if _fim:
+		return
+	_fim = true
+	await get_tree().create_timer(1.8, true, false, true).timeout
+	_menu.resumo(texto, titulo)
+	_menu.modulate.a = 0.0
+	_menu.ir("fim")
+	_menu.create_tween().set_ignore_time_scale(true).tween_property(_menu, "modulate:a", 1.0, 0.6)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func fechar_historia(titulo: String, texto: String) -> void:
 	Fase.marco = 0
 	_fim = true
@@ -176,10 +194,21 @@ func pausar() -> void:
 	_menu.ir("pausa")
 
 func _notification(o: int) -> void:
+	if _lendo or not _senha.is_empty():
+		return
 	if o == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and DisplayServer.get_name() != "headless":
 		pausar()
 
 func _input(e: InputEvent) -> void:
+	if _lendo:
+		if e.is_pressed() and not e.is_echo() and (e is InputEventKey or e is InputEventMouseButton):
+			_fechar_papel()
+		return
+	if not _senha.is_empty():
+		if e is InputEventKey and e.is_pressed() and not e.is_echo():
+			_tecla_da_senha(e as InputEventKey)
+		get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("pausar") and (_abertura or _fim):
 		_menu.recuar()
 	elif e.is_action_pressed("pausar"):
@@ -208,6 +237,103 @@ func narrar(texto: String, espera := 3.2) -> void:
 	t.tween_property(_frase, "visible_ratio", 1.0, texto.length() * 0.035)
 	t.tween_interval(espera)
 	t.tween_property(_frase, "modulate:a", 0.0, 0.7)
+
+## Linha de "aperte E" embaixo da mira
+func dica(t: String) -> void:
+	_dica = t
+
+## Folha de papel na tela inteira. Qualquer botao fecha
+func ler(titulo: String, corpo: String, no_fim := Callable()) -> void:
+	get_tree().paused = true
+	Som.tocar("papel", -6.0)
+	var f := ColorRect.new()
+	f.color = Color(0, 0, 0, 0.72)
+	f.process_mode = Node.PROCESS_MODE_ALWAYS
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(f)
+	var folha := Panel.new()
+	var e := StyleBoxFlat.new()
+	e.bg_color = Color("ddd2b6")
+	e.border_color = Color("8d8267")
+	e.border_width_bottom = 3
+	e.border_width_right = 2
+	e.shadow_color = Color(0, 0, 0, 0.6)
+	e.shadow_size = 18
+	folha.add_theme_stylebox_override("panel", e)
+	folha.rotation = randf_range(-0.018, 0.018)
+	f.add_child(folha)
+	var letra := 23
+	var larg := 620.0
+	var alt: float = Estilo.MAQUINA.get_multiline_string_size(corpo, HORIZONTAL_ALIGNMENT_LEFT, larg - 96, letra).y + corpo.count("\n") * 4.0 + 170.0
+	folha.size = Vector2(larg, alt)
+	folha.position = (get_viewport().get_visible_rect().size - folha.size) * 0.5
+	var t := Estilo.rotulo(titulo, 25, Color("7c1a14"))
+	t.add_theme_constant_override("outline_size", 0)
+	t.position = Vector2(48, 38)
+	folha.add_child(t)
+	var c := Estilo.rotulo(corpo, letra, Color("241f18"))
+	c.add_theme_constant_override("outline_size", 0)
+	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	c.position = Vector2(48, 88)
+	c.size = Vector2(larg - 96, alt - 120)
+	folha.add_child(c)
+	_lendo = f
+	_ao_fechar = no_fim
+
+func _fechar_papel() -> void:
+	_lendo.queue_free()
+	_lendo = null
+	get_tree().paused = false
+	get_viewport().set_input_as_handled()
+	if _ao_fechar.is_valid():
+		_ao_fechar.call()
+
+## Segredo de numero: digita direto no teclado, ou roda com as setas. Enter confere, Esc sai
+func pedir_senha(casas: int, pronto: Callable) -> void:
+	get_tree().paused = true
+	var f := ColorRect.new()
+	f.color = Color(0, 0, 0, 0.66)
+	f.process_mode = Node.PROCESS_MODE_ALWAYS
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(f)
+	var l := Estilo.rotulo("_ ".repeat(casas).strip_edges(), 96)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	f.add_child(l)
+	var d := Estilo.rotulo("digite o segredo     Enter confere     Esc desiste", 18, Color(PAPEL, 0.55))
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	d.offset_left = -400; d.offset_right = 400; d.offset_top = -170
+	f.add_child(d)
+	_senha = {"no": f, "rotulo": l, "casas": casas, "texto": "", "pronto": pronto}
+
+func _tecla_da_senha(e: InputEventKey) -> void:
+	var t: String = _senha["texto"]
+	var k := e.keycode
+	if k == KEY_ESCAPE:
+		_fechar_senha()
+		return
+	if k == KEY_BACKSPACE:
+		t = t.left(-1)
+	elif k >= KEY_0 and k <= KEY_9 or k >= KEY_KP_0 and k <= KEY_KP_9:
+		if t.length() < _senha["casas"]:
+			t += str(k - (KEY_0 if k <= KEY_9 else KEY_KP_0))
+			Som.tocar("vazio", -14.0, 1.4)
+	_senha["texto"] = t
+	var m := ""
+	for i: int in _senha["casas"]:
+		m += (t[i] if i < t.length() else "_") + " "
+	(_senha["rotulo"] as Label).text = m.strip_edges()
+	if t.length() == _senha["casas"] and (k == KEY_ENTER or k == KEY_KP_ENTER or not k in [KEY_BACKSPACE]):
+		var f: Callable = _senha["pronto"]
+		_fechar_senha()
+		f.call(t)
+
+func _fechar_senha() -> void:
+	(_senha["no"] as Node).queue_free()
+	_senha = {}
+	get_tree().paused = false
 
 func bonus(texto: String) -> void:
 	if texto == "":
@@ -265,6 +391,8 @@ func _desenhar() -> void:
 	_desenhar_balas(Vector2(t.x - 48, t.y - 44))
 	if jogador.escolhendo:
 		_desenhar_rodela(t * 0.5)
+	if _dica != "" and not jogador.escolhendo:
+		_escrever(Vector2(0, t.y * 0.5 + 74), _dica, 21, t.x, PAPEL, HORIZONTAL_ALIGNMENT_CENTER)
 	if _recado_vale > 0.0:
 		_escrever(Vector2(0, t.y * 0.5 + 118), _recado, 22, t.x, Color(PAPEL, minf(_recado_vale, 1.0)), HORIZONTAL_ALIGNMENT_CENTER)
 	_escrever(Vector2(0, 54), _onda, 21, t.x - 48, Color(PAPEL, 0.7))
