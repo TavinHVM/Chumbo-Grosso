@@ -91,48 +91,4 @@ def ogg(nome, st, p=.8, q=4):
 def emenda(x, d=1.0):
     n = int(SR * d); r = np.linspace(0, 1, n); y = x[:-n].copy(); y[:n] = x[:n] * np.sqrt(r) + x[-n:] * np.sqrt(1 - r); return y
 
-can = []
-for _ in range(2):
-    x = filtro(branco(13), [500, 6500], "band") * .5 + filtro(branco(13), 380) * .7
-    for _ in range(420):
-        f = 900 + 2600 * rng.random(); por(x, np.sin(2 * np.pi * f * t(.03)) * dec(.03, 160), 12.9 * rng.random(), .5 + rng.random())
-    can.append(emenda(x))
-ogg("chuva", np.stack(can, 1), .5)
-
-# trilha: baixo, violao de nylon, vassourinha e um piano eletrico cansado, em la menor
-BPM = 78; B = 60 / BPM; COMP = 16; TOT = COMP * 4 * B
-hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-def corda(m, d, brilho=.5, g=1.0):
-    n = int(SR / hz(m)); buf = filtro(rng.standard_normal(n), 800 + 5000 * brilho, ordem=1); out = np.empty(int(SR * d))
-    a = .996 if m < 50 else .994
-    for i in range(0, len(out), n):
-        k = min(n, len(out) - i); out[i:i + k] = buf[:k]; buf = a * (.5 * buf + .5 * np.roll(buf, 1))
-    return norm(out) * g * np.minimum(1, np.linspace(d * 12, 0, len(out)))
-def rhodes(m, d, g):
-    f = hz(m); e = np.exp(-t(d) * 1.4)
-    return np.sin(2 * np.pi * f * t(d) + 1.3 * np.exp(-t(d) * 5) * np.sin(2 * np.pi * 2 * f * t(d))) * e * np.minimum(1, t(d) / .006) * (1 + .18 * np.sin(2 * np.pi * 4.6 * t(d))) * g * np.minimum(1, np.linspace(d * 8, 0, len(e)))
-acordes = [(45, [60, 64, 67, 71]), (45, [60, 64, 67, 71]), (50, [60, 65, 69, 76]), (50, [60, 65, 69, 76]), (47, [57, 62, 65, 69]), (52, [56, 62, 65, 71]), (45, [60, 64, 67, 71]), (52, [56, 62, 65, 71])]
-E, D = np.zeros(int(SR * (TOT + 4))), np.zeros(int(SR * (TOT + 4)))
-def toca(x, em, pan, g):
-    por(E, x, em, g * (1 - pan)); por(D, x, em, g * pan)
-for c in range(COMP):
-    raiz, notas = acordes[c % 8]; ini = c * 4 * B
-    for bt, m, g in ((0, raiz - 12, 1), (1.5, raiz - 5, .7), (2, raiz - 5, .85), (3.5, acordes[(c + 1) % 8][0] - 13, .7)): toca(corda(m, 1.5 * B, .12), ini + bt * B, .5, g * .8)
-    for bt, g in ((0, .8), (1, .6), (1.75, .7), (2.5, .75), (3.25, .6)):
-        for j, m in enumerate(notas): toca(corda(m, .9 * B, .45), ini + bt * B + j * .011, .32, g * .17)
-    for bt in np.arange(0, 4, .5):
-        d = .3; toca(filtro(branco(d), 3800, "high") * np.sin(np.pi * t(d) / d) ** 1.5, ini + bt * B + (.03 if bt % 1 else 0), .68, .035 if bt % 1 else .02)
-    for bt in (1, 3): toca(filtro(branco(.12) * dec(.12, 40), [1800, 7000], "band"), ini + bt * B, .6, .07)
-    toca(np.sin(2 * np.pi * 52 * t(.25)) * dec(.25, 16), ini, .5, .45)
-    if c >= 8:
-        frase = [[(0, 76, 1.5), (2, 74, .5), (2.5, 72, 1.5)], [(1, 71, .5), (1.5, 72, 2)], [(0, 77, 1), (1.5, 76, .5), (2, 74, 2)], [(1, 69, 3)], [(0, 74, 1.5), (2, 72, .5), (2.5, 71, 1.5)], [(.5, 68, .5), (1, 71, .5), (1.5, 74, 2.5)], [(0, 72, 1), (1.5, 71, .5), (2, 69, 2)], [(1, 68, 1), (2, 71, 2)]][c - 8]
-        for bt, m, dd in frase: toca(rhodes(m, dd * B + .5, 1), ini + bt * B, .66, .2)
-    elif c % 2 == 0:
-        for m in notas[1:]: toca(rhodes(m, 6 * B, 1), ini, .64, .055)
-n = int(SR * TOT)
-for ch in (E, D): ch[:len(ch) - n] += ch[n:]
-ir = [filtro(branco(1.6) * dec(1.6, 4.5), 2600) for _ in range(2)]
-mix = []
-for ch, i in zip((E, D), ir):
-    ch = ch[:n]; cauda = fftconvolve(np.concatenate([ch, ch]), i)[n:2 * n]; mix.append(ch + norm(cauda, np.abs(ch).max()) * .22)
-ogg("trilha", np.stack(mix, 1), .8, 4)
+# a chuva saiu daqui: agora e ferramentas/gerar_chuva.py. A trilha antiga da fase tambem: o jogo usa a musica do menu (gerar_musica.py)

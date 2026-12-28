@@ -14,8 +14,9 @@ var _vozes_3d: Array[AudioStreamPlayer3D] = []
 var _vozes: Array[AudioStreamPlayer] = []
 var _i3 := 0
 var _i := 0
-var trilha: AudioStreamPlayer
-var tema: AudioStreamPlayer          ## musica de tensao: menu e quadrinhos
+var tema: AudioStreamPlayer          ## a musica do jogo: a mesma no menu, nos quadrinhos e na fase (o Gustavo nao gostou da antiga da fase)
+var _abrigo := 0.0                   ## 0 na rua, 1 dentro de casa
+var _abafa: AudioEffectLowPassFilter
 var _no_menu := true
 var _eco: AudioEffectReverb
 var chuva: AudioStreamPlayer
@@ -32,6 +33,13 @@ func _ready() -> void:
 	AudioServer.set_bus_name(2, "Jogo")
 	AudioServer.set_bus_send(1, "Jogo")
 	AudioServer.move_bus(2, 1)
+	# a chuva tem canal proprio: dentro de casa ela fica baixa e abafada pela parede
+	AudioServer.add_bus(3)
+	AudioServer.set_bus_name(3, "Chuva")
+	AudioServer.set_bus_send(3, "Jogo")
+	_abafa = AudioEffectLowPassFilter.new()
+	_abafa.cutoff_hz = 20000.0
+	AudioServer.add_bus_effect(3, _abafa)
 	var teto := AudioEffectHardLimiter.new()
 	teto.ceiling_db = -0.8
 	AudioServer.add_bus_effect(0, teto)
@@ -56,11 +64,9 @@ func _ready() -> void:
 		v.bus = "Jogo"
 		add_child(v)
 		_vozes.append(v)
-	trilha = _laco("trilha", -9.0)
 	tema = _laco("trilha_menu", -60.0)
 	chuva = _laco("chuva", -15.0)
-	trilha.bus = "Jogo"
-	chuva.bus = "Jogo"
+	chuva.bus = "Chuva"
 	aplicar_volume()
 
 func _laco(nome: String, db: float) -> AudioStreamPlayer:
@@ -96,17 +102,22 @@ func eco(fechado: bool) -> void:
 func ambiente() -> void:
 	if not tema.playing:
 		tema.play()
-	if not trilha.playing:
-		trilha.play()
 	if not chuva.playing:
 		chuva.play()
 
 func aplicar_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Ajustes.volume, 0.0001)))
-	var m := linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
-	trilha.volume_db = -70.0 if _no_menu else m
-	tema.volume_db = m + 1.0 if _no_menu else -70.0
-	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 14.0
+	tema.volume_db = _alto_do_tema()
+	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 10.0 - 8.0 * _abrigo
+
+func _alto_do_tema() -> float:
+	return linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - (4.0 if _no_menu else 7.5)
+
+## Quanto o jogador esta protegido da chuva (0 = na rua, 1 = bem dentro)
+func abrigar(q: float, d: float) -> void:
+	_abrigo = lerpf(_abrigo, q, 1.0 - exp(-3.0 * d))
+	_abafa.cutoff_hz = lerpf(14000.0, 1300.0, pow(_abrigo, 0.6))
+	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 10.0 - 8.0 * _abrigo
 
 func em(nome: String, pos: Vector3, db := 0.0, tom := 1.0, variar := 0.06) -> void:
 	var v := _vozes_3d[_i3]
@@ -132,18 +143,13 @@ func _achar(nome: String) -> Array:
 		_banco[nome] = [load(c)] if ResourceLoader.exists(c) else [load("res://assets/sons/vazio.wav")]
 	return _banco[nome]
 
-## Troca devagar entre a musica do menu e a do jogo
+## A musica nao para nem troca: no jogo ela so abaixa um pouco, pra caber tiro e fala por cima
 func musica_do_menu(sim: bool) -> void:
 	ambiente()
 	if _no_menu == sim:
 		return
 	_no_menu = sim
-	var m := linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
-	if sim:
-		tema.play()
-	var t := create_tween().set_parallel()
-	t.tween_property(tema if sim else trilha, "volume_db", m + (1.0 if sim else 0.0), 1.6).set_trans(Tween.TRANS_SINE)
-	t.tween_property(trilha if sim else tema, "volume_db", -70.0, 3.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	create_tween().tween_property(tema, "volume_db", _alto_do_tema(), 1.6).set_trans(Tween.TRANS_SINE)
 
 # ------------------------------------------------------------------ vozes gravadas
 

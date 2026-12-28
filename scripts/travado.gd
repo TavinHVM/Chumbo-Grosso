@@ -26,6 +26,7 @@ func _ready() -> void:
 		return
 	boneco.arvore.active = false
 	boneco.mira.active = false
+	boneco.pernas.active = false
 	var ap := boneco.modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if jeito == Jeito.CAIDO:
 		ap.play("Death")

@@ -739,7 +739,20 @@ func clima(claridade: float, molhada: float, lua_forte := 0.32, giro_da_cidade :
 	lua.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(lua)
 
+## Quanto o jogador esta longe da chuva: 0 debaixo dela, 1 a cinco metros pra dentro
+func _longe_da_chuva() -> float:
+	var p := jogador.global_position
+	var d := 5.0
+	for a: Array in _areas_de_chuva:
+		var fora := (Vector2(p.x - a[0].x, p.z - a[0].z).abs() - Vector2(a[1].x, a[1].z)).max(Vector2.ZERO)
+		d = minf(d, fora.length() + (6.0 if p.y < (a[0] as Vector3).y - 2.5 else 0.0))
+	return d / 5.0
+
+var _areas_de_chuva: Array = []
+
 func chuva(centro: Vector3, meio: Vector3, gotas := 2600) -> void:
+	if meio.x > 2.0:          # goteira nao conta
+		_areas_de_chuva.append([centro, meio])
 	var gota := QuadMesh.new()
 	gota.size = Vector2(0.0045, 0.4)
 	var m := StandardMaterial3D.new()
@@ -839,6 +852,8 @@ func _escolher_sombras() -> void:
 
 func _process(delta: float) -> void:
 	_relogio += delta
+	if jogador:
+		Som.abrigar(_longe_da_chuva(), delta)
 	_rever_sombra -= delta
 	if _rever_sombra <= 0.0:
 		_rever_sombra = 0.35

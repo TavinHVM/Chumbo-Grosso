@@ -288,7 +288,7 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 		Som.em("passo", global_position, -4.0, 0.8)
 	if is_on_floor() and h.length() > 1.0:
 		_passada += h.length() * d
-		if _passada > (2.05 if not agachado else 1.2):
+		if _passada > (1.78 if not agachado else 1.2):   # o som cai junto com o pe
 			_passada = 0.0
 			Som.em("passo", global_position, -9.0 if not agachado else -19.0)
 

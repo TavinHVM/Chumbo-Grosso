@@ -20,6 +20,8 @@ const LEVANTA := [0.52, 1.50]        ## da metade de quem ja sentou: apoia o joe
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
+## [nome aqui, clipe de origem, em que ponto dele o pe esquerdo esta mais a frente]
+const PASSADAS := [["anda", "Walk", 0.0], ["corre", "Run", 0.367], ["recua", "Run_Back", 0.633]]
 const LACOS := ["Idle_Gun", "Idle_Gun_Pointing", "Idle_Neutral", "Run", "Run_Back", "Walk"]
 const LACOS_M := ["parado", "parado_arma", "agacha", "agacha_anda", "trote", "corre", "passo", "guarda_faca", "no_ar"]
 
@@ -38,6 +40,7 @@ var modelo: Node3D
 var esqueleto: Skeleton3D
 var arvore: AnimationTree
 var mira: ModMira
+var pernas: ModPernas
 var recarga: ModRecarga
 var som_da_recarga := Callable()
 var pistola: Arma              ## o que esta na mao direita
@@ -208,6 +211,9 @@ func _animar() -> void:
 	if not ap.has_animation("voo"):
 		var bib := ap.get_animation_library(ap.get_animation_library_list()[0])
 		bib.add_animation("voo", _congelar_pose(ap.get_animation("Run"), 0.13))
+		# as tres passadas ficam com a mesma duracao e o pe esquerdo na frente no instante zero: assim dao pra misturar sem embolar
+		for g: Array in PASSADAS:
+			bib.add_animation(g[0], _passada(ap.get_animation(g[1]), g[2]))
 		bib.add_animation("levanta", _recortar(ap.get_animation("m/levanta_costas"), LEVANTA[0], LEVANTA[1]))
 		for g: String in GOLPES:
 			if ap.has_animation(GOLPES[g][0]):
@@ -216,13 +222,14 @@ func _animar() -> void:
 	if not ap.has_animation_library("g"):
 		ap.add_animation_library("g", _biblioteca(MULHERES.has(_nome)))
 
-	# uma reta so: de costas, parado, andando, trotando, correndo. Pra que lado ele vai quem resolve e o quadril (ver locomover)
+	# uma reta so: recuando, parado, andando, correndo. Pra que lado ele vai quem resolve e o quadril (ver locomover).
+	# O parado e a pose de pes paralelos e quadril reto; as outras duas do pacote ficam com um pe virado de lado
 	var corrida := AnimationNodeBlendSpace1D.new()
 	corrida.min_space = -1.0
 	corrida.max_space = 1.1
 	corrida.sync = true
-	for p: Array in [["Run_Back", -0.5], ["m/parado", 0.0], ["m/passo", 0.18], ["m/trote", 0.8], ["m/corre", 1.05]]:
-		corrida.add_blend_point(_no(p[0]), p[1], -1, (p[0] as String).replace("/", "_"))
+	for p: Array in [["recua", -0.78], ["Idle_Neutral", 0.0], ["anda", 0.34], ["corre", 0.92]]:
+		corrida.add_blend_point(_no(p[0]), p[1], -1, p[0])
 	var baixo := AnimationNodeBlendSpace1D.new()
 	baixo.min_space = 0.0
 	baixo.max_space = 1.0
@@ -296,6 +303,8 @@ func _animar() -> void:
 	modelo.add_child(arvore)
 	arvore.anim_player = arvore.get_path_to(ap)
 	arvore.active = true
+	pernas = ModPernas.new()
+	esqueleto.add_child(pernas)
 	esqueleto.add_child(mira)
 	recarga = ModRecarga.new()
 	recarga.mira = mira
@@ -374,6 +383,24 @@ static func _recortar(origem: Animation, de: float, ate: float) -> Animation:
 				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, t, origem.scale_track_interpolate(i, de + t))
 	return a
 
+## Um ciclo de passada com 1 segundo, comecando em outro ponto do clipe
+static func _passada(origem: Animation, comeco: float) -> Animation:
+	var a := Animation.new()
+	a.length = 1.0
+	a.loop_mode = Animation.LOOP_LINEAR
+	for i in origem.get_track_count():
+		var tipo := origem.track_get_type(i)
+		var j := a.add_track(tipo)
+		a.track_set_path(j, origem.track_get_path(i))
+		for k in 33:
+			var t := k / 32.0
+			var de := fposmod(comeco + t, 1.0) * origem.length
+			match tipo:
+				Animation.TYPE_POSITION_3D: a.position_track_insert_key(j, t, origem.position_track_interpolate(i, de))
+				Animation.TYPE_ROTATION_3D: a.rotation_track_insert_key(j, t, origem.rotation_track_interpolate(i, de))
+				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, t, origem.scale_track_interpolate(i, de))
+	return a
+
 static func _congelar_pose(origem: Animation, t: float) -> Animation:
 	var a := Animation.new()
 	a.length = 1.0
@@ -441,24 +468,30 @@ func _process(delta: float) -> void:
 
 var _giro_passo := 0.0            ## quanto o quadril virou pro lado em que ele anda
 var _pra_tras := false
+var _marcha := 0.0                ## -1 recuando, 0 parado, 1 correndo, ja suavizado
 var abaixado := 0.0               ## 0 em pe, 1 agachado
+const VIRA := 1.22                ## o maximo que o quadril vira (70 graus); o resto quem faz e a passada
 
 ## v: velocidade local (x direita, y frente; 1 = correndo); ritmo: pressa do relogio de quem se mexe.
 ## O corpo vira pro lado em que anda e so a cintura pra cima continua olhando pra mira. Andando pra tras, vira ao contrario e recua
 func locomover(v: Vector2, ritmo := 1.0) -> void:
+	var d := get_process_delta_time() * ritmo
 	var q := v.length()
 	var alvo := 0.0
 	if q > 0.06:
 		var a := atan2(v.x, v.y)
-		_pra_tras = absf(a) > (1.85 if not _pra_tras else 1.35)
-		alvo = clampf(a - signf(a) * PI if _pra_tras else a, -1.15, 1.15)
-	var d := get_process_delta_time()
-	_giro_passo = lerp_angle(_giro_passo, alvo, 1.0 - exp(-11.0 * d * ritmo))
+		_pra_tras = absf(a) > (1.85 if not _pra_tras else 1.40)
+		alvo = clampf(a - signf(a) * PI if _pra_tras else a, -VIRA, VIRA)
+	_giro_passo = lerpf(_giro_passo, alvo, 1.0 - exp(-12.0 * d))
+	# trocar de frente pra re passa pelo parado, nunca de um quadro pro outro
+	_marcha = lerpf(_marcha, -q if _pra_tras else q, 1.0 - exp(-16.0 * d))
+	var m := absf(_marcha)
 	modelo.rotation.y = -_giro_passo
-	arvore.set("parameters/corrida/blend_position", -q if _pra_tras else q)
-	arvore.set("parameters/ritmo/scale", ritmo * (clampf(q / 0.55, 0.8, 1.55) if _pra_tras else clampf(q / 0.86, 1.0, 1.35)))
-	arvore.set("parameters/baixo/blend_position", clampf(q * 6.0, 0.0, 1.0))
-	arvore.set("parameters/ritmo_baixo/scale", ritmo * clampf(q * 5.2 / 0.85, 1.0, 2.3) * (-1.0 if _pra_tras else 1.0))
+	arvore.set("parameters/corrida/blend_position", _marcha)
+	# passadas por segundo: devagar acompanha o chao, na corrida fica no compasso de sempre
+	arvore.set("parameters/ritmo/scale", ritmo * (lerpf(0.75, 1.42, smoothstep(0.0, 0.8, m)) if _marcha < 0.0 else lerpf(0.85, 1.46, smoothstep(0.05, 0.92, m))))
+	arvore.set("parameters/baixo/blend_position", clampf(m * 6.0, 0.0, 1.0))
+	arvore.set("parameters/ritmo_baixo/scale", ritmo * clampf(m * 5.2 / 0.85, 1.0, 2.3) * (-1.0 if _marcha < 0.0 else 1.0))
 	arvore.set("parameters/abaixa/blend_amount", smoothstep(0.0, 1.0, abaixado))
 
 var _sumico := 0.0
