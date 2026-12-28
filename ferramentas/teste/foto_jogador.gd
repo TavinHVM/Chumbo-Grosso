@@ -1,7 +1,15 @@
 extends SceneTree
 # fotos da camera do jogo: POSES="nome:x,z:guinada:inclin[:arma]" CENA=; precisa --fixed-fps
 var q=0; var L=[]; var j
-func _initialize(): load("res://scripts/fase.gd").pular_menu=true; load("res://scripts/fase.gd").marco=int(OS.get_environment("MARCO")); change_scene_to_file(OS.get_environment("CENA")); L=Array(OS.get_environment("POSES").split(";",false))
+func _initialize() -> void:
+	# A janela do Windows pode ser menor que a foto solicitada.
+	var tamanho := OS.get_environment("TAMANHO_FOTO").split("x")
+	if tamanho.size() == 2 and int(tamanho[0]) > 0 and int(tamanho[1]) > 0:
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		root.content_scale_size = Vector2i(int(tamanho[0]), int(tamanho[1]))
+		root.content_scale_factor = 1.0
+	load("res://scripts/fase.gd").pular_menu=true; load("res://scripts/fase.gd").marco=int(OS.get_environment("MARCO")); change_scene_to_file(OS.get_environment("CENA")); L=Array(OS.get_environment("POSES").split(";",false))
 func _process(_d)->bool:
 	q+=1
 	if q==1: root.get_node("Efeitos").quente=true; root.get_node("Ajustes").desfoque=false

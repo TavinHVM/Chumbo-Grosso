@@ -1,7 +1,9 @@
 extends SceneTree
 # joga a fase 1 inteira sozinho, pela historia. MARCO=n comeca de um ponto de volta
 var F; var q=0; var j; var cena; var preso=0; var ult=Vector3.ZERO; var et=-1; var pagos=0; var visto={}; var falou=""; var parado_em=0; var usou=0
-func _initialize(): 
+func _initialize() -> void:
+	if OS.get_environment("CAMPANHA") == "1":
+		seed(713)
 	node_added.connect(vigia_nasce); process_frame.connect(vigia_olha)
 	F=load("res://scripts/fase.gd"); F.pular_menu=true; F.marco=int(OS.get_environment("MARCO")) if OS.get_environment("MARCO")!="" else 0
 	change_scene_to_file("res://cenas/boteco.tscn")
@@ -22,6 +24,8 @@ func ir(fim:Vector3,usa:=false)->void:
 		j.guinada=g0
 func _process(_d)->bool:
 	q+=1; usou-=1
+	Input.action_release("esquerda")
+	Input.action_release("direita")
 	if q>5 and typeof(j)==TYPE_OBJECT and not is_instance_valid(j): print("SAIU DA FASE quadro ",q," quadrinho ",load("res://scripts/quadrinho.gd").qual); return true
 	if current_scene==null: return false
 	if cena==null: cena=current_scene; j=cena.jogador
@@ -63,7 +67,14 @@ func _process(_d)->bool:
 				7: ir(Vector3(-38.6,0,12.8))
 				_: Input.action_release("frente")
 		if j.global_position.distance_to(ult)<0.02 and Input.is_action_pressed("frente"): preso+=1
-		if preso>200: preso=0; print("  preso em ",j.global_position.snappedf(.1)," etapa ",et," perto ",perto.global_position if perto else "-"); j.global_position+=Vector3(randf()-.5,0,randf()-.5)
+		if preso > 32 and preso % 60 < 24:
+			# Desvia pelos comandos de movimento, respeitando colisões e portas.
+			Input.action_press("esquerda" if (preso / 60) % 2 == 0 else "direita")
+		if preso > 240:
+			print("  preso em ",j.global_position.snappedf(.1)," etapa ",et," perto ",perto.global_position if perto else "-")
+			preso=0
+		if j.global_position.distance_to(ult) > 0.045 and preso % 60 > 32:
+			preso = 0
 	ult=j.global_position
 	if j.global_position.y<-1.5: print("CAIU ",j.global_position); return true
 	return false

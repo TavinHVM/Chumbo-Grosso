@@ -1,7 +1,14 @@
 extends SceneTree
 # fotos: FOTOS="nome:x,y,z:ax,ay,az;..." CENA=...
 var q=0; var lista=[]; var cam: Camera3D; var ini:=0
-func _initialize():
+func _initialize() -> void:
+	# A janela do Windows pode ser menor que a foto solicitada.
+	var tamanho := OS.get_environment("TAMANHO_FOTO").split("x")
+	if tamanho.size() == 2 and int(tamanho[0]) > 0 and int(tamanho[1]) > 0:
+		root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		root.content_scale_size = Vector2i(int(tamanho[0]), int(tamanho[1]))
+		root.content_scale_factor = 1.0
 	for f in OS.get_environment("FOTOS").split(";",false):
 		var p=f.split(":"); var a=p[1].split_floats(","); var b=p[2].split_floats(",")
 		lista.append([p[0],Vector3(a[0],a[1],a[2]),Vector3(b[0],b[1],b[2]),float(p[3]) if p.size()>3 else 62.0])
