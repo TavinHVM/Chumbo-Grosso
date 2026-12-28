@@ -206,12 +206,12 @@ func a_vista(p: Vector3) -> bool:
 
 ## Chegam um atras do outro, ja procurando briga. Ninguem brota na cara do jogador: cada um espera
 ## um dos lugares ficar fora de vista; se nenhum fica, entra pelo mais longe
-func chegando(portas: Array, n: int, tipos := [3, 4, 5, 6, 7, 8, 4]) -> void:
+func chegando(portas: Array, n: int, tipos := [3, 4, 5, 6, 7, 8, 4], ao_cair := Callable()) -> void:
 	_vivos += n
 	for i in n:
-		_entrar(portas, i, tipos)
+		_entrar(portas, i, tipos, ao_cair)
 
-func _entrar(portas: Array, i: int, tipos: Array) -> void:
+func _entrar(portas: Array, i: int, tipos: Array, ao_cair: Callable) -> void:
 	await get_tree().create_timer(0.3 + i * 0.7).timeout
 	var esperou := 0.0
 	var lugar := Vector3.INF
@@ -233,6 +233,8 @@ func _entrar(portas: Array, i: int, tipos: Array) -> void:
 		return
 	_vivos -= 1
 	var cara := por_capanga(lugar, 0.0, tipos.pick_random())
+	if ao_cair.is_valid():
+		cara.caiu.connect(ao_cair)
 	cara.acordar()
 
 ## Da pra alguem aparecer aqui sem o jogador perceber? Longe, e nem na tela nem a um giro de cabeca dela

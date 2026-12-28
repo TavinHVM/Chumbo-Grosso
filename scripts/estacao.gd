@@ -104,6 +104,8 @@ func _gente() -> void:
 	travado(Vector3(10.0, 0, -11.75), 180, 2, j.SENTADO)
 
 func abertura() -> void:
+	if marco == 3:
+		_ocupar_plataforma()
 	if marco == 0:
 		_tarefa("Entrar na Estação")
 		tela.narrar("A Estação Ferroviária de Goiânia é de 1950.\nO trem parou de vir faz tempo. Esqueceram de avisar os passageiros.", 4.0)
@@ -131,6 +133,46 @@ func _turma(nome: String, lista: Array, de_paz := false) -> Array[Capanga]:
 			k.gesto_fixo = c[4]
 		l.append(k)
 	return l
+
+# Desde a porta da chefia já dá pra enxergar a plataforma pela janela do vagão.
+var _plataforma: Array[Capanga] = []
+var _restam := 0
+
+func _ocupar_plataforma() -> void:
+	if not _plataforma.is_empty():
+		return
+	var anterior := _etapa
+	_plataforma = _turma("plataforma", [
+		[Vector3(13.6, 0, -13.6), 60, 9, "pistola"], [Vector3(14.6, 0, -13.0), -120, 11, "pistola"], [Vector3(16.4, 0, -15.6), -100, 12, "revolver", "olha2"],
+		[Vector3(21.8, 0, -14.4), -90, 10, "metralha"], [Vector3(25.6, 0, -13.0), -90, 9, "pistola"]])
+	_plataforma[3].ronda = [Vector3(21.8, 0, -14.4), Vector3(26.4, 0, -14.8)]
+	for c in _plataforma:
+		c.aguarda_entrada = true
+	_etapa = anterior
+
+# Quem ficou no mezanino da Estação não pode prender o jogador no armazém.
+func _contar(turma: Array[Capanga]) -> void:
+	_restam = turma.size()
+	for c in turma:
+		c.caiu.connect(_baixa.bind(_etapa))
+
+func _baixa(_c: Capanga, _texto: String, sala: String) -> void:
+	if sala != _etapa:
+		return
+	_restam -= 1
+	if _restam == 0:
+		depois(1.6, _liberar.bind(sala))
+
+func _liberar(sala: String) -> void:
+	if sala != _etapa:
+		return
+	match sala:
+		"trem":
+			tela.narrar("O trem não andou um metro.\nMesmo assim, teve gente que desceu.", 3.0)
+		"armazem":
+			_segunda_leva()
+		"final":
+			_fim_da_fase()
 
 func bagagem() -> Dictionary:
 	return {"pistola": 1, "revolver": 1}
@@ -160,18 +202,22 @@ func _roteiro() -> void:
 	gatilho(Vector3(-12.3, 1, -12.6), Vector3(3.4, 3, 2.2), func() -> void:
 		_tarefa("Atravessar o vagão")
 		tela.narrar("Fecharam a plataforma com caixote. Restava o trem.\nSegunda classe. Passei a vida nela, só nunca entrei atirando.", 3.4)
-		_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 10, "pistola"], [Vector3(-3.0, 0, -18.4), -90, 9, "revolver"], [Vector3(1.4, 0, -18.6), -90, 12, "metralha", "espera3"]])
+		_ocupar_plataforma()
+		_contar(_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 10, "pistola"], [Vector3(-3.0, 0, -18.4), -90, 9, "revolver"], [Vector3(1.4, 0, -18.6), -90, 12, "metralha", "espera3"]]))
 		if not jogador.armas.has("metralha"):
 			arma_no_chao("metralha", Vector3(1.9, 0.55, -17.8), 20), 3)
 	gatilho(Vector3(1.4, 1, -18.2), Vector3(1.6, 3, 2.4), func() -> void:
 		conversa([["Metralhadora em engradado de guaraná.\nVasilhame retornável.", 2.8]]))
 	gatilho(Vector3(2.8, 1, -16.0), Vector3(2.6, 3, 1.8), func() -> void:
 		_tarefa("Chegar no armazém 2")
-		var t := _turma("plataforma", [
-			[Vector3(13.6, 0, -13.6), 60, 9, "pistola"], [Vector3(14.6, 0, -13.0), -120, 11, "pistola"], [Vector3(16.4, 0, -15.6), -100, 12, "revolver", "olha2"],
-			[Vector3(21.8, 0, -14.4), -90, 10, "metralha"], [Vector3(25.6, 0, -13.0), -90, 9, "pistola"]])
-		t[3].ronda = [Vector3(21.8, 0, -14.4), Vector3(26.4, 0, -14.8)]
-		papo([t[0], t[1]], [["CRACHÁ: E esse povo aí, não incomoda?", 0.8], ["BONÉ: Travado? Melhor plateia que tem.\nContei a do papagaio três vezes.", 1.2], ["CRACHÁ: Riram?", 0.7], ["BONÉ: Um piscou.", 1.4]], 13.0), 4)
+		_ocupar_plataforma()
+		_etapa = "plataforma"
+		var t := _plataforma
+		for c in t:
+			if is_instance_valid(c):
+				c.aguarda_entrada = false
+		if is_instance_valid(t[0]) and is_instance_valid(t[1]):
+			papo([t[0], t[1]], [["CRACHÁ: E esse povo aí, não incomoda?", 0.8], ["BONÉ: Travado? Melhor plateia que tem.\nContei a do papagaio três vezes.", 1.2], ["CRACHÁ: Riram?", 0.7], ["BONÉ: Um piscou.", 1.4]], 13.0), 4)
 	gatilho(Vector3(21.75, 1, -13.0), Vector3(4.6, 3, 2.4), _chegar_no_armazem, 5)
 	if marco >= 5:
 		depois.call_deferred(0.1, _dentro_do_armazem)
@@ -206,14 +252,8 @@ func onda_limpa() -> void:
 		"chefia":
 			if not _tem_chave:
 				tela.narrar("A porta da plataforma estava na chave.\nChave de estação fica com o chefe.", 2.8)
-		"trem":
-			tela.narrar("O trem não andou um metro.\nMesmo assim, teve gente que desceu.", 3.0)
 		"plataforma":
 			tela.narrar("Armazém 2. Portão azul.", 2.2)
-		"armazem":
-			_segunda_leva()
-		"final":
-			_fim_da_fase()
 
 func _chegar_no_armazem() -> void:
 	_abrir_portao()
@@ -221,17 +261,17 @@ func _chegar_no_armazem() -> void:
 
 func _dentro_do_armazem() -> void:
 	_tarefa("Armazém 2")
-	_turma("armazem", [
+	_contar(_turma("armazem", [
 		[Vector3(23.6, 0, -2.4), 180, 10, "pistola"], [Vector3(18.6, 0, -2.6), 170, 12, "metralha", "anota"], [Vector3(27.6, 0, -5.6), 190, 9, "pistola"],
-		[Vector3(20.8, 0, 0.6), 180, 11, "spas"]])
+		[Vector3(20.8, 0, 0.6), 180, 11, "spas"]]))
 
 func _segunda_leva() -> void:
 	tela.narrar("Um caminhão parou lá fora.\nNinguém desliga o motor quando a visita é curta.", 2.6)
 	_etapa = "final"
 	depois(3.2, func() -> void:
-		_etapa = "final"
+		_restam = 7  # seis do caminhão e o alvo do disparo de longe
 		armas_da_turma = ["pistola", "metralha", "pistola", "spas"]
-		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, T)
+		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, T, _baixa.bind("final"))
 		depois(6.0, _tiro_de_longe))
 
 ## Um deles aparece nas costas do Guto e cai antes de atirar. O tiro nao foi nosso
@@ -241,6 +281,7 @@ func _tiro_de_longe() -> void:
 	if a_vista(p) or p.distance_to(jogador.global_position) < 2.5:
 		p = Vector3(28.4, 0, 1.6)
 	var c := por_capanga(p, 0.0, 11, true, "pistola", 40.0)
+	c.caiu.connect(_baixa.bind("final"))
 	c.gesto_fixo = "espera1"
 	c.look_at(Vector3(jogador.global_position.x, c.global_position.y, jogador.global_position.z))
 	depois(0.7, func() -> void:
