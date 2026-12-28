@@ -8,11 +8,12 @@ for x in (-1.22, 1.22):
     tubo("latao", [(x, 1.75, -1.2), (x, 1.75, 1.2)], .012, 6, g=g); [por("latao", cano([(x, 1.36 + .13 * math.cos(a), -1.07 + i * .43 + .1 * math.sin(a)) for a in np.linspace(0, 2 * pi, 12, endpoint=False)], .007, 5, True), grupo=g) for i in range(6)]
 for x in (-1.22, 1.22):
     for z in (-1.22, 1.22): por("madeira_escura", caixa(.08, CH + .1, .08, .012), (x, (CH) / 2, z), grupo=g)
-for i in range(12): tubo("latao", [(-1.18 + i * .2145, 0, -1.22), (-1.18 + i * .2145, CH, -1.22)], .009, 5, g=g)
+# o fundo fica aberto no meio: a camera olha por ali durante a subida
+for i in (0, 1, 2, 9, 10, 11): tubo("latao", [(-1.18 + i * .2145, 0, -1.22), (-1.18 + i * .2145, CH, -1.22)], .009, 5, g=g)
 por("madeira_escura", caixa(2.44, .06, .05, .01), (0, .98, -1.22), grupo=g); por("madeira_escura", caixa(2.44, .1, .06, .01), (0, .05, -1.22), grupo=g)
 por("latao", placa(arred(-.09, -.24, .09, .24, .03, 4), .02, ch=.005), (-1.185, 1.42, .82), (0, 90, 0), grupo=g)
 for i, t in enumerate(("3", "2", "1", "P")): por("branco", aplica(torno([(0, 0), (.026, 0), (.024, .012), (0, .014)], 14), r=(90, 0, 0)), (-1.172, 1.58 - i * .1, .82), (0, 90, 0), grupo=g); por("preto", texto(t, "bebas", .035, .002, 0, 1), (-1.156, 1.58 - i * .1, .82), (0, 90, 0), grupo=g)
-por("latao", caixa(.5, .2, .012, .004), (.0, 2.2, -1.18), grupo=g); por("preto", texto("6 PESSOAS\nOU 1 PIANO", "bebas", .075, .003, 0, 1), (0, 2.2, -1.17), grupo=g)
+por("latao", caixa(.5, .2, .012, .004), (-1.18, 2.2, -.1), (0, 90, 0), grupo=g); por("preto", texto("6 PESSOAS\nOU 1 PIANO", "bebas", .075, .003, 0, 1), (-1.17, 2.2, -.1), (0, 90, 0), grupo=g)
 # grade pantografica: 2 m de vao, estica e encolhe no x, presa na origem
 g = "grade"
 for i in range(9): por("latao" if i in (0, 8) else "ferro", caixa(.028, 2.34, .02, .004), (.02 + i * .245, 1.18, 0), grupo=g)

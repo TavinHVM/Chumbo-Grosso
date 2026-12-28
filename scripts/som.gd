@@ -85,7 +85,7 @@ func aplicar_volume() -> void:
 func em(nome: String, pos: Vector3, db := 0.0, tom := 1.0, variar := 0.06) -> void:
 	var v := _vozes_3d[_i3]
 	_i3 = (_i3 + 1) % _vozes_3d.size()
-	v.stream = _banco[nome].pick_random()
+	v.stream = _achar(nome).pick_random()
 	v.global_position = pos
 	v.volume_db = db
 	v.pitch_scale = tom * randf_range(1.0 - variar, 1.0 + variar)
@@ -94,7 +94,14 @@ func em(nome: String, pos: Vector3, db := 0.0, tom := 1.0, variar := 0.06) -> vo
 func tocar(nome: String, db := 0.0, tom := 1.0, variar := 0.03) -> void:
 	var v := _vozes[_i]
 	_i = (_i + 1) % _vozes.size()
-	v.stream = _banco[nome].pick_random()
+	v.stream = _achar(nome).pick_random()
 	v.volume_db = db
 	v.pitch_scale = tom * randf_range(1.0 - variar, 1.0 + variar)
 	v.play()
+
+## Som de fase nao precisa estar na lista: carrega na primeira vez que toca
+func _achar(nome: String) -> Array:
+	if not _banco.has(nome):
+		var c := "res://assets/sons/%s.wav" % nome
+		_banco[nome] = [load(c)] if ResourceLoader.exists(c) else [load("res://assets/sons/vazio.wav")]
+	return _banco[nome]

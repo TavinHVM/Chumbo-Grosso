@@ -176,5 +176,5 @@ lamp((-19.6, 5.6, 9.95), "ffb060", 15, 15, True, w=1400, alvo=(-19.6, 0, 9.95), 
 lamp((-30.6, 2.3, 7.3), "cfe6da", 2.0, 5, gente=.8, w=40, **Q); lamp((-28.05, 3.0, 15.0), "ff2a30", 2.6, 7, True, w=50, **Q); lamp((-15.9, 3.0, 2.6), "ffc070", 2.0, 6, True, w=40, **Q); lamp((-39, 3.6, 10), "8fa6cc", 1.2, 9, gente=1., w=30, **Q)
 lamp((2.4, 2.2, -8.4), "e6f0ea", 1.6, 5, True, w=15, **Q)
 for i, (x, y, z) in enumerate(LAMPADAS): lamp((x, y - .05, z), "ffcf8c", 1.7, 6.5, i in (1, 5, 8, 12), gente=.75, w=20, quintal=1, **Q)
-lamp((-11.2, YS_ + 2.05, -7.7), "ffd8a0", 2.2, 5.5, True, w=36, **Q); lamp((-11.2, YS_ + 2.1, -2.1), "ffc080", 2.4, 6, True, w=40, **Q); lamp((-13.45, YS_ + .75, -4.6), "ffb868", 1.0, 3, gente=.6, w=12, **Q); lamp((-13.5, YS_ + .8, 4.7), "ffb868", 1.8, 5, True, w=26, **Q)
+lamp((-11.2, YS_ + 2.05, -7.7), "ffd8a0", 2.2, 5.5, True, w=36, **Q); lamp((-11.2, YS_ + 2.1, -2.1), "ffc080", 2.4, 6, True, w=40, **Q); lamp((-13.45, YS_ + .75, -4.6), "ffb868", 1.0, 3, gente=.6, w=12, **Q); lamp((-13.5, YS_ + .8, 4.7), "ffb868", 1.8, 5, True, w=26, sem_sombra=True, **Q)
 json.dump({"escada": RAMPA_BAR, "lampadas": [[round(float(v), 3) for v in l] for l in LAMPADAS]}, open(f"{SAI}/bar_mapa.json", "w")) if "confere" not in sys.argv and "SAI" in globals() else None

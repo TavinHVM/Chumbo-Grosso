@@ -64,6 +64,8 @@ class PortaHotel extends Porta:
 		_base = rotation.y
 		Cenario.por_peca(self, peca, Transform3D.IDENTITY, "hotel_pecas")
 		Obra.colisor(self, Vector3(larg, alto, 0.06), Vector3(larg * 0.5, alto * 0.5, 0))
+		# folha aberta nao prende ninguem: os quartos sao apertados e a malha de caminho nao sabe dela
+		abriu.connect(func() -> void: get_tree().create_timer(0.35, false).timeout.connect(func() -> void: collision_layer = 0))
 
 func nascimento() -> Array:
 	return VOLTA[mini(marco, VOLTA.size() - 1)]
@@ -268,7 +270,8 @@ func _montar_portaria() -> void:
 			_ficha["chave" + n] = usavel(no.position, "Pegar a chave do " + n, _pegar_chave.bind(n), 1.25, true)
 	_radio()
 	if marco < 3:
-		_olimpio = travado(Vector3(-7.95, 0.0, -2.35), 96, 8, Travado.Jeito.NORMAL, "tonho" if not ResourceLoader.exists("res://assets/gente/olimpio.glb") else "olimpio", "O Olímpio só tomava conta da chave.\nHóspede é sagrado. Porteiro também era.")
+		_olimpio = travado(Vector3(-7.95, 0.0, -2.35), 96, 8, Travado.Jeito.NORMAL, "olimpio", "O Olímpio só tomava conta da chave.\nHóspede é sagrado. Porteiro também era.")
+		_gesticular(_olimpio, "espera2")
 		usavel(Vector3(-6.9, 1.1, -2.6), "Falar com o porteiro", _falar_com_olimpio, 1.7)
 		usavel(Vector3(-7.0, 1.15, -4.0), "Ver o livro de hóspedes", _ler_livro, 1.6, true)
 	usavel(Vector3(10.8, 1.5, -13.5), "Ver a comanda de domingo", func() -> void:
@@ -497,9 +500,10 @@ func _viajar(k: String) -> void:
 
 ## Garapa e Boleto, no segundo andar, com o panetone
 func _por_dupla() -> void:
-	for q: Array in [[Vector3(2.95, Y2, -8.95), 172, 1, "capanga2"], [Vector3(4.15, Y2, -9.0), 190, 5, "capanga6"]]:
+	for q: Array in [[Vector3(2.95, Y2, -8.95), 172, 1, "tamandua1"], [Vector3(4.15, Y2, -9.0), 190, 5, "tamandua3"]]:
 		var t := travado(q[0], q[1], q[2], Travado.Jeito.NORMAL, q[3])
 		t.vida = 1e9
+		_gesticular(t, "espera1" if _dupla.is_empty() else "olha")
 		_dupla.append(t)
 	var p := Node3D.new()
 	p.position = Vector3(3.62, Y2, -9.35)
@@ -507,6 +511,11 @@ func _por_dupla() -> void:
 	Obra.caixa(p, Vector3(0.44, 0.44, 0.44), Obra.liso(Color("6b4a2c"), 0.8), Vector3(0, 0.22, 0))
 	Cenario.por_peca(p, "panetone", Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.25), Vector3(0, 0.44, 0)), "hotel_pecas")
 	_dupla.append(p)
+
+## Quem so esta ali tambem se mexe
+func _gesticular(t: Travado, qual: String) -> void:
+	t.boneco.arvore.active = true
+	t.boneco.gesto(qual)
 
 func _uma_vez(k: String) -> bool:
 	if _passou.has(k):
@@ -551,15 +560,12 @@ func _contar_viagem(y: float) -> void:
 			_parado = false)
 	if y > 7.55 and _uma_vez("bomdia"):
 		conversa([["BOLETO: Bom dia.", 2.6], ["Dois homens com um panetone. A gente se olhou.\nO elevador tinha mais o que fazer.", 2.6]])
-		var b := _dupla[1] as Travado
-		var ap := b.boneco.modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		ap.play("Interact", 0.3, 0.7)
-		ap.queue("Idle_Neutral")
+		_gesticular(_dupla[1] as Travado, "fala1")
 	if y > 9.6 and _uma_vez("tres"):
 		for n in _dupla:
 			n.queue_free()
 		_dupla.clear()
-		_turma("elevador", [[Vector3(0.9, Y3, -8.4), 122, 3, "revolver"], [Vector3(6.7, Y3, -8.6), 238, 6, "pistola"], [Vector3(3.9, Y3, -8.15), 184, 4, "metralha"]])
+		_turma("elevador", [[Vector3(0.9, Y3, -8.4), 122, 9, "revolver"], [Vector3(6.7, Y3, -8.6), 238, 10, "pistola"], [Vector3(3.9, Y3, -8.15), 184, 11, "metralha"]])
 
 func _chegou_elevador() -> void:
 	_indo = false
@@ -616,8 +622,9 @@ func _comecar_a_tocar() -> void:
 	_ficha["fone"]["ligado"] = true
 	_tarefa("Atender o telefone")
 	# la embaixo, no orelhao em frente, tem alguem
-	_homem = travado(Vector3(_mapa["orelhao"][0] + 0.05, 0.0, _mapa["orelhao"][1] - 0.72), 0, 0, Travado.Jeito.NORMAL, "capanga4")
+	_homem = travado(Vector3(_mapa["orelhao"][0] + 0.05, 0.0, _mapa["orelhao"][1] - 0.72), 0, 0, Travado.Jeito.NORMAL, "cido")
 	_homem.vida = 1e9
+	_gesticular(_homem, "telefone")
 
 func _atender() -> void:
 	_tocando = false
@@ -677,7 +684,7 @@ func _fugir() -> void:
 			_abrir_grade(g, true)
 			_etapa = "fuga"
 			for i in 3:
-				por_capanga(Vector3(3.0 + i * 0.6, Y3, -11.2 - 0.4 * (i % 2)), 0.0, [5, 7, 3][i], false, ["pistola", "metralha", "doze"][i]).acordar(0.4 + i * 0.5)))
+				por_capanga(Vector3(3.0 + i * 0.6, Y3, -11.2 - 0.4 * (i % 2)), 0.0, [9, 12, 10][i], false, ["pistola", "metralha", "doze"][i]).acordar(0.4 + i * 0.5)))
 
 # ------------------------------------------------------------------ rua
 
@@ -782,7 +789,7 @@ func _roteiro_da_volta() -> void:
 		conversa([["HÓSPEDE: Tem gente querendo dormir, porra!", 2.0], ["HÓSPEDE: Isso não vem na diária, não, né?", 2.0]]))
 	gatilho(Vector3(-2.4, Y2 + 1, -8.9), Vector3(4.4, 2.6, 2.2), func() -> void:
 		_etapa = "escada"
-		chegando([Vector3(-5.7, Y1, -8.9), Vector3(-2.6, Y1, -8.7), Vector3(-7.4, Y1, -9.0)], 4, [3, 5, 6, 8]))
+		chegando([Vector3(-5.7, Y1, -8.9), Vector3(-2.6, Y1, -8.7), Vector3(-7.4, Y1, -9.0)], 4, [9, 10, 11, 5]))
 	# portaria na volta
 	gatilho(Vector3(-5.75, 1, -9.0), Vector3(3.0, 2.6, 2.6), func() -> void:
 		_na_portaria()
@@ -797,25 +804,35 @@ func _roteiro_da_volta() -> void:
 func _no_segundo() -> void:
 	_tarefa("Atravessar o segundo andar")
 	_turma("segundo", [
-		[Vector3(12.4, Y2, -3.0), 60, 4, "pistola"], [Vector3(9.4, Y2, -2.4), 90, 6, "revolver"], [Vector3(6.4, Y2, -5.6), 80, 3, "pistola"],
-		[Vector3(9.8, Y2, -13.4), 40, 8, "doze"], [Vector3(6.4, Y2, -9.0), 90, 5, "pistola"], [Vector3(2.8, Y2, -4.0), 60, 7, "metralha"], [Vector3(-1.2, Y2, -8.8), 90, 3, "pistola"]])
+		[Vector3(12.4, Y2, -3.0), 60, 9, "pistola"], [Vector3(9.4, Y2, -2.4), 90, 6, "revolver"], [Vector3(6.4, Y2, -5.6), 80, 3, "pistola"],
+		[Vector3(9.8, Y2, -13.4), 40, 11, "machete"], [Vector3(6.4, Y2, -9.0), 90, 5, "pistola"], [Vector3(2.8, Y2, -4.0), 60, 12, "metralha"], [Vector3(-1.2, Y2, -8.8), 90, 3, "pistola"]])
+
+## Quem ficou perdido nos andares de cima nao conta mais: a turma daqui tem que poder acabar
+func _largar_atrasados(altura: float) -> void:
+	for c: Capanga in get_tree().get_nodes_in_group("capangas"):
+		if c.global_position.y > altura:
+			c.remove_from_group("capangas")
+			_vivos -= 1
+			c.queue_free()
 
 func _na_portaria() -> void:
 	if not _uma_vez("portaria"):
 		return
+	_largar_atrasados(2.8)
 	_tarefa("Sair vivo")
 	_porta_rua.position.y = 0.0
 	_porta_rua.visible = true
 	tela.narrar("Tinham baixado a porta de aço.\nHotel fechado pra balanço.", 2.6)
 	_turma("portaria", [
-		[Vector3(1.6, 0, -3.6), 250, 5, "metralha"], [Vector3(5.6, 0, -6.6), 260, 3, "pistola"], [Vector3(-2.6, 0, -1.9), 200, 8, "revolver"],
-		[Vector3(9.6, 0, -4.0), 270, 6, "pistola"], [Vector3(12.6, 0, -10.6), 280, 4, "doze"]])
+		[Vector3(1.6, 0, -3.6), 250, 10, "metralha"], [Vector3(5.6, 0, -6.6), 260, 3, "pistola"], [Vector3(-2.6, 0, -1.9), 200, 8, "revolver"],
+		[Vector3(9.6, 0, -4.0), 270, 6, "pistola"], [Vector3(12.6, 0, -10.6), 280, 12, "doze"]])
 	get_tree().call_group("capangas", "acordar", 0.3)
 	depois(2.4, _quebrar_vitrine)
 
 func _na_piscina() -> void:
 	if marco >= 7:
 		return
+	_largar_atrasados(-3.0)
 	_turma("piscina", [
 		[Vector3(1.4, YS, -15.0), 20, 3, "pistola"], [Vector3(13.6, YS, -11.6), -50, 5, "metralha"], [Vector3(7.4, YS, -20.9), 0, 6, "metralha"],
 		[Vector3(9.4, YD, -16.6), 330, 4, "pistola"], [Vector3(13.4, YS, -4.6), -90, 8, "revolver"]])
@@ -839,7 +856,8 @@ func onda_limpa() -> void:
 			depois(2.2, func() -> void:
 				_etapa = "piscina2"
 				(_portas["maquinas"] as Porta).trancada = false
-				chegando([Vector3(-3.2, YS, -21.4), Vector3(-4.6, YS, -5.6), Vector3(-3.8, YS, -22.2)], 5, [3, 5, 4, 7, 8]))
+				chegando([Vector3(-3.2, YS, -21.4), Vector3(-4.6, YS, -5.6), Vector3(-3.8, YS, -22.2)], 4, [9, 10, 11, 12])
+				por_capanga(Vector3(-3.4, YS, -6.4), PI * 0.5, 13, false, "doze").acordar(1.6))
 		"piscina2":
 			tela.narrar("A baleia do mural levou um pente inteiro.\nContinuou sorrindo.", 3.4)
 			_tarefa("Sair pela garagem")
@@ -862,7 +880,8 @@ func _physics_process(d: float) -> void:
 	if _cab:
 		_mexer_elevador(d)
 		if _ficha.has("painel"):
-			_ficha["painel"]["pos"] = _cab.position + Vector3(-0.3, 1.2, 0)
+			# la dentro vale de qualquer canto e olhando pra qualquer lado
+			_ficha["painel"]["pos"] = jogador.global_position + Vector3.UP * 1.2 if jogador and _na_cabine() else _cab.position + Vector3(-0.3, 1.2, 0)
 			_ficha["painel"]["texto"] = "Descer pra portaria" if _andar_da_cabine() != "P" else "Subir pro " + _chave if _chave != "" else "Apertar o botão"
 			if _indo:
 				_ficha["painel"]["ligado"] = false

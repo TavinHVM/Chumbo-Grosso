@@ -44,6 +44,7 @@ func _ready() -> void:
 	_opcoes()
 	_controles()
 	_fim()
+	_creditos()
 	var rod := Estilo.rotulo("Goiânia, dezembro de 1994. Lugares inspirados na cidade, história inventada. Feito com IA.", 15, Color(Estilo.PAPEL, 0.42))
 	add_child(rod)
 	rod.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -98,6 +99,7 @@ func _inicio() -> void:
 	_item(v, "Escolher fase", func() -> void: _ir_com_volta("fases", "inicio"))
 	_item(v, "Opções", func() -> void: _ir_com_volta("opcoes", "inicio"))
 	_item(v, "Controles", func() -> void: _ir_com_volta("controles", "inicio"))
+	_item(v, "Créditos", func() -> void: _ir_com_volta("creditos", "inicio"))
 	if not OS.has_feature("web"):
 		_item(v, "Sair", func() -> void: get_tree().quit())
 
@@ -308,7 +310,21 @@ func recuar() -> bool:
 	if _atual.begins_with("op_"):
 		ir("opcoes")
 		return true
-	if _atual in ["opcoes", "controles", "fases"]:
+	if _atual in ["opcoes", "controles", "fases", "creditos"]:
 		ir(_tras)
 		return true
 	return false
+
+func _creditos() -> void:
+	var v := _pagina("creditos")
+	_cabeca(v, "CRÉDITOS")
+	for l: Array in [["Ideia, direção e Guto Martins", "Gustavo Martins"], ["Rostos", "Gustavo e gente querida, com carinho"],
+		["Código, cenários, texto e quadrinhos", "Claude, da Anthropic, com direção do Gustavo"], ["Motor", "Godot Engine (MIT)"],
+		["Corpos e gestos", "Microsoft Rocketbox, © Microsoft Corporation (MIT)"], ["Esqueleto e movimentos de combate", "Quaternius (CC0)"],
+		["Tiros gravados", "The Free Firearm Sound Library (CC0)"], ["Letras", "Bebas Neue, Bowlby One, Chango, Shrikhand, Yellowtail (OFL), Special Elite (Apache)"]]:
+		v.add_child(Estilo.rotulo(l[0], 15, Color(Estilo.PAPEL, 0.5)))
+		v.add_child(Estilo.rotulo(l[1], 21))
+	v.add_child(_espaco(8))
+	v.add_child(Estilo.rotulo("Goiânia é de verdade. A história, as empresas e os crimes são inventados.", 15, Color(Estilo.PAPEL, 0.5)))
+	v.add_child(_espaco(10))
+	_item(v, "Voltar", func() -> void: ir(_tras))

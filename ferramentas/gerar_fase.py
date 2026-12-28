@@ -46,6 +46,7 @@ for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45).items(): MAT["f
 MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .5, 0, .3, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .5, 0, .3, 1], "painel": ["fri_painel", 1.2, "a2a8aa", .6, .1, .2, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, .2, 1], "geada": ["fri_geada", .9, "c6d4dc", .7, 0, .3, 1.2],
  "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, .1, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, .6, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, .6, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, .6, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, .3, .5]})
 for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "higiene", "lousa", "manometro", "termometro", "pano", "nomes"): MAT["fig_fri_" + n] = ["fig", 1, "fri_" + n, .85 if n != "manometro" else .3, 0, 0, 0]
+MAT.update({"grama": ["grama", 1.7, "8f9a80", .95, 0, 0, 1.2], "espelho_dagua": ["fri_painel", 3.0, "1c2830", .06, .1, 1, .3], "grelha": ["fri_painel", .5, "5a5f62", .55, .6, 0, 1], "lona_v": ["reboco", 2.4, "8a1c14", .92, 0, 0, .3]})   # praca
 # coisas que acendem: cor, forca no jogo, forca na luz assada
 LUZ = {"luz_lampada": ("ffcf86", 5.0, 9), "luz_neon_v": ("ff2a34", 5.5, 14), "luz_neon_a": ("ffb545", 4.5, 10), "luz_neon_b": ("bfe6ff", 3.4, 8), "luz_letra": ("e8d6ae", .75, 1.2), "luz_fria": ("dcefe4", 2.4, 5), "luz_geladeira": ("cfe4ee", 1.5, 4), "luz_vermelha": ("ff3020", 2.6, 4), "luz_verde": ("5fd08a", 2.0, 2), "luz_quente": ("ffb060", 1.6, 4), "luz_globo": ("ffe2b0", 2.2, 8), "luz_relogio": ("f3dfae", 1.1, 2.5)}
 LUZ["luz_neon_h"] = ("ff1822", 2.6, 11); LUZ["luz_janela"] = ("ffb866", 1.5, 5)   # hotel
@@ -157,6 +158,9 @@ def denso(P, passo):
 ALT = 3.5
 PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_quarteirao", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "fri_luz"]}
 PARTES["hotel"] = ["comum_rua", "hot_predio", "hot_terreo", "hot_andares", "hot_porao", "hot_rua", "hot_pecas", "hot_luz"]
+PARTES["praca"] = ["comum_rua", "pra_praca", "pra_predios", "pra_pecas", "pra_luz"]
+PARTES["galeria"] = ["comum_rua", "gal_tunel", "gal_luz"]
+PARTES["secretaria"] = ["comum_rua", "sec_predio", "sec_sub", "sec_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
 if "conta" in sys.argv:

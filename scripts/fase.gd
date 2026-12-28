@@ -27,6 +27,7 @@ var _ambiente: Environment
 var _claridade := 1.0
 var _gatilhos: Array = []
 var raio_de_andar := 0.4
+var celula := 0.1                  ## malha de caminho: fase aberta e grande usa 0.2
 var _usaveis: Array = []
 var _falando := 0                  ## numero da conversa em andamento; conversa nova cala a velha
 
@@ -418,8 +419,9 @@ func _luz_anotada(l: Dictionary) -> void:
 		s.basis = Basis.looking_at(a.normalized(), Vector3.UP if absf(a.normalized().y) < 0.98 else Vector3.FORWARD)
 		o = s
 	else:
-		o = luz(p, cor, l["forca"], l["alcance"], false, true)
+		o = luz(p, cor, l["forca"], l["alcance"], false, not l.get("sem_sombra", false))
 		(o as OmniLight3D).omni_shadow_mode = OmniLight3D.SHADOW_CUBE
+	o.set_meta("nota", l)
 	o.distance_fade_enabled = true
 	o.distance_fade_begin = 26.0
 	o.distance_fade_length = 6.0
@@ -721,13 +723,13 @@ func _malha_de_caminho(area: AABB) -> void:
 	n.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_EXPLICIT
 	n.geometry_source_group_name = "chao_nav"
 	n.geometry_collision_mask = 1
-	n.cell_size = 0.1
+	n.cell_size = celula
 	n.cell_height = 0.1
 	n.agent_radius = raio_de_andar
 	n.agent_height = 1.7
 	n.agent_max_climb = 0.2
 	n.filter_baking_aabb = area
-	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, 0.1)
+	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, celula)
 	NavigationServer3D.map_set_cell_height(get_world_3d().navigation_map, 0.1)
 	_regiao = NavigationRegion3D.new()
 	_regiao.navigation_mesh = n

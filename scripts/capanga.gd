@@ -18,7 +18,7 @@ const JEITOS := {
 	"pistola": [2, 4, 0.17, 0.26, 9.0, 1, 0.0], "revolver": [1, 2, 0.42, 0.6, 17.0, 1, -0.008],
 	"aguia": [1, 2, 0.45, 0.65, 19.0, 1, -0.004], "doze": [1, 1, 0.9, 1.1, 6.0, 6, 0.045], "spas": [1, 2, 0.5, 0.65, 5.5, 7, 0.05],
 	"metralha": [5, 9, 0.085, 0.1, 5.5, 1, 0.02], "thompson": [6, 11, 0.09, 0.105, 6.0, 1, 0.022], "ak": [3, 6, 0.11, 0.13, 8.5, 1, 0.012],
-	"m4": [3, 6, 0.09, 0.105, 7.5, 1, 0.006], "scar": [2, 4, 0.12, 0.14, 11.0, 1, 0.004], "awm": [1, 1, 1.6, 2.0, 55.0, 1, -0.028], "machete": [1, 1, 0.8, 1.0, 26.0, 0, 0.0],
+	"m4": [3, 6, 0.09, 0.105, 7.5, 1, 0.006], "scar": [2, 4, 0.12, 0.14, 11.0, 1, 0.004], "awm": [1, 1, 1.9, 2.6, 36.0, 1, -0.028], "machete": [1, 1, 0.8, 1.0, 26.0, 0, 0.0],
 }
 
 var estado := Estado.FOLGADO
@@ -27,6 +27,8 @@ var boneco: Boneco
 var jogador: Jogador
 var tipo := 0
 var arma := ""               ## vazio = sorteia
+var vista := 9.0               ## a que distancia um folgado repara em quem chega pela frente
+var ouvido := 3.0              ## e por tras
 var de_paz := false          ## nao procura briga: so reage depois do primeiro tiro
 var _nav: NavigationAgent3D
 var _espera := 0.0
@@ -136,7 +138,7 @@ func _physics_process(delta: float) -> void:
 		Estado.FOLGADO:
 			var ate := jogador.global_position - global_position
 			var na_frente := ate.normalized().dot(Basis(Vector3.UP, _giro) * Vector3.BACK) > 0.1
-			if ve and jogador.ativo and not de_paz and (ate.length() < 9.0 and na_frente or ate.length() < 3.0):
+			if ve and jogador.ativo and not de_paz and (ate.length() < vista and na_frente or ate.length() < ouvido):
 				acordar()
 				get_tree().call_group("capangas", "acordar", 0.25)
 				_gritar("viu", 1.0)

@@ -138,7 +138,7 @@ func _roteiro() -> void:
 			[Vector3(-1.2, 0, -7.4), 90, 9, "pistola"], [Vector3(0.4, 0, -7.2), -90, 11, "revolver"], [Vector3(5.4, 0, -4.4), -60, 10, "pistola", "bebe"],
 			[Vector3(-4.0, 3.6, -9.6), 10, 12, "pistola"], [Vector3(4.2, 3.6, -9.9), -15, 9, "pistola"]])
 		t[3].ronda = [Vector3(-4.0, 3.6, -9.6), Vector3(1.0, 3.6, -9.8)]
-		papo([t[0], t[1]], [["GARAPA: O homem do casaco passou no Tonho.", 0.8], ["BOLETO: E o pessoal?", 0.6], ["GARAPA: Ficou lá.", 0.8], ["BOLETO: Ficou bebendo?", 0.7], ["GARAPA: Ficou no chão, Boleto.", 1.4]], 13.0), 1)
+		papo([t[0], t[1]], [["MARRECO: O homem do casaco passou no Tonho.", 0.8], ["CANELA: E o pessoal?", 0.6], ["MARRECO: Ficou lá.", 0.8], ["CANELA: Ficou bebendo?", 0.7], ["MARRECO: Ficou no chão, Canela.", 1.4]], 13.0), 1)
 	gatilho(Vector3(-9.0, 1, -8.6), Vector3(2.6, 3, 4.0), func() -> void:
 		_tarefa("Achar a chave da plataforma")
 		_turma("chefia", [[Vector3(-12.6, 0, -7.6), 80, 11, "pistola"], [Vector3(-9.4, 0, -1.2), 160, 10, "revolver"]])

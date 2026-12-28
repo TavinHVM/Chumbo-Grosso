@@ -2,7 +2,7 @@
 
 Jogo de tiro em terceira pessoa com câmera lenta, na pegada do Max Payne 1 e 2, passado numa Goiânia de madrugada e chuva. Projeto de diversão, feito em Godot 4.8.
 
-Por enquanto existe uma fase de teste, o Bar do Tonho, com inimigos chegando em ondas.
+A primeira hora tem sete fases ligadas por quadrinho: Bar do Tonho, Estação, Hotel Beira-Mar, Frigorífico Boi Sereno, Praça Cívica, Secretaria do Frio e Galeria do Botafogo. Os rostos de gente de verdade e as páginas de quadrinho não ficam neste repositório; sem eles o jogo põe figurantes no lugar.
 
 ## Rodar
 
@@ -16,7 +16,9 @@ Por enquanto existe uma fase de teste, o Bar do Tonho, com inimigos chegando em 
 | WASD e mouse | andar e mirar |
 | Botão esquerdo | atirar |
 | Botão direito | mergulhar (segure pra ficar no chão atirando) |
-| Espaço | rolar |
+| Espaço | pular parado, rolar andando |
+| E | usar, ler, falar |
+| C | luneta do rifle |
 | Alt | ligar e desligar a câmera lenta |
 | R | recarregar |
 | F | tomar um cafezinho (recupera vida) |

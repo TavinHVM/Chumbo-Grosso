@@ -80,13 +80,18 @@ func _process(delta: float) -> void:
 	var bal := Vector3(_semente.get_noise_2d(_t * 0.9, 3), _semente.get_noise_2d(_t * 0.9, 60), 0) * 0.02 * q
 	if onde.distance_to(pra) > 0.02:
 		c.global_transform = Transform3D(Basis.looking_at(pra - onde), onde)
-	var r: Array = p.get("rola", [0.0, 0.0])
+	var r: Array = _par(p, "rola", [0.0, 0.0])
 	c.rotate_object_local(Vector3.BACK, deg_to_rad(lerpf(r[0], r[1], m)))
 	c.rotate_object_local(Vector3.RIGHT, bal.x)
 	c.rotate_object_local(Vector3.UP, bal.y)
-	var l: Array = p.get("lente", [50.0, 50.0])
+	var l: Array = _par(p, "lente", [50.0, 50.0])
 	c.fov = lerpf(l[0], l[1], m)
-	var o: Array = p.get("torce", [0.0, 0.0])
+	var o: Array = _par(p, "torce", [0.0, 0.0])
 	fase.tela.torcer(lerpf(o[0], o[1], m))
 	if _t >= p["dur"]:
 		_proximo()
+
+## Aceita [de, ate] ou um numero so
+static func _par(p: Dictionary, k: String, padrao: Array) -> Array:
+	var v: Variant = p.get(k, padrao)
+	return v if v is Array else [v, v]

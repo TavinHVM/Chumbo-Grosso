@@ -105,7 +105,7 @@ def arvore(x, z, alt, seed, copa=2.2, folhas=520, g="fixo"):
     for i in range(folhas):
         c = pontas[r.integers(len(pontas))] + r.normal(0, .42, 3) * np.array([1, .7, 1]); s_ = .34 + .3 * r.random(); M = rot(r.random() * 140 - 70, r.random() * 360, r.random() * 60); n = len(V); V += [c + M @ np.array(q) * s_ for q in ((-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0))]; F.append([n, n + 1, n + 2, n + 3]); UV.append([(0, 1), (1, 1), (1, 0), (0, 0)])
     por("folhagem", (np.array(V), F, UV), grupo=g)
-arvore(-11.3, 7.9, 5.6, 1); arvore(11.4, 17.6, 6.5, 2, 2.8, 700); arvore(-3.5, 18.2, 7.0, 3, 3.0, 760); arvore(-13.0, 17.5, 6.2, 5, 2.6, 600)
+arvore(-15.5, 8.1, 5.6, 1, 1.7); arvore(11.4, 17.6, 6.5, 2, 2.8, 700); arvore(-3.5, 18.2, 7.0, 3, 3.0, 760); arvore(-13.0, 17.5, 6.2, 5, 2.6, 600)
 # vaso de comigo-ninguem-pode na porta
 gira("tijolo", [(0, 0), (.15, 0), (.19, .3), (.21, .3), (.21, .35), (.18, .35), (.17, .29), (0, .29)], (.72, 0, 6.72), 18); gira("terra", [(0, .29), (.175, .29)], (.72, 0, 6.72), 14)
 for i in range(13):

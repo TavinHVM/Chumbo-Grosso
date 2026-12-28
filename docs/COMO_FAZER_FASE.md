@@ -26,7 +26,13 @@ Funções prontas em `scripts/fase.gd`:
 - Armas: pistola, revolver, doze, metralha, machete, thompson, aguia, spas, ak, awm, m4 (as novas entram na tabela `scripts/armas.gd`).
 - Narração não atropela conversa: use `conversa` pra sequência. Fala de no máximo duas linhas.
 
+- `por_capanga(...)` devolve o boneco: `c.gesto_fixo = "fala1"`, `c.ronda = [p1, p2]`, `c.vista`, `c.ouvido`, `c.caiu.connect(...)`. Tipos 9 a 12 tamanduás, 13 bruto, 14 e 15 guardas.
+- `filmar([{"de", "ate", "pra", "lente", "torce", "rola", "dur", "fala", "folga", "faz"}], no_fim)`: cena em tempo real. `pra` aceita ponto ou Boneco; `lente` aceita número ou [de, até].
+- Fase aberta: `celula = 0.2` e `raio_de_andar = 0.4` antes de carregar. Luz do json fica com `get_meta("nota")`.
+- Som novo em `assets/sons/<nome>.wav` toca direto com `Som.em("<nome>", pos)`.
+
 ## 3. Teste
+- `robo.sh <fase> <marco> "x,y,z;x,y,z,e"` anda com altura, aperta E e fala o que apareceu na tela.
 - `CENA=res://cenas/x.tscn ROTA="x,z;x,z" MARCO=0 godot --headless --path . --fixed-fps 60 -s /home/claude/lab/percurso.gd`: robô anda pelos pontos, atira e diz onde ficou preso. Tem que ir do começo ao fim e sair da fase.
 - `CENA=... POSES="nome:x,z:guinada_graus:inclinacao" M=gl_compatibility /home/claude/lab/jogo.sh 960 540` tira foto da câmera do jogo em `/home/claude/lab/j_<nome>.png` (guinada 0 olha pra -Z). Sem `M=` sai na qualidade máxima, mas leva 1 a 2 min por foto. `CENA=... FOTOS="nome:cam:alvo:lente;..." /home/claude/lab/fc.sh 960 540` = câmera livre, em `f_<nome>.png`.
 - OLHE as fotos. Pergunta de cada uma: dá pra saber onde estou, pra onde vou e o que aconteceu aqui? Parece lugar ou caixa? Refaça o que estiver medíocre.
