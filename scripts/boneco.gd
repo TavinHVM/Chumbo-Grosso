@@ -184,6 +184,8 @@ func _vestir(nome: String, tom: Color) -> void:
 		if not pelo:
 			mat.set_shader_parameter("sobretudo", nome == "heroi" and parte == "Corpo")
 			mat.set_shader_parameter("rosto", parte == "Cabeca")
+			if parte == "Corpo":
+				Figurino.vestir(m, nome, mat)
 		mat.set_shader_parameter("verniz", jeito[2])
 		if pelo:
 			mat.set_shader_parameter("fio", 1.0)

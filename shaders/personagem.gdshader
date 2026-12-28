@@ -16,6 +16,9 @@ uniform vec3 cor_contorno : source_color = vec3(0.45, 0.6, 0.85);
 uniform float contorno = 0.14;
 uniform bool sobretudo = false;
 uniform bool rosto = false;
+uniform bool tecido = false;
+uniform int uniforme = 0;
+uniform sampler2D emblemas : source_color, hint_default_white, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform float dor = 0.0;
 uniform float sumico = 0.0;
 
@@ -65,6 +68,42 @@ void fragment() {
 		ALBEDO *= pano.x;
 		NORMAL_MAP.xy = clamp(NORMAL_MAP.xy + vec2(pano.y * 0.102, 0.018 * (g - 0.5)), vec2(0.02), vec2(0.98));
 		ROUGHNESS = mix(ROUGHNESS, 0.51 + 0.13 * g + 0.052 * pano.y, pano.z);
+	}
+	if (tecido) {
+		// UV2 guarda o molde em metros, antes da animação. A marca fica no pano.
+		float z = (COLOR.r - 0.5) * 0.5;
+		float y = UV2.y;
+		float po = texture(grao, UV2 * vec2(0.77, 1.52) + z * 0.81).r;
+		float lama = (1.0 - smoothstep(0.055, 0.43, y)) * smoothstep(0.23,0.82,po);
+		ALBEDO = mix(ALBEDO, vec3(0.052,0.033,0.014), lama * 0.82);
+		ROUGHNESS = mix(ROUGHNESS, 0.43, lama);
+		if (uniforme > 0) {
+			float frente = step(0.0,z);
+			vec2 centro = mix(vec2(0.,1.336),vec2(-0.102,1.358),frente);
+			vec2 tam = mix(vec2(0.315,0.096),vec2(0.115,0.039),frente);
+			vec2 etiqueta = (UV2-centro)/tam;
+			etiqueta.y *= -1.;
+			if (frente < 0.5) { etiqueta.x *= -1.; }
+			float limite = max(abs(etiqueta.x),abs(etiqueta.y));
+			float aa = clamp(fwidth(limite), 0.015, 0.36);
+			float bordado = (1.0 - smoothstep(0.49-aa, 0.49+aa, limite)) * smoothstep(0.05,0.10,abs(z));
+			vec2 ponto = clamp(etiqueta+0.5, vec2(0.01), vec2(0.99));
+			ponto.y = (ponto.y+float(uniforme-1))/3.0;
+			vec3 marca = texture(emblemas,ponto).rgb;
+			if (uniforme != 2) {
+				// Fita refletiva com viés de lona, interrompida na abertura da jaqueta.
+				float manga = smoothstep(0.235, 0.32, abs(UV2.x));
+				float dif = mix(abs(y-1.178), abs(abs(UV2.x) - 0.424 - (y-1.2)*0.84), manga);
+				float vivo = 1.0 - smoothstep(0.028,0.034,dif);
+				float fita = 1.0 - smoothstep(0.014,0.021,dif);
+				float aba = mix(1.,smoothstep(0.020,0.028,abs(UV2.x)),frente) * (1.0 - smoothstep(0.50,0.56,abs(UV2.x)));
+				ALBEDO *= vec3(0.74,0.66,0.61);
+				ALBEDO = mix(ALBEDO, mix(vec3(0.062,0.040,0.018),vec3(0.37,0.348,0.25),fita)*(0.54+0.65*g), vivo*aba);
+				ROUGHNESS = mix(ROUGHNESS,0.39,fita*aba);
+			}
+			ALBEDO = mix(ALBEDO, marca*(0.64+0.52*g),bordado);
+			ROUGHNESS = mix(ROUGHNESS,0.81,bordado);
+		}
 	}
 	if (rosto) {
 		ALBEDO *= mix(0.87, 1.09, g);
