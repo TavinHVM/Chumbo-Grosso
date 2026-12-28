@@ -32,6 +32,19 @@ var _ant_e := -1
 var _pulso_e := -1
 var _pulso_d := -1
 var _direita: Dictionary[int, Quaternion] = {}
+var _juntas: Array[int] = []
+var _direcoes: Array[Vector3] = []
+# Direção das falanges da mão de apoio, na base da arma curta.
+const ENVOLVER := {
+	"Thumb1.R": Vector3(0.71, 0.11, -0.69), "Thumb2.R": Vector3(0.66, 0.23, -0.71), "Thumb3.R": Vector3(1, 0.08, -0.21),
+	"Ring2.R": Vector3(0.98, 0.04, -0.19), "Ring3.R": Vector3(0.18, 0.02, -0.98), "Ring4.R": Vector3(-0.91, 0.03, -0.34),
+	"Pinky2.R": Vector3(0.97, 0.01, -0.24), "Pinky3.R": Vector3(0.42, 0.01, -0.94), "Pinky4.R": Vector3(-0.7, 0.02, -0.74),
+	"Index2.L": Vector3(1, -0.11, 0.12), "Index3.L": Vector3(0.54, -0.10, 1), "Index4.L": Vector3(-0.15, 0, 1),
+	"Middle2.L": Vector3(1, 0, 0.17), "Middle3.L": Vector3(0.11, 0.02, 1), "Middle4.L": Vector3(-0.25, -0.03, 1),
+	"Ring2.L": Vector3(1, 0.10, 0.28), "Ring3.L": Vector3(0.13, 0.11, 1), "Ring4.L": Vector3(-0.23, 0.07, 1),
+	"Pinky2.L": Vector3(1, 0.13, 0.45), "Pinky3.L": Vector3(0.18, 0.15, 1), "Pinky4.L": Vector3(-0.19, 0.12, 1),
+	"Thumb1.L": Vector3(1, 0.27, -0.30), "Thumb2.L": Vector3(1, 0.15, -0.04), "Thumb3.L": Vector3(1, 0.13, 0.14)
+}
 var _dedos := {}                 ## dedo esquerdo -> como o direito fecha no cabo, espelhado
 var fecha_e := 0.0               ## 1 = mao esquerda fechada em volta de alguma coisa
 
@@ -57,6 +70,9 @@ func guardar_referencia(sk: Skeleton3D) -> void:
 	_ant_e = sk.find_bone("LowerArm.L")
 	_pulso_e = sk.find_bone("Wrist.L")
 	_pulso_d = sk.find_bone("Wrist.R")
+	for nome: String in ENVOLVER:
+		_juntas.append(sk.find_bone(nome))
+		_direcoes.append((ENVOLVER[nome] as Vector3).normalized())
 	for d: String in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
 		for i in range(1 if d == "Thumb" else 2, 5):
 			var r := sk.find_bone("%s%d.R" % [d, i])
@@ -115,6 +131,16 @@ func _process_modification_with_delta(_delta: float) -> void:
 		for b: int in _direita:
 			sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(_direita[b], peso_braco))
 	fechar_dedos(sk, maxf(maxf(longa, dupla), peso_apoio) * peso_braco)
+	var apoio := peso_braco * peso_apoio * (1.0-maxf(longa, dupla))
+	if apoio > 0.01:
+		# O indicador da esquerda contorna a mão direita, sem repetir o gesto do gatilho.
+		var base := (sk.get_bone_global_pose(osso_arma) * arma_local).basis.orthonormalized()
+		for i in _juntas.size():
+			var junta := _juntas[i]
+			if junta >= 0:
+				var eixo := sk.get_bone_global_pose(junta).basis.y.normalized()
+				var curva := arco(eixo, base * _direcoes[i])
+				_girar(sk, junta, Quaternion.IDENTITY.slerp(curva, apoio))
 	for b: int in [_tronco[0], _tronco[1], _tronco[2], _cabeca, _sup_e, _ant_e, _braco[0], _braco[1], _braco[2], osso_arma, _braco_e[2], _mao_e]:
 		poses[b] = sk.get_bone_global_pose(b)
 
@@ -190,7 +216,7 @@ func _apoiar_mao(sk: Skeleton3D, q: Quaternion) -> void:
 	_dois_ossos(sk, _braco[0], _braco[1], _pulso_d, meta, arma * Vector3(-0.4, -0.85, 0.55), peso)
 	pulso.origin = sk.get_bone_global_pose(_pulso_d).origin
 	sk.set_bone_global_pose(_pulso_d, pulso)
-	var apoio := pulso.origin + arma * Vector3(0.012, -0.021, -0.065)
+	var apoio := pulso.origin + arma * Vector3(0.026, -0.021, -0.061)
 	var mao := sk.get_bone_global_pose(_pulso_e)
 	_dois_ossos(sk, _sup_e, _ant_e, _pulso_e, apoio, arma * Vector3(-0.42, -0.87, -0.62), peso)
 	mao.origin = sk.get_bone_global_pose(_pulso_e).origin

@@ -511,6 +511,9 @@ func _luz_anotada(l: Dictionary) -> void:
 	var o: Light3D
 	if l.has("alvo"):
 		var s := holofote(p, Vector3.ZERO, cor, l["forca"], l["alcance"], l["angulo"], l.get("nevoa", 1.2))
+		# A sombra dos postes altos marcava os dedos na empunhadura.
+		if p.y >= 5.0:
+			s.shadow_bias = 0.12
 		s.spot_attenuation = l.get("atenua", 0.8)
 		var a := Vector3(l["alvo"][0], l["alvo"][1], l["alvo"][2]) - p
 		s.basis = Basis.looking_at(a.normalized(), Vector3.UP if absf(a.normalized().y) < 0.98 else Vector3.FORWARD)
