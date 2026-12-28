@@ -17,7 +17,7 @@ Por enquanto existe uma fase de teste, o Bar do Tonho, com inimigos chegando em 
 | Botão esquerdo | atirar |
 | Botão direito | mergulhar (segure pra ficar no chão atirando) |
 | Espaço | rolar |
-| Shift | ligar e desligar a câmera lenta |
+| Alt | ligar e desligar a câmera lenta |
 | R | recarregar |
 | F | tomar um cafezinho (recupera vida) |
 | V | trocar a câmera de ombro |

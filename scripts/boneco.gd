@@ -15,6 +15,7 @@ const GOLPES := {
 	"chute": ["Kick_Right", 0.20, 0.90, 0.53, true], "corte": ["Sword_Slash", 0.10, 0.80, 0.36, false],
 }
 const RITMO_GOLPE := 1.18
+const LEVANTA := [0.93, 1.333]        ## o fim do rolamento serve de levantar: senta, apoia o pe, sobe
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
@@ -50,6 +51,8 @@ var _boca_arma := Vector3(0, 0.33, 0)
 var _dor := 0.0
 var _mancha: MeshInstance3D
 var _no_golpe: AnimationNodeAnimation
+var _no_rolar: AnimationNodeAnimation
+var _filtro_rolar: AnimationNodeOneShot
 var _filtro_golpe: AnimationNodeOneShot
 var golpeando := 0.0            ## tempo que falta da pancada animada
 
@@ -156,6 +159,7 @@ func _animar() -> void:
 	if not ap.has_animation("voo"):
 		var bib := ap.get_animation_library(ap.get_animation_library_list()[0])
 		bib.add_animation("voo", _congelar_pose(ap.get_animation("Run"), 0.13))
+		bib.add_animation("levanta", _recortar(ap.get_animation("Roll"), LEVANTA[0], LEVANTA[1]))
 		for g: String in GOLPES:
 			if ap.has_animation(GOLPES[g][0]):
 				bib.add_animation(g, _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2]))
@@ -179,7 +183,9 @@ func _animar() -> void:
 	r.add_node("ritmo", AnimationNodeTimeScale.new())
 	r.add_node("pose_voo", _no("voo"))
 	r.add_node("voo", AnimationNodeBlend2.new())
-	r.add_node("anim_rolar", _no("Roll"))
+	_no_rolar = _no("Roll")
+	_filtro_rolar = rolar
+	r.add_node("anim_rolar", _no_rolar)
 	r.add_node("ritmo_rolar", AnimationNodeTimeScale.new())
 	r.add_node("rolar", rolar)
 	r.add_node("anim_dor", _no("HitRecieve"))
@@ -310,7 +316,17 @@ func voar(peso: float) -> void:
 	arvore.set("parameters/voo/blend_amount", peso)
 
 func rolar(duracao: float) -> void:
+	_no_rolar.animation = "Roll"
+	_filtro_rolar.fadein_time = 0.08
+	_filtro_rolar.fadeout_time = 0.16
 	arvore.set("parameters/ritmo_rolar/scale", 1.333 / duracao)
+	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+func levantar(duracao: float) -> void:
+	_no_rolar.animation = "levanta"
+	_filtro_rolar.fadein_time = 0.20
+	_filtro_rolar.fadeout_time = 0.34
+	arvore.set("parameters/ritmo_rolar/scale", (LEVANTA[1] - LEVANTA[0]) / duracao)
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 func parar_rolar() -> void:

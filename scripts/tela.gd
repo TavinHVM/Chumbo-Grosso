@@ -512,4 +512,12 @@ func _desenhar_balas(p: Vector2) -> void:
 	_painel.draw_string(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, cor)
 	_escrever(p + Vector2(-60, 0), "/ %s" % (str(jogador.pente()) if reserva < 0 else str(reserva)), 25, 60, Color(PAPEL, 0.65), HORIZONTAL_ALIGNMENT_LEFT)
 	_painel.draw_texture_rect(_img["cartucho"], Rect2(p + Vector2(-176 + (0 if n > 9 else 38), -59), Vector2(25.6, 64)), false)
+	# a arma em uso, desenhada por cima do numero
+	var im: Texture2D = _img["arma_" + jogador.na_mao]
+	var larg := minf(150.0, 62.0 * im.get_width() / im.get_height())
+	var tam := Vector2(larg, larg * im.get_height() / im.get_width())
+	var onde := p + Vector2(-tam.x, -76.0 - tam.y)
+	if jogador.dupla:
+		_painel.draw_texture_rect(im, Rect2(onde + Vector2(-26, -13), tam), false, Color(0.62, 0.62, 0.62, 0.9))
+	_painel.draw_texture_rect(im, Rect2(onde, tam), false, Color(1, 1, 1, 0.95))
 	_escrever(p + Vector2(-240, 27), ("duas: " if jogador.dupla else "") + (Armas.T[jogador.na_mao]["nome"] as String), 17, 240, Color(PAPEL, 0.5))

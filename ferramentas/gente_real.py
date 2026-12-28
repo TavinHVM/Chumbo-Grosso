@@ -118,7 +118,10 @@ def relevo_de(h, f):
     dx, dy = cv2.Sobel(h, cv2.CV_32F, 1, 0, scale=f), cv2.Sobel(h, cv2.CV_32F, 0, 1, scale=f); return dx, dy
 def corpo_padrao(c, k, s):
     """tira a cara de foto de catalogo: menos cor, mais escuro, sujo de rua e molhado"""
-    px = len(c); L = c @ np.array([.3, .59, .11], np.float32); pele = np.clip(((c[..., 0] - c[..., 2]) - .10) * 9, 0, 1) * np.clip((L - .18) * 8, 0, 1) * np.clip((.62 - np.abs(c[..., 1] / np.maximum(c[..., 0], .02) - .68) * 6), 0, 1)
+    px = len(c); L = c @ np.array([.3, .59, .11], np.float32)
+    if k.get("farda"):      # troca o azul de catalogo pela cor da firma, guardando dobra e costura
+        m_ = cv2.GaussianBlur(np.clip((c[..., 2] - c[..., 0] - .05) * 9, 0, 1), (0, 0), 1.2); c = c * (1 - m_[..., None]) + np.clip(cor(k["farda"]) * (L / max(float(np.median(L[m_ > .5])), .03))[..., None] ** .9, 0, 1) * m_[..., None]; L = c @ np.array([.3, .59, .11], np.float32)
+    pele = np.clip(((c[..., 0] - c[..., 2]) - .10) * 9, 0, 1) * np.clip((L - .18) * 8, 0, 1) * np.clip((.62 - np.abs(c[..., 1] / np.maximum(c[..., 0], .02) - .68) * 6), 0, 1)
     pele = cv2.GaussianBlur(pele, (0, 0), 3); v = np.arange(px)[:, None] / px; pele = pele * (v > .80)
     t = cor(k.get("tinta", "ffffff")); q = k.get("quanto", 0.); p = L[..., None] / max(float(np.median(L[L > .03])), .05); c2 = c * (1 - q) + np.clip(t * p, 0, 1) * q; c2 = L[..., None] * (1 - k.get("cor", .7)) + c2 * k.get("cor", .7) if q < .5 else c2; c2 = c2 * k.get("claro", .62)
     n1, n2 = nuvem2(px, 5, 6, s), nuvem2(px, 24, 5, s + 1); suj = np.clip((n1 * .6 + n2 * .5 - .52) * 5, 0, 1) * k.get("sujo", .4); c2 = c2 * (1 - .55 * suj[..., None]) + cor("3a3026") * .30 * suj[..., None]
@@ -173,6 +176,13 @@ if __name__ == "__main__":
         ("capanga4", P_ + "Delivery_Male_01", dict(corpo_k=dict(claro=.62, cor=.7, sujo=.6))), ("capanga5", P_ + "Business_Male_05", dict(corpo_k=dict(claro=.85, cor=.75, sujo=.15))), ("capanga6", A + "04", dict(corpo_k=dict(claro=.7, cor=.5, sujo=.4))),
         ("capanga7", P_ + "Business_Male_04", dict(corpo_k=dict(claro=.75, cor=.7, sujo=.2))), ("capanga8", A + "05", dict(corpo_k=dict(claro=.55, cor=.6, sujo=.55))), ("capanga9", A + "07", dict(corpo_k=dict(claro=.65, cor=.65, sujo=.35))),
         ("tonho", A + "14", dict(corpo_k=dict(claro=.72, cor=.6, sujo=.45))), ("professor", A + "03", dict(corpo_k=dict(claro=.55, cor=.5, sujo=1.), rosto_k=dict(claro=.62, sujo=.8))),
-        ("trava1", A + "18", dict(corpo_k=dict(claro=.55, cor=.5, sujo=1.), rosto_k=dict(sujo=.7))), ("trava2", A + "20", dict(corpo_k=dict(claro=.6, cor=.4, sujo=1.), rosto_k=dict(sujo=.8)))]
+        ("trava1", A + "18", dict(corpo_k=dict(claro=.55, cor=.5, sujo=1.), rosto_k=dict(sujo=.7))), ("trava2", A + "20", dict(corpo_k=dict(claro=.6, cor=.4, sujo=1.), rosto_k=dict(sujo=.8))),
+        ("celine", "Adults/Female_Adult_07", dict(px=2048, cabeca=2048, corpo_k=dict(claro=.42, cor=.35, sujo=.25), rosto_k=dict(claro=.78, cor=.8, tinta="f2dcc4"))),
+        ("trava3", "Adults/Female_Adult_14", dict(corpo_k=dict(claro=.5, cor=.4, sujo=1.), rosto_k=dict(claro=.7, cor=.5, sujo=.7))), ("trava4", "Adults/Female_Adult_13", dict(corpo_k=dict(claro=.5, cor=.4, sujo=1.), rosto_k=dict(claro=.7, cor=.5, sujo=.7))),
+        ("tamandua1", P_ + "Construction_Male_02", dict(corpo_k=dict(farda="b8871c", claro=.62, cor=.85, sujo=.6))), ("tamandua2", P_ + "Construction_Male_03", dict(corpo_k=dict(farda="b8871c", claro=.58, cor=.85, sujo=.6))),
+        ("tamandua3", P_ + "Construction_Male_05", dict(corpo_k=dict(farda="b8871c", claro=.66, cor=.85, sujo=.45))), ("tamandua4", P_ + "Construction_Male_06", dict(corpo_k=dict(farda="b8871c", claro=.55, cor=.85, sujo=.8))),
+        ("bruto", P_ + "Fire_Male_02", dict(corpo_k=dict(claro=.62, cor=.85, sujo=.8))), ("guarda", P_ + "Security_Male_01", dict(corpo_k=dict(claro=.6, cor=.4, sujo=.2))), ("guarda2", P_ + "Police_Male_03", dict(corpo_k=dict(claro=.7, cor=.4, sujo=.2))),
+        ("olimpio", P_ + "Gardener_Male_01", dict(corpo_k=dict(claro=.7, cor=.5, sujo=.4))), ("cido", A + "02", dict(corpo_k=dict(claro=.5, cor=.5, sujo=.7), rosto_k=dict(claro=.76, cor=.7))),
+        ("carimbo", A + "13", dict(corpo_k=dict(claro=.6, cor=.4, sujo=.15))), ("secretario", P_ + "Business_Male_07", dict(corpo_k=dict(claro=.75, cor=.6, sujo=.05)))]
     for n, d, k in L_:
         if quer(n): pessoa_real(n, d, **k)

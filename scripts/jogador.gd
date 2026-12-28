@@ -5,15 +5,18 @@ extends CharacterBody3D
 signal morreu
 signal acertou(cabeca: bool, matou: bool)
 
-enum Estado { NORMAL, MERGULHO, CHAO, ROLANDO, MORTO }
+enum Estado { NORMAL, MERGULHO, CHAO, ROLANDO, MORTO, LEVANTANDO }
 
 # ---- numeros de sensacao: e aqui que se mexe pra deixar o jogo mais gostoso ----
 const CORRIDA := 5.2
 const ACELERACAO := 48.0
 const FREADA := 58.0
 const GRAVIDADE := 13.0
-const MERGULHO_VEL := 7.6
-const MERGULHO_PULO := 4.1
+const MERGULHO_VEL := 8.0
+const MERGULHO_PULO := 5.4
+const MERGULHO_PESO := 11.5     ## gravidade durante o mergulho
+const PULO := 4.7               ## espaco parado: pula reto pra cima
+const LEVANTAR_TEMPO := 0.78
 const ROLAR_VEL := 7.4
 const ROLAR_TEMPO := 0.68
 const FOLEGO_LIVRE := 15.0      ## % de camera lenta gasta por segundo real
@@ -45,6 +48,9 @@ var _forma: CollisionShape3D
 var _capsula: CapsuleShape3D
 var _dir_acao := Vector3.FORWARD
 var _tombo := 0.0               ## 0 em pe, 1 deitado
+var _afunda := 0.0              ## 0 no ar, 1 encostado no chao
+var _amassa := 0.0              ## a dobrada de joelho de quem cai do pulo
+var _pulou := false
 var _tempo_estado := 0.0
 var _espera_tiro := 0.0
 var _recarregando := 0.0
@@ -133,6 +139,7 @@ func _physics_process(delta: float) -> void:
 		Estado.MERGULHO: _mergulhar(d, v)
 		Estado.CHAO: _no_chao(quer, d, v)
 		Estado.ROLANDO: _rolar(d, v)
+		Estado.LEVANTANDO: _levantando(quer, d, v)
 
 	_atualizar_corpo(quer, d)
 	_mirar()
@@ -167,10 +174,15 @@ func _ler_acoes(quer: Vector2) -> void:
 			trocar_arma(o[0], o[1])
 	if escolhendo:
 		return
-	if Input.is_action_just_pressed("mergulhar") and estado in [Estado.NORMAL, Estado.ROLANDO] and (is_on_floor() or _tempo_estado < 0.1):
+	if Input.is_action_just_pressed("mergulhar") and (estado in [Estado.NORMAL, Estado.ROLANDO] or estado == Estado.LEVANTANDO and _tempo_estado > 0.4) and (is_on_floor() or _tempo_estado < 0.1):
 		_comecar_mergulho(quer)
-	elif Input.is_action_just_pressed("rolar") and estado in [Estado.NORMAL, Estado.CHAO]:
-		_comecar_rolar(quer)
+	elif Input.is_action_just_pressed("rolar") and estado in [Estado.NORMAL, Estado.CHAO, Estado.LEVANTANDO]:
+		if quer.length() > 0.1:
+			_comecar_rolar(quer)
+		elif estado == Estado.NORMAL and is_on_floor():
+			_pulou = true
+			velocity.y = PULO * Tempo.vantagem()
+			Som.em("mergulho", global_position, -14.0, 1.4)
 	if Input.is_action_just_pressed("camera_lenta"):
 		_lento_livre = not _lento_livre and folego > 4.0
 	if Input.is_action_just_pressed("recarregar"):
@@ -217,8 +229,12 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 	var h := Vector3(velocity.x, 0, velocity.z) / v
 	h = h.move_toward(alvo, (ACELERACAO if quer.length() > 0.1 else FREADA) * d)
 	var y := velocity.y / v
-	y = -0.5 if is_on_floor() else y - GRAVIDADE * d
+	y = -0.5 if is_on_floor() and y <= 0.0 else y - GRAVIDADE * d
 	_mover(h + Vector3.UP * y, v)
+	if _pulou and is_on_floor() and y < 0.0:
+		_pulou = false
+		_amassa = 1.0
+		Som.em("passo", global_position, -4.0, 0.8)
 	if is_on_floor() and h.length() > 1.0:
 		_passada += h.length() * d
 		if _passada > 2.05:
@@ -242,7 +258,7 @@ func _comecar_mergulho(quer: Vector2) -> void:
 
 func _mergulhar(d: float, v: float) -> void:
 	var vel := velocity / v
-	vel.y -= GRAVIDADE * d
+	vel.y -= MERGULHO_PESO * d
 	_mover(vel, v)
 	if is_on_wall() and _tempo_estado > 0.05:
 		# bateu na parede: escorrega em vez de grudar
@@ -266,7 +282,24 @@ func _no_chao(quer: Vector2, d: float, v: float) -> void:
 		return      # segurando: fica deitado atirando
 	if quer.length() > 0.1:
 		_comecar_rolar(quer)
-	elif not Input.is_action_pressed("atirar") and _tempo_estado > 0.5:
+	elif not Input.is_action_pressed("atirar") and _tempo_estado > 0.55:
+		_comecar_a_levantar()
+
+## Do chao pra em pe: junta o joelho, apoia e sobe. O comeco e rapido, o fim pesa
+func _comecar_a_levantar() -> void:
+	estado = Estado.LEVANTANDO
+	_tempo_estado = 0.0
+	_lento_ate = 0.0
+	_tamanho(1.7)
+	boneco.levantar(LEVANTAR_TEMPO / Tempo.vantagem())
+	Som.em("mergulho", global_position, -16.0, 0.8)
+
+func _levantando(quer: Vector2, d: float, v: float) -> void:
+	var p := _tempo_estado / LEVANTAR_TEMPO
+	var alvo := _dir_mundo(quer) * CORRIDA * smoothstep(0.45, 1.0, p) * 0.7
+	var h := (Vector3(velocity.x, 0, velocity.z) / v).move_toward(alvo, 26.0 * d)
+	_mover(h + Vector3.UP * (-0.5 if is_on_floor() else velocity.y / v - GRAVIDADE * d), v)
+	if p >= 1.0:
 		_levantar()
 
 func _levantar() -> void:
@@ -300,7 +333,10 @@ func _tamanho(altura: float) -> void:
 
 func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	var deitado := 1.0 if estado in [Estado.MERGULHO, Estado.CHAO] else 0.0
-	_tombo = move_toward(_tombo, deitado, d * (5.2 if deitado > 0.0 else 4.2))
+	_tombo = move_toward(_tombo, deitado, d * (4.4 if deitado > 0.0 else 3.4))
+	# no ar o corpo fica na altura do pulo; so encosta no chao quando cai
+	_afunda = move_toward(_afunda, 1.0 if estado == Estado.CHAO else 0.0, d * (9.0 if estado == Estado.CHAO else 3.4))
+	_amassa = move_toward(_amassa, 0.0, d * 4.5)
 	if estado == Estado.ROLANDO:
 		_tombo = move_toward(_tombo, 0.0, d * 7.0)
 
@@ -320,19 +356,19 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	if t > 0.001:
 		var ang := 1.45
 		if estado == Estado.MERGULHO:
-			ang += clampf(-velocity.y * 0.035, -0.22, 0.2)
+			ang += clampf(-velocity.y * 0.055, -0.34, 0.2)
 		base = Basis(Vector3.UP.cross(_dir_acao).normalized(), ang * t) * base
 	# gira em torno do quadril, e desce ate encostar no chao
 	var quadril := Vector3(0, 0.9, 0)
-	boneco.transform = Transform3D(base, quadril - base * quadril + Vector3.DOWN * 0.66 * t)
+	boneco.transform = Transform3D(base, quadril - base * quadril + Vector3.DOWN * (lerpf(0.30, 0.66, _afunda) * t + 0.10 * sin(_amassa * PI) * float(estado == Estado.NORMAL) - (0.24 * sin(clampf(_tempo_estado / LEVANTAR_TEMPO, 0.0, 1.0) * PI) if estado == Estado.LEVANTANDO else 0.0)))
 
-	boneco.voar(clampf(_tombo * 1.3, 0.0, 1.0))
+	boneco.voar(clampf(_tombo * 1.3, 0.0, 1.0) if estado != Estado.NORMAL or not _pulou else 0.55)
 	var local := Vector2(velocity.dot(Vector3(cos(guinada), 0, -sin(guinada))), velocity.dot(Vector3(-sin(guinada), 0, -cos(guinada)))) / (CORRIDA * Tempo.vantagem())
 	boneco.locomover(local.limit_length(1.0), maxf(0.6, local.length()) * 1.12 * Tempo.vantagem())
 
 	var m := boneco.mira
 	var braco := 1.0
-	if estado == Estado.ROLANDO:
+	if estado == Estado.ROLANDO or estado == Estado.LEVANTANDO and _tempo_estado < 0.34:
 		braco = 0.0
 	elif na_mao == "" or boneco.golpeando > 0.08:
 		braco = 0.0
@@ -403,27 +439,30 @@ func trocar_arma(t: String, duas := false) -> void:
 			balas -= sobra
 			if armas[t]["reserva"] >= 0:
 				armas[t]["reserva"] += sobra
+		elif duas and armas[t]["reserva"] < 0 and not armas[t].get("abriu", false):
+			armas[t]["abriu"] = true
+			balas = pente()
 	boneco.empunhar(t, duas)
 	boneco.mira.peso_braco = minf(boneco.mira.peso_braco, 0.25)
 	Som.em("pegar_arma", global_position + Vector3.UP, -8.0)
 
-## Passou por cima de uma arma no chao. Devolve o que escrever na tela.
+## Passou por cima de uma arma no chao: guarda, mas nao troca o que esta na mao. Devolve o que escrever na tela.
 func pegar_arma(t: String, balas_dela: int) -> String:
 	var f: Dictionary = Armas.T[t]
 	Som.em("pegar_arma", global_position + Vector3.UP, -3.0)
+	var tecla := Armas.ORDEM.find(t)
 	if not armas.has(t):
 		armas[t] = {"balas": f["pente"], "reserva": f["reserva"], "tem": 1}
-		trocar_arma(t)
-		return (f["nome"] as String).to_upper()
+		return "%s   (%d)" % [(f["nome"] as String).to_upper(), tecla]
 	var a: Dictionary = armas[t]
 	if f["dupla"] and a["tem"] < 2:
 		a["tem"] = 2
-		a["balas"] += f["pente"]
-		trocar_arma(t, true)
-		return "DUAS DE UMA VEZ"
+		if a["reserva"] >= 0:
+			a["reserva"] += f["pente"]
+		return "SEGUNDA %s   (%d)" % [(f["nome"] as String).to_upper(), tecla]
 	if a["reserva"] >= 0:
 		a["reserva"] = mini(a["reserva"] + maxi(balas_dela, int(f["pente"])), int(f["pente"]) * 8)
-	return "MUNIÇÃO"
+	return "MUNIÇÃO: %s" % (f["nome"] as String).to_upper()
 
 ## Sequencia de pancada de cada tipo de arma, e quanto cada uma machuca
 const SEQUENCIA := {"": ["soco_e", "soco_d", "chute"], "curta": ["soco_d", "chute"], "dupla": ["soco_e", "soco_d", "chute"], "longa": ["coronhada", "coronhada", "chute"], "lamina": ["corte", "corte"]}

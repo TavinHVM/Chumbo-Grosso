@@ -58,7 +58,7 @@ func _enter_tree() -> void:
 	_acao("direita", [KEY_D, KEY_RIGHT])
 	_acao("atirar", [], [MOUSE_BUTTON_LEFT])
 	_acao("mergulhar", [KEY_CTRL], [MOUSE_BUTTON_RIGHT])
-	_acao("camera_lenta", [KEY_SHIFT], [MOUSE_BUTTON_MIDDLE])
+	_acao("camera_lenta", [KEY_ALT], [MOUSE_BUTTON_MIDDLE])
 	_acao("rolar", [KEY_SPACE])
 	_acao("recarregar", [KEY_R])
 	_acao("cafe", [KEY_F])

@@ -6,3 +6,14 @@ export_credentials.cfg
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# rosto de gente de verdade: fica fora do repositorio publico (o exe leva)
+/assets/gente/heroi.glb*
+/assets/gente/celine.glb*
+/assets/gente/cido.glb*
+/assets/gente/quintela.glb*
+/assets/gente/tex/cabeca_heroi*
+/assets/gente/tex/cabeca_celine*
+/assets/gente/tex/cabeca_cido*
+/assets/gente/tex/cabeca_quintela*
+/assets/quadrinhos/

@@ -31,14 +31,23 @@ MAT = {
  "couro_verde": ["", 1, "26382c", .5, 0, .3, 0], "caroco": ["", 1, "d8a022", .35, 0, .6, 0], "plastico": ["", 1, "9aa0a0", .25, 0, .4, 0], "jornal": ["", 1, "a39c88", .95, 0, 0, 0], "gelo": ["", 1, "b9c6cc", .3, 0, .5, 0],
  # armas novas (obj_armas_2.py)
  "oxidado": ["", 1, "1e2126", .36, .75, 0, 0], "fosfato": ["", 1, "2c2f33", .55, .5, 0, 0], "polimero": ["", 1, "141516", .72, 0, .1, 0], "areia": ["", 1, "75634a", .7, 0, 0, 0], "oliva": ["", 1, "3b4130", .7, 0, 0, 0],
- "niquel": ["", 1, "a2a4a6", .3, .9, 0, 0], "lente": ["", 1, "1c2748", .06, .3, 1, 0], "barbante": ["", 1, "8c7650", .95, 0, 0, 0], "fio": ["", 1, "cfd2d4", .26, .7, 0, 0],
- "coronha": ["madeira", 1, "d08a58", .42, 0, .6, .5], "nogueira": ["madeira", 1, "a08c72", .5, 0, .4, .5], "lamina": ["concreto", 5, "b3b0aa", .42, .75, 0, .25],
+ "niquel": ["", 1, "a2a4a6", .3, .9, 0, 0], "lente": ["", 1, "1c2748", .06, .3, 1, 0], "barbante": ["", 1, "8c7650", .95, 0, 0, 0], "fio": ["", 1, "dcdfe0", .26, .5, 0, 0],
+ "coronha": ["madeira", 1, "d08a58", .42, 0, .6, .5], "nogueira": ["madeira", 1, "a08c72", .5, 0, .4, .5], "lamina": ["concreto", 5, "b3b0aa", .4, .75, 0, .12],
+ # hotel (hot_*.py)
+ "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
+ "carpete_v": ["carpete", 1.5, "8e2a22", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "521c1a", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
+ "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
+for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]   # hotel
+# frigorifico (fri_*.py): so material com textura, pra nao mexer na paleta
+MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "cfd0ca", .5, 0, .3, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .5, 0, .3, 1], "painel": ["fri_painel", 1.2, "c4c9c8", .6, .1, .2, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, .2, 1], "geada": ["reboco", 1.6, "d3e0e6", .8, 0, .2, 1.4]})
+for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "higiene", "lousa", "manometro", "termometro", "pano", "nomes"): MAT["fig_fri_" + n] = ["fig", 1, "fri_" + n, .85 if n != "manometro" else .3, 0, 0, 0]
 # coisas que acendem: cor, forca no jogo, forca na luz assada
 LUZ = {"luz_lampada": ("ffcf86", 5.0, 9), "luz_neon_v": ("ff2a34", 5.5, 14), "luz_neon_a": ("ffb545", 4.5, 10), "luz_neon_b": ("bfe6ff", 3.4, 8), "luz_letra": ("e8d6ae", .75, 1.2), "luz_fria": ("dcefe4", 2.4, 5), "luz_geladeira": ("cfe4ee", 1.5, 4), "luz_vermelha": ("ff3020", 2.6, 4), "luz_verde": ("5fd08a", 2.0, 2), "luz_quente": ("ffb060", 1.6, 4), "luz_globo": ("ffe2b0", 2.2, 8), "luz_relogio": ("f3dfae", 1.1, 2.5)}
 for n in ("tv", "fliper", "tamandua"): LUZ["tela_" + n] = ("c8d4d8" if n == "tv" else "d8b45a" if n == "tamandua" else "8f7fd0", {"tv": 1.7, "fliper": 1.5, "tamandua": .95}[n], 3)
+LUZ["tela_fri_placa"] = ("d8b890", .8, 1.6)
 def linear(c):
     v = np.array([int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]); return tuple(np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4))
 def cores(n):
@@ -143,7 +152,8 @@ def denso(P, passo):
         n = max(1, round(math.dist(a, b) / passo)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
     return out
 ALT = 3.5
-PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"]}
+PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "fri_luz"]}
+PARTES["hotel"] = ["comum_rua", "hot_predio", "hot_terreo", "hot_andares", "hot_porao", "hot_rua", "hot_pecas", "hot_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
 if "conta" in sys.argv:

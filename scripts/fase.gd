@@ -145,14 +145,50 @@ func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false, arma := ""
 	_vivos += 1
 	return c
 
-## Chegam um atras do outro, ja procurando briga
+## O jogador esta vendo este ponto agora? (dentro da lente e sem parede na frente)
+func a_vista(p: Vector3) -> bool:
+	if jogador == null or not is_inside_tree():
+		return false
+	var cam := jogador.camera
+	for h: float in [0.3, 1.0, 1.75]:
+		var q := p + Vector3.UP * h
+		if cam.is_position_in_frustum(q) and q.distance_to(cam.global_position) < 60.0:
+			var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(cam.global_position, q, 1))
+			if r.is_empty():
+				return true
+	return false
+
+## Chegam um atras do outro, ja procurando briga. Ninguem brota na cara do jogador: cada um espera
+## um dos lugares ficar fora de vista; se nenhum fica, entra pelo mais longe
 func chegando(portas: Array, n: int, tipos := [3, 4, 5, 6, 7, 8, 4]) -> void:
+	_vivos += n
 	for i in n:
-		var p: Vector3 = portas[i % portas.size()] + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
-		_vivos += 1
-		get_tree().create_timer(0.3 + i * 0.7).timeout.connect(func() -> void:
-			_vivos -= 1
-			por_capanga(p, 0.0, tipos.pick_random()).acordar())
+		_entrar(portas, i, tipos)
+
+func _entrar(portas: Array, i: int, tipos: Array) -> void:
+	await get_tree().create_timer(0.3 + i * 0.7).timeout
+	var esperou := 0.0
+	var lugar := Vector3.INF
+	while is_inside_tree():
+		for k in portas.size():
+			var p: Vector3 = portas[(i + k) % portas.size()]
+			if p.distance_to(jogador.global_position) > 5.0 and not a_vista(p):
+				lugar = p
+				break
+		if lugar != Vector3.INF:
+			break
+		esperou += 0.35
+		if esperou > 9.0:
+			lugar = portas[0]
+			for p: Vector3 in portas:
+				if p.distance_to(jogador.global_position) > lugar.distance_to(jogador.global_position):
+					lugar = p
+			break
+		await get_tree().create_timer(0.35, false).timeout
+	if not is_inside_tree():
+		return
+	_vivos -= 1
+	por_capanga(lugar + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)), 0.0, tipos.pick_random()).acordar()
 
 func _caiu(c: Capanga, texto: String) -> void:
 	_vivos -= 1
