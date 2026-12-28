@@ -138,7 +138,8 @@ func empunhar(tipo: String, dupla := false) -> void:
 	if tipo != "":
 		pistola = Arma.nova(tipo)
 		# no osso da mao o cano aponta pra +Y e o topo da arma pra -X; na esquerda o topo vai pra +X
-		pistola.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)), Vector3(-0.036, 0.1, -0.022))
+		var encaixe := Vector3(-0.036, 0.1, -0.022) if Armas.T[tipo].get("longa", false) else Vector3(-0.023, 0.080, -0.026)
+		pistola.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)), encaixe)
 		if Armas.lamina(tipo):
 			var folha := Vector3(-0.94, 0.34, 0.0).normalized()
 			var dorso := Vector3(-0.34, -0.94, 0.0).normalized()
@@ -149,7 +150,7 @@ func empunhar(tipo: String, dupla := false) -> void:
 			mira.arma_local = pistola.transform
 		if dupla:
 			pistola_e = Arma.nova(tipo)
-			pistola_e.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)), Vector3(0.036, 0.1, -0.022))
+			pistola_e.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)), Vector3(0.023, 0.080, -0.026))
 			_suporte[1].add_child(pistola_e)
 
 func _vestir(nome: String, tom: Color) -> void:
@@ -180,6 +181,9 @@ func _vestir(nome: String, tom: Color) -> void:
 		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color(0.5, 0.48, 0.46) if pelo and nome == "professor" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", jeito[0])
 		mat.set_shader_parameter("pele", jeito[1])
+		if not pelo:
+			mat.set_shader_parameter("sobretudo", nome == "heroi" and parte == "Corpo")
+			mat.set_shader_parameter("rosto", parte == "Cabeca")
 		mat.set_shader_parameter("verniz", jeito[2])
 		if pelo:
 			mat.set_shader_parameter("fio", 1.0)
@@ -205,6 +209,7 @@ func _animar() -> void:
 	ap.seek(0.0, true)
 	mira = ModMira.new()
 	mira.guardar_referencia(esqueleto)
+	mira.arma_local = pistola.transform
 	ap.stop()
 	if not ap.has_animation_library("m"):
 		ap.add_animation_library("m", _movimento())

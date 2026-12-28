@@ -21,7 +21,12 @@ func monta(a, avesso):
 	for p in ["arma_" + a, "arma_" + a + "_move", "arma_" + a + "_ferrolho", "arma_" + a + "_cao", "arma_" + a + "_tambor", "arma_" + a + "_bomba", "arma_" + a + "_pente"]:
 		if Cen.peca(p, "objetos").is_empty(): continue
 		if a == "machete" and p.ends_with("_move"): continue
-		Cen.por_peca(no, p, x, "objetos")
+		# A .45 ja tem o fundo do cabo. O pente avulso so aparece na recarga.
+		if p == "arma_pistola_pente": continue
+		var t := x
+		if p == "arma_pistola_cao": t.origin = Vector3(-0.026, 0.036, 0)
+		Cen.por_peca(no, p, t, "objetos")
+	if a == "pistola": load("res://scripts/pistola.gd")._acabamento(no)
 	var cx := AABB(); var pri := true; var tri := 0
 	for mi in no.get_children():
 		var b: AABB = mi.transform * mi.mesh.get_aabb(); cx = b if pri else cx.merge(b); pri = false

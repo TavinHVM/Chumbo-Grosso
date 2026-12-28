@@ -7,6 +7,7 @@ const CAMADA := 1 << 3             ## camada visual do que ja vem com luz assada
 static var _mats := {}
 static var _dados := {}
 static var _pecas := {}
+static var _ferrolho: ShaderMaterial
 static var _sonda: ImageTexture3D
 static var _mapas := {}
 
@@ -34,6 +35,8 @@ static func _luz(nome: String) -> StandardMaterial3D:
 	m.roughness = 0.35
 	m.emission_enabled = true
 	m.emission_energy_multiplier = d[1]
+	if nome == "luz_letra":
+		m.emission_energy_multiplier = 0.32
 	if nome.begins_with("tela_"):
 		m.emission_texture = load(PASTA + "tex/%s.jpg" % nome.trim_prefix("tela_"))
 		m.emission = Color.BLACK
@@ -52,6 +55,8 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 	match d[0] as String:
 		"paleta":
 			m.shader = load("res://shaders/%s_liso.gdshader" % base)
+			if not assado:
+				m.set_shader_parameter("marcas", load("res://assets/texturas/marcas.png"))
 			m.set_shader_parameter("paleta", load(PASTA + "tex/paleta.png"))
 			m.set_shader_parameter("paleta_r", load(PASTA + "tex/paleta_r.png"))
 			m.set_shader_parameter("aspereza_tex", load("res://assets/texturas/lata_r.jpg"))
@@ -77,6 +82,8 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 			m.set_shader_parameter("aspereza_tex", load("res://assets/texturas/%s_r.jpg" % tex))
 		m.set_shader_parameter("tinta", Color(d[2] as String))
 		m.set_shader_parameter("relevo", d[6])
+	if assado and nome in ["ocre", "creme", "parede", "parede_verde", "azulejo", "granilite", "concreto"]:
+		m.set_shader_parameter("reboco", 1.0)
 	m.set_shader_parameter("metros", d[1])
 	m.set_shader_parameter("aspereza", d[3])
 	m.set_shader_parameter("metal", d[4])
@@ -167,6 +174,11 @@ static func por_peca(pai: Node3D, nome: String, xf := Transform3D.IDENTITY, arqu
 		var mi := MeshInstance3D.new()
 		mi.mesh = p[0]
 		mi.material_override = material(p[1], false)
+		if nome == "arma_pistola_ferrolho" and p[1] == "paleta":
+			if not _ferrolho:
+				_ferrolho = mi.material_override.duplicate() as ShaderMaterial
+				_ferrolho.set_shader_parameter("gravar", true)
+			mi.material_override = _ferrolho
 		mi.transform = xf
 		if (p[1] as String).begins_with("luz_") or p[1] == "vidro":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

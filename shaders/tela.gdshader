@@ -36,10 +36,14 @@ void fragment() {
 	cor = pow(cor, vec3(1.0 / brilho));
 	float l = dot(cor, vec3(0.3, 0.59, 0.11));
 	// revelacao de filme noturno: sombra puxando pro azul esverdeado, luz pro ambar, preto que nao fecha de vez
-	vec3 filme = mix(vec3(l), cor, mix(0.45, 1.18, cor_viva));
-	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.30);
-	filme *= mix(vec3(0.90, 1.01, 1.10), vec3(1.05, 1.0, 0.93), smoothstep(0.04, 0.62, l));
-	filme += vec3(0.004, 0.007, 0.011) * (1.0 - smoothstep(0.0, 0.25, l));
+	vec3 filme = mix(vec3(l), cor, mix(0.22, 0.83, cor_viva));
+	// Curva de copia em papel: pretos densos, luzes com detalhe e tinta vermelha.
+	float rubi = smoothstep(0.09, 0.38, cor.r - max(cor.g, cor.b));
+	filme = mix(filme, cor, rubi * cor_viva);
+	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.31);
+	filme *= 0.89 + 0.09 * smoothstep(0.5, 0.95, l);
+	filme *= mix(vec3(0.90, 1.015, 1.09), vec3(1.035, 1.0, 0.925), smoothstep(0.04, 0.62, l));
+	filme += vec3(0.024, 0.027, 0.032) * (1.0 - smoothstep(0.0, 0.25, l));
 	// camera lenta: a cor vai embora e sobra um sepia, com o vermelho ainda vivo
 	float maior = max(cor.r, max(cor.g, cor.b)) + 0.001;
 	float vermelho = smoothstep(0.52, 0.80, (cor.r - max(cor.g, cor.b)) / maior) * (1.0 - smoothstep(0.07, 0.24, (cor.g - cor.b) / maior));
@@ -47,12 +51,12 @@ void fragment() {
 	cor = mix(filme, frio * 1.06, lento * 0.85);
 	cor = mix(cor, vec3(l) * vec3(0.95, 0.3, 0.26), morto * 0.75);
 
-	float v = smoothstep(0.75, 0.12, r * (1.25 + 0.55 * lento));
-	cor *= mix(0.72, 1.0, v);
+	float v = 1.0 - smoothstep(0.05, 0.65, r * (1.25 + 0.55 * lento));
+	cor *= mix(0.61, 1.0, v);
 	cor = mix(cor, vec3(0.42, 0.02, 0.01), dano * smoothstep(0.06, 0.42, r) * 0.75);
 
 	float g = ruido(floor(FRAGCOORD.xy / 1.5) + floor(relogio * 24.0) * 17.0) - 0.5;
-	cor += g * granulado * (0.024 + 0.03 * lento) * (1.0 - 0.5 * l);
+	cor += g * granulado * (0.033 + 0.024 * lento) * (1.0 - 0.5 * l);
 	cor *= smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, SCREEN_UV.y) * smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, 1.0 - SCREEN_UV.y);
 	COLOR = vec4(cor, 1.0);
 }

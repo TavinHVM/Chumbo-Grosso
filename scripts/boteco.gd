@@ -36,7 +36,11 @@ func montar() -> void:
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "bar_mapa.json"))
 	raio_de_andar = 0.32
 	armas_da_turma = ["pistola", "pistola", "revolver"]
-	clima(3.2, 6.33)
+	clima(1.64, 6.33, 0.23)
+	_ambiente.tonemap_exposure = 1.82
+	_ambiente.glow_intensity = 0.60
+	_ambiente.fog_light_color = Color("18212b")
+	_ambiente.fog_density = 0.016
 	Cenario.montar(self, "bar")
 	_chao()
 	_solidos()
@@ -45,6 +49,8 @@ func montar() -> void:
 	_moveis()
 	_luzes()
 	_samambaias()
+	DetalhesBar.fachada(self)
+	DetalhesBar.salao(self)
 	_tonho = travado(Vector3(-0.9, 0, -4.75), 8, 0, Travado.Jeito.NORMAL, "tonho",
 		"O Tonho era o único que sabia por que me chamou.\nVinte anos de café fiado, pagos do jeito errado.")
 	_tonho.boneco.gesto("trabalha")
@@ -376,7 +382,7 @@ func halo_no(p: Vector3, cor: Color) -> Node3D:
 # ------------------------------------------------------------------ chao e colisao
 
 func _chao() -> void:
-	var piso := Obra.chao("caquinho", 2.6, Color(0.62, 0.6, 0.6), 0.0, 0.62)
+	var piso := Obra.chao("caquinho", 2.6, Color("776e62"), 0.0, 0.34)
 	Obra.bloco(self, Vector3(16.6, 0.4, 12.6), piso, Vector3(0, -0.2, 0), 8.0, Espelho.CAMADA_CHAO)
 	Obra.bloco(self, Vector3(3.6, 0.4, 4.4), piso, Vector3(5.9, -0.2, -8.4), 8.0, Espelho.CAMADA_CHAO)
 	Obra.bloco(self, Vector3(3.6, 0.38, 4.2), piso, Vector3(2.4, -0.2, -8.4), 8.0)
@@ -501,7 +507,7 @@ func _vidros() -> void:
 				if randf() > 0.1 and not (y > 2.5 and x < -5.5):
 					var t: String = ["cachaca", "cerveja", "conhaque", "bojuda", "cachaca", "garrafao"].pick_random()
 					g.por(t, Vector3(x, y, -5.79 + randf_range(-0.05, 0.05)))
-				x += randf_range(0.13, 0.2)
+				x += randf_range(0.118, 0.162) if randf() < 0.76 else randf_range(0.25, 0.37)
 	for p: Vector3 in [Vector3(-6.0, 1.082, -3.62), Vector3(-3.0, 1.082, -3.5), Vector3(-1.5, 1.082, -3.75), Vector3(0.75, 1.082, -3.8), Vector3(-3.15, 1.082, -3.62)]:
 		g.por("cerveja", p)
 	g.fechar()
@@ -509,6 +515,7 @@ func _vidros() -> void:
 func _mesa(pos: Vector3, giro: float, cor: String) -> void:
 	var m := movel(pos + Vector3.UP * 0.02, giro, 9.0)
 	Cenario.por_peca(m, "mesa_" + cor)
+	DetalhesBar.mesa(m, pos.x)
 	Obra.colisor(m, Vector3(0.72, 0.04, 0.72), Vector3(0, 0.72, 0))
 	Obra.colisor(m, Vector3(0.62, 0.68, 0.5), Vector3(0, 0.35, 0))
 
@@ -533,8 +540,8 @@ func _moveis() -> void:
 # ------------------------------------------------------------------ luz
 
 func _luzes() -> void:
-	fluorescente(Vector3(-4.2, ALT - 0.335, 0.6), Color("d9e6dc"), 4.4, 10.0)
-	fluorescente(Vector3(0.2, ALT - 0.335, -2.2), Color("d9e6dc"), 4.4, 10.0, 0.25)
+	fluorescente(Vector3(-4.2, ALT - 0.335, 0.6), Color("b4e1dc"), 2.55, 6.8)
+	fluorescente(Vector3(0.2, ALT - 0.335, -2.2), Color("ffe4b2"), 3.35, 6.4, 0.25)
 	# ventilador logo embaixo da luz: a sombra das pas roda pelo bar
 	var v := Node3D.new()
 	v.position = Vector3(-4.2, ALT - 0.78, 0.6)
@@ -553,20 +560,28 @@ func _luzes() -> void:
 	bulbo.radius = 0.05
 	bulbo.height = 0.1
 	Obra.malha(lamp, bulbo, Obra.liso(Color("ffdca0"), 0.4, 0.0, 9.0), Vector3.ZERO, Vector3.ZERO, false)
-	lamp.luz = holofote(Vector3(4.5, 1.97, 2.2), Vector3(-90, 0, 0), Color("ffd094"), 11.0, 7.0, 62.0)
+	lamp.luz = holofote(Vector3(4.5, 1.97, 2.2), Vector3(-90, 0, 0), Color("ffcc87"), 6.3, 5.0, 53.0)
 	# letreiro e poste
-	var neon := luz(Vector3(0.1, 4.3, 7.9), Color("ff2a36"), 2.4, 8.5, false, true)
+	var neon := luz(Vector3(0.1, 4.3, 7.9), Color("ff1d26"), 1.75, 5.8, false, true)
 	neon.light_volumetric_fog_energy = 1.5
 	piscar(neon, 0.02)
 	_neon.append(neon)
-	halo(Vector3(0.1, 4.45, 7.05), Vector2(8.6, 3.4), Color(1.0, 0.1, 0.14, 0.14 if Grafico.forte else 0.45))
+	halo(Vector3(0.1, 4.45, 7.05), Vector2(8.6, 3.4), Color(1.0, 0.1, 0.14, 0.045 if Grafico.forte else 0.18))
 	halo(Vector3(-6.4, 5.6, 9.95), Vector2(1.8, 1.8), Color(1.0, 0.7, 0.4, 0.35))
-	holofote(Vector3(-6.4, 5.5, 9.95), Vector3(-82, 200, 0), Color("ffb060"), 16.0, 15.0, 68.0, 0.8)
+	holofote(Vector3(-6.4, 5.5, 9.95), Vector3(-82, 200, 0), Color("efbc7d"), 10.0, 11.0, 47.0, 0.65)
 	luz(Vector3(5.9, 2.3, -8.4), Color("ffb060"), 1.6, 4.5, false)
 	# luz de apoio, so pra gente nao virar silhueta preta
-	luz(Vector3(3.6, 2.7, 7.2), Color("ffd9a0"), 1.0, 5.0)
+	luz(Vector3(3.6, 2.7, 7.2), Color("ffd9a0"), 1.5, 5.0)
+	luz(Vector3(3.7, 2.04, 3.68), Color("f7d1a8"), 1.28, 3.45)
+	luz(Vector3(1.3, 2.15, 3.6), Color("ffcb93"), 2.9, 5.2)
+	luz(Vector3(2.2, 2.9, 12.2), Color("b7c8e4"), 3.8, 7.9)
 	luz(Vector3(-4.2, 2.7, 7.2), Color("ffd9a0"), 1.0, 5.0)
 	luz(Vector3(5.6, 2.9, -2.6), Color("d5dcd0"), 1.1, 6.5)
+	# A vitrine e a marquise recortam o caminho ate o Tonho.
+	luz(Vector3(3.85, 2.55, 6.85), Color("ffcf86"), 1.65, 4.2, false)
+	luz(Vector3(-3.9, 2.48, 6.82), Color("f3c790"), 0.96, 3.55, false)
+	luz(Vector3(-3.8, 2.03, -5.27), Color("ffb66e"), 0.70, 2.7, false)
+	luz(Vector3(-1.3, 2.4, -2.8), Color("fbd8a0"), 1.15, 4.25)
 	luz(Vector3(9.5, 3.4, 11.0), Color("8fa6cc"), 1.4, 8.0)
 
 func _samambaias() -> void:

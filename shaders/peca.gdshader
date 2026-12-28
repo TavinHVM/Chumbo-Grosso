@@ -9,11 +9,23 @@ void fragment() {
 	acabar(texture(cor_tex, uv).rgb * tinta, aspereza * mix(0.7, 1.25, texture(aspereza_tex, uv).r), metal, verniz, COLOR.a, a, r, m);
 	vec3 t = texture(normal_tex, uv).rgb * 2.0 - 1.0;
 	t.xy *= relevo;
+	if (COLOR.g > 0.5 && metros < 0.0 && abs(local_n.z) > 0.68) {
+		// Xadrez entalhado no miolo de madeira. A borda do punho fica lisa.
+		vec2 p = vec2(local.x - 0.27 * local.y + 0.044, local.y + 0.306);
+		float miolo = 1.0 - smoothstep(0.80, 1.0, length(p * vec2(5.85, 2.75)));
+		vec2 malha = vec2(p.x + p.y * 0.65, p.x - p.y * 0.65) * 36.0;
+		vec2 corte = abs(fract(malha) - 0.5);
+		float veio = smoothstep(0.19, 0.49, max(corte.x, corte.y));
+		miolo *= 1.0 - smoothstep(0.16, 0.71, fwidth(malha.x));
+		a *= vec3(0.72, 0.74, 0.69) * mix(1.0, 0.98 - veio * 0.68, miolo);
+		r = mix(r, 0.49 + veio * 0.26, miolo);
+		t.xy += sin(malha * 6.28318) * miolo * 0.14;
+	}
 	vec3 np = normalize((INV_VIEW_MATRIX * vec4(TANGENT * t.x + BINORMAL * t.y + NORMAL * sqrt(max(1.0 - dot(t.xy, t.xy), 0.04)), 0.0)).xyz);
 	if (any(isnan(np))) { np = frente; }
 	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
-	NORMAL_MAP = texture(normal_tex, uv).rgb;
-	NORMAL_MAP_DEPTH = relevo;
+	NORMAL_MAP = vec3(t.xy * 0.5 + 0.5, 1.0);
+	NORMAL_MAP_DEPTH = 1.0;
 	CLEARCOAT = verniz * COLOR.a;
 	CLEARCOAT_ROUGHNESS = 0.18;
 	AO = COLOR.a; AO_LIGHT_AFFECT = 0.25;

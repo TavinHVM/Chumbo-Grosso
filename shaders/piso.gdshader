@@ -53,21 +53,26 @@ void fragment() {
 	vec3 c = texture(cor_tex, uv).rgb * tinta;
 	vec3 n = texture(normal_tex, uv).rgb;
 	float r = texture(aspereza_tex, uv).r;
-	float poca = texture(pocas_tex, mundo.xz / 7.5).r * molhado;
+	float agua = texture(pocas_tex, mundo.xz / 7.5).r;
+	float remendo = texture(pocas_tex, mundo.xz * 0.29 + 0.18).r;
+	float poca = smoothstep(0.29, 0.76, agua * 0.7 + remendo * 0.3) * molhado;
+	// Cera velha entre os caquinhos, asfalto rachado entre as laminas de agua.
+	c = mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, mix(0.38, 0.91, molhado));
+	c *= mix(0.62, 1.15, remendo);
 	vec2 torto = (n.xy * 2.0 - 1.0) * relevo;
-	torto = mix(torto, torto * 0.06, poca);
+	torto = mix(torto, torto * 0.18, poca);
 	if (molhado > 0.0) {
 		torto += pingos(mundo.xz, TIME) * 0.35 * (0.25 + poca);
 	}
 	c *= mix(1.0, 0.45, molhado * (0.55 + 0.45 * poca));
 	float asp = mix(r, 0.05, poca);
-	asp = mix(asp, asp * 0.55, molhado);
+	asp = mix(asp, asp * 0.73, molhado);
 
 	vec3 vista = normalize(CAMERA_POSITION_WORLD - mundo);
 	float fres = 0.05 + 0.95 * pow(1.0 - clamp(vista.y, 0.0, 1.0), 4.0);
 	vec2 tela = vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y);
 	float longe = clamp(length(CAMERA_POSITION_WORLD - mundo) * 0.12, 0.25, 1.0);
-	vec2 d = torto * 0.035 / longe;
+	vec2 d = torto * 0.047 / longe;
 	vec3 refl = vec3(0.0);
 	float borra = 0.0012 + 0.011 * asp;
 	for (int i = 0; i < 6; i++) {
@@ -79,7 +84,7 @@ void fragment() {
 		refl += espelho_srgb ? pow(s, vec3(2.2)) : s;
 	}
 	refl /= espelho_srgb ? 3.0 : 6.0;   // no modo leve o espelho vem mais escuro
-	float quanto = reflexo * espelho_forca * mix(1.0 - asp * 0.9, 1.0, poca) * mix(fres, 0.25 + 0.75 * fres, 0.35);
+	float quanto = mix(0.77, 1.0, poca) * reflexo * espelho_forca * mix(1.0 - asp * 0.9, 1.0, poca) * mix(fres, 0.25 + 0.75 * fres, 0.35);
 
 	vec3 luz = vec3(0.0), dl = vec3(0.0), np = normalize(vec3(torto.x, 1.0, torto.y));
 	float ao = 1.0;
