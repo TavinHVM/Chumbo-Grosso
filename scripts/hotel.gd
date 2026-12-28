@@ -756,8 +756,8 @@ func abertura() -> void:
 		_fugir()
 	elif marco == 5:
 		_na_portaria()
-	elif marco == 6 and _desceu:
-		pass
+	elif marco == 6:
+		_preparar_piscina()
 
 func _roteiro() -> void:
 	gatilho(Vector3(3.0, 1, 7.0), Vector3(14.0, 3, 6.0), func() -> void:
@@ -791,6 +791,7 @@ func _roteiro_da_volta() -> void:
 		conversa([["HÓSPEDE: Tem gente querendo dormir, porra!", 2.0], ["HÓSPEDE: Isso não vem na diária, não, né?", 2.0]]))
 	gatilho(Vector3(-2.4, Y2 + 1, -8.9), Vector3(4.4, 2.6, 2.2), func() -> void:
 		_etapa = "escada"
+		_preparar_portaria()
 		chegando([Vector3(-5.7, Y1, -8.9), Vector3(-2.6, Y1, -8.7), Vector3(-7.4, Y1, -9.0)], 4, [9, 10, 11, 5]))
 	# portaria na volta
 	gatilho(Vector3(-5.75, 1, -9.0), Vector3(3.0, 2.6, 2.6), func() -> void:
@@ -817,6 +818,38 @@ func _largar_atrasados(altura: float) -> void:
 			_vivos -= 1
 			c.queue_free()
 
+# As escadas dão vista para o próximo andar antes de chegar ao patamar.
+var _esperando: Dictionary = {}
+
+func _esperar_em(sala: String, lista: Array) -> void:
+	if _esperando.has(sala):
+		return
+	var turma: Array[Capanga] = []
+	for c: Array in lista:
+		var guarda := por_capanga(c[0], deg_to_rad(c[1]), c[2], false, c[3])
+		guarda.aguarda_entrada = true
+		turma.append(guarda)
+	_esperando[sala] = turma
+
+func _entrar_em(sala: String) -> void:
+	_etapa = sala
+	for guarda: Capanga in _esperando[sala]:
+		if is_instance_valid(guarda):
+			guarda.aguarda_entrada = false
+	_esperando.erase(sala)
+
+func _preparar_portaria() -> void:
+	_esperar_em("portaria", [
+		[Vector3(1.6, 0, -3.6), 250, 10, "metralha"], [Vector3(5.6, 0, -6.6), 260, 3, "pistola"], [Vector3(-2.6, 0, -1.9), 200, 8, "revolver"],
+		[Vector3(9.6, 0, -4.0), 270, 6, "pistola"], [Vector3(12.6, 0, -10.6), 280, 12, "spas"]])
+
+func _preparar_piscina() -> void:
+	_esperar_em("piscina", [
+		[Vector3(1.4, YS, -15.0), 20, 3, "pistola"], [Vector3(13.6, YS, -11.6), -50, 5, "metralha"], [Vector3(7.4, YS, -20.9), 0, 6, "metralha"],
+		[Vector3(9.4, YD, -16.6), 330, 4, "pistola"], [Vector3(13.4, YS, -4.6), -90, 8, "revolver"]])
+
+const YD := -7.8
+
 func _na_portaria() -> void:
 	if not _uma_vez("portaria"):
 		return
@@ -825,9 +858,8 @@ func _na_portaria() -> void:
 	_porta_rua.position.y = 0.0
 	_porta_rua.visible = true
 	tela.narrar("Tinham baixado a porta de aço.\nHotel fechado pra balanço.", 2.6)
-	_turma("portaria", [
-		[Vector3(1.6, 0, -3.6), 250, 10, "metralha"], [Vector3(5.6, 0, -6.6), 260, 3, "pistola"], [Vector3(-2.6, 0, -1.9), 200, 8, "revolver"],
-		[Vector3(9.6, 0, -4.0), 270, 6, "pistola"], [Vector3(12.6, 0, -10.6), 280, 12, "spas"]])
+	_preparar_portaria()
+	_entrar_em("portaria")
 	get_tree().call_group("capangas", "acordar", 0.3)
 	depois(2.4, _quebrar_vitrine)
 
@@ -835,11 +867,8 @@ func _na_piscina() -> void:
 	if marco >= 7:
 		return
 	_largar_atrasados(-3.0)
-	_turma("piscina", [
-		[Vector3(1.4, YS, -15.0), 20, 3, "pistola"], [Vector3(13.6, YS, -11.6), -50, 5, "metralha"], [Vector3(7.4, YS, -20.9), 0, 6, "metralha"],
-		[Vector3(9.4, YD, -16.6), 330, 4, "pistola"], [Vector3(13.4, YS, -4.6), -90, 8, "revolver"]])
-
-const YD := -7.8
+	_preparar_piscina()
+	_entrar_em("piscina")
 
 func onda_limpa() -> void:
 	match _etapa:
@@ -851,6 +880,7 @@ func onda_limpa() -> void:
 			depois(3.0, func() -> void:
 				_encostar(_descida[0])
 				_desceu = true
+				_preparar_piscina()
 				_som("hot_grade", Vector3(-2.65, 1, -10), 0.0))
 		"piscina":
 			_etapa = "piscina2"
