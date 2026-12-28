@@ -65,6 +65,7 @@ var _gesto_no: Array[AnimationNodeAnimation] = []
 var _gesto_lado := 0.0
 var _gesto_alvo := 0.0
 var _nome := ""
+var expressao := Expressao.new()
 var _gesto_quer := 0.0            ## 1 = no gesto, 0 = na animacao de sempre
 var _gesto_tem := 0.0
 var _gesto_vel := 3.0
@@ -186,6 +187,8 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("rosto", parte == "Cabeca")
 			if parte == "Corpo":
 				Figurino.vestir(m, nome, mat)
+			elif parte == "Cabeca":
+				expressao.preparar(m, nome in MULHERES)
 		mat.set_shader_parameter("verniz", jeito[2])
 		if pelo:
 			mat.set_shader_parameter("fio", 1.0)
@@ -456,6 +459,8 @@ func _criar_areas(dono: Node, camada: int) -> void:
 
 func _process(delta: float) -> void:
 	_por_mancha()
+	if not queda:
+		expressao.atualizar(delta)
 	if _gesto_tem > 0.0 or _gesto_quer > 0.0:
 		_gesto_tem = move_toward(_gesto_tem, _gesto_quer, delta * _gesto_vel)
 		_gesto_lado = move_toward(_gesto_lado, _gesto_alvo, delta * _gesto_vel)

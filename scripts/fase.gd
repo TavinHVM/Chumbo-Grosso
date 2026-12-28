@@ -405,8 +405,11 @@ func conversa(falas: Array, no_fim := Callable()) -> void:
 	for f: Array in falas:
 		if eu != _falando or not is_inside_tree() or jogador.estado == Jogador.Estado.MORTO:
 			return
+		var tempo := Tela.tempo_da_frase(f[0], f[1])
+		if String(f[0]).begins_with(jogador.quem.to_upper() + ":"):
+			jogador.boneco.expressao.falar(tempo)
 		tela.narrar(f[0], f[1])
-		await get_tree().create_timer(Tela.tempo_da_frase(f[0], f[1]) + 0.3, false, false, true).timeout
+		await get_tree().create_timer(tempo + 0.3, false, false, true).timeout
 	if eu == _falando and no_fim.is_valid() and is_inside_tree():
 		no_fim.call()
 

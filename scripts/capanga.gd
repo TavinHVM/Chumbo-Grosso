@@ -474,12 +474,14 @@ func _de_boa(delta: float) -> Vector3:
 
 ## Fala com alguem: gesticula enquanto dura o texto
 func falar(segundos: float, pra: Node3D = null) -> void:
+	boneco.expressao.falar(segundos)
 	_falando = segundos
 	_olha_pra = pra
 	if gesto_fixo == "" or gesto_fixo.begins_with("fala"):
 		boneco.gesto(["fala1", "fala2", "fala3", "fala_animada"].pick_random(), 0.35)
 
 func escutar(segundos: float, quem: Node3D) -> void:
+	boneco.expressao.falar(0.0)
 	_falando = segundos
 	_olha_pra = quem
 	if gesto_fixo == "":
