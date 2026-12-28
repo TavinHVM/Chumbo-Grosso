@@ -60,6 +60,10 @@ func montar() -> void:
 	_ambiente.glow_intensity = 0.64
 	carregar("galeria")
 	DetalhesGaleria.montar(self)
+	# Painéis junto ao guarda-corpo do fundo. Fica livre a passagem atrás deles.
+	for lado: float in [-1.0, 1.0]:
+		solido(Vector3(3.12, 2.4, 0.51), Vector3(6.55 * lado, 1.2, -128.02))
+		solido(Vector3(0.34, 2.4, 1.46), Vector3(5.16 * lado, 1.2, -128.96))
 	luz(Vector3(-0.9, 2.2, -4.6), Color("9cb9cb"), 0.91, 6.8, false)
 	luz(Vector3(-0.7, 2.1, -23.1), Color("7896ab"), 0.63, 6.2, false)
 	luz(Vector3(1.75, 1.9, -34.6), Color("f3ad69"), 1.43, 7.6, false)
@@ -69,6 +73,9 @@ func montar() -> void:
 	for r: Array in _mapa["rampas"]:
 		var a := Vector3((r[0] + r[1]) * 0.5, r[3], r[2])
 		var b := Vector3((r[0] + r[1]) * 0.5, r[5], r[4])
+		# O piso seco começa 20 cm antes do último degrau. A rampa termina na quina.
+		if b.y > a.y:
+			b.z += 0.20
 		var s := StaticBody3D.new()
 		s.add_to_group("chao_nav")
 		add_child(s)
@@ -190,6 +197,7 @@ func _mexer(nome: String) -> void:
 			conversa([["Uma vez na vida eu ia fechar a porta certa.", 2.4]])
 
 func _desceu() -> void:
+	_aguardar_bombas()
 	_enchendo = false
 	marco = 4
 	no_marco[jogador.quem] = jogador.fechar_mochila()
@@ -278,9 +286,13 @@ func onda_limpa() -> void:
 			_etapa = "chefe"
 			tela.narrar("RÁDIO: O magro foi pra grade. Segura quem vier.", 2.4)
 			armas_da_turma = ["ak", "metralha", "spas", "ak"]
-			chegando([Vector3(0, 0, -129.4), Vector3(-11.2, 0, -127.0), Vector3(11.2, 0, -127.0)], 4, T)
+			chegando([Vector3(-6.9, 0, -129.2), Vector3(6.9, 0, -129.2)], 4, T)
 			depois(1.2, func() -> void:
-				var c := por_capanga(Vector3(0, 0, -128.8), 0.0, 13, false, "m4", 240.0)
+				# Entra atrás das bombas, fora do eixo do corredor comprido.
+				var lugar := Vector3(-6.3, 0, -128.95)
+				if not _tapado(lugar) and _tapado(Vector3(6.3, 0, -128.95)):
+					lugar.x = 6.3
+				var c := por_capanga(lugar, 0.0, 13, false, "m4", 240.0)
 				c.acordar(0.4)
 				c.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Rifle novo, com etiqueta.\nAlguém ia trocar no Natal.", 2.6]])))
 		"chefe":
@@ -288,7 +300,28 @@ func onda_limpa() -> void:
 			_tarefa("Alcançar o Cido")
 			tela.narrar("Depois do último tiro sobrou a bomba batendo.\nE, mais longe, uma corrente.", 3.0)
 
+var _guardas: Array[Capanga] = []
+
+func _aguardar_bombas() -> void:
+	_guardas = _turma("bombas", [[Vector3(-11.0, 0, -107.6), 0, 9, "ak"], [Vector3(11.0, 0, -108.4), 0, 12, "metralha"], [Vector3(0.4, 0, -119.4), 0, 10, "ak"], [Vector3(-11.0, 0, -122.4), 20, 11, "spas"], [Vector3(11.0, 0, -121.0), -10, 14, "ak"]])
+	for c in _guardas:
+		c.aguarda_entrada = true
+
+func _liberar_guardas() -> void:
+	for c in _guardas:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
+	_guardas.clear()
+
 func abertura() -> void:
+	if marco == 0:
+		# Do túnel já se veem as lanternas lá no fundo.
+		_guardas = _turma("reta", [[Vector3(-2.2, 0, -43.8), 0, 9, "ak"], [Vector3(2.0, 0, -45.6), 0, 12, "metralha"], [Vector3(-2.4, 0, -55.0), 10, 10, "pistola"], [Vector3(2.4, 0, -59.6), -5, 11, "ak"]])
+		for c in _guardas:
+			c.aguarda_entrada = true
+			_lanterna(c)
+	elif marco == 4:
+		_aguardar_bombas()
 	match marco:
 		0:
 			_tarefa("Seguir o Cido")
@@ -309,8 +342,7 @@ func _encher() -> void:
 func _roteiro() -> void:
 	gatilho(Vector3(0, 1, -29.5), Vector3(7, 3, 2.4), func() -> void:
 		tela.narrar("No escuro, quem atira primeiro mostra a cara.", 2.6)
-		for c: Capanga in _turma("reta", [[Vector3(-2.2, 0, -43.8), 0, 9, "ak"], [Vector3(2.0, 0, -45.6), 0, 12, "metralha"], [Vector3(-2.4, 0, -55.0), 10, 10, "pistola"], [Vector3(2.4, 0, -59.6), -5, 11, "ak"]]):
-			_lanterna(c), 1)
+		_liberar_guardas(), 1)
 	gatilho(Vector3(6.0, 1, -54.0), Vector3(3.0, 3, 4.0), func() -> void:
 		tela.narrar("Três capacetes, três marmitas, ninguém.\nA obra parou e esqueceu de avisar o almoço.", 3.0), 2)
 	var k: Array = _mapa["carta"]
@@ -337,7 +369,7 @@ func _roteiro() -> void:
 		conversa([["PROFESSOR: Moço. O das sete e quinze tá atrasado.", 1.2], ["PROFESSOR: Tá entrando água na estação.", 1.4], ["GUTO: Eu vou ver isso pro senhor.", 1.2], ["PROFESSOR: Obrigado. O senhor é da Rede?", 1.0], ["GUTO: Do posto.", 2.0]]), 1.9)
 	gatilho(Vector3(0, 1, -100.8), Vector3(5, 3, 2.6), func() -> void:
 		_tarefa("Atravessar a casa de bombas")
-		_turma("bombas", [[Vector3(-11.0, 0, -107.6), 0, 9, "ak"], [Vector3(11.0, 0, -108.4), 0, 12, "metralha"], [Vector3(0.4, 0, -119.4), 0, 10, "ak"], [Vector3(-11.0, 0, -122.4), 20, 11, "spas"], [Vector3(11.0, 0, -121.0), -10, 14, "ak"]]))
+		_liberar_guardas())
 	gatilho(Vector3(0, 1, -133.0), Vector3(4.4, 3, 2.4), func() -> void:
 		_tarefa("Alcançar o Cido")
 		conversa([["O Cido estava de costas. Ele sempre sentou assim,\ncom um pé em cima do outro.", 3.2]]), 5)

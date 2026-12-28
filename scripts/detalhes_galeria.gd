@@ -57,5 +57,21 @@ static func montar(fase: Node3D) -> void:
 				var a := TAU * i / 24.0
 				m.lata(Vector3(x + cos(a) * 1.262, 1.26, z + sin(a) * 1.262), 0.032, 0.078, "b19867", -1, 0.32, Vector3(90, 90 - rad_to_deg(a), 0), 6)
 			m.lata(Vector3(x, 2.12, z), 0.54, 0.11, "42352b", -1, 0.26, Vector3.ZERO, 24)
-		m.quadro(10, Vector3(x, 2.04, -130.76), 0.88)
+		# Dois quadros de comando com quatro portas, venezianas e sinaleiros.
+		var centro := signf(x) * 6.55
+		var lateral := signf(x) * 5.16
+		m.caixa(Vector3(lateral, 1.2, -128.96), Vector3(0.34, 2.4, 1.46), "35423d")
+		for y: float in [0.25, 1.98, 2.3]:
+			m.caixa(Vector3(lateral, y, -128.96), Vector3(0.36, 0.06, 1.50), "635445")
+		m.caixa(Vector3(centro, 1.2, -128.02), Vector3(3.12, 2.4, 0.51), "232c2a")
+		m.caixa(Vector3(centro, 2.38, -128.02), Vector3(3.18, 0.08, 0.59), "585248")
+		for i in 4:
+			var coluna := centro + (i - 1.5) * 0.77
+			m.caixa(Vector3(coluna, 1.24, -127.75), Vector3(0.745, 2.18, 0.05), "485952", Vector3.ZERO, 0.4)
+			for k in 5:
+				m.caixa(Vector3(coluna, 0.46 + k * 0.05, -127.71), Vector3(0.48, 0.024, 0.04), "242b26")
+			m.caixa(Vector3(coluna + 0.26, 1.18, -127.70), Vector3(0.04, 0.23, 0.045), "c5bda0")
+			m.lata(Vector3(coluna - 0.08, 1.86, -127.7), 0.044, 0.035, "b83b20", -1, 0.26, Vector3(90, 0, 0))
+			m.lata(Vector3(coluna + 0.08, 1.86, -127.7), 0.044, 0.035, "e0bf61", -1, 0.26, Vector3(90, 0, 0))
+		m.quadro(10, Vector3(centro - 0.385, 1.5, -127.68), 0.43)
 	m.fechar(fase)
