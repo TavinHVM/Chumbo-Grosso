@@ -5,20 +5,21 @@ extends CanvasLayer
 signal comecar
 signal de_novo
 
-const TITULO := preload("res://assets/fontes/bebas.woff2")
-const MAQUINA := preload("res://assets/fontes/maquina.woff2")
-const PAPEL := Color("e9dfc7")
-const VERMELHO := Color("c4261d")
+const TITULO := Estilo.TITULO
+const MAQUINA := Estilo.MAQUINA
+const PAPEL := Estilo.PAPEL
+const VERMELHO := Estilo.VERMELHO
+const FOTO := "res://assets/interface/"
 
 var jogador: Jogador
 var _painel: Control
 var _filtro: ShaderMaterial
 var _frase: Label
 var _bonus: Label
-var _menu: Control
-var _titulo_menu: Label
-var _texto_menu: Label
-var _botao: Button
+var _menu: Menu
+var _fps: Label
+var _copos: Array[Texture2D] = []
+var _img := {}
 var _vida_vista := 100.0
 var _folego_visto := 70.0
 var _dano := 0.0
@@ -55,7 +56,7 @@ func _ready() -> void:
 	_frase.offset_left = -520; _frase.offset_right = 520
 	_frase.offset_top = -190; _frase.offset_bottom = -100
 	add_child(_frase)
-	_bonus = _rotulo(TITULO, 54, PAPEL)
+	_bonus = _rotulo(MAQUINA, 32, PAPEL)
 	_bonus.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_bonus.offset_left = -500; _bonus.offset_right = 500
 	_bonus.offset_top = 90; _bonus.offset_bottom = 160
@@ -76,97 +77,26 @@ func _rotulo(fonte: Font, tam: int, cor: Color) -> Label:
 	return l
 
 func _montar_menu() -> void:
-	_menu = ColorRect.new()
-	(_menu as ColorRect).color = Color(0.01, 0.01, 0.015, 0.62)
-	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for i in 17:
+		_copos.append(load(FOTO + "copo_%02d.png" % i))
+	for n: String in ["xicara", "cartucho", "cigarro", "cinza", "brasa"]:
+		_img[n] = load(FOTO + n + ".png")
+	_menu = Menu.new()
 	add_child(_menu)
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	col.offset_left = 110; col.offset_right = 760
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 14)
-	_menu.add_child(col)
-	_titulo_menu = _rotulo(TITULO, 150, PAPEL)
-	_titulo_menu.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_titulo_menu.add_theme_constant_override("line_spacing", -34)
-	_titulo_menu.text = "CHUMBO\nGROSSO"
-	col.add_child(_titulo_menu)
-	_texto_menu = _rotulo(MAQUINA, 21, PAPEL)
-	_texto_menu.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_texto_menu.text = "WASD anda, mouse mira\nBotão esquerdo atira, R recarrega\nBotão direito mergulha (segura pra ficar no chão)\nEspaço rola\nShift liga e desliga a câmera lenta\nF toma um cafezinho, V troca de ombro"
-	col.add_child(_texto_menu)
-	for a: Array in [["Sensibilidade do mouse", "sensibilidade", 0.2, 3.0], ["Volume geral", "volume", 0.0, 1.0], ["Volume da trilha", "volume_trilha", 0.0, 1.0]]:
-		var linha := HBoxContainer.new()
-		var l := _rotulo(MAQUINA, 19, PAPEL.darkened(0.15))
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.custom_minimum_size.x = 290
-		l.text = a[0]
-		linha.add_child(l)
-		var s := HSlider.new()
-		s.min_value = a[2]; s.max_value = a[3]; s.step = 0.05
-		s.value = Ajustes.get(a[1])
-		s.custom_minimum_size = Vector2(260, 26)
-		s.value_changed.connect(func(v: float) -> void:
-			Ajustes.set(a[1], v)
-			Som.aplicar_volume()
-			Ajustes.salvar())
-		linha.add_child(s)
-		col.add_child(linha)
-	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 26)
-	var gq := Button.new()
-	gq.flat = true
-	gq.add_theme_font_override("font", MAQUINA)
-	gq.add_theme_font_size_override("font_size", 19)
-	var escrever := func() -> void: gq.text = "Gráfico: %s" % Grafico.NOMES[Ajustes.qualidade]
-	escrever.call()
-	gq.pressed.connect(func() -> void:
-		Ajustes.qualidade = (Ajustes.qualidade + 1) % 3
-		Ajustes.salvar()
-		Grafico.aplicar()
-		escrever.call())
-	linha.add_child(gq)
-	if Grafico.forte:
-		var gd := Button.new()
-		gd.flat = true
-		gd.add_theme_font_override("font", MAQUINA)
-		gd.add_theme_font_size_override("font_size", 19)
-		var escreve_d := func() -> void: gd.text = "Desfoque de movimento: %s" % ("ligado" if Ajustes.desfoque else "desligado")
-		escreve_d.call()
-		gd.pressed.connect(func() -> void:
-			Ajustes.desfoque = not Ajustes.desfoque
-			Ajustes.salvar()
-			Grafico.aplicar()
-			escreve_d.call())
-		linha.add_child(gd)
-	col.add_child(linha)
-	_botao = Button.new()
-	_botao.text = "ENTRAR NO BAR"
-	_botao.add_theme_font_override("font", TITULO)
-	_botao.add_theme_font_size_override("font_size", 40)
-	_botao.custom_minimum_size = Vector2(330, 72)
-	_botao.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = VERMELHO.darkened(0.15)
-	fundo.set_content_margin_all(10)
-	var aceso := fundo.duplicate() as StyleBoxFlat
-	aceso.bg_color = VERMELHO.lightened(0.12)
-	for e in ["normal", "focus"]:
-		_botao.add_theme_stylebox_override(e, fundo)
-	for e in ["hover", "pressed"]:
-		_botao.add_theme_stylebox_override(e, aceso)
-	_botao.pressed.connect(_apertou)
-	col.add_child(_botao)
-	if not OS.has_feature("web"):
-		var sair := Button.new()
-		sair.text = "Sair do jogo"
-		sair.flat = true
-		sair.add_theme_font_override("font", MAQUINA)
-		sair.add_theme_font_size_override("font_size", 20)
-		sair.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		sair.pressed.connect(func() -> void: get_tree().quit())
-		col.add_child(sair)
+	_menu.jogar.connect(_apertou)
+	_menu.voltar_ao_jogo.connect(_apertou)
+	_menu.outra_rodada.connect(func() -> void:
+		get_tree().paused = false
+		de_novo.emit())
+	_menu.ao_inicio.connect(func() -> void:
+		get_tree().paused = false
+		Fase.pular_menu = false
+		Tempo.zerar()
+		get_tree().change_scene_to_file("res://cenas/boteco.tscn"))
+	_menu.ir("inicio")
+	_fps = Estilo.rotulo("", 17)
+	_fps.position = Vector2(14, 10)
+	add_child(_fps)
 
 var _pano: ColorRect
 
@@ -191,9 +121,6 @@ func cortina(fechada: bool) -> void:
 		t.tween_callback(_pano.hide)
 
 func _apertou() -> void:
-	if _fim:
-		de_novo.emit()
-		return
 	_menu.hide()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if _abertura:
@@ -207,17 +134,19 @@ func pausar() -> void:
 		return
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_botao.text = "VOLTAR"
-	_menu.show()
+	_menu.ir("pausa")
 
 func _notification(o: int) -> void:
 	if o == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and DisplayServer.get_name() != "headless":
 		pausar()
 
 func _input(e: InputEvent) -> void:
-	if e.is_action_pressed("pausar") and not _abertura:
+	if e.is_action_pressed("pausar") and (_abertura or _fim):
+		_menu.recuar()
+	elif e.is_action_pressed("pausar"):
 		if get_tree().paused:
-			_apertou()
+			if not _menu.recuar():
+				_apertou()
 		else:
 			pausar()
 		get_viewport().set_input_as_handled()
@@ -225,11 +154,9 @@ func _input(e: InputEvent) -> void:
 func fim(onda: int, abates: int) -> void:
 	_fim = true
 	await get_tree().create_timer(2.6, true, false, true).timeout
-	_titulo_menu.text = "DEITOU"
-	_texto_menu.text = "Chegou na onda %d e mandou %d pro chão." % [onda, abates]
-	_botao.text = "OUTRA RODADA"
+	_menu.resumo("Chegou na onda %d e mandou %d pro chão." % [onda, abates])
 	_menu.modulate.a = 0.0
-	_menu.show()
+	_menu.ir("fim")
 	_menu.create_tween().set_ignore_time_scale(true).tween_property(_menu, "modulate:a", 1.0, 0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -268,6 +195,7 @@ func acerto(cabeca: bool, matou: bool) -> void:
 func _process(delta: float) -> void:
 	var real := minf(delta / maxf(Engine.time_scale, 0.001), 0.05)
 	_relogio += real
+	_fps.text = "%d" % Engine.get_frames_per_second() if Ajustes.mostrar_fps else ""
 	if jogador == null:
 		return
 	if jogador.vida < _vida_vista - 0.5:
@@ -279,6 +207,7 @@ func _process(delta: float) -> void:
 	_balanco = maxf(0.0, _balanco - real * 1.4)
 	_marca = maxf(0.0, _marca - real * 5.5)
 	_filtro.set_shader_parameter("relogio", _relogio)
+	_filtro.set_shader_parameter("brilho", Ajustes.brilho)
 	_filtro.set_shader_parameter("lento", Tempo.intensidade())
 	_filtro.set_shader_parameter("dano", clampf(_dano + (0.35 - jogador.vida / 100.0) * 0.9, 0.0, 1.0))
 	_filtro.set_shader_parameter("morto", 1.0 if jogador.estado == Jogador.Estado.MORTO else 0.0)
@@ -289,11 +218,10 @@ func _desenhar() -> void:
 		return
 	var t := _painel.size
 	_desenhar_mira(t * 0.5)
-	_desenhar_copo(Vector2(70, t.y - 56))
-	_desenhar_cigarro(Vector2(150, t.y - 98))
-	_desenhar_balas(Vector2(t.x - 60, t.y - 56))
-	_painel.draw_string_outline(TITULO, Vector2(0, 62), _onda, HORIZONTAL_ALIGNMENT_RIGHT, t.x - 60, 34, 8, Color(0, 0, 0, 0.7))
-	_painel.draw_string(TITULO, Vector2(0, 62), _onda, HORIZONTAL_ALIGNMENT_RIGHT, t.x - 60, 34, PAPEL)
+	_desenhar_copo(Vector2(40, t.y - 176))
+	_desenhar_cigarro(Vector2(158, t.y - 82))
+	_desenhar_balas(Vector2(t.x - 48, t.y - 44))
+	_escrever(Vector2(0, 54), _onda, 21, t.x - 48, Color(PAPEL, 0.7))
 
 func _desenhar_mira(c: Vector2) -> void:
 	_painel.draw_circle(c, 3.6, Color(0, 0, 0, 0.55))
@@ -305,67 +233,62 @@ func _desenhar_mira(c: Vector2) -> void:
 	if jogador.recarga_feita() < 1.0:
 		_painel.draw_arc(c, 17.0, -PI / 2, -PI / 2 + TAU * jogador.recarga_feita(), 32, PAPEL, 2.5, true)
 
-## Vida: um copo americano que vai esvaziando
-func _desenhar_copo(base: Vector2) -> void:
-	var h := 86.0
-	var b := 19.0
-	var c := 27.0
-	var sacode := sin(_relogio * 34.0) * _balanco * 5.0
-	base.x += sacode
-	var esq := func(y: float) -> Vector2: return base + Vector2(-lerpf(b, c, y), -h * y)
-	var dir := func(y: float) -> Vector2: return base + Vector2(lerpf(b, c, y), -h * y)
-	_painel.draw_colored_polygon(PackedVector2Array([esq.call(0.0), dir.call(0.0), dir.call(1.0), esq.call(1.0)]), Color(0.03, 0.03, 0.04, 0.55))
-	var n := clampf(_vida_vista / 100.0, 0.0, 1.0) * 0.84
-	if n > 0.01:
-		var cor := Color("d99a1f").lerp(Color("a3160f"), clampf(1.0 - _vida_vista / 45.0, 0.0, 1.0))
-		var pts := PackedVector2Array([esq.call(0.05), dir.call(0.05)])
-		for i in 9:
-			var u := i / 8.0
-			var onda_y := sin(_relogio * 5.0 + u * 5.0) * (1.2 + _balanco * 6.0)
-			pts.append((dir.call(0.05 + n) as Vector2).lerp(esq.call(0.05 + n), u) + Vector2(0, onda_y))
-		_painel.draw_colored_polygon(pts, Color(cor, 0.92))
-		_painel.draw_line((dir.call(0.05 + n) as Vector2) - Vector2(2, 0), (esq.call(0.05 + n) as Vector2) + Vector2(2, 0), Color("f7ecd0"), 5.0)
-	for i in range(1, 6):
-		var u := i / 6.0
-		_painel.draw_line((esq.call(0.04) as Vector2).lerp(dir.call(0.04), u), (esq.call(0.66) as Vector2).lerp(dir.call(0.66), u), Color(1, 1, 1, 0.16), 2.0, true)
-	_painel.draw_polyline(PackedVector2Array([esq.call(1.0), esq.call(0.0), dir.call(0.0), dir.call(1.0)]), Color(PAPEL, 0.85), 2.4, true)
-	_painel.draw_line(esq.call(1.0), dir.call(1.0), Color(PAPEL, 0.5), 1.6, true)
-	for i in jogador.cafes:
-		var p := base + Vector2(96 + i * 32, 6)
-		_painel.draw_colored_polygon(PackedVector2Array([p + Vector2(-9, -15), p + Vector2(9, -15), p + Vector2(6, 0), p + Vector2(-6, 0)]), PAPEL)
-		_painel.draw_arc(p + Vector2(9, -9), 4.5, -PI / 2, PI / 2, 10, PAPEL, 2.0, true)
-		_painel.draw_line(p + Vector2(-7, -12.5), p + Vector2(7, -12.5), Color("3b1d0c"), 3.0)
+func _escrever(p: Vector2, t: String, tam: int, larg: float, cor := PAPEL, lado := HORIZONTAL_ALIGNMENT_RIGHT) -> void:
+	_painel.draw_string_outline(MAQUINA, p, t, lado, larg, tam, 7, Color(0, 0, 0, 0.75 * cor.a))
+	_painel.draw_string(MAQUINA, p, t, lado, larg, tam, cor)
+
+## Vida: um copo de cerveja que vai esvaziando. No fim, o que sobra e vermelho.
+func _desenhar_copo(p: Vector2) -> void:
+	var u := clampf(_vida_vista / 100.0, 0.0, 1.0)
+	var i := ceili(u * 16.0)
+	var sacode := sin(_relogio * 34.0) * _balanco
+	_painel.draw_set_transform(p + Vector2(52, 138), sacode * 0.12, Vector2.ONE)
+	var cor := Color.WHITE
+	if u < 0.3:
+		cor = Color.WHITE.lerp(Color(1.7, 0.7, 0.7), 0.5 + 0.5 * sin(_relogio * 7.0))
+	_painel.draw_texture_rect(_copos[i], Rect2(-52, -138, 104, 138.7), false, cor)
+	_painel.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for k in jogador.cafes:
+		_painel.draw_texture_rect(_img["xicara"], Rect2(p + Vector2(118 + k * 50, 42), Vector2(54, 43.2)), false)
 
 ## Camera lenta: um cigarro que vai queimando
 func _desenhar_cigarro(p: Vector2) -> void:
-	var filtro := 40.0
-	var cheio := 210.0
+	var larg := 262.0
+	var esc := larg / 880.0
+	var alt := 100.0 * esc
+	var filtro := 188.0 * esc
 	var f := clampf(_folego_visto / 100.0, 0.0, 1.0)
-	var esp := 13.0
-	_painel.draw_rect(Rect2(p + Vector2(-2, -esp / 2 - 2), Vector2(filtro + cheio + 4, esp + 4)), Color(0, 0, 0, 0.42))
-	_painel.draw_rect(Rect2(p + Vector2(0, -esp / 2), Vector2(filtro, esp)), Color("b87a3c"))
-	for i in 7:
-		_painel.draw_rect(Rect2(p + Vector2(4 + i * 5.3, -4 + (i * 5) % 8), Vector2(2, 1.6)), Color("8a5526"))
-	var fim_x := filtro + cheio * f
-	_painel.draw_rect(Rect2(p + Vector2(filtro, -esp / 2), Vector2(cheio * f, esp)), Color("ddd6c4"))
-	_painel.draw_rect(Rect2(p + Vector2(filtro, esp / 2 - 4), Vector2(cheio * f, 4)), Color("b5ae9d"))
+	var fim_x := filtro + (larg - filtro) * f
+	var acesa := Tempo.intensidade()
+	_painel.draw_line(p + Vector2(filtro, 0), p + Vector2(larg + 10, 0), Color(0, 0, 0, 0.35), 3.0)
+	_painel.draw_texture_rect_region(_img["cigarro"], Rect2(p + Vector2(0, -alt * 0.5), Vector2(fim_x, alt)), Rect2(0, 0, fim_x / esc, 100))
 	if f > 0.01:
-		var brasa := 0.45 + 0.55 * Tempo.intensidade() * (0.8 + 0.2 * sin(_relogio * 9.0))
-		_painel.draw_rect(Rect2(p + Vector2(fim_x, -esp / 2), Vector2(9, esp)), Color("5a5753"))
-		_painel.draw_rect(Rect2(p + Vector2(fim_x - 3, -esp / 2), Vector2(5, esp)), Color("ff6a1c") * Color(brasa, brasa, brasa, 1))
-		if Tempo.intensidade() > 0.05:
-			_painel.draw_circle(p + Vector2(fim_x, 0), 15.0, Color(1.0, 0.4, 0.1, 0.16 * Tempo.intensidade()))
-		var pts := PackedVector2Array()
-		for i in 16:
-			var u := i / 15.0
-			pts.append(p + Vector2(fim_x + 7 + sin(_relogio * 1.8 + u * 5.0) * 10.0 * u, -6 - 62.0 * u))
-		_painel.draw_polyline(pts, Color(0.8, 0.8, 0.85, 0.2 + 0.2 * Tempo.intensidade()), 2.6, true)
+		var r := Rect2(p + Vector2(fim_x - 5, -alt * 0.5 - 0.5), Vector2(alt * 1.28, alt + 1))
+		_painel.draw_texture_rect(_img["cinza"], r, false)
+		var brasa := 0.35 + 0.65 * acesa * (0.8 + 0.2 * sin(_relogio * 9.0))
+		_painel.draw_texture_rect(_img["brasa"], Rect2(r.position, Vector2(r.size.x * 0.62, r.size.y)), false, Color(1, 1, 1, brasa * 0.75))
+		_painel.draw_circle(p + Vector2(fim_x + 4, 0), 16.0, Color(1.0, 0.35, 0.1, 0.10 + 0.16 * acesa))
+		for k in 2:
+			var pts := PackedVector2Array()
+			for i in 18:
+				var u := i / 17.0
+				pts.append(p + Vector2(fim_x + 9 + sin(_relogio * 1.6 + u * 4.6 + k * 1.7) * 11.0 * u, -7 - (58.0 + k * 16.0) * u))
+			var tons := PackedColorArray()
+			for i in 18:
+				tons.append(Color(0.82, 0.83, 0.86, (0.26 + 0.2 * acesa) * (1.0 - i / 17.0)))
+			_painel.draw_polyline_colors(pts, tons, 2.2 + k * 1.6, true)
 
+## Municao: a bala e o numero, do jeito que da pra ler no meio do tiroteio
 func _desenhar_balas(p: Vector2) -> void:
-	for i in Jogador.PENTE:
-		var x := p.x - (Jogador.PENTE - 1 - i) * 11.0 - 6.0
-		var tem := i < jogador.balas
-		var cor := Color("c99a45") if tem else Color(1, 1, 1, 0.12)
-		_painel.draw_rect(Rect2(x - 3, p.y - 24, 6.5, 22), cor)
-		if tem:
-			_painel.draw_circle(Vector2(x + 0.25, p.y - 24), 3.25, Color("8e4a25"))
+	var n := jogador.balas
+	var cor := PAPEL
+	if n <= 4:
+		cor = VERMELHO.lightened(0.25)
+		if n == 0:
+			cor.a = 0.55 + 0.45 * sin(_relogio * 10.0)
+	var t := str(n)
+	_painel.draw_string_outline(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, 9, Color(0, 0, 0, 0.75))
+	_painel.draw_string(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, cor)
+	_escrever(p + Vector2(-60, 0), "/ %d" % Jogador.PENTE, 25, 60, Color(PAPEL, 0.65), HORIZONTAL_ALIGNMENT_LEFT)
+	_painel.draw_texture_rect(_img["cartucho"], Rect2(p + Vector2(-176 + (0 if n > 9 else 38), -59), Vector2(25.6, 64)), false)
+	_escrever(p + Vector2(-190, 27), "pistola .45", 17, 190, Color(PAPEL, 0.5))

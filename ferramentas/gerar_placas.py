@@ -90,12 +90,13 @@ salvar("folhinha", velho(im, .3, .2, 0, .25))
 def cartaz(nome, fundo, titulo, linhas, rodape, cor, ft="chango", tt=120):
     W, H = 640, 920; im = Image.new("RGB", (W, H), h(fundo)); d = ImageDraw.Draw(im)
     d.rectangle([22, 22, W - 22, H - 22], outline=h(cor), width=9); y = 120
-    for l in titulo.split("\n"): centro(d, (W / 2, y), l, fonte(ft, tt), h(cor)); y += tt * 1.05
-    y += 40
-    for l, t in linhas: centro(d, (W / 2, y), l, fonte("bebas", t), h("1c1511")); y += t * 1.15
-    centro(d, (W / 2, H - 80), rodape, fonte("maquina", 30), h("2a201a")); salvar(nome, velho(im, .5, .5, 0, .5))
+    tt = min(tt, *[int(tt * (W - 100) / d.textlength(l, font=fonte(ft, tt))) for l in titulo.split("\n")])
+    for l in titulo.split("\n"): centro(d, (W / 2, y), l, fonte(ft, tt), h(cor)); y += tt * 1.08
+    y += 10
+    for l, t in linhas: y += t * .55; centro(d, (W / 2, y), l, fonte("bebas", t), h("1c1511")); y += t * .62
+    centro(d, (W / 2, H - 80), rodape, fonte("maquina", 25), h("2a201a")); salvar(nome, velho(im, .5, .5, 0, .5))
 cartaz("cartaz_baile", "d9b04a", "BAILE DO\nCERRADO", [("SÁBADO  10 DE DEZEMBRO", 62), ("23 HORAS", 100), ("COM O CANTOR", 44), ("BERRANTE", 150)], "mulher até meia-noite não paga", "8c1a14", tt=104)
-cartaz("cartaz_ouro", "c9c0a6", "COMPRO\nOURO", [("PAGO NA HORA", 80), ("CONSERTO BIP", 62), ("XEROX  E  DOCUMENTO", 56), ("223-0171", 130)], "falar com Wanderson. sem compromisso", "1f2f5a", "bowlby-one", 104)
+cartaz("cartaz_ouro", "c9c0a6", "COMPRO\nOURO", [("PAGO NA HORA", 80), ("CONSERTO BIP", 62), ("XEROX  E  DOCUMENTO", 56), ("223-0171", 130)], "falar com Wanderson, sem compromisso", "1f2f5a", "bowlby-one", 104)
 cartaz("cartaz_circo", "b8472e", "GLOBO\nDA MORTE", [("ÚLTIMA SEMANA", 80), ("4 MOTOS", 120), ("LEÃO APOSENTADO", 66)], "ao lado da rodoviária", "f0d27a", tt=100)
 
 # tela da TV: chiado com um jogo de futebol fantasma

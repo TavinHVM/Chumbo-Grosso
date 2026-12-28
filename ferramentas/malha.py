@@ -65,7 +65,7 @@ def _quadros(P, fechado):
     return T, N, np.cross(T, N)
 
 def cano(pts, r, n=8, fechado=False):
-    P = np.array(pts, float); R = np.broadcast_to(np.asarray(r, float), (len(P),)); T, N, B = _quadros(P, fechado)
+    P = np.array(pts, float); R = np.atleast_1d(np.asarray(r, float)); R = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(R)), R) if len(R) > 1 else np.full(len(P), R[0]); T, N, B = _quadros(P, fechado)
     th = 2 * np.pi * np.arange(n) / n
     V = (P[:, None] + R[:, None, None] * (np.cos(th)[None, :, None] * N[:, None] + np.sin(th)[None, :, None] * B[:, None])).reshape(-1, 3)
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); F, UV = [], []; m = len(P)
@@ -95,7 +95,7 @@ def varre(caminho, perfil, fechado=False):
     if not fechado:
         F.append([j for j in range(k)][::-1]); UV.append([(P[j][0], P[j][1]) for j in range(k)][::-1])
         F.append([(m - 1) * k + j for j in range(k)]); UV.append([(P[j][0], P[j][1]) for j in range(k)])
-    return V, F, UV
+    return V, [f[::-1] for f in F], [u[::-1] for u in UV]   # frente virada pra fora
 
 def _curva_malha(cu):
     ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob); dg = bpy.context.evaluated_depsgraph_get(); dg.update()

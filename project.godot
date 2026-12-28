@@ -52,6 +52,14 @@ espelho_forca={
 "type": "float",
 "value": 0.0
 }
+claridade={
+"type": "float",
+"value": 1.0
+}
+rua_molhada={
+"type": "float",
+"value": 999.0
+}
 
 [rendering]
 

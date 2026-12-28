@@ -8,6 +8,13 @@ var volume := 0.8
 var volume_trilha := 0.6
 var qualidade := 2          ## 0 leve, 1 medio, 2 bonito
 var desfoque := true
+var volume_chuva := 0.6
+var brilho := 1.0
+var inverter := false
+var tela_cheia := true
+var mostrar_fps := false
+
+const LISTA := ["sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps"]
 
 func _enter_tree() -> void:
 	_acao("frente", [KEY_W, KEY_UP])
@@ -38,17 +45,21 @@ func _acao(nome: String, teclas: Array, botoes: Array = []) -> void:
 func _carregar() -> void:
 	var c := ConfigFile.new()
 	if c.load(ARQUIVO) == OK:
-		sensibilidade = c.get_value("jogo", "sensibilidade", sensibilidade)
-		volume = c.get_value("jogo", "volume", volume)
-		volume_trilha = c.get_value("jogo", "volume_trilha", volume_trilha)
-		qualidade = c.get_value("jogo", "qualidade", qualidade)
-		desfoque = c.get_value("jogo", "desfoque", desfoque)
+		for n: String in LISTA:
+			set(n, c.get_value("jogo", n, get(n)))
 
 func salvar() -> void:
 	var c := ConfigFile.new()
-	c.set_value("jogo", "sensibilidade", sensibilidade)
-	c.set_value("jogo", "volume", volume)
-	c.set_value("jogo", "volume_trilha", volume_trilha)
-	c.set_value("jogo", "qualidade", qualidade)
-	c.set_value("jogo", "desfoque", desfoque)
+	for n: String in LISTA:
+		c.set_value("jogo", n, get(n))
 	c.save(ARQUIVO)
+
+func _ready() -> void:
+	aplicar_janela()
+
+func aplicar_janela() -> void:
+	if OS.has_feature("web") or DisplayServer.get_name() == "headless" or OS.has_environment("SEM_TELA_CHEIA"):
+		return
+	var quer := DisplayServer.WINDOW_MODE_FULLSCREEN if tela_cheia else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != quer:
+		DisplayServer.window_set_mode(quer)

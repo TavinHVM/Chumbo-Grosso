@@ -3,7 +3,7 @@ extends Node
 
 const PASTA := "res://assets/sons/"
 const VARIACOES := {
-	"tiro": 3, "tiro_inimigo": 3, "capsula": 2, "parede": 3, "carne": 3, "vidro": 3, "passo": 4, "dor": 3,
+	"tiro": 4, "tiro_inimigo": 4, "capsula": 2, "parede": 3, "carne": 3, "vidro": 3, "passo": 4, "dor": 3,
 }
 const UNICOS := ["recarga", "vazio", "queda", "mergulho", "lento_entra", "lento_sai", "coracao", "acerto", "cabeca", "cafe"]
 
@@ -13,10 +13,20 @@ var _vozes: Array[AudioStreamPlayer] = []
 var _i3 := 0
 var _i := 0
 var trilha: AudioStreamPlayer
+var _eco: AudioEffectReverb
 var chuva: AudioStreamPlayer
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# tudo que acontece no mundo passa por este canal, que imita o eco do lugar
+	AudioServer.add_bus(1)
+	AudioServer.set_bus_name(1, "Lugar")
+	_eco = AudioEffectReverb.new()
+	AudioServer.add_bus_effect(1, _eco)
+	var teto := AudioEffectHardLimiter.new()
+	teto.ceiling_db = -0.8
+	AudioServer.add_bus_effect(0, teto)
+	eco(true)
 	for n: String in VARIACOES:
 		_banco[n] = []
 		for i in VARIACOES[n]:
@@ -29,6 +39,7 @@ func _ready() -> void:
 		v.max_db = 2.0
 		v.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 		v.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		v.bus = "Lugar"
 		add_child(v)
 		_vozes_3d.append(v)
 	for i in 10:
@@ -48,6 +59,16 @@ func _laco(nome: String, db: float) -> AudioStreamPlayer:
 	add_child(p)
 	return p
 
+## Lugar fechado: eco curto e perto. Rua: cauda longa e distante.
+func eco(fechado: bool) -> void:
+	_eco.room_size = 0.42 if fechado else 0.85
+	_eco.damping = 0.55 if fechado else 0.8
+	_eco.wet = 0.2 if fechado else 0.1
+	_eco.predelay_msec = 12.0 if fechado else 90.0
+	_eco.predelay_feedback = 0.1 if fechado else 0.3
+	_eco.dry = 1.0
+	_eco.hipass = 0.15
+
 func ambiente() -> void:
 	if not trilha.playing:
 		trilha.play()
@@ -57,6 +78,7 @@ func ambiente() -> void:
 func aplicar_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Ajustes.volume, 0.0001)))
 	trilha.volume_db = linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
+	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 10.0
 
 func em(nome: String, pos: Vector3, db := 0.0, tom := 1.0, variar := 0.06) -> void:
 	var v := _vozes_3d[_i3]

@@ -18,6 +18,8 @@ class Bala:
 	var do_jogador: bool
 	var passou: bool
 
+signal tiro_dado                ## o jogador atirou
+
 var _ativas: Array[Bala] = []
 var _sobras: Array[MeshInstance3D] = []
 var _malha: ArrayMesh
@@ -59,6 +61,8 @@ func _rastro() -> ArrayMesh:
 	return st.commit()
 
 func disparar(origem: Vector3, boca: Vector3, dir: Vector3, vel: float, dano: float, do_jogador: bool) -> void:
+	if do_jogador and dano > 0.0:
+		tiro_dado.emit()
 	var b := Bala.new()
 	b.pos = origem
 	b.vel = dir * vel

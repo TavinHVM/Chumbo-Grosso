@@ -19,6 +19,7 @@ var vida := 100.0
 var boneco: Boneco
 var jogador: Jogador
 var tipo := 0
+var de_paz := false          ## nao procura briga: so reage depois do primeiro tiro
 var _nav: NavigationAgent3D
 var _espera := 0.0
 var _rajada := 0
@@ -33,6 +34,10 @@ var _giro := 0.0
 
 func _ready() -> void:
 	add_to_group("capangas")
+	Balas.tiro_dado.connect(func() -> void:
+		if de_paz and estado == Estado.FOLGADO:
+			de_paz = false
+			acordar(randf_range(0.35, 0.9)))
 	collision_layer = 1 << 3
 	collision_mask = 1 | (1 << 1) | (1 << 3) | (1 << 7)
 	var c := CapsuleShape3D.new()
@@ -89,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		Estado.FOLGADO:
 			var ate := jogador.global_position - global_position
 			var na_frente := ate.normalized().dot(Basis(Vector3.UP, _giro) * Vector3.BACK) > 0.1
-			if ve and jogador.ativo and (ate.length() < 9.0 and na_frente or ate.length() < 3.0):
+			if ve and jogador.ativo and not de_paz and (ate.length() < 9.0 and na_frente or ate.length() < 3.0):
 				acordar()
 				get_tree().call_group("capangas", "acordar", 0.25)
 		Estado.ALERTA:

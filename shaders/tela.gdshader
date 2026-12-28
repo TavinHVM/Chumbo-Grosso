@@ -6,6 +6,8 @@ uniform float lento : hint_range(0.0, 1.0) = 0.0;
 uniform float dano : hint_range(0.0, 1.0) = 0.0;
 uniform float morto : hint_range(0.0, 1.0) = 0.0;
 uniform float relogio = 0.0;
+uniform float brilho = 1.0;
+uniform float cor_viva : hint_range(0.0, 1.0) = 0.24;
 
 float ruido(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -23,10 +25,15 @@ void fragment() {
 	cor.g = texture(tela, uv).g;
 	cor.b = texture(tela, uv - desvio).b;
 
+	cor = pow(cor, vec3(1.0 / brilho));
 	float l = dot(cor, vec3(0.3, 0.59, 0.11));
-	vec3 filme = mix(cor, mix(vec3(l) * vec3(0.86, 0.97, 1.1), cor, 0.72), 1.0);
-	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.12);
-	vec3 frio = mix(vec3(l) * vec3(1.08, 0.98, 0.80), cor, 0.45);
+	// noir: quase preto e branco. So o vermelho de verdade (neon, sangue, gravata) continua vivo
+	float maior = max(cor.r, max(cor.g, cor.b)) + 0.001;
+	float vermelho = smoothstep(0.32, 0.72, (cor.r - max(cor.g, cor.b)) / maior) * (1.0 - smoothstep(0.10, 0.34, (cor.g - cor.b) / maior));
+	vec3 prata = l * mix(vec3(0.90, 0.99, 1.10), vec3(1.03, 1.0, 0.95), smoothstep(0.05, 0.6, l));
+	vec3 filme = mix(prata, cor, mix(cor_viva, 0.92, vermelho));
+	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.38);
+	vec3 frio = mix(vec3(l) * vec3(1.10, 0.99, 0.78), cor, mix(0.22, 0.8, vermelho));
 	cor = mix(filme, frio * 1.06, lento);
 	cor = mix(cor, vec3(l) * vec3(0.95, 0.3, 0.26), morto * 0.75);
 

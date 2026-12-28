@@ -1,0 +1,110 @@
+# ---------------------------------------------------------------- Blender: junta, assa e exporta
+import time
+MAT["folhagem"] = ["alfa", 1, "folhagem", .7, 0, 0, 0]; MAT["garrafa"] = ["garrafa", 1, "ffffff", .1, 0, 1, 0]; MAT["rotulo"] = ["", 1, "c9bd98", .7, 0, 0, 0]; MAT["vidro"] = ["vidro", 1, "9fb0b0", .05, 0, 0, 0]; LUZ["tela_predio"] = ("6a7078", .5, 0)
+_c = cores
+def cores(n):
+    if n == "folhagem": return (.03, .045, .02)
+    if n in ("garrafa", "vidro"): return (.1, .1, .08)
+    return _c(n)
+t0 = time.time(); sc = bpy.context.scene; obs = objetos(cores, 8.0)
+print("objetos", len(obs), "faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs))
+fixos = [o for o in obs if o.name.startswith("fixo")]; soltos = [o for o in obs if not o.name.startswith("fixo")]
+for o in obs:   # quina viva vira quina separada: cada lado guarda a luz dele
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if not e.smooth or len(e.link_faces) != 2]); bm.to_mesh(o.data); bm.free()
+    if any(k in o.name for k in ("|caixa", "|aco")): pass
+def bl(p): return (p[0], -p[2], p[1])
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 5; sc.cycles.diffuse_bounces = 5; sc.cycles.use_adaptive_sampling = False; sc.cycles.sample_clamp_indirect = 6; sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
+sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True; fundo = sc.world.node_tree.nodes["Background"]
+# chao so pra rebater luz (o de verdade e feito no jogo por causa do espelho)
+def chao(x0, x1, z0, z1, y, c):
+    me = bpy.data.meshes.new("chao"); me.from_pydata([bl((x0, y, z0)), bl((x1, y, z0)), bl((x1, y, z1)), bl((x0, y, z1))], [], [[0, 3, 2, 1]]); mt = bpy.data.materials.new("chao"); mt.use_nodes = True; mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*c, 1); me.materials.append(mt); o = bpy.data.objects.new("chao", me); sc.collection.objects.link(o); return o
+extra = [chao(-8.2, 8.2, -10.6, 6.2, 0, (.16, .07, .05)), chao(-60, 60, 6.2, 60, 0, (.05, .05, .055))]
+lampadas = []
+def luz(tipo, p, w, cor_, **k):
+    l = bpy.data.lights.new("l", tipo); l.energy = w; l.color = linear(cor_)
+    for a, b in k.items(): setattr(l, a, b)
+    o = bpy.data.objects.new("l", l); o.location = bl(p); sc.collection.objects.link(o); lampadas.append(o); return o
+for p in ((-4.2, 3.06, .6), (.2, 3.06, -2.2)): luz('POINT', p, 90, "cfe6da", shadow_soft_size=.05)
+o = luz('SPOT', (4.5, 1.98, 2.2), 200, "ffc877", spot_size=math.radians(116), spot_blend=.6, shadow_soft_size=.05)
+luz('SPOT', (-6.4, 5.5, 9.95), 1500, "ffb060", spot_size=math.radians(120), spot_blend=.7, shadow_soft_size=.1)
+luz('POINT', (5.9, 2.4, -8.6), 22, "ffb060", shadow_soft_size=.05)
+def forca_emissao(k):
+    for mt in bpy.data.materials:
+        if mt.use_nodes and mt.name in LUZ: mt.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = LUZ[mt.name][2] * k
+def assa(alvo, tipo, nome, spp, **k):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in alvo:
+        a = o.data.color_attributes.get(nome) or o.data.color_attributes.new(nome, 'FLOAT_COLOR', 'POINT'); o.data.color_attributes.active_color = a; o.select_set(True)
+    bpy.context.view_layer.objects.active = alvo[0]; sc.cycles.samples = spp; bpy.ops.object.bake(type=tipo, target='VERTEX_COLORS', **k); print(nome, round(time.time() - t0), "s", flush=True)
+def junta(lista):
+    """um malhao so pra assar de uma vez: o Cycles remonta a cena a cada objeto, e com 400 isso nao acaba nunca"""
+    V, F, M, mats, n = [], [], [], {}, 0
+    for o in lista:
+        a = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", a); V.append(a.reshape(-1, 3)); i = mats.setdefault(o.data.materials[0], len(mats))
+        for f in o.data.polygons: F.append([q + n for q in f.vertices]); M.append(i)
+        n += len(a) // 3
+    me = bpy.data.meshes.new("junto"); me.from_pydata(np.vstack(V), [], F); [me.materials.append(x) for x in mats]; me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True] * len(F)); o = bpy.data.objects.new("junto", me); sc.collection.objects.link(o); return o
+junto = junta(fixos)
+for o in obs: o.hide_render = True
+A1, A2, A3 = (24, 32, 16) if RAPIDO else (160, 256, 64)
+forca_emissao(0); fundo.inputs[1].default_value = 0; assa([junto], 'DIFFUSE', "ind", A1, pass_filter={'INDIRECT'})
+forca_emissao(1); fundo.inputs[0].default_value = (*linear("56657e"), 1); fundo.inputs[1].default_value = .12
+for l in lampadas: l.hide_render = True
+assa([junto], 'DIFFUSE', "ceu", A2, pass_filter={'DIRECT', 'INDIRECT'})
+sc.world.light_settings.distance = .9; assa([junto], 'AO', "ao", A3)
+for o in [junto] + extra: o.hide_render = True
+nomes = sorted({o.name.split("|")[0] for o in soltos})
+for g_ in nomes:
+    gr = [o for o in soltos if o.name.startswith(g_ + "|")]
+    for o in soltos: o.hide_render = o not in gr
+    sc.world.light_settings.distance = .4; assa(gr, 'AO', "ao", A3)
+def pega(o, n): a = np.empty(len(o.data.vertices) * 4, np.float32); o.data.color_attributes[n].data.foreach_get("color", a); return a.reshape(-1, 4)[:, :3]
+def alisa(o, C, voltas=2):
+    """tira o chuvisco do traçado misturando com os vizinhos"""
+    E_ = np.empty(len(o.data.edges) * 2, np.int32); o.data.edges.foreach_get("vertices", E_); E_ = E_.reshape(-1, 2); n = len(C); gr = np.bincount(E_.ravel(), minlength=n).astype(np.float32)[:, None]
+    for _ in range(voltas):
+        S = np.stack([np.bincount(E_[:, 0], C[E_[:, 1], k], n) + np.bincount(E_[:, 1], C[E_[:, 0], k], n) for k in range(3)], 1); C = np.where(gr > 0, .5 * C + .5 * S / np.maximum(gr, 1), C)
+    return C
+cor_j = {n: pega(junto, n) for n in ("ind", "ceu", "ao")}; cor_j = {"ind": alisa(junto, cor_j["ind"], 3), "ceu": alisa(junto, cor_j["ceu"], 3), "ao": alisa(junto, cor_j["ao"], 1)}
+tot, pos = [], 0
+for o in obs:
+    if o in fixos:
+        k = slice(pos, pos + len(o.data.vertices)); pos = k.stop; ao = cor_j["ao"][k][:, :1]; L = cor_j["ind"][k] + .9 * cor_j["ceu"][k]; tot.append(L.mean(1))
+    else: ao = alisa(o, pega(o, "ao"), 1)[:, :1]; L = np.zeros((len(ao), 3), np.float32)
+    C = np.concatenate([np.sqrt(np.clip(L / 4, 0, 1)), np.clip(ao, 0, 1)], 1).astype(np.float32)
+    for n in ("ind", "ceu", "ao"):
+        if n in o.data.color_attributes: o.data.color_attributes.remove(o.data.color_attributes[n])
+    a = o.data.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT'); a.data.foreach_set("color", C.ravel()); o.data.color_attributes.active_color = a
+tot = np.concatenate(tot); print("luz assada: media %.3f p50 %.3f p90 %.3f p99 %.3f" % (tot.mean(), *np.percentile(tot, [50, 90, 99])))
+def exporta(alvo, arq):
+    bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in alvo]
+    bpy.ops.export_scene.gltf(filepath=arq, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT', export_image_format='NONE', export_animations=False, export_tangents=False)
+# cor lisa vira pontinho numa paleta: vinte e tantos materiais passam a ser um so
+LISOS = [k for k, v in MAT.items() if v[0] == "" and k != "rotulo"]
+def remonta(lista):
+    gr = {}
+    for o in lista:
+        g_, mt, q = o.name.split("|"); gr.setdefault((g_, "paleta" if mt in LISOS else mt, q.split(".")[0]), []).append((o, mt))
+    out = []
+    for (g_, mt, q), itens in gr.items():
+        V, F, U, C, n = [], [], [], [], 0
+        for o, orig in itens:
+            d = o.data; a = np.empty(len(d.vertices) * 3, np.float32); d.vertices.foreach_get("co", a); V.append(a.reshape(-1, 3)); c = np.empty(len(d.vertices) * 4, np.float32); d.color_attributes["Col"].data.foreach_get("color", c); C.append(c)
+            F += [[i + n for i in f.vertices] for f in d.polygons]; n += len(d.vertices); u = np.empty(len(d.loops) * 2, np.float32); d.uv_layers[0].data.foreach_get("uv", u)
+            if mt == "paleta": u = u.reshape(-1, 2); u[:, 0] = (LISOS.index(orig) + .5) / 64; u[:, 1] = .5; u = u.ravel()
+            U.append(u)
+        me = bpy.data.meshes.new(f"{g_}~{mt}~{q}"); me.from_pydata(np.vstack(V), [], F); me.uv_layers.new(name="UV").data.foreach_set("uv", np.concatenate(U)); a = me.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT'); a.data.foreach_set("color", np.concatenate(C)); me.color_attributes.active_color = a
+        me.polygons.foreach_set("use_smooth", [True] * len(F)); me.materials.append(bpy.data.materials.get(mt) or bpy.data.materials.new(mt)); o = bpy.data.objects.new(f"{g_}~{mt}~{q}", me); sc.collection.objects.link(o); out.append(o)
+    return out
+for o in obs: o.hide_render = False
+ef, es = remonta(fixos), remonta(soltos); print("malhas no jogo:", len(ef), "+", len(es))
+exporta(ef, SAI + "/bar.glb"); exporta(es, SAI + "/pecas.glb")
+from PIL import Image
+pc, pr = Image.new("RGB", (64, 4)), Image.new("RGB", (64, 4))
+for i, k in enumerate(LISOS):
+    v = MAT[k]
+    for y in range(4): pc.putpixel((i, y), tuple(int(v[2][j:j + 2], 16) for j in (0, 2, 4))); pr.putpixel((i, y), (int(v[3] * 255), int(v[4] * 255), int(v[5] * 255)))
+pc.save(SAI + "/tex/paleta.png"); pr.save(SAI + "/tex/paleta_r.png"); MAT["paleta"] = ["paleta", 1, "ffffff", 1, 0, 0, 0]
+json.dump({"mat": MAT, "luz": {k: v[:2] for k, v in LUZ.items()}}, open(SAI + "/materiais.json", "w"), indent=0)
+if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath="/home/claude/lab/bar.blend")
+print("pronto", round(time.time() - t0), "s")

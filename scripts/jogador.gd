@@ -99,7 +99,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and ativo and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var s := 0.0021 * Ajustes.sensibilidade
 		guinada -= e.relative.x * s
-		inclinacao = clampf(inclinacao - e.relative.y * s, -1.25, 1.15)
+		inclinacao = clampf(inclinacao - e.relative.y * s * (-1.0 if Ajustes.inverter else 1.0), -1.25, 1.15)
 
 # ------------------------------------------------------------------ fisica
 
