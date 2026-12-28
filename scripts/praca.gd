@@ -493,14 +493,15 @@ func _ronda(pontos: Array, tipo: int, arma := "pistola") -> Capanga:
 func _lanterna(c: Capanga) -> void:
 	var l := SpotLight3D.new()
 	l.light_color = Color("ffe9c0")
-	l.light_energy = 5.0
+	l.light_energy = 4.0
+	l.light_specular = 0.18
 	l.spot_range = 13.0
 	l.spot_angle = 21.0
 	l.spot_attenuation = 0.7
 	l.shadow_enabled = false
-	l.light_volumetric_fog_energy = 3.0
+	l.light_volumetric_fog_energy = 1.35
 	l.position = Vector3(-0.22, 1.12, 0.35)
-	l.rotation_degrees = Vector3(-9, 180, 0)
+	l.rotation_degrees = Vector3(-17, 180, 0)
 	c.boneco.add_child(l)
 	c.caiu.connect(func(_c: Capanga, _t: String) -> void:
 		if is_instance_valid(l):

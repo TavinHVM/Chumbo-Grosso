@@ -249,13 +249,14 @@ func _gente() -> void:
 func _lanterna(c: Capanga) -> void:
 	var l := SpotLight3D.new()
 	l.light_color = Color("ffe9c0")
-	l.light_energy = 7.0
+	l.light_energy = 4.2
+	l.light_specular = 0.15
 	l.spot_range = 17.0
 	l.spot_angle = 19.0
 	l.spot_attenuation = 0.6
-	l.light_volumetric_fog_energy = 4.0
+	l.light_volumetric_fog_energy = 0.64
 	l.position = Vector3(-0.2, 1.15, 0.35)
-	l.rotation_degrees = Vector3(-5, 180, 0)
+	l.rotation_degrees = Vector3(-17.0 - 2.5 * (c.tipo % 3), 180.0 + signf(c.position.x) * 13.0, 0)
 	c.boneco.add_child(l)
 	c.caiu.connect(func(_c: Capanga, _t: String) -> void:
 		if is_instance_valid(l):
