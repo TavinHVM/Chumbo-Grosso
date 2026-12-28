@@ -35,17 +35,20 @@ MAT = {
  "coronha": ["madeira", 1, "d08a58", .42, 0, .6, .5], "nogueira": ["madeira", 1, "a08c72", .5, 0, .4, .5], "lamina": ["concreto", 5, "b3b0aa", .4, .75, 0, .12],
  # hotel (hot_*.py)
  "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
- "carpete_v": ["carpete", 1.5, "8e2a22", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "521c1a", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
+ "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
+ "tinta_porta": ["reboco", 3.0, "a49c86", .5, 0, .35, .4], "tinta_porta_v": ["reboco", 3.0, "6f8274", .5, 0, .35, .4],
  "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
 for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]   # hotel
 # frigorifico (fri_*.py): so material com textura, pra nao mexer na paleta
-MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "cfd0ca", .5, 0, .3, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .5, 0, .3, 1], "painel": ["fri_painel", 1.2, "c4c9c8", .6, .1, .2, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, .2, 1], "geada": ["reboco", 1.6, "d3e0e6", .8, 0, .2, 1.4]})
+MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .5, 0, .3, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .5, 0, .3, 1], "painel": ["fri_painel", 1.2, "a2a8aa", .6, .1, .2, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, .2, 1], "geada": ["fri_geada", .9, "c6d4dc", .7, 0, .3, 1.2],
+ "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, .1, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, .6, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, .6, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, .6, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, .3, .5]})
 for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "higiene", "lousa", "manometro", "termometro", "pano", "nomes"): MAT["fig_fri_" + n] = ["fig", 1, "fri_" + n, .85 if n != "manometro" else .3, 0, 0, 0]
 # coisas que acendem: cor, forca no jogo, forca na luz assada
 LUZ = {"luz_lampada": ("ffcf86", 5.0, 9), "luz_neon_v": ("ff2a34", 5.5, 14), "luz_neon_a": ("ffb545", 4.5, 10), "luz_neon_b": ("bfe6ff", 3.4, 8), "luz_letra": ("e8d6ae", .75, 1.2), "luz_fria": ("dcefe4", 2.4, 5), "luz_geladeira": ("cfe4ee", 1.5, 4), "luz_vermelha": ("ff3020", 2.6, 4), "luz_verde": ("5fd08a", 2.0, 2), "luz_quente": ("ffb060", 1.6, 4), "luz_globo": ("ffe2b0", 2.2, 8), "luz_relogio": ("f3dfae", 1.1, 2.5)}
+LUZ["luz_neon_h"] = ("ff1822", 2.6, 11); LUZ["luz_janela"] = ("ffb866", 1.5, 5)   # hotel
 for n in ("tv", "fliper", "tamandua"): LUZ["tela_" + n] = ("c8d4d8" if n == "tv" else "d8b45a" if n == "tamandua" else "8f7fd0", {"tv": 1.7, "fliper": 1.5, "tamandua": .95}[n], 3)
 LUZ["tela_fri_placa"] = ("d8b890", .8, 1.6)
 def linear(c):

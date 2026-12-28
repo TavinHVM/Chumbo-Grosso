@@ -5,8 +5,9 @@ const PASTA := "res://assets/sons/"
 const VARIACOES := {
 	"tiro": 4, "tiro_inimigo": 4, "capsula": 2, "parede": 3, "carne": 3, "vidro": 3, "passo": 4, "dor": 3,
 	"tiro_revolver": 3, "tiro_12": 3, "tiro_metralha": 4, "soco": 3, "vento": 2, "trovao": 2,
+	"tiro_aguia": 3, "tiro_spas": 3, "tiro_ak": 4, "tiro_m4": 4, "tiro_thompson": 4, "tiro_awm": 2,
 }
-const UNICOS := ["recarga", "vazio", "queda", "mergulho", "lento_entra", "lento_sai", "coracao", "acerto", "cabeca", "cafe", "porta", "portao", "papel", "bomba", "cartucho", "tambor", "pegar_arma"]
+const UNICOS := ["recarga", "vazio", "queda", "mergulho", "lento_entra", "lento_sai", "coracao", "acerto", "cabeca", "cafe", "porta", "portao", "papel", "bomba", "cartucho", "tambor", "pegar_arma", "pente_sai", "pente_entra", "pente_cai", "ferrolho"]
 
 var _banco := {}
 var _vozes_3d: Array[AudioStreamPlayer3D] = []

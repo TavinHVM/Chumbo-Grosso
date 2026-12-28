@@ -36,6 +36,8 @@ var modelo: Node3D
 var esqueleto: Skeleton3D
 var arvore: AnimationTree
 var mira: ModMira
+var recarga: ModRecarga
+var som_da_recarga := Callable()
 var pistola: Arma              ## o que esta na mao direita
 var pistola_e: Arma            ## o que esta na esquerda, na dupla
 var arma_tipo := "pistola"
@@ -54,9 +56,23 @@ var _no_golpe: AnimationNodeAnimation
 var _no_rolar: AnimationNodeAnimation
 var _filtro_rolar: AnimationNodeOneShot
 var _filtro_golpe: AnimationNodeOneShot
+var _gesto_no: Array[AnimationNodeAnimation] = []
+var _gesto_lado := 0.0
+var _gesto_alvo := 0.0
+var _nome := ""
+var _gesto_quer := 0.0            ## 1 = no gesto, 0 = na animacao de sempre
+var _gesto_tem := 0.0
+var _gesto_vel := 3.0
+var gesto_agora := ""
+static var _gestos := {}          ## as bibliotecas de gesto captado, uma pra homem e outra pra mulher
+const MULHERES := ["celine", "trava3", "trava4"]
 var golpeando := 0.0            ## tempo que falta da pancada animada
 
 func montar(nome: String, dono: Node, camada: int, tom := Color.WHITE) -> void:
+	# os rostos de gente de verdade nao vao pro repositorio; sem eles entra um figurante no lugar
+	if not ResourceLoader.exists(PASTA + nome + ".glb"):
+		nome = "capanga5"
+	_nome = nome
 	modelo = (load(PASTA + nome + ".glb") as PackedScene).instantiate()
 	add_child(modelo)
 	esqueleto = modelo.find_children("*", "Skeleton3D", true, false)[0]
@@ -104,17 +120,24 @@ func _por_pistola() -> void:
 func empunhar(tipo: String, dupla := false) -> void:
 	arma_tipo = tipo
 	arma_dupla = dupla
+	if recarga:
+		recarga.parar()
+		recarga.peso = 0.0
 	for a: Arma in [pistola, pistola_e]:
 		if is_instance_valid(a):
 			a.queue_free()
 	pistola = null
 	pistola_e = null
+	if mira:
+		mira.apoio_arma = (Armas.T.get(tipo, {}).get("mao_e", Vector3.ZERO) as Vector3)
 	if tipo != "":
 		pistola = Arma.nova(tipo)
 		# no osso da mao o cano aponta pra +Y e o topo da arma pra -X; na esquerda o topo vai pra +X
 		pistola.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)), Vector3(-0.036, 0.1, -0.022))
 		_suporte[0].add_child(pistola)
 		_boca_arma = pistola.transform * pistola.boca()
+		if mira:
+			mira.arma_local = pistola.transform
 		if dupla:
 			pistola_e = Arma.nova(tipo)
 			pistola_e.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)), Vector3(0.036, 0.1, -0.022))
@@ -126,9 +149,14 @@ func _vestir(nome: String, tom: Color) -> void:
 			continue
 		m.extra_cull_margin = 1.5
 		var parte := String(m.name)
+		if parte == "Armacao" or parte == "Lente":
+			m.set_surface_override_material(0, _oculos(parte == "Lente"))
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
 		var arq: String = {
 						"Corpo": "corpo_" + nome, "Cabeca": "cabeca_" + nome, "Fio": "fio_" + nome,
-		}[parte]
+		}.get(parte, parte.to_lower() + "_" + nome)
+		var jeito: Array = JEITO.get(parte, [0.5, 0.0, 0.25])
 		var pelo := parte == "Fio"
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER_PELO if pelo else SHADER
@@ -141,11 +169,24 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
 		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color(0.5, 0.48, 0.46) if pelo and nome == "professor" else Color.WHITE)
-		mat.set_shader_parameter("aspereza", JEITO[parte][0])
-		mat.set_shader_parameter("pele", JEITO[parte][1])
-		mat.set_shader_parameter("verniz", JEITO[parte][2])
+		mat.set_shader_parameter("aspereza", jeito[0])
+		mat.set_shader_parameter("pele", jeito[1])
+		mat.set_shader_parameter("verniz", jeito[2])
+		if pelo:
+			mat.set_shader_parameter("fio", 1.0)
 		m.set_surface_override_material(0, mat)
 		_materiais.append(mat)
+
+static func _oculos(vidro: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.metallic = 0.0 if vidro else 0.9
+	m.roughness = 0.04 if vidro else 0.28
+	m.albedo_color = Color(0.75, 0.82, 0.9, 0.07) if vidro else Color(0.72, 0.72, 0.74)
+	if vidro:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.metallic_specular = 0.9
+	return m
 
 func _animar() -> void:
 	var ap := modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -163,6 +204,9 @@ func _animar() -> void:
 		for g: String in GOLPES:
 			if ap.has_animation(GOLPES[g][0]):
 				bib.add_animation(g, _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2]))
+
+	if not ap.has_animation_library("g"):
+		ap.add_animation_library("g", _biblioteca(MULHERES.has(_nome)))
 
 	var corrida := AnimationNodeBlendSpace2D.new()
 	for p: Array in [["Idle_Gun", Vector2.ZERO], ["Walk", Vector2(0, 0.4)], ["Run", Vector2(0, 1)], ["Run_Back", Vector2(0, -1)], ["Run_Left", Vector2(-1, 0)], ["Run_Right", Vector2(1, 0)]]:
@@ -196,7 +240,16 @@ func _animar() -> void:
 	r.connect_node("ritmo_rolar", 0, "anim_rolar")
 	r.connect_node("rolar", 0, "voo")
 	r.connect_node("rolar", 1, "ritmo_rolar")
-	r.connect_node("dor", 0, "rolar")
+	for l in 2:
+		_gesto_no.append(_no("Idle_Neutral"))
+		r.add_node("gesto_%d" % l, _gesto_no[l])
+	r.add_node("gesto_ab", AnimationNodeBlend2.new())
+	r.add_node("gesto", AnimationNodeBlend2.new())
+	r.connect_node("gesto_ab", 0, "gesto_0")
+	r.connect_node("gesto_ab", 1, "gesto_1")
+	r.connect_node("gesto", 0, "rolar")
+	r.connect_node("gesto", 1, "gesto_ab")
+	r.connect_node("dor", 0, "gesto")
 	r.connect_node("dor", 1, "anim_dor")
 	# pancada por cima de tudo
 	_no_golpe = _no("soco_d")
@@ -221,10 +274,50 @@ func _animar() -> void:
 	arvore.anim_player = arvore.get_path_to(ap)
 	arvore.active = true
 	esqueleto.add_child(mira)
+	recarga = ModRecarga.new()
+	recarga.mira = mira
+	recarga.boneco = self
+	if som_da_recarga.is_valid():
+		recarga.som.connect(som_da_recarga)
+	esqueleto.add_child(recarga)
 	if esqueleto.find_bone("Aba0_0") >= 0:
 		aba = ModAba.new()
 		aba.preparar(esqueleto)
 		esqueleto.add_child(aba)
+
+static func _biblioteca(mulher: bool) -> AnimationLibrary:
+	var q := "gestos_m" if mulher else "gestos_h"
+	if not _gestos.has(q):
+		var n := (load(PASTA + q + ".glb") as PackedScene).instantiate()
+		var ap := n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var b := ap.get_animation_library(ap.get_animation_library_list()[0])
+		for a: String in b.get_animation_list():
+			b.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		_gestos[q] = b
+		n.free()
+	return _gestos[q]
+
+## Entra num gesto captado (fala1, olha, sentado, agachado...) misturando com o que estava fazendo. Vazio = volta ao normal
+func gesto(nome: String, mistura := 0.4) -> void:
+	if nome == gesto_agora:
+		return
+	gesto_agora = nome
+	_gesto_vel = 1.0 / maxf(mistura, 0.02)
+	if nome == "":
+		_gesto_quer = 0.0
+		return
+	if not _biblioteca(MULHERES.has(_nome)).has_animation(nome):
+		nome = "espera1"
+	var vago := 0 if _gesto_lado > 0.5 else 1
+	if _gesto_tem < 0.02:
+		_gesto_lado = float(vago)
+	_gesto_no[vago].animation = "g/" + nome
+	_gesto_quer = 1.0
+	_gesto_alvo = float(vago)
+
+func duracao_do_gesto(nome: String) -> float:
+	var b := _biblioteca(MULHERES.has(_nome))
+	return b.get_animation(nome).length if b.has_animation(nome) else 0.0
 
 func _no(nome: String) -> AnimationNodeAnimation:
 	var n := AnimationNodeAnimation.new()
@@ -295,6 +388,11 @@ func _criar_areas(dono: Node, camada: int) -> void:
 
 func _process(delta: float) -> void:
 	_por_mancha()
+	if _gesto_tem > 0.0 or _gesto_quer > 0.0:
+		_gesto_tem = move_toward(_gesto_tem, _gesto_quer, delta * _gesto_vel)
+		_gesto_lado = move_toward(_gesto_lado, _gesto_alvo, delta * _gesto_vel)
+		arvore.set("parameters/gesto/blend_amount", smoothstep(0.0, 1.0, _gesto_tem))
+		arvore.set("parameters/gesto_ab/blend_amount", smoothstep(0.0, 1.0, _gesto_lado))
 	mira.recuo = move_toward(mira.recuo, 0.0, delta * (3.0 + mira.recuo * 9.0))
 	mira.recuo_e = move_toward(mira.recuo_e, 0.0, delta * (3.0 + mira.recuo_e * 9.0))
 	mira.golpe = move_toward(mira.golpe, 0.0, delta * 1.75)

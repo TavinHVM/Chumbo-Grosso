@@ -125,15 +125,54 @@ def corpo_padrao(c, k, s):
     pele = cv2.GaussianBlur(pele, (0, 0), 3); v = np.arange(px)[:, None] / px; pele = pele * (v > .80)
     t = cor(k.get("tinta", "ffffff")); q = k.get("quanto", 0.); p = L[..., None] / max(float(np.median(L[L > .03])), .05); c2 = c * (1 - q) + np.clip(t * p, 0, 1) * q; c2 = L[..., None] * (1 - k.get("cor", .7)) + c2 * k.get("cor", .7) if q < .5 else c2; c2 = c2 * k.get("claro", .62)
     n1, n2 = nuvem2(px, 5, 6, s), nuvem2(px, 24, 5, s + 1); suj = np.clip((n1 * .6 + n2 * .5 - .52) * 5, 0, 1) * k.get("sujo", .4); c2 = c2 * (1 - .55 * suj[..., None]) + cor("3a3026") * .30 * suj[..., None]
+    if PELE[0] is not None and pele.max() > .5: c = np.clip(PELE[0] * (L / max(float(np.median(L[pele > .5])), .05))[..., None], 0, 1)
     return c2 * (1 - pele[..., None]) + c * .80 * pele[..., None], suj
 def salva_real(nome, parte, c, n, asp, ao, px, orm_px):
     gravar(f"{parte}_{nome}.jpg", c); gravar(f"{parte}_{nome}_n.jpg", n, 92); z = lambda a: cv2.resize(a.astype(np.float32), (orm_px, orm_px), interpolation=cv2.INTER_AREA); gravar(f"{parte}_{nome}_r.jpg", np.dstack([z(ao), z(asp), np.zeros((orm_px, orm_px), np.float32)]), 90)
 
-def pessoa_real(nome, dir_, px=1024, cabeca=1024, corpo_k={}, rosto_k={}, casaco=None):
-    ms, nova, cod, J = abre(dir_); o, r = juntas_reais(nova); s = sum(map(ord, nome)); c, nm, sp = (textura(dir_, cod, "body", k, px) for k in ("color", "normal", "specular")); aba = None; esp = sp.mean(2)
+PELE = [None]       # tom de pele tirado da foto, pra mao combinar com o rosto
+def limpa_oculos(f):
+    """tira a armacao sem aro e o reflexo azul da lente (foto do Guto)"""
+    M_ = np.zeros(f.shape[:2], np.uint8); li = lambda p, e: cv2.polylines(M_, [np.int32(p)], False, 255, e)
+    li([(60, 637), (104, 634)], 15); li([(225, 628), (262, 619), (300, 616), (330, 620)], 13); li([(236, 630), (246, 662)], 12); li([(318, 622), (330, 652)], 12); li([(448, 606), (496, 608)], 14); li([(78, 612), (88, 712), (100, 722), (226, 722), (240, 700), (250, 640)], 7); li([(80, 610), (240, 606)], 6); li([(322, 628), (344, 706), (360, 711), (468, 700), (478, 690), (482, 612)], 7); li([(318, 602), (468, 594)], 6)
+    g = cv2.inpaint((f * 255).astype(np.uint8), M_, 7, cv2.INPAINT_TELEA).astype(np.float32) / 255; L = g @ np.array([.3, .59, .11], np.float32); az = np.clip((g[..., 2] - g[..., 0] * .80) * 9, 0, 1); z = np.zeros_like(L); z[560:740, 60:500] = 1; az = cv2.GaussianBlur((az * z).astype(np.float32), (0, 0), 3)[..., None]
+    return g * (1 - az) + (L[..., None] * .92 * np.array([1.24, .95, .76], np.float32)) * az
+def espelha_olho(lado):
+    """copia o lado bom da regiao dos olhos em cima do lado com reflexo; lado = -1 conserta o da esquerda da imagem"""
+    def f(im, P):
+        n = im.shape[1]; cx_ = (P[33, 0] + P[263, 0]) / 2; a, b = P[[33, 133, 159, 145], :2], P[[263, 362, 386, 374], :2]; alvo_ = a if lado < 0 else b; c_ = alvo_.mean(0); xx, yy = np.meshgrid(np.arange(n, dtype=np.float32), np.arange(im.shape[0], dtype=np.float32)); esp = cv2.remap(im.astype(np.float32), (2 * cx_ - xx).astype(np.float32), yy, cv2.INTER_LINEAR); w = np.clip(1.55 - np.hypot((xx - c_[0]) / 118, (yy - c_[1] + 6) / 78), 0, 1)[..., None]; w = w * w * (3 - 2 * w)
+        g = lambda q: cv2.GaussianBlur(q, (0, 0), 60); return np.clip(im * (1 - w) + esp * (g(im.astype(np.float32)) / np.maximum(g(esp), .05)) ** .6 * w, 0, 1)
+    return f
+CACHO = "Adults/Male_Adult_04"; OLHOS_M = ((554, 602), (841, 602))
+ROSTOS = {"guto": dict(de=CACHO, foto="guto", oculos=1, olhos_modelo=OLHOS_M, claro=.47, limpa=limpa_oculos, arruma=espelha_olho(-1), cabelo=(.036, .030, .027), testa=1, tom=(1.12, 1.0, .86), penteado=dict(alto=.050, lado=.034, nuca=.034, frente=.030, n=460)),
+    "cido": dict(de=CACHO, foto="cido", olhos_modelo=OLHOS_M, claro=.41, forma=(.6, .6, .25), cabelo=(.032, .027, .025), penteado=dict(alto=.034, lado=.020, nuca=.034, frente=.0, n=420)),
+    "quintela": dict(de=CACHO, foto="quintela", olhos_modelo=OLHOS_M, claro=.45, cabelo=(.052, .040, .031), testa=1, penteado=dict(alto=.052, lado=.036, nuca=.030, frente=.012, n=440)),
+    "celine": dict(de="Adults/Female_Adult_08", foto="celine", olhos_modelo=((563, 635), (835, 635)), claro=.50, cabelo=(.034, .031, .034), olho=(.20, .12, .07), luz_modelo=1.3, penteado=dict(liso=1))}
+FIO = [None]; KM = [None]
+def penteia(ms, J):
+    """troca as mechas do modelo por placas de fios"""
+    import cabelo as K; e, pt, cor_ = FIO[0]; cab = J["Head"]; m = ms["Cabeca"]; liso = pt.pop("liso", 0)
+    def pesos(V):
+        W = np.zeros((len(V), len(NOMES)), np.float32); y = V[:, 1] - cab[1]; k = np.clip((-y - .02) / .14, 0, 1); W[:, IDX["Head"]] = 1 - k; W[:, IDX["Neck"]] = k * (1 - k); W[:, IDX["Chest"]] = k * k; return W / W.sum(1, keepdims=True)
+    if liso: c = ms["Corpo"]; N_ = normais_soldadas(c); q = (m.pos[:, 1] < cab[1] - .03) & ~e; L = K.comprido(m, e, cab, (np.vstack([c.pos, m.pos[q]]), np.vstack([N_, normais_soldadas(m)[q]])), **pt)
+    else: L = K.cacheado(m, e, cab, **pt)
+    V, T, U, W, N_ = K.junta(L, pesos); f = Malha(V, T, U, W, 0); f.nor = N_; ms["Fio"] = f; return K.folha("liso" if liso else "cacho", cor_)
+def troca_cabeca(ms, J, cfg, px):
+    """traz cabeca e cabelo de outro modelo, encaixa no pescoco e poe o rosto da foto"""
+    import rosto_real as rr
+    mb, _, cod, Jb = abre(cfg["de"]); ms.pop("Cabeca", None); ms.pop("Fio", None); d = J["Head"] - Jb["Head"]
+    for k in ("Cabeca", "Fio"):
+        if k in mb: mb[k].pos = mb[k].pos + d; ms[k] = mb[k]
+    h, hn, hs = (textura(cfg["de"], cod, "head", k, px) for k in ("color", "normal", "specular")); cfg = dict(cfg, centro=J["Head"] + np.array([0, .075, 0])); h, PELE[0] = rr.rosto(cfg["foto"], ms["Cabeca"], ms.get("Fio"), h, cfg)
+    if "penteado" in cfg:
+        import cabelo as K; pt = dict(cfg["penteado"]); m = ms["Cabeca"]; lg = "liso" in pt; e = K.encolhe(m, textura(cfg["de"], cod, "head", "color", px), J["Head"], .27 if lg else .17, lg); h = K.escurece(m, h, e, cfg["cabelo"]); FIO[0] = (e, pt, cfg["cabelo"])
+    return h, hn, hs, cod
+def pessoa_real(nome, dir_, px=1024, cabeca=1024, corpo_k={}, rosto_k={}, casaco=None, rosto=None):
+    ms, nova, cod, J = abre(dir_); o, r = juntas_reais(nova); s = sum(map(ord, nome)); PELE[0] = None; cab_ = troca_cabeca(ms, J, ROSTOS[rosto], cabeca) if rosto else None; pelo_ = penteia(ms, J) if rosto and FIO[0] else None; c, nm, sp = (textura(dir_, cod, "body", k, px) for k in ("color", "normal", "specular")); aba = None; esp = sp.mean(2)
     if casaco: c, nm, esp, aba = casaco(ms, c, nm, esp, J | nova, px); suj = np.zeros((px, px), np.float32)
     else: c, suj = corpo_padrao(c, corpo_k, s)
     for k, m in ms.items():
+        if k == "Fio" and pelo_ is not None: continue
         m.nor = normais_soldadas(m)
         if k == "Fio": q = m.pos - (J["Head"] + [0, .09, .02]); m.nor = q / np.linalg.norm(q, axis=1, keepdims=True)     # mecha solta pega a luz da cabeca, senao vira remendo
     if aba:
@@ -141,13 +180,32 @@ def pessoa_real(nome, dir_, px=1024, cabeca=1024, corpo_k={}, rosto_k={}, casaco
         m = ms["Corpo"]; i = aba.quais; W = aba.pesos(m.pos[i]); q = np.clip((.985 - m.pos[i, 1]) / .10, 0, 1)[:, None]; m.peso[i, :len(JN)] *= 1 - q; m.peso[i, len(JN):] = W * q
     ao = sombra({k: m for k, m in ms.items() if k != "Fio"}, {k: m.uv for k, m in ms.items()}, ["Corpo", "Cabeca"], 1024)
     aoc, aoh = (cv2.GaussianBlur(cv2.resize(ao[k].reshape(1024, 1024, -1)[..., 0] if ao[k].ndim > 1 else ao[k].reshape(1024, 1024), (p, p)), (0, 0), 1.2).astype(np.float32) for k, p in (("Corpo", px), ("Cabeca", cabeca)))
-    salva_real(nome, "corpo", c * (.50 + .50 * aoc[..., None]), nm[..., ::-1][..., ::-1], np.clip(.86 - 1.5 * esp + .08 * suj, .22, .95), aoc, px, px // 2)
-    h, hn, hs = (textura(dir_, cod, "head", k, cabeca) for k in ("color", "normal", "specular")); L = h.mean(2, keepdims=True); h = L + (h - L) * rosto_k.get("cor", .78); h = h * cor(rosto_k.get("tinta", "f0e2d8")) * rosto_k.get("claro", .84)
+    if PELE[0] is not None:
+        m = ms["Corpo"]; q = m.pos[m.tri].mean(1); perto = ((q[:, 1] > J["Neck"][1] - .16) & (np.abs(q[:, 0]) < .15)) | (np.abs(q[:, 0]) > .56); km = pinta_mascara(m, perto, px); cb = textura(dir_, cod, "body", "color", px); Lb = cb @ np.array([.3, .59, .11], np.float32); cr = (cb[..., 0] - cb[..., 2]) / np.maximum(Lb, .05); km = cv2.GaussianBlur((km * np.clip((cr - .22) * 9, 0, 1) * np.clip((Lb - .18) * 8, 0, 1)).astype(np.float32), (0, 0), px / 700)[..., None]
+        if (km > .5).any(): pl = np.clip(PELE[0] * (Lb / float(np.median(Lb[km[..., 0] > .5])))[..., None], 0, 1); pl = pl.mean(2, keepdims=True) + (pl - pl.mean(2, keepdims=True)) * rosto_k.get("cor", .78); c = c * (1 - km) + pl * cor(rosto_k.get("tinta", "f0e2d8")) * rosto_k.get("claro", .84) * km
+    if PELE[0] is not None and (km > .5).any(): KM[0] = (km, c.copy())
+    if rosto and ROSTOS[rosto].get("oculos"):
+        import cabelo as K
+        for k, (V, T) in zip(("Armacao", "Lente"), K.oculos(ms["Cabeca"].marcos)):
+            W = np.zeros((len(V), ms["Cabeca"].peso.shape[1]), np.float32); W[:, IDX["Head"]] = 1; q = Malha(V.astype(np.float32), T, np.zeros((len(T), 3, 2), np.float32), W, 0); q.nor = q.normais(); ms[k] = q
+    h, hn, hs = cab_[:3] if cab_ else (textura(dir_, cod, "head", k, cabeca) for k in ("color", "normal", "specular")); L = h.mean(2, keepdims=True); h = L + (h - L) * rosto_k.get("cor", .78); h = h * cor(rosto_k.get("tinta", "f0e2d8")) * rosto_k.get("claro", .84)
     n2 = nuvem2(cabeca, 40, 4, s + 5); h = h * (.90 + .18 * n2[..., None]); 
     if rosto_k.get("grisalho"): cab = np.clip((.30 - L) * 7, 0, 1); cab[int(cabeca * .62):] = 0; h = h * (1 - cab * rosto_k["grisalho"]) + (L * 2.4 + .10) * cab * rosto_k["grisalho"]
     if rosto_k.get("sujo"): d = np.clip((nuvem2(cabeca, 7, 6, s + 9) - .5) * 5, 0, 1)[..., None] * rosto_k["sujo"]; h = h * (1 - .55 * d) + cor("2e251d") * .3 * d
     asp = np.clip(.66 - .9 * hs.mean(2) + .10 * (n2 - .5), .3, .8); e = cabeca; asp[int(.87 * e):, int(.2 * e):int(.34 * e)] = .08; salva_real(nome, "cabeca", h * (.55 + .45 * aoh[..., None]), hn, asp, aoh, cabeca, cabeca // 2)
-    if "Fio" in ms: f = textura(dir_, cod, "opacity", "color", 1024); f[..., :3] = np.clip(f[..., :3] * .8, 0, 1); gravar(f"fio_{nome}.png", f)
+    for i, k in enumerate([k for k in ms if k not in ("Corpo", "Cabeca", "Fio", "Armacao", "Lente")]):      # capacete, cinto de ferramenta, coldre
+        m = ms.pop(k); x = textura(dir_, cod, k.split("_", 1)[1], "color", 512); L_ = x.mean(2, keepdims=True); gravar(f"peca{i + 1}_{nome}.jpg", np.clip((L_ + (x - L_) * .7) * .62, 0, 1)); ms[f"Peca{i + 1}"] = m
+    if KM[0] is not None:
+        # emenda do pescoco: a pele do corpo ganha o tom que a cabeca tem na beirada de baixo, no mesmo lugar
+        km, _ = KM[0]; KM[0] = None; mc_, mb = ms["Cabeca"], ms["Corpo"]; hf = np.clip(h * (.55 + .45 * aoh[..., None]), 0, 1); cf = c * (.5 + .5 * aoc[..., None])
+        def nos_vertices(m, im): u = np.zeros((len(m.pos), 2)); u[m.tri.ravel()] = m.uv.reshape(-1, 2); q = cv2.GaussianBlur(im.astype(np.float32), (0, 0), len(im) / 400); u = np.clip((u * len(im)).astype(int), 0, len(im) - 1); return q[u[:, 1], u[:, 0]]
+        from scipy.spatial import cKDTree; vb = nos_vertices(mb, np.dstack([cf, km[..., 0]])); vc = nos_vertices(mc_, hf); dd, k = cKDTree(mc_.pos).query(mb.pos); q = (dd < .02) & (vb[:, 3] > .6) & (mb.pos[:, 1] > J["Neck"][1] - .2)
+        if q.sum() > 3: g = np.clip(np.median(vc[k[q]], 0) / np.maximum(np.median(vb[q, :3], 0), .02), .4, 2.); print("emenda do pescoco", q.sum(), g.round(2)); c = c * (1 - km) + np.clip(c * g, 0, 1) * km
+    salva_real(nome, "corpo", c * (.50 + .50 * aoc[..., None]), nm[..., ::-1][..., ::-1], np.clip(.86 - 1.5 * esp + .08 * suj, .22, .95), aoc, px, px // 2)
+    if "Fio" in ms:
+        f = textura(ROSTOS[rosto]["de"], cab_[3], "opacity", "color", 1024) if cab_ else textura(dir_, cod, "opacity", "color", 1024); f[..., :3] = np.clip(f[..., :3] * .8, 0, 1)
+        if cab_: lf = f[..., :3].mean(2, keepdims=True); f[..., :3] = np.clip(lf / max(float(np.median(lf[f[..., 3] > .5])), .02) * np.array(ROSTOS[rosto]["cabelo"], np.float32) * .84, 0, 1)
+        gravar(f"fio_{nome}.png", f if pelo_ is None else pelo_)
     exporta(nome, ms, o, r, aba); print(nome, {k: len(m.tri) for k, m in ms.items()}, "ossos", len(NOMES) + (len(aba.nomes) if aba else 0), flush=True)
 
 def sobretudo(ms, c, nm, esp, J, px):
@@ -164,25 +222,26 @@ def sobretudo(ms, c, nm, esp, J, px):
     L = c.mean(2); fundo_ = cv2.GaussianBlur(L, (0, 0), px / 40); det = np.clip(L / np.maximum(fundo_, .05), .5, 1.5); n1, n2, n3 = nuvem2(px, 6, 6, 1), nuvem2(px, 34, 5, 2), nuvem2(px, 200, 3, 3)
     dx, dy = nm[..., 0] - .5, nm[..., 1] - .5; quina = cv2.GaussianBlur(np.hypot(dx, dy), (0, 0), 2.2); poro = nuvem2(px, 340, 2, 7); vinco = np.abs(nuvem2(px, 120, 4, 8) - .5) < .004
     gasto = np.clip((quina * 2.6 + n2 * .55 - .74) * 3.2, 0, 1) * .75; couro_ = cor("1c1815") * (.75 + .6 * n1[..., None]) * det[..., None] ** 1.6; couro_ = couro_ * (1 - gasto[..., None]) + cor("6a5442") * (.6 + .5 * n3[..., None]) * gasto[..., None] * .75; couro_ = couro_ * (1 + .35 * vinco[..., None] * n2[..., None])
-    out = c * .5; base_ = {"calca": cor("24252a") * (.8 + .3 * n2[..., None]) * det[..., None] ** 1.5, "bota": cor("1a1410") * (.7 + .8 * n2[..., None]) * det[..., None], "camisa": cor("7f7c74") * det[..., None] * (.75 + .25 * n1[..., None]), "mao": c * .82, "couro": couro_}
+    out = c * .5; base_ = {"calca": cor("24252a") * (.8 + .3 * n2[..., None]) * det[..., None] ** 1.5, "bota": cor("1a1410") * (.7 + .8 * n2[..., None]) * det[..., None], "camisa": cor("7f7c74") * det[..., None] * (.75 + .25 * n1[..., None]), "mao": (c if PELE[0] is None else np.clip(PELE[0] * (L / max(float(np.median(L[K["mao"] > .5])), .05))[..., None], 0, 1)) * .82, "couro": couro_}
     for n in ("couro", "camisa", "calca", "bota", "mao"): out = out * (1 - K[n][..., None]) + base_[n] * K[n][..., None]
     e = np.full((px, px), .04, np.float32); e = np.where(K["couro"] > 0, .27 - .16 * gasto + .05 * (n3 - .5), e); e = np.where(K["bota"] > 0, .30, e); e = np.where(K["mao"] > 0, .16, e)
     gx, gy = relevo_de((poro * .6 + (~vinco) * .12).astype(np.float32), .10); n = nm.copy(); n[..., 0] -= gx * K["couro"] * .5; n[..., 1] += gy * K["couro"] * .5; return out, np.clip(n, 0, 1), e, aba
 
 if __name__ == "__main__":
     so = sys.argv[4:]; quer = lambda n: not so or n in so; A, P_ = "Adults/Male_Adult_", "Professions/"
-    L_ = [("heroi", P_ + "Medical_Male_01", dict(px=2048, cabeca=2048, casaco=sobretudo, rosto_k=dict(claro=.80, cor=.72))),
+    L_ = [("heroi", P_ + "Medical_Male_01", dict(px=2048, cabeca=2048, casaco=sobretudo, rosto="guto", rosto_k=dict(claro=.92, cor=.82, tinta="fff8f2"))),
         ("capanga1", A + "12", dict(corpo_k=dict(claro=.55, cor=.6, sujo=.5))), ("capanga2", P_ + "Wood_Male_01", dict(corpo_k=dict(claro=.6, cor=.55, sujo=.6))), ("capanga3", A + "11", dict(corpo_k=dict(claro=.7, cor=.7, sujo=.4))),
         ("capanga4", P_ + "Delivery_Male_01", dict(corpo_k=dict(claro=.62, cor=.7, sujo=.6))), ("capanga5", P_ + "Business_Male_05", dict(corpo_k=dict(claro=.85, cor=.75, sujo=.15))), ("capanga6", A + "04", dict(corpo_k=dict(claro=.7, cor=.5, sujo=.4))),
         ("capanga7", P_ + "Business_Male_04", dict(corpo_k=dict(claro=.75, cor=.7, sujo=.2))), ("capanga8", A + "05", dict(corpo_k=dict(claro=.55, cor=.6, sujo=.55))), ("capanga9", A + "07", dict(corpo_k=dict(claro=.65, cor=.65, sujo=.35))),
         ("tonho", A + "14", dict(corpo_k=dict(claro=.72, cor=.6, sujo=.45))), ("professor", A + "03", dict(corpo_k=dict(claro=.55, cor=.5, sujo=1.), rosto_k=dict(claro=.62, sujo=.8))),
         ("trava1", A + "18", dict(corpo_k=dict(claro=.55, cor=.5, sujo=1.), rosto_k=dict(sujo=.7))), ("trava2", A + "20", dict(corpo_k=dict(claro=.6, cor=.4, sujo=1.), rosto_k=dict(sujo=.8))),
-        ("celine", "Adults/Female_Adult_07", dict(px=2048, cabeca=2048, corpo_k=dict(claro=.42, cor=.35, sujo=.25), rosto_k=dict(claro=.78, cor=.8, tinta="f2dcc4"))),
+        ("celine", "Adults/Female_Adult_07", dict(px=2048, cabeca=2048, corpo_k=dict(claro=.42, cor=.35, sujo=.25), rosto="celine", rosto_k=dict(claro=.92, cor=.86, tinta="fff8f2"))),
         ("trava3", "Adults/Female_Adult_14", dict(corpo_k=dict(claro=.5, cor=.4, sujo=1.), rosto_k=dict(claro=.7, cor=.5, sujo=.7))), ("trava4", "Adults/Female_Adult_13", dict(corpo_k=dict(claro=.5, cor=.4, sujo=1.), rosto_k=dict(claro=.7, cor=.5, sujo=.7))),
         ("tamandua1", P_ + "Construction_Male_02", dict(corpo_k=dict(farda="b8871c", claro=.62, cor=.85, sujo=.6))), ("tamandua2", P_ + "Construction_Male_03", dict(corpo_k=dict(farda="b8871c", claro=.58, cor=.85, sujo=.6))),
         ("tamandua3", P_ + "Construction_Male_05", dict(corpo_k=dict(farda="b8871c", claro=.66, cor=.85, sujo=.45))), ("tamandua4", P_ + "Construction_Male_06", dict(corpo_k=dict(farda="b8871c", claro=.55, cor=.85, sujo=.8))),
         ("bruto", P_ + "Fire_Male_02", dict(corpo_k=dict(claro=.62, cor=.85, sujo=.8))), ("guarda", P_ + "Security_Male_01", dict(corpo_k=dict(claro=.6, cor=.4, sujo=.2))), ("guarda2", P_ + "Police_Male_03", dict(corpo_k=dict(claro=.7, cor=.4, sujo=.2))),
-        ("olimpio", P_ + "Gardener_Male_01", dict(corpo_k=dict(claro=.7, cor=.5, sujo=.4))), ("cido", A + "02", dict(corpo_k=dict(claro=.5, cor=.5, sujo=.7), rosto_k=dict(claro=.76, cor=.7))),
+        ("olimpio", P_ + "Gardener_Male_01", dict(corpo_k=dict(claro=.7, cor=.5, sujo=.4))), ("cido", A + "02", dict(cabeca=2048, corpo_k=dict(claro=.5, cor=.5, sujo=.7), rosto="cido", rosto_k=dict(claro=.92, cor=.82, tinta="fff8f2"))),
+        ("quintela", P_ + "Business_Male_03", dict(cabeca=2048, corpo_k=dict(claro=.7, cor=.6, sujo=.0), rosto="quintela", rosto_k=dict(claro=.92, cor=.82, tinta="fff8f2"))),
         ("carimbo", A + "13", dict(corpo_k=dict(claro=.6, cor=.4, sujo=.15))), ("secretario", P_ + "Business_Male_07", dict(corpo_k=dict(claro=.75, cor=.6, sujo=.05)))]
     for n, d, k in L_:
         if quer(n): pessoa_real(n, d, **k)

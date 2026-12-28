@@ -64,3 +64,14 @@ def pancada(nome, f0, seco, osso):
 for i in range(3): pancada(f"soco_{i + 1}", 70 + 9 * i, 1.1, .5 + .3 * i)
 for i in range(2):
     n = int(.3 * SR); t = np.arange(n) / SR; c = np.exp(-((t - .1) / .045) ** 2); y = f_(rng.normal(size=n), [380 + 90 * i, 1500 + 300 * i], "band") * c; salva(f"vento_{i + 1}", y[:, None], .5, fim=.05)
+
+# ---- segunda leva: Deserto .50, SPAS, AK, Thompson, M4 e fuzil de precisao, todas a partir das mesmas gravacoes
+def leva(nome, fontes, dur, tau, fc, cg, ch, corta=11000, cauda=.05, passo=3, pico=.95):
+    for i, (p, n) in enumerate(fontes): salva(f"{nome}_{i + 1}", filme(lado(A + p, n, max(1.5, dur + .1)), dur, tau * (1 + .05 * i), fc + passo * i, cg, ch, corta, cauda), pico, fim=.1)
+leva("tiro_aguia", [("Smith & Wesson 642/V_22P.wav", 0), ("1911/A_34P.wav", 0), ("Smith & Wesson 642/V_27P.wav", 1)], 1.1, .12, 47, 1.35, .75, 9500, .09, 2)
+leva("tiro_spas", [("Mossberg/N_26P.wav", 0), ("Mossberg/N_30P.wav", 1), ("Mossberg/N_26P.wav", 1)], 1.0, .12, 50, 1.25, .95, 9500, .08, 3)
+leva("tiro_ak", [("Smith & Wesson 642/V_27P.wav", 0), ("Mossberg/N_30P.wav", 0), ("Smith & Wesson 642/V_22P.wav", 0), ("Mossberg/N_26P.wav", 0)], .55, .062, 72, .95, .85, 10500, .05, 4, .93)
+leva("tiro_m4", [("Walther PPQ/X_39P.wav", 0), ("1911/A_42P.wav", 0), ("Walther PPQ/X_31P.wav", 0), ("1911/A_34P.wav", 0)], .48, .050, 98, .7, .95, 13000, .045, 5, .9)
+leva("tiro_thompson", [("1911/A_42P.wav", 0), ("1911/A_42P.wav", 1), ("1911/A_34P.wav", 0), ("Bersa/F_47P.wav", 0)], .46, .055, 74, .8, .5, 8500, .04, 4, .9)
+leva("tiro_awm", [("Mossberg/N_30P.wav", 0), ("Mossberg/N_26P.wav", 1)], 1.9, .20, 38, 1.5, 1.1, 10000, .16, 2, .98)
+monta("pente_sai", .34, ((4, 0, .0, .7, .2, 1.0), (4, 0, .07, .45, .2, 1.3)), .6); monta("pente_entra", .36, ((4, 0, .0, .55, .1, 1.15), (9, 0, .05, 1.1, .28, 1.2)), .8); monta("ferrolho", .42, ((5, 0, .0, .9, .18, 1.0), (9, 0, .13, 1.1, .28, .95)), .8); monta("pente_cai", .4, ((4, 0, .0, .8, .2, .8), (4, 0, .11, .4, .15, .75), (4, 0, .18, .25, .12, .7)), .5)

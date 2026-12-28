@@ -490,7 +490,8 @@ func _desenhar_rodela(c: Vector2) -> void:
 		else:
 			_painel.draw_texture_rect(im, Rect2(m - tam * 0.5 + Vector2(0, -10), tam), false)
 		var a: Dictionary = jogador.armas[o[0]]
-		_escrever(m + Vector2(-80, 46), "%d / %s" % [a["balas"], "sobra" if a["reserva"] < 0 else str(a["reserva"])], 15, 160, Color(PAPEL, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+		if not Armas.lamina(o[0]):
+			_escrever(m + Vector2(-80, 46), "%d / %s" % [a["balas"], "sobra" if a["reserva"] < 0 else str(a["reserva"])], 15, 160, Color(PAPEL, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
 	_painel.draw_circle(c + jogador.dedo * 0.7, 5.0, PAPEL)
 	var nome := "" if qual < 0 else ("de mão limpa" if l[qual][0] == "" else (("dupla: " if l[qual][1] else "") + (Armas.T[l[qual][0]]["nome"] as String)))
 	_escrever(c + Vector2(-100, 7), nome, 17, 200, PAPEL, HORIZONTAL_ALIGNMENT_CENTER)
@@ -499,6 +500,11 @@ func _desenhar_rodela(c: Vector2) -> void:
 func _desenhar_balas(p: Vector2) -> void:
 	if jogador.na_mao == "":
 		_escrever(p + Vector2(-190, 27), "de mão limpa", 17, 190, Color(PAPEL, 0.5))
+		return
+	if Armas.lamina(jogador.na_mao):
+		var f: Texture2D = _img["arma_" + jogador.na_mao]
+		_painel.draw_texture_rect(f, Rect2(p + Vector2(-190, -70), Vector2(190, 190.0 * f.get_height() / f.get_width())), false, Color(1, 1, 1, 0.95))
+		_escrever(p + Vector2(-240, 27), Armas.T[jogador.na_mao]["nome"], 17, 240, Color(PAPEL, 0.5))
 		return
 	var n := jogador.balas
 	var cor := PAPEL

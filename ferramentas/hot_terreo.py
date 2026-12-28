@@ -11,7 +11,7 @@ def sanca(x0, x1, z0, z1, y, mat="creme"):
     for a, b in zip(P, P[1:] + P[:1]): friso(mat, a, b, [(0, y - .2), (.05, y - .19), (.06, y - .14), (.14, y - .05), (.14, y)], (), 1, 0)
 sanca(-9, 7, -10, FU, YB); sanca(7.2, XE, -13, FU, YB)
 # sereia de azulejo entre a escada e o elevador, com luz so pra ela
-fig("sereia", (.6, 1.95, -9.985), 2.7, 3.06, borda="madeira_escura"); cx("latao", (.6, 3.66, -9.8), (1.3, .07, .09), .02, seg=2); [tubo("latao", [(.6 + d, 3.66, -9.98), (.6 + d, 3.72, -9.88), (.6 + d, 3.68, -9.8)], .012, 6) for d in (-.4, .4)]
+cx("creme", (.6, 1.95, -9.975), (2.8, 3.16, .05), .01); fig("sereia", (.6, 1.95, -9.945), 2.7, 3.06, borda="madeira_escura"); cx("latao", (.6, 3.66, -9.8), (1.3, .07, .09), .02, seg=2); [tubo("latao", [(.6 + d, 3.66, -9.98), (.6 + d, 3.72, -9.88), (.6 + d, 3.68, -9.8)], .012, 6) for d in (-.4, .4)]
 cx("pastilha", (.6, .2, -9.75), (2.9, .4, .48), .02, seg=2, div=PASSO); cx("granilite", (.6, .42, -9.75), (3.0, .05, .54), .015, seg=2); sol((.6, .22, -9.75), (2.9, .44, .5))
 for i in range(9): gira(("branco", "ocre_h", "papel")[i % 3], [(0, 0), (.05, .01), (.07, .03), (.03, .05), (0, .055)], (-.6 + i * .3 + .06 * sorte(), .445, -9.72 + .1 * sorte()), 9)
 # balcao da portaria em L, com vao pra entrar por tras
@@ -89,8 +89,8 @@ leme(-.3, -5.4, 3.15, YB); leme(9.6, -3.4, 3.2, YB, .55, (0, 1, 2, 3, 4, 5)) if 
 px(-13.1, 7.1, 16, "T", [(8.6, 10.2, 0, 2.3), (11.4, 14.4, 1.08, 2.3)], "sal", "cop"); batente((9.4, -13.1), 1.6, 2.3); batente((12.9, -13.1), 3.0, 1.22, y=1.08)
 pz(16.0, -13.2, 0, "T", (), "sal", None, .3, True) ; cx("inox", (12.9, 1.06, -13.05), (3.1, .05, .6), .015, seg=2)
 def mesa_cafe(x, z, ry=0, toalha="papel", posta=True, tomb=False):
-    gira("ferro", [(0, 0), (.24, 0), (.24, .02), (.05, .05), (.03, .1), (.03, .7), (0, .7)], (x, 0, z), 14); V = [(-.42, .74, -.42), (.42, .74, -.42), (.42, .74, .42), (-.42, .74, .42)]; por("madeira", caixa(.8, .03, .8, .01), (x, .725, z), (0, ry, 0))
-    P = arred(-.42, -.42, .42, .42, .03, 2); n = len(P); r_ = [(p[0] * (1 + .03 * math.sin(i * 2.1)), .5 + .03 * math.sin(i * 1.3), p[1] * (1 + .03 * math.cos(i * 1.7))) for i, p in enumerate(P)]; Vs = np.array([(p[0], .745, p[1]) for p in P] + r_); por(toalha, dois_lados(Vs, [list(range(n))[::-1]] + [[i, (i + 1) % n, n + (i + 1) % n, n + i][::-1] for i in range(n)]), (x, 0, z), (0, ry, 0)); sol((x, .38, z), (.78, .76, .78), ry)
+    gira("ferro", [(0, 0), (.24, 0), (.24, .02), (.05, .05), (.03, .1), (.03, .7), (0, .7)], (x, 0, z), 14); por("madeira", caixa(.8, .03, .8, .01), (x, .725, z), (0, ry, 0))
+    P = arred(-.42, -.42, .42, .42, .03, 2); n = len(P); r_ = [(p[0] * (1 + .03 * math.sin(i * 2.1)), .5 + .03 * math.sin(i * 1.3), p[1] * (1 + .03 * math.cos(i * 1.7))) for i, p in enumerate(P)]; Vs = np.array([(p[0], .745, p[1]) for p in P] + r_); por(toalha, caixa(.84, .008, .84, 0), (x, .747, z), (0, ry, 0), divide=.3); por(toalha, dois_lados(Vs, [[i, (i + 1) % n, n + (i + 1) % n, n + i][::-1] for i in range(n)]), (x, 0, z), (0, ry, 0)); sol((x, .38, z), (.78, .76, .78), ry)
     if posta:
         q = loc(x, z, ry, .748)
         for l in (-1, 1): por("branco", torno([(0, 0), (.05, 0), (.075, .012), (.07, .014), (0, .006)], 14), q(l * .22, 0, .05)); por("branco", torno([(.02, .008), (.03, .012), (.038, .055), (.034, .055), (.027, .014)], 12), q(l * .22, 0, .05))
@@ -103,7 +103,7 @@ def cadeira_m(x, z, ry, mat="madeira", cai=False):
     if not cai: sol((x, .4, z), (.4, .8, .4), ry)
 MS = [(9.0, -2.3, 4), (11.6, -2.0, -6), (14.2, -2.4, 2), (9.1, -5.6, 0), (14.3, -5.8, 8), (9.2, -9.0, -4), (11.9, -9.2, 5)]
 for i, (x, z, r_) in enumerate(MS):
-    mesa_cafe(x, z, r_, ("papel", "lencol", "papel")[i % 3], i % 3 != 2)
+    mesa_cafe(x, z, r_, "lencol", i % 3 != 2)
     for j, a in enumerate((0, 90, 180, 270)):
         if (i * 3 + j) % 5 == 2: continue
         d = .62 + .1 * sorte(); cadeira_m(x + d * math.sin(math.radians(a + r_)), z + d * math.cos(math.radians(a + r_)), a + 180 + r_ + sorte() * 20 - 10)

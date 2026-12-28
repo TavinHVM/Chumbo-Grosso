@@ -2,6 +2,12 @@
 # vestiario x-26..-12 z-11..0 | higiene x-11.7..-8 | embalagem x-7.7..11 | doca x11.5..26 (piso a 1,1) | desossa x-26..-6 z-28..-11 | trilho x-5.7..13 z-28..-11
 # camara 1 x13..26 z-19..-11 | escritorio em cima, y 4 | maquinas x-26..-6 z-46..-28 | antecamara x-5.7..20.6 z-32..-28 | camara 3 x-5..20 z-50..-32.5 | escada x20.6..26 z-50..-28
 r_f = np.random.default_rng(94)
+def fig(nome, p, w, h, r=(0, 0, 0), g="fixo", borda=None):
+    """igual ao fig comum, mas fatiado: a figura recebe luz no meio, e nao so nas quinas"""
+    por("fig_" + nome, quadro(w, h), p, r, grupo=g, divide=.3)
+    if borda:
+        R = rot(*r); q = lambda x, y, z=0: tuple(np.array(p) + R @ np.array([x, y, z]))
+        for x, y, a, b in [(0, h / 2 + .02, w + .08, .045), (0, -h / 2 - .02, w + .08, .045), (w / 2 + .02, 0, .045, h), (-w / 2 - .02, 0, .045, h)]: por(borda, caixa(a, b, .035, .006), q(x, y), r, grupo=g)
 def parx(x0, x1, z, y0, y1, esp, vaos=(), frente=(), fundo=(), **k):
     """parede ao longo de x. frente = faixas do lado +z, fundo = do lado -z; vaos em x do mundo"""
     muro((x0, z), (x1, z), y0, y1, esp, [(a - x0, b - x0, c, d) for a, b, c, d in vaos], frente, fundo, **k)
@@ -30,10 +36,10 @@ AZ = lambda alt=2.4: [(.24, "concreto"), (alt, "azulejo_b"), (alt + .1, "azulejo
 EXT = [(.55, "concreto"), (1.55, "desc_verde"), (None, "desc_branco")]; PN = [(.3, "concreto"), (None, "painel")]
 XV = lambda b: b
 # ---- vaos (em coordenada do mundo)
-VF = [(-19.7, -18.3, 0, 2.3), (-25.2, -22.4, 2.0, 2.9), (-16.8, -13.4, 2.0, 2.9), (-6.4, -3.4, 1.2, 2.9), (-1.4, 1.6, 1.2, 2.9), (6.2, 9.2, 1.2, 2.9), (13.2, 16.4, 1.1, 4.3), (18.4, 21.6, 1.1, 4.3)]
-VR1 = [(-10.6, -9.2, 0, 2.4), (.2, 1.8, 0, 2.4), (5.0, 8.6, 1.1, 2.4), (23.6, 24.8, 4, 6.2)]
+VF = [(-19.7, -18.54, 0, 2.25), (-25.2, -22.4, 2.0, 2.9), (-16.8, -13.4, 2.0, 2.9), (-6.4, -3.4, 1.2, 2.9), (-1.4, 1.6, 1.2, 2.9), (6.2, 9.2, 1.2, 2.9), (13.2, 16.4, 1.1, 4.3), (18.4, 21.6, 1.1, 4.3)]
+VR1 = [(-10.6, -9.2, 0, 2.4), (.2, 1.8, 0, 2.4), (5.0, 8.6, 1.1, 2.4), (23.6, 24.76, 4, 6.22)]
 VDE = [(-15.8, -13.2, 0, 2.9), (-26.0, -23.6, 0, 2.9), (-21.6, -17.6, 1.1, 2.5)]
-VR2 = [(-20.6, -19.4, 0, 2.3), (1.6, 4.2, 0, 2.9), (9.4, 10.8, 0, 2.5), (23.6, 24.8, 4, 6.2)]
+VR2 = [(-20.56, -19.4, 0, 2.22), (1.6, 4.2, 0, 2.9), (9.4, 10.8, 0, 2.5), (23.6, 24.76, 4, 6.22)]
 HV, HB, HC, HQ, HD, HE, HO, HM, HG, HK, HS = 3.4, 3.2, 4.0, 8.0, 4.7, 7.6, 7.2, 5.2, 3.6, 4.2, 8.0
 # ---- frente inteira (por fora) e os lados de dentro
 parx(-26.3, 26.5, .15, 0, 5.4, .3, VF, EXT, ()); parx(11.3, 26.5, .15, 5.4, 8.6, .3, (), [(None, "desc_branco")], ())
@@ -41,7 +47,7 @@ de = lambda x0, x1, V_: [v for v in V_ if v[0] >= x0 - .01 and v[1] <= x1 + .01]
 parx(-26, -12, .15, 0, HV, .3, de(-26, -12, VF), (), AZ(1.9), colide=False); parx(-11.7, -8, .15, 0, HB, .3, (), (), AZ(2.0), colide=False)
 parx(-7.7, 11.1, .15, 0, HC, .3, de(-7.7, 11, VF), (), [(1.3, "desc_azul"), (None, "desc_branco")], colide=False); parx(11.5, 26.2, .15, 0, HQ, .3, de(11.5, 26, VF), (), [(2.6, "desc_verde"), (2.72, "amarelo"), (None, "desc_branco")], colide=False)
 # ---- fileira 1 por dentro
-VVB = [(-3.7, -2.4, 0, 2.3)]; VBC = [(-6.6, -5.48, 0, 2.2)]; VC = [(-8.2, -4.4, .9, 2.5)]
+VVB = [(-3.56, -2.4, 0, 2.22)]; VBC = [(-6.6, -5.44, 0, 2.22)]; VC = [(-8.2, -4.4, .9, 2.5)]
 parz(-26.15, -11, 0, 0, HV, .3, VC, AZ(1.9), ()); parz(-11.85, -11, 0, 0, HV, .3, VVB, AZ(2.0), AZ(1.9)); parz(-7.85, -11, 0, 0, HC, .3, VBC, [(1.3, "desc_azul"), (None, "desc_branco")], AZ(2.0)); parz(11.3, -11, 0, 0, HQ, .4, (), [(2.6, "desc_verde"), (2.72, "amarelo"), (None, "desc_branco")], ()); parz(11.3, -11, 0, 0, HC, .4, (), (), [(1.3, "desc_azul"), (None, "desc_branco")], colide=False)
 # ---- parede z = -11.15
 parx(-26.3, 26.5, -11.15, 0, 8.2, .3, VR1); 
@@ -52,16 +58,16 @@ parx(-6.0, 13.4, -11.05, 4.4, 8.9, .1, (), [(None, "zinco")], (), colide=False)
 # ---- desossa / trilho
 parz(-26.15, -28, -11, 0, HD, .3, (), AZ(3.0), ()); parz(-5.85, -28.3, -11, 0, HE, .3, VDE, AZ(3.0), ()); parz(-5.85, -28.3, -11, 0, HD, .3, VDE, (), AZ(3.0), colide=False)
 VC1 = [(-16.5, -14.7, 0, 2.5)]; VOF = [(-26.6, -12.6, 4.1, 7.0)]
-parz(13.15, -28.3, -11, 0, HE, .3, VC1 + VOF, (), AZ(3.0)); parz(13.15, -19, -11, 0, 3.3, .3, VC1, PN, (), colide=False); parz(13.15, -28, -11, 4, HO, .3, VOF, [(5.0, "madeira_escura"), (None, "creme")], (), colide=False)
+parz(13.15, -28.3, -11, 0, 3.9, .3, VC1, (), AZ(3.0)); parz(13.15, -28.3, -11, 3.9, HE, .3, VOF, (), [(None, "desc_branco")]); parz(13.15, -19, -11, 0, 3.3, .3, VC1, PN, (), colide=False); parz(13.15, -28, -11, 4, HO, .3, VOF, [(5.0, "madeira_escura"), (None, "creme")], (), colide=False)
 # ---- parede z = -28.15
 parx(-26.3, 26.5, -28.15, 0, 8.2, .3, VR2)
 for x0, x1, y0, H_, m_ in ((-26, -6, 0, HD, AZ(3.0)), (-5.7, 13, 0, HE, AZ(3.0)), (13.3, 26.2, 4, HO, [(5.0, "madeira_escura"), (None, "creme")])): parx(x0, x1, -28.15, y0, H_, .3, [v for v in de(x0, x1, VR2) if v[2] >= y0 - .1 and v[3] <= H_], m_, (), colide=False)
 for x0, x1, H_, m_ in ((-26, -6, HM, [(1.6, "desc_verde"), (None, "tijolo")]), (-5.7, 20.6, HG, PN), (20.6, 26.2, HS, [(1.6, "desc_verde"), (None, "desc_branco")])): parx(x0, x1, -28.15, 0, H_, .3, [v for v in de(x0, x1, VR2) if v[3] <= H_], (), m_, colide=False)
 # ---- maquinas
-TM = [(1.6, "desc_verde"), (None, "tijolo")]; VMG = [(-30.95, -29.65, 0, 2.3)]; VVI = [(-40.7, -39.7, 1.15, 1.95)]
+TM = [(1.6, "desc_verde"), (None, "tijolo")]; VMG = [(-30.86, -29.7, 0, 2.22)]; VVI = [(-40.7, -39.7, 1.15, 1.95)]
 parz(-26.15, -46, -28, 0, HM, .3, [(-44, -41.4, 3.2, 4.6), (-38, -35.4, 3.2, 4.6)], TM, ()); parx(-26.3, -5.8, -46.15, 0, HM, .3, (), TM, ()); parz(-5.85, -32.5, -28.3, 0, HM, .3, VMG, PN, TM); parz(-5.4, -50.3, -32.5, 0, HM, .8, VVI, (), TM); parz(-5.4, -50, -32.5, 0, HK, .8, VVI, PN, (), colide=False)
 # ---- antecamara e camara 3
-VK = [(5.2, 7.2, 0, 2.7), (12.2, 13.0, 1.3, 1.9), (-1.0, -.2, 1.3, 1.9)]; VKS = [(-45.7, -44.3, 0, 2.4)]; VGS = [(-31.6, -28.7, 0, 2.7)]
+VK = [(5.2, 7.2, 0, 2.7), (12.2, 13.0, 1.3, 1.9), (-1.0, -.2, 1.3, 1.9)]; VKS = [(-45.5, -44.34, 0, 2.22)]; VGS = [(-31.6, -28.7, 0, 2.7)]
 parx(-6.0, 20.7, -32.25, 0, HK, .5, VK, PN, PN); parx(-6.0, 26.5, -50.15, 0, 8.2, .3, (), [(None, "painel")], ()); parz(20.3, -50.3, -32.5, 0, HS, .6, VKS, [(1.6, "desc_verde"), (None, "desc_branco")], ()); parz(20.3, -50, -32.5, 0, HK, .6, VKS, (), PN, colide=False)
 parz(20.45, -32.5, -28.3, 0, HS, .3, VGS, [(1.6, "desc_verde"), (None, "desc_branco")], PN)
 parz(26.35, -50.3, .3, 0, 8.6, .3, (), (), [(1.6, "desc_verde"), (None, "desc_branco")])
@@ -95,9 +101,9 @@ escada(24.1, 26.0, -3.6, 1.1, -9.2, 4.0); corrimao([(24.05, 1.1, -3.6), (24.05, 
 for x, z0, z1 in ((22.6, -10.9, -9.3), (20.8, -33.2, -28.5)): cx("ferro", (x + .1, 3.7, (z0 + z1) / 2), (.14, .22, abs(z1 - z0)), .01)
 for x, z, h0, h1 in ((22.6, -9.35, 1.1, 3.8), (20.9, -33.2, 0, 3.8), (23.2, -33.2, 0, 3.8)): cx("aco_velho", (x, (h0 + h1) / 2, z), (.14, h1 - h0, .14), .01); sol((x, (h0 + h1) / 2, z), (.14, h1 - h0, .14))
 # ---- marcos e rodapes
-batente("x", .15, -19.7, -18.3, 2.3, .3); batente("z", -11.85, -3.7, -2.4, 2.3, .3); batente("z", -7.85, -6.6, -5.48, 2.2, .3); batente("x", -11.15, -10.6, -9.2, 2.4, .3); batente("x", -11.15, .2, 1.8, 2.4, .3)
+batente("x", .15, -19.7, -18.54, 2.25, .3); batente("z", -11.85, -3.56, -2.4, 2.22, .3); batente("z", -7.85, -6.6, -5.44, 2.22, .3); batente("x", -11.15, -10.6, -9.2, 2.4, .3); batente("x", -11.15, .2, 1.8, 2.4, .3)
 for a, b, h_ in ((-15.8, -13.2, 2.9), (-26, -23.6, 2.9)): batente("z", -5.85, a, b, h_, .3)
-batente("x", -28.15, -20.6, -19.4, 2.3, .3); batente("x", -28.15, 1.6, 4.2, 2.9, .3); batente("x", -28.15, 9.4, 10.8, 2.5, .3); batente("z", 13.15, -16.5, -14.7, 2.5, .3); batente("z", -5.85, -30.95, -29.65, 2.3, .3); batente("x", -32.25, 5.2, 7.2, 2.7, .5); batente("z", 20.3, -45.7, -44.3, 2.4, .6); batente("x", -28.15, 23.6, 24.8, 6.2, .3, "madeira_escura", 4); batente("x", -11.15, 23.6, 24.8, 6.2, .3, "madeira_escura", 4)
+batente("x", -28.15, -20.56, -19.4, 2.22, .3); batente("x", -28.15, 1.6, 4.2, 2.9, .3); batente("x", -28.15, 9.4, 10.8, 2.5, .3); batente("z", 13.15, -16.5, -14.7, 2.5, .3); batente("z", -5.85, -30.86, -29.7, 2.22, .3); batente("x", -32.25, 5.2, 7.2, 2.7, .5); batente("z", 20.3, -45.5, -44.34, 2.22, .6); batente("x", -28.15, 23.6, 24.76, 6.22, .3, "madeira_escura", 4); batente("x", -11.15, 23.6, 24.76, 6.22, .3, "madeira_escura", 4)
 for x0, x1, z, l, V_ in ((-26, -12, 0, -1, VF), (-26, -12, -11, 1, VR1), (-11.7, -8, 0, -1, VF), (-11.7, -8, -11, 1, VR1), (-26, -6, -11.3, -1, VR1), (-26, -6, -28, 1, VR2), (-5.7, 13, -11.3, -1, VR1), (-5.7, 13, -28, 1, VR2), (-7.7, 11.1, -11, 1, VR1), (-7.7, 11.1, 0, -1, VF)): rodx(x0, x1, z, l, V_)
 for x, z0, z1, l, V_ in ((-26, -11, 0, 1, ()), (-12, -11, 0, -1, VVB), (-11.7, -11, 0, 1, VVB), (-8, -11, 0, -1, VBC), (-26, -28, -11.3, 1, ()), (-6, -28, -11.3, -1, VDE), (-5.7, -28, -11.3, 1, VDE), (13, -28, -11.3, -1, VC1)): rodz(x, z0, z1, l, V_)
 # ---- janelas da frente: basculante de ferro com vidro aramado
@@ -119,9 +125,9 @@ for x in (-12.6, 3.4, 11.8): tubo("lata_cinza", [(x, 5.2, .5), (x, .35, .5), (x,
 cx("concreto", (-19.0, 2.78, 1.1), (3.6, .16, 1.9), .03, seg=2, div=PASSO); [tubo("ferro", [(-19 + d, 2.86, 1.9), (-19 + d, 4.1, .3)], .016, 6) for d in (-1.6, 1.6)]; cx("branco", (-19.0, 3.08, 1.98), (2.9, .4, .06), .01, seg=2); por("vermelho", texto("FUNCIONÁRIOS", "bebas", .36, .012, .002), (-19.0, 3.1, 2.02)); cx("concreto", (-19.0, .03, .9), (2.2, .06, 1.2), .02)
 sol((-19, 2.8, 1.1), (3.6, .2, 1.9))
 # letreiro em cima do galpao, em armacao de ferro
-LX, LY, LZ = 2.4, 7.55, -9.6
-por("tela_fri_placa", quadro(12.4, 3.4), (LX, LY, LZ + .16)); cx("ferro", (LX, LY, LZ), (12.6, 3.6, .24), .03); [cx("ferro", (LX, LY + s_ * 1.78, LZ + .17), (12.7, .08, .08), .01) for s_ in (-1, 1)]; [cx("ferro", (LX + s_ * 6.3, LY, LZ + .17), (.08, 3.6, .08), .01) for s_ in (-1, 1)]
-for x in np.arange(-3.2, 8.4, 2.3): cx("ferro", (x, 5.6, LZ - .1), (.1, 1.1, .1), .01); tubo("ferro", [(x, 5.0, LZ - 1.2), (x, 8.8, LZ - .15)], .04, 6)
+LX, LY, LZ = 1.0, 8.3, -7.6
+por("tela_fri_placa", quadro(16.0, 4.38), (LX, LY, LZ + .16)); cx("ferro", (LX, LY, LZ), (16.2, 4.6, .24), .03); [cx("ferro", (LX, LY + s_ * 2.28, LZ + .17), (16.3, .1, .1), .01) for s_ in (-1, 1)]; [cx("ferro", (LX + s_ * 8.1, LY, LZ + .17), (.1, 4.6, .1), .01) for s_ in (-1, 1)]
+for x in np.arange(-6, 8.4, 2.3): cx("ferro", (x, 5.6, LZ - .1), (.1, 1.3, .1), .01); tubo("ferro", [(x, 5.0, LZ - 2.0), (x, 10.0, LZ - .15)], .04, 6)
 # caixa d'agua e chamine la atras
 tx, tz = -17.5, -20.5
 for a in (45, 135, 225, 315): c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a)); tubo("concreto", [(tx + 2.3 * c, 4.7, tz + 2.3 * s_), (tx + 1.7 * c, 13.4, tz + 1.7 * s_)], .2, 8)

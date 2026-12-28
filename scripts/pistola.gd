@@ -12,6 +12,7 @@ var _ferrolho: MeshInstance3D
 var _cao: MeshInstance3D
 var _recuo := 0.0
 var _preso := false
+var puxado := 0.0
 
 func _ready() -> void:
 	if _pecas.is_empty():
@@ -66,7 +67,7 @@ func recarregou() -> void:
 
 func _process(delta: float) -> void:
 	_recuo = move_toward(_recuo, 0.75 if _preso else 0.0, delta * 13.0)
-	_ferrolho.position.x = -0.036 * _recuo
+	_ferrolho.position.x = -0.036 * maxf(_recuo, puxado)
 	_cao.rotation.z = 0.75 * _recuo
 
 # ---------------------------------------------------------------- modelagem

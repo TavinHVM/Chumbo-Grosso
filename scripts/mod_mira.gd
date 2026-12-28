@@ -13,6 +13,8 @@ var recuo := 0.0
 var recuo_e := 0.0               ## coice da mao esquerda, na pistola dupla
 var dupla := 0.0                 ## 1 = as duas maos apontam
 var longa := 0.0                 ## 1 = segura arma comprida com as duas maos, perto do peito
+var arma_local := Transform3D.IDENTITY   ## onde a arma fica presa no osso da mao
+var apoio_arma := Vector3.ZERO           ## onde a esquerda segura a arma comprida
 var golpe := 0.0                 ## 1 no comeco da pancada, 0 quando termina
 
 ## poses finais (o Godot desfaz o ajuste depois de desenhar, entao guardamos aqui)
@@ -29,6 +31,8 @@ var _sup_e := -1
 var _ant_e := -1
 var _pulso_e := -1
 var _pulso_d := -1
+var _dedos := {}                 ## dedo esquerdo -> como o direito fecha no cabo, espelhado
+var fecha_e := 0.0               ## 1 = mao esquerda fechada em volta de alguma coisa
 
 ## Chamar com o esqueleto parado na pose "Idle_Gun_Pointing"
 func guardar_referencia(sk: Skeleton3D) -> void:
@@ -52,6 +56,13 @@ func guardar_referencia(sk: Skeleton3D) -> void:
 	_ant_e = sk.find_bone("LowerArm.L")
 	_pulso_e = sk.find_bone("Wrist.L")
 	_pulso_d = sk.find_bone("Wrist.R")
+	for d: String in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
+		for i in range(1 if d == "Thumb" else 2, 5):
+			var r := sk.find_bone("%s%d.R" % [d, i])
+			var e := sk.find_bone("%s%d.L" % [d, i])
+			if r >= 0 and e >= 0:
+				var q := sk.get_bone_pose_rotation(r)
+				_dedos[e] = Quaternion(q.x, -q.y, -q.z, q.w)
 
 static func arco(de: Vector3, para: Vector3) -> Quaternion:
 	var d := de.dot(para)
@@ -97,8 +108,14 @@ func _process_modification_with_delta(_delta: float) -> void:
 			_estender(sk, _braco_e, arco(m, d2), l2.normalized() if l2.length() > 0.05 else Vector3.RIGHT, recuo_e, peso_braco * dupla)
 		elif peso_apoio > 0.001:
 			_apoiar_mao(sk, q)
+	fechar_dedos(sk, maxf(longa, dupla) * peso_braco)
 	for b: int in [_tronco[0], _tronco[1], _tronco[2], _cabeca, _sup_e, _ant_e, _braco[0], _braco[1], _braco[2], osso_arma, _braco_e[2], _mao_e]:
 		poses[b] = sk.get_bone_global_pose(b)
+
+func fechar_dedos(sk: Skeleton3D, quanto: float) -> void:
+	if quanto > 0.01:
+		for b: int in _dedos:
+			sk.set_bone_pose_rotation(b, sk.get_bone_pose_rotation(b).slerp(_dedos[b], quanto))
 
 func _girar(sk: Skeleton3D, b: int, q: Quaternion) -> void:
 	var g := sk.get_bone_global_pose(b)
@@ -124,16 +141,19 @@ func _segurar_longa(sk: Skeleton3D, q: Quaternion, dir: Vector3, lado: Vector3) 
 			_girar(sk, b, Quaternion(Vector3.UP, 0.17 * soca - 0.13 * arma * (1.0 - soca)))
 	var ombro := sk.get_bone_global_pose(_braco[0]).origin
 	var cima := lado.cross(dir).normalized()
-	var punho := ombro + dir * (0.30 - 0.05 * recuo) - cima * 0.13 - lado * 0.045
+	# coronha presa entre o braco e a costela, cotovelo pra tras
+	var punho := ombro + dir * (0.17 - 0.045 * recuo) - cima * (0.165 - 0.012 * recuo) + lado * 0.15
 	punho += (-dir * 0.16 + cima * 0.06 + lado * 0.05) * arma * (1.0 - soca) + (dir * 0.27 + cima * 0.10 - lado * 0.16) * soca
 	var vira := Quaternion(cima, 1.95 * arma) * Quaternion(dir, -0.35 * arma)
-	var cano := vira * dir
 	var pulso := Basis(vira) * sk.get_bone_global_pose(_braco[2]).basis
-	_dois_ossos(sk, _braco[0], _braco[1], _braco[2], punho, -cima * 0.8 + lado * 0.75, longa)
+	_dois_ossos(sk, _braco[0], _braco[1], _braco[2], punho, -dir * 0.9 - cima * 0.35 + lado * 0.5, longa)
 	var g := sk.get_bone_global_pose(_braco[2])
 	g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(Quaternion(pulso.orthonormalized()), longa))
 	sk.set_bone_global_pose(_braco[2], g)
-	var frente := sk.get_bone_global_pose(_braco[2]).origin + cano * 0.33 - (vira * lado) * 0.075
+	var w := sk.get_bone_global_pose(osso_arma) * arma_local
+	var ponto := apoio_arma if apoio_arma != Vector3.ZERO else Vector3(0.24, 0.0, 0.0)
+	# a palma vem por baixo; o pulso fica um pouco atras e pra fora
+	var frente := w * ponto + w.basis.orthonormalized() * Vector3(-0.055, -0.055, -0.035)
 	_dois_ossos(sk, _sup_e, _ant_e, _pulso_e, frente, -cima * 0.9 - lado * 0.5, longa)
 
 func _dois_ossos(sk: Skeleton3D, sup: int, ant: int, pul: int, quer: Vector3, polo: Vector3, peso: float) -> void:

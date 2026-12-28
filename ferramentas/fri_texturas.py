@@ -29,6 +29,9 @@ sv("fri_painel", c, jt * .6 + am * .12 + g1 * .1, 2.0, .34 + .25 * g1 + .4 * fer
 on = (.5 + .5 * np.sin(x * 2 * np.pi * 12)) * np.ones((N, 1)); em = np.clip(1 - np.abs(yy - .5) * 180, 0, 1) * np.ones((1, N)); fe = np.clip((tile(5 if N % 5 == 0 else 4, 6) - .56) * 9, 0, 1) * (.4 + .6 * on)
 c = cor("8f969a")[None, None] * (.55 + .5 * on)[..., None] * (.8 + .35 * g1)[..., None]; c = c * (1 - .8 * fe[..., None]) + cor("5e3017") * (.6 + .7 * g2)[..., None] * .8 * fe[..., None]; c *= (1 - .5 * em)[..., None]
 sv("fri_zinco", c.astype(np.float32), (on * 6 + em).astype(np.float32), 1.0, .4 + .45 * fe + .1 * g1)
+# geada: cristal miudo, com azul no fundo
+c = cor("dfe8ee")[None, None] * (.74 + .22 * g1 + .16 * g3)[..., None] * np.array([1.04, 1., .96])[None, None]; br = (rng.random((N, N)) > .997).astype(np.float32); c = np.clip(c + .3 * cv2.GaussianBlur(br, (0, 0), .8)[..., None], 0, 1)
+sv("fri_geada", c.astype(np.float32), g2 * .5 + g3 * .5 + .2 * cv2.GaussianBlur(rng.random((N, N)).astype(np.float32), (0, 0), 1.5), 3.2, .62 + .25 * g3 - .3 * br)
 # piso ceramico de industria, 24x11 em pe de galinha nao: fileira amarrada, cor de barro lavado
 t1, t2 = 128, 64; Y, X = np.mgrid[0:N, 0:N]; lin = Y // t2; XX = (X + (lin % 2) * t1 // 2) % N; u, v = XX % t1, Y % t2; d = np.minimum(np.minimum(u, t1 - 1 - u), np.minimum(v, t2 - 1 - v)).astype(np.float32); b = np.clip((d - 2) / 2.5, 0, 1); q = lin * 8 + XX // t1; tom = (.78 + .3 * rng.random(q.max() + 1)).astype(np.float32)
 c = cor("9a9186")[None, None] * tom[q][..., None] * (.75 + .4 * g1)[..., None]; c = cor("3a352e") * (1 - b[..., None]) + c * b[..., None]; c *= (1 - .3 * np.clip(g2 * 2 - 1, 0, 1))[..., None]

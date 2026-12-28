@@ -83,7 +83,7 @@ W, H = 1024, 1024; y, x = np.mgrid[0:H, 0:W].astype(np.float32); tr = .5 + .5 * 
 dob = sum(np.exp(-((x - x0 + 26 * np.sin(y / 170 + i)) / 13) ** 2) for i, x0 in enumerate((90, 240, 420, 560, 730, 900))); a *= (1 - .2 * dob)[..., None]
 m = np.clip((nuvem(W, H, 5, 5) + .55 * (y / H) ** 2 - .78) * 3.2, 0, 1); borda = np.clip(1 - np.abs(m - .32) * 5, 0, 1); a = a * (1 - .62 * m[..., None]) + np.array(h("6e4c38"), np.float32) * (.62 * m)[..., None]; a *= (1 - .22 * borda)[..., None]
 for yy in (70, 330, 610, 880): a[yy:yy + 7] *= .62    # amarra de barbante
-salvar("fri_pano", Image.fromarray(a.clip(0, 255).astype(np.uint8)))
+a *= np.array([.80, .77, .72]); salvar("fri_pano", Image.fromarray(a.clip(0, 255).astype(np.uint8)))
 # porta de armario: nome em fita crepe
 W, H = 768, 192; im, d = tela(W, H, "4a5a58")
 for i, t in enumerate(("GARAPA", "BOLETO", "MOACIR", "TIA ZEFA")): d.rectangle([12 + i * 192, 50, 180 + i * 192, 130], fill=h("cfc39c")); centro(d, (96 + i * 192, 92), t, fonte("maquina", 32), h("1f2f5a"))

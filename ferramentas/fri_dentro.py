@@ -6,15 +6,15 @@ def figq(nome, p, w, h, ry, u=(0, 1), v=(0, 1), tomba=0):
     """pedaco de uma figura"""
     V, F, _ = quadro(w, h); por("fig_" + nome, (V, F, [[(u[0], v[1]), (u[1], v[1]), (u[1], v[0]), (u[0], v[0])]]), p, (tomba, ry, 0))
 def caixa_carne(x, y, z, ry=0, t=(.6, .3, .4), fig_=True, neve=False):
-    q = Q3(x, z, ry, y); por("papelao", caixa(*t, .006), q(0, t[1] / 2, 0), (0, ry, 0)); cx("lona", q(0, t[1] + .001, 0), (t[0], .002, .055), 0, (0, ry, 0))
+    q = Q3(x, z, ry, y); por("papelao", caixa(*t, 0), q(0, t[1] / 2, 0), (0, ry, 0)); por("lona", quadro(t[0], .055), q(0, t[1] + .002, 0), (-90, ry, 0))
     if fig_:
         figq("fri_caixa", q(0, t[1] / 2, t[2] / 2 + .003), t[0] - .02, t[1] - .02, ry)
         if r_f.random() < .6: figq("fri_caixa", q(0, t[1] / 2, -t[2] / 2 - .003), t[0] - .02, t[1] - .02, ry + 180)
     if neve: por("geada", caixa(t[0] * .96, .03, t[2] * .94, .014, 2), q(0, t[1] + .008, 0), (0, ry, 0))
 def palete(x, z, ry=0, y=0):
     q = Q3(x, z, ry, y)
-    for a in (-.5, 0, .5): por("tabua_crua", caixa(.1, .1, 1.0, .006), q(a, .05, 0), (0, ry, 0))
-    for i in range(6): por("tabua_crua", caixa(1.2, .022, .13, .004), q(0, .112, -.43 + i * .172), (0, ry, 0))
+    for a in (-.5, 0, .5): por("tabua_crua", caixa(.1, .1, 1.0, 0), q(a, .05, 0), (0, ry, 0))
+    for i in range(6): por("tabua_crua", caixa(1.2, .022, .13, 0), q(0, .112, -.43 + i * .172), (0, ry, 0))
 def pilha(x, z, ry=0, andares=4, falta=0, neve=False, y=0, colide=True):
     """palete com caixa de carne: 2 x 2 por andar, meio torta. falta = quantas ja sairam do andar de cima"""
     palete(x, z, ry, y); q = Q3(x, z, ry, y)
@@ -31,11 +31,11 @@ def caixa_plastica(x, y, z, ry=0, mat="branco", cheia=None):
     if cheia: por(cheia, caixa(.55, .06, .34, .025, 2), q(0, .2, 0), (0, ry, 0))
 def mesa_inox(x, z, L, W=1.1, ry=0, y=0, tabua=True):
     """mesa de desossa: tampo com aba, prateleira, pe de cano, tabuas de corte dos dois lados"""
-    q = Q3(x, z, ry, y); por("inox", caixa(L, .035, W, .012, 2), q(0, .86, 0), (0, ry, 0), divide=PASSO); por("inox", caixa(L - .2, .02, W - .24, .006), q(0, .26, 0), (0, ry, 0), divide=PASSO)
-    for s_ in (-1, 1): por("inox", caixa(L, .07, .025, .008), q(0, .865, s_ * (W / 2 - .01)), (0, ry, 0)); por("inox", caixa(.025, .07, W, .008), q(s_ * (L / 2 - .01), .865, 0), (0, ry, 0))
+    q = Q3(x, z, ry, y); por("chapa", caixa(L, .035, W, .012, 2), q(0, .86, 0), (0, ry, 0), divide=PASSO); por("chapa", caixa(L - .2, .02, W - .24, .006), q(0, .26, 0), (0, ry, 0), divide=PASSO)
+    for s_ in (-1, 1): por("chapa", caixa(L, .07, .025, .008), q(0, .865, s_ * (W / 2 - .01)), (0, ry, 0)); por("chapa", caixa(.025, .07, W, .008), q(s_ * (L / 2 - .01), .865, 0), (0, ry, 0))
     n = max(2, round(L / 1.6))
     for i in range(n + 1):
-        for s_ in (-1, 1): por("inox", cano([q(-L / 2 + .1 + (L - .2) * i / n, .0, s_ * (W / 2 - .1)), q(-L / 2 + .1 + (L - .2) * i / n, .85, s_ * (W / 2 - .1))], .024, 8))
+        for s_ in (-1, 1): por("chapa", cano([q(-L / 2 + .1 + (L - .2) * i / n, .0, s_ * (W / 2 - .1)), q(-L / 2 + .1 + (L - .2) * i / n, .85, s_ * (W / 2 - .1))], .024, 8))
     if tabua:
         for i in range(int(L / 1.25)):
             for s_ in (-1, 1):
@@ -50,7 +50,7 @@ def ralo(x, z, L, ry=0):
     for s_ in (-1, 1): por("inox", caixa(L, .014, .025, .003), q(0, .008, s_ * .13), (0, ry, 0))
 def pia(x, z, ry, n=3):
     q = Q3(x, z, ry); w = n * .72
-    for a, b, c, t in ((0, .72, .02, (w, .02, .5)), (0, .86, .27, (w, .3, .02)), (0, 1.15, -.24, (w, .84, .02)), (-w / 2, .86, 0, (.02, .3, .52)), (w / 2, .86, 0, (.02, .3, .52))): por("inox", caixa(*t, .006), q(a, b, c), (0, ry, 0), divide=PASSO)
+    for a, b, c, t in ((0, .72, .02, (w, .02, .5)), (0, .86, .27, (w, .3, .02)), (0, 1.15, -.24, (w, .84, .02)), (-w / 2, .86, 0, (.02, .3, .52)), (w / 2, .86, 0, (.02, .3, .52))): por("chapa", caixa(*t, .006), q(a, b, c), (0, ry, 0), divide=PASSO)
     for i in range(n): a = -w / 2 + .36 + i * .72; por("inox", cano([q(a, 1.25, -.22), q(a, 1.42, -.2), q(a, 1.44, -.06), q(a, 1.32, .0)], .013, 7)); por("inox", caixa(.1, .02, .2, .006), q(a, .16, .2), (12, ry, 0)); por("inox", cano([q(a, .16, .1), q(a, .7, -.1)], .01, 6)); por("branco", caixa(.12, .2, .09, .02, 2), q(a + .28, 1.42, -.19), (0, ry, 0))
     for s_ in (-1, 1): por("inox", cano([q(s_ * (w / 2 - .06), 0, .2), q(s_ * (w / 2 - .06), .72, .2)], .02, 7)); por("inox", cano([q(s_ * (w / 2 - .06), 0, -.2), q(s_ * (w / 2 - .06), .72, -.2)], .02, 7))
     metal((x, .55, z), (w, 1.1, .56), ry)
@@ -58,7 +58,7 @@ def avental(p, ry, mat="branco", alt=1.05, larg=.5, k=0.):
     """pano grosso pendurado num gancho"""
     n, m_ = 6, 7; V = np.array([((i / n - .5) * larg * (.35 + .65 * min(1, j / 2.2)) + .02 * math.sin(j + k), -alt * j / m_, .03 + .035 * math.sin(i * 1.9 + k) * (j / m_) + .02) for j in range(m_ + 1) for i in range(n + 1)]); w = n + 1; F = [[j * w + i, (j + 1) * w + i, (j + 1) * w + i + 1, j * w + i + 1] for j in range(m_) for i in range(n)]
     por(mat, dois_lados(V, F), p, (0, ry, 0)); q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("inox", cano([q(0, .05, 0), q(0, .05, .07), q(0, .0, .09), q(0, -.02, .06)], .007, 5))
-def armario(x, z, ry, n, aberto=(), nomes=True, alt=1.9, mat="lata_verde", colide=True):
+def armario(x, z, ry, n, aberto=(), nomes=True, alt=1.9, mat="pint_g", colide=True):
     """fileira de armario de aco de vestiario, com veneziana, cadeado e fita com nome"""
     q = Q3(x, z, ry); L = n * .4; por(mat, caixa(L, alt - .1, .46, .008), q(0, .1 + (alt - .1) / 2, -.01), (0, ry, 0), divide=PASSO); por("ferro", caixa(L - .04, .1, .4, .004), q(0, .05, 0), (0, ry, 0))
     for i in range(n):
@@ -76,16 +76,16 @@ def fluor(x, y, z, ry=0, acesa=True, L=1.3):
     por("branco", placa([(-.09, .02), (.09, .02), (.05, .075), (-.05, .075)], L, ch=.004), (x, y, z), (0, ry, 0)); por("luz_fria" if acesa else "plastico", torno([(0, -L / 2 + .04), (.022, -L / 2 + .04), (.022, L / 2 - .04), (0, L / 2 - .04)], 8), (x, y - .01, z), (90, ry, 0))
 def carcaca(p, ry=0, g="fixo", k=1., sem_pano=False):
     """meia carcaca de boi pendurada pelo jarrete, embrulhada em pano de algodao. p = ponta de baixo do gancho"""
-    ys = np.array([0, -.10, -.26, -.46, -.72, -1.0, -1.28, -1.55, -1.8, -1.98, -2.08]) * k; la = np.array([.035, .05, .085, .16, .225, .21, .235, .26, .22, .15, .05]); pr = np.array([.035, .045, .07, .11, .14, .12, .13, .15, .15, .11, .04]); cxs = np.array([0, 0, .01, .03, .04, .03, .0, -.02, .0, .04, .06]); n = 12; V = []
+    ys = np.array([0, -.10, -.22, -.36, -.52, -.70, -.88, -1.06, -1.26, -1.46, -1.64, -1.80, -1.94, -2.06]) * k; la = np.array([.03, .042, .07, .15, .235, .25, .19, .165, .215, .255, .25, .185, .125, .05]); pr = np.array([.03, .04, .06, .10, .135, .14, .105, .095, .135, .155, .15, .12, .09, .04]); cxs = np.array([0, 0, .01, .04, .07, .06, .02, .0, -.02, -.035, -.02, .04, .09, .11]); n = 16; V = []
     for i, (y, a, b, c) in enumerate(zip(ys, la, pr, cxs)):
-        for t in np.linspace(0, 2 * pi, n + 1): f = 1 + .06 * math.sin(3 * t + i * .9 + p[0] * 3); V.append((c + a * math.cos(t) * f, y, b * math.sin(t) * f * (.62 if math.sin(t) < 0 else 1.1)))
+        for t in np.linspace(0, 2 * pi, n + 1): f = 1 + .035 * math.sin(3 * t + i * .9 + p[0] * 3) + (.045 * math.cos(8 * t + 1.7 * math.sin(i * .8)) if 3 < i < 12 else 0); V.append((c + a * math.cos(t) * f, y, b * math.sin(t) * f * (.55 if math.sin(t) < 0 else 1.12)))
     V = np.array(V); w = n + 1; F, U, F2 = [], [], []
     for i in range(len(ys) - 1):
         for j in range(n):
             q = [i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j]
-            if 2 <= i <= 8: F.append(q); U.append([(((j + d) / n + p[0] * .37) , min(.99, (i + e - 2) / 7)) for d, e in ((0, 0), (1, 0), (1, 1), (0, 1))])
+            if 2 <= i <= 11: F.append(q); U.append([(((j + d) / n + p[0] * .37 + p[2] * .21), min(.99, (i + e - 2) / 10)) for d, e in ((0, 0), (1, 0), (1, 1), (0, 1))])
             else: F2.append(q)
-    por("fig_fri_pano", (V, F, U), p, (0, ry, 0), grupo=g); por("osso", (V, F2[:n], None), p, (0, ry, 0), grupo=g); por("couro", (V, F2[n:], None), p, (0, ry, 0), grupo=g)
+    por("fig_fri_pano", (V, F, U), p, (0, ry, 0), grupo=g); por("osso", (V, F2[:n], None), p, (0, ry, 0), grupo=g); M_ = cano([(-.17, -1.5 * k, .03), (-.27, -1.66 * k, .05), (-.29, -1.86 * k, .05), (-.27, -1.98 * k, .04)], [.075, .062, .045, .03], 9); por("fig_fri_pano", (M_[0], M_[1], [[(.3 + u * .8, .55 + v * .4) for u, v in f] for f in M_[2]]), p, (0, ry, 0), grupo=g); por("couro", (V, F2[n:], None), p, (0, ry, 0), grupo=g)
     q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("aco", cano([q(0, .34, 0), q(0, .12, 0), q(.05, .03, 0), q(.05, -.06, 0), q(-.01, -.09, 0), q(-.045, -.03, 0)], .011, 7), grupo=g)
 def roldana(p, ry=0, g="fixo"): [por("aco_velho", torno([(0, 0), (.055, 0), (.065, .008), (.055, .02), (0, .02)], 14), tuple(np.array(p) + rot(0, ry, 0) @ np.array((0, .02, s_ * .035 - .01))), (90, ry, 0), grupo=g) for s_ in (-1, 1)]; por("aco_velho", caixa(.03, .2, .085, .006), tuple(np.array(p) + np.array((0, -.06, 0))), (0, ry, 0), grupo=g)
 def trilho(pts, y, teto_, passo=2.2, fechado=False, mao=1):
@@ -110,8 +110,8 @@ por("concreto", caixa(3.4, .02, 7.4, 0), (-28, -.01, -6.2), divide=PASSO); pende
 # guarita do chefe da seguranca, no canto: balcaozinho com vidro e o armario dele (a porta e peca solta)
 cx("madeira_escura", (-23.9, .55, -7.2), (2.2, 1.1, .1), .01, div=PASSO); cx("madeira", (-23.9, 1.12, -7.1), (2.3, .05, .5), .015, seg=2); [cx("ferro", (x, 1.75, -7.2), (.04, 1.25, .04), .006) for x in (-25.0, -23.9, -22.8)]; cx("ferro", (-23.9, 2.36, -7.2), (2.24, .04, .05), .006); por("vidro", quadro(2.2, 1.2), (-23.9, 1.75, -7.2)); sol((-23.9, 1.15, -7.2), (2.2, 2.3, .14))
 cx("branco", (-23.9, 2.55, -7.17), (1.5, .28, .03), .008); por("preto", texto("SEGURANÇA", "bebas", .24, .006, 0), (-23.9, 2.56, -7.15))
-for a, t in ((-.3, (.02, 1.9, .5)), (.3, (.02, 1.9, .5))): cx("lata_cinza", (-25.4 + a, 1.05, -10.7), t, .006)
-cx("lata_cinza", (-25.4, 1.05, -10.93), (.6, 1.9, .02), 0); cx("lata_cinza", (-25.4, 2.0, -10.7), (.62, .03, .5), .006); cx("lata_cinza", (-25.4, .14, -10.7), (.6, .06, .5), .006); cx("lata_cinza", (-25.4, 1.55, -10.75), (.58, .02, .4), .004); metal((-25.4, 1.0, -10.95), (.64, 2.0, .1)); gira("azul", [(0, 0), (.026, 0), (.026, .12), (.018, .13), (.018, .16), (0, .165)], (-25.25, 1.565, -10.7), 12)
+for a, t in ((-.3, (.02, 1.9, .5)), (.3, (.02, 1.9, .5))): cx("chapa", (-25.4 + a, 1.05, -10.7), t, .006)
+cx("chapa", (-25.4, 1.05, -10.93), (.6, 1.9, .02), 0); cx("chapa", (-25.4, 2.0, -10.7), (.62, .03, .5), .006); cx("chapa", (-25.4, .14, -10.7), (.6, .06, .5), .006); cx("chapa", (-25.4, 1.55, -10.75), (.58, .02, .4), .004); metal((-25.4, 1.0, -10.95), (.64, 2.0, .1)); gira("azul", [(0, 0), (.026, 0), (.026, .12), (.018, .13), (.018, .16), (0, .165)], (-25.25, 1.565, -10.7), 12)
 gira("couro", [(0, .45), (.2, .45), (.21, .49), (.18, .52), (0, .52)], (-24.0, 0, -8.6), 18); tubo("inox", [(-24, .05, -8.6), (-24, .45, -8.6)], .025, 8); gira("inox", [(0, 0), (.2, 0), (.18, .04), (.03, .06), (0, .06)], (-24, 0, -8.6), 16); cil((-24, .3, -8.6), .2, .6)
 fig("folhinha", (-24.4, 1.9, -10.98), .42, .62, (0, 0, 2)); cx("preto", (-23.4, 1.2, -7.0), (.3, .12, .16), .02, seg=2); tubo("preto", [(-23.5, 1.25, -7.0), (-23.5, 1.6, -7.05)], .004, 4)
 # chuveiros no canto da saida, quadro de avisos, espelho, cesto de avental
@@ -181,13 +181,40 @@ for x, z in ((-19.4, -15.6), (-14.2, -15.5), (-12.0, -19.5), (-18.0, -23.2), (-1
     V, F, _ = esfera(.34, 14, 8, .42); V = V * np.array([1.5, 1, .9]) * (1 + .08 * np.sin(V[:, :1] * 13 + x)); por("fig_fri_pano", (V, F, [[(.5 + V[i][0] * .8, .2 + V[i][2] * .5) for i in f] for f in F]), (x, 1.0, z), (0, r_f.random() * 60, 0))
 def serra(x, z, ry):
     """serra de fita de acougue"""
-    q = Q3(x, z, ry); pp = lambda m_, t, a, b, c, ch=.02: por(m_, caixa(*t, ch, 2), q(a, b, c), (0, ry, 0)); pp("lata_branca", (.62, .82, .56), 0, .42, 0); pp("inox", (.95, .03, .75), .06, .88, 0, .008); pp("lata_branca", (.16, 1.1, .3), -.3, 1.4, 0); por("lata_branca", torno([(0, -.11), (.3, -.11), (.31, -.09), (.31, .09), (.3, .11), (0, .11)], 24), q(-.03, 1.78, 0), (90, ry, 0)); pp("aco", (.018, .8, .004), .2, 1.28, 0, 0); pp("vermelho", (.06, .06, .03), -.3, 1.0, .16, .01); metal((x, .95, z), (.8, 1.9, .65), ry)
-serra(-24.6, -20.0, 90); serra(-7.4, -19.7, -90) if False else None
+    q = Q3(x, z, ry); pp = lambda m_, t, a, b, c, ch=.02: por(m_, caixa(*t, ch, 2), q(a, b, c), (0, ry, 0)); pp("pint_b", (.62, .82, .56), 0, .42, 0); pp("inox", (.95, .03, .75), .06, .88, 0, .008); pp("pint_b", (.16, 1.1, .3), -.3, 1.4, 0); por("pint_b", torno([(0, -.11), (.3, -.11), (.31, -.09), (.31, .09), (.3, .11), (0, .11)], 24), q(-.03, 1.78, 0), (90, ry, 0)); pp("aco", (.018, .8, .004), .2, 1.28, 0, 0); pp("vermelho", (.06, .06, .03), -.3, 1.0, .16, .01); metal((x, .95, z), (.8, 1.9, .65), ry)
+serra(-25.4, -21.6, 90)
+def cuba(x, z, ry=0, mat="vermelho", cheia=None):
+    """carrinho cuba de inox ou plastico, com rodinha"""
+    q = Q3(x, z, ry); c = [(-.5, .36), (.5, .36), (.62, .86), (-.62, .86)]
+    for s_ in (-1, 1): por(mat, aplica(placa(c, .025, ch=.004), r=(-6 * s_, 0, 0)), q(0, 0, s_ * .32), (0, ry, 0)); por(mat, aplica(caixa(.025, .52, .66, .006), r=(0, 0, -13.5 * s_)), q(s_ * .56, .61, 0), (0, ry, 0))
+    por(mat, caixa(1.0, .03, .62, .006), q(0, .37, 0), (0, ry, 0)); por("inox", cano([q(a, .87, b) for a, b in ((-.64, -.36), (.64, -.36), (.64, .36), (-.64, .36))], .016, 6, True)); por("inox", cano([q(-.64, .87, -.25), q(-.86, 1.0, -.25), q(-.86, 1.0, .25), q(-.64, .87, .25)], .014, 6)); [por("borracha", torno([(0, -.025), (.09, -.025), (.09, .025), (0, .025)], 14), q(a, .09, b), (90, ry, 0)) for a in (-.38, .38) for b in (-.24, .24)]; [por("aco_velho", caixa(.04, .24, .06, .006), q(a, .22, b), (0, ry, 0)) for a in (-.38, .38) for b in (-.24, .24)]
+    if cheia: V, F, _ = esfera(.4, 14, 8, .5); V = V * np.array([1.35, .8, .75]) * (1 + .09 * np.sin(V[:, :1] * 14 + x) * np.cos(V[:, 2:] * 11)); por(cheia, (V, F, [[(.5 + V[i][0] * .7, .5 + V[i][2] * .7) for i in f] for f in F] if cheia.startswith("fig") else None), q(0, .72, 0), (0, ry, 0))
+    metal((x, .45, z), (1.25, .9, .7), ry)
+def gancheira(x, z, ry=0, n=5):
+    """arara de rodinha com peca embrulhada pendurada"""
+    q = Q3(x, z, ry)
+    for a in (-.8, .8): por("inox", cano([q(a, .12, -.3), q(a, 1.75, -.3), q(a, 1.95, 0), q(a, 1.75, .3), q(a, .12, .3)], .02, 7)); por("inox", cano([q(a, .16, -.3), q(a, .16, .3)], .02, 7)); [por("borracha", torno([(0, -.02), (.06, -.02), (.06, .02), (0, .02)], 12), q(a, .06, b), (90, ry, 0)) for b in (-.3, .3)]
+    por("inox", cano([q(-.8, 1.93, 0), q(.8, 1.93, 0)], .02, 7)); [por("inox", cano([q(-.8, .16, b), q(.8, .16, b)], .016, 6)) for b in (-.3, .3)]
+    for i in range(n):
+        a = -.62 + i * 1.24 / max(n - 1, 1)
+        if r_f.random() < .75: L = .55 + .35 * r_f.random(); por("aco", cano([q(a, 1.95, 0), q(a, 1.82, 0), q(a + .03, 1.77, 0)], .006, 5)); V, F, U = torno([(.02, 0), (.05, -.06), (.12, -.2), (.14, -L * .55), (.1, -L * .85), (.03, -L)][::-1], 11); por("fig_fri_pano", (V, F, [[(u_ * 1.1 + i * .3, .3 + v_ * .6) for u_, v_ in f] for f in U]), q(a, 1.79, 0), (0, r_f.random() * 90, r_f.normal(0, 3)))
+    metal((x, 1.0, z), (1.7, 1.9, .3), ry)
+cuba(-14.2, -17.4, 8, "vermelho", "fig_fri_pano"); cuba(-8.3, -18.2, 82, "vermelho"); cuba(-24.9, -13.0, -20, "chapa", "fig_fri_pano"); gancheira(-20.0, -21.4, 12); gancheira(-7.2, -21.9, 90); cuba(-12.8, -25.2, 20, "chapa"); gancheira(-11.8, -13.2, -8, 4)
+# esteira de borracha na ponta das mesas
+ES_X, ES0, ES1 = -23.5, -23.8, -15.2
+cx("borracha", (ES_X, .86, (ES0 + ES1) / 2), (.62, .03, ES1 - ES0), .01, div=PASSO); cx("borracha", (ES_X, .7, (ES0 + ES1) / 2), (.62, .02, ES1 - ES0), .01, div=PASSO); [cx("chapa", (ES_X + s_ * .35, .8, (ES0 + ES1) / 2), (.05, .2, ES1 - ES0 + .3), .01, div=PASSO) for s_ in (-1, 1)]; [tubo("aco", [(ES_X - .33, .78, z), (ES_X + .33, .78, z)], .07, 12) for z in (ES0, ES1)]
+for z in np.arange(ES0 + .3, ES1, 1.6): [tubo("inox", [(ES_X + s_ * .33, .0, z), (ES_X + s_ * .33, .72, z)], .024, 7) for s_ in (-1, 1)]
+for i, z in enumerate((-22.8, -21.3, -20.2, -18.4, -17.0, -16.0)):
+    if i % 3 == 2: caixa_plastica(ES_X, .875, z, 90 + r_f.normal(0, 8), "vermelho")
+    else: V, F, _ = esfera(.24, 12, 7, .5); V = V * np.array([1.0, 1, 1.5]) * (1 + .08 * np.sin(V[:, 2:] * 13 + i)); por("fig_fri_pano", (V, F, [[(.5 + V[k][2] * .9, .4 + V[k][0] * .9) for k in f] for f in F]), (ES_X, .97, z), (0, r_f.normal(0, 25), 0))
+cx("lata_a", (ES_X + .42, .98, -15.0), (.2, .3, .24), .02, seg=2); cx("vermelho", (ES_X + .53, 1.04, -15.0), (.04, .1, .1), .025, seg=2); metal((ES_X, .45, (ES0 + ES1) / 2), (.78, .9, ES1 - ES0 + .3))
+# faca na barra de ima, relogio de ponto da sala, aventais molhados
+cx("inox", (-20.6, 1.7, -27.97), (1.9, .06, .03), .006); [faca((-21.4 + i * .2, 1.62, -27.94), 0) if False else por("inox", placa([(-.018, 0), (.018, 0), (.02, .2), (-.004, .25)], .003, ch=0), (-21.4 + i * .2, 1.72, -27.945), (0, 0, 180)) for i in range(9)] if False else None
 pia(-20.0, -11.62, 0, 4); pia(-14.0, -27.68, 180, 3); fig("fri_lousa", (-15.4, 2.1, -11.33), 1.5, 1.02, (0, 180, 0), borda="madeira"); fig("fri_higiene", (-25.96, 2.6, -14.4), 2.0, .7, (0, 90, 0), borda="inox"); fig("fri_cortes", (-25.96, 2.1, -24.4), 1.6, 1.1, (0, 90, 0), borda="inox")
 # matador de mosca: luz roxa fria na parede
-cx("lata_branca", (-15.9, 3.35, -27.9), (.9, .4, .16), .02, seg=2); [cx("luz_neon_b", (-15.9, 3.29 + d, -27.81), (.76, .03, .02), .006) for d in (0, .12)]; [cx("ferro", (-16.27 + i * .06, 3.35, -27.79), (.008, .32, .008), 0) for i in range(13)]
+cx("pint_b", (-15.9, 3.35, -27.9), (.9, .4, .16), .02, seg=2); [cx("luz_neon_b", (-15.9, 3.29 + d, -27.81), (.76, .03, .02), .006) for d in (0, .12)]; [cx("ferro", (-16.27 + i * .06, 3.35, -27.79), (.008, .32, .008), 0) for i in range(13)]
 # trilho parado no fundo, com meia duzia de carcaca
-trilho([(-25.0, -26.4), (-9.0, -26.4)], 3.3, HD)
+trilho([(-25.0, -26.4), (-9.0, -26.4)], 3.3, HD); [avental((-25.94, 1.8, -26.9 + i * .0 - 0), 90, "branco") for i in range(0)]
 for x, ry in ((-24.2, 10), (-23.5, -14), (-22.7, 6), (-17.6, 30), (-16.8, 8), (-11.4, -20), (-10.6, 14)): roldana((x, 3.3, -26.4)); carcaca((x, 2.92, -26.4), ry + 90); sol((x, 1.75, -26.4), (.34, 2.1, .5))
 for x, z, a in ((-21.4, -15.0, True), (-16.4, -14.2, True), (-10.6, -15.0, True), (-21.4, -21.3, False), (-15.4, -21.3, True), (-10.0, -21.3, True)): fluor(x, 3.5, z, 90, a); [tubo("ferro", [(x, 3.55, z + d), (x, HD, z + d)], .005, 4) for d in (-.5, .5)]
 for k, (z, r_) in enumerate(((-11.7, .07), (-11.95, .045), (-12.15, .03))): tubao([(-25.8, 4.3 - k * .06, z), (-15, 4.3 - k * .06, z), (-6.2, 4.3 - k * .06, z)], r_, ("lata_cinza", "aco_velho", "cobre")[k])
@@ -219,20 +246,20 @@ for i in range(12): cx("aco", (9.3, .3 + i * .28, -12.98), (.42, .025, .025), .0
 for d in (-.22, .22): cx("aco", (9.3 + d, 1.95, -12.98), (.03, 3.9, .04), .006)
 # plataforma da serra de carcaca, com degrau: cobertura alta no meio
 cx("concreto", (2.8, .2, -20.0), (3.6, .4, 2.6), .03, div=PASSO); sol((2.8, .2, -20.0), (3.6, .4, 2.6)); cx("concreto", (2.8, .1, -18.55), (1.4, .2, .4), .02); sol((2.8, .1, -18.55), (1.4, .2, .4))
-cx("lata_branca", (2.2, 1.35, -20.3), (1.1, 1.9, .8), .04, seg=2, div=PASSO); cx("inox", (2.2, 1.6, -19.88), (.8, .7, .03), .01); cx("vermelho", (1.85, 2.05, -19.88), (.09, .09, .05), .02, seg=2); cx("verde", (2.05, 2.05, -19.88), (.06, .06, .05), .015); metal((2.2, 1.35, -20.3), (1.1, 1.9, .85)); corrimao([(4.55, .4, -21.2), (4.55, .4, -18.8)], .8); sol((4.55, .9, -20), (.06, 1.0, 2.5)); tubao([(2.2, 2.3, -20.4), (2.2, 6.4, -20.4)], .08); tubo("preto", catenaria((2.6, 2.3, -20.3), (3.6, 5.2, -20.0), .5, 12), .02, 6)
+cx("pint_b", (2.2, 1.35, -20.3), (1.1, 1.9, .8), .04, seg=2, div=PASSO); cx("inox", (2.2, 1.6, -19.88), (.8, .7, .03), .01); cx("vermelho", (1.85, 2.05, -19.88), (.09, .09, .05), .02, seg=2); cx("verde", (2.05, 2.05, -19.88), (.06, .06, .05), .015); metal((2.2, 1.35, -20.3), (1.1, 1.9, .85)); corrimao([(4.55, .4, -21.2), (4.55, .4, -18.8)], .8); sol((4.55, .9, -20), (.06, 1.0, 2.5)); tubao([(2.2, 2.3, -20.4), (2.2, 6.4, -20.4)], .08); tubo("preto", catenaria((2.6, 2.3, -20.3), (3.6, 5.2, -20.0), .5, 12), .02, 6)
 # canaleta e cocho de inox no chao, embaixo do trilho
 ralo(2.8, -16.2, 9.0); ralo(2.8, -23.8, 9.0); 
 for x, z, L, ry in ((-1.0, -13.6, 2.6, 0), (6.6, -26.9, 3.0, 0)):
-    q = Q3(x, z, ry); [por("inox", caixa(*t, .008), q(a, b, c), (0, ry, 0), divide=PASSO) for t, a, b, c in (((L, .02, .6), 0, .45, 0), ((L, .3, .02), 0, .58, .3), ((L, .3, .02), 0, .58, -.3), ((.02, .3, .6), L / 2, .58, 0), ((.02, .3, .6), -L / 2, .58, 0))]; [por("inox", cano([q(a, 0, b), q(a, .45, b)], .02, 7)) for a in (-L / 2 + .1, L / 2 - .1) for b in (-.24, .24)]; metal((x, .38, z), (L, .76, .64), ry)
+    q = Q3(x, z, ry); [por("chapa", caixa(*t, .008), q(a, b, c), (0, ry, 0), divide=PASSO) for t, a, b, c in (((L, .02, .6), 0, .45, 0), ((L, .3, .02), 0, .58, .3), ((L, .3, .02), 0, .58, -.3), ((.02, .3, .6), L / 2, .58, 0), ((.02, .3, .6), -L / 2, .58, 0))]; [por("inox", cano([q(a, 0, b), q(a, .45, b)], .02, 7)) for a in (-L / 2 + .1, L / 2 - .1) for b in (-.24, .24)]; metal((x, .38, z), (L, .76, .64), ry)
 # coluna da botoeira
 BX, BZ = -4.6, -20.9 if False else -21.0
 cx("amarelo", (-4.9, 1.0, -17.0), (.12, 2.0, .12), .01) if False else None
 cx("aco_velho", (7.0, 1.6, -13.7), (.12, 3.2, .12), .01); cx("lata_a", (7.0, 1.42, -13.8), (.26, .42, .12), .02, seg=2); cx("verde", (7.0, 1.52, -13.87), (.08, .08, .04), .02, seg=2); cx("vermelho", (7.0, 1.35, -13.87), (.1, .1, .05), .025, seg=2); tubo("preto", [(7.0, 1.63, -13.7), (7.08, 2.6, -13.7), (7.08, 3.2, -13.7)], .014, 6); cx("branco", (7.0, 1.86, -13.78), (.42, .2, .02), .005); por("preto", texto("TRILHO", "bebas", .15, .004, 0), (7.0, 1.865, -13.795), (0, 180, 0)); sol((7.0, 1.2, -13.72), (.16, 2.4, .2))
 for x, z, ry in ((-4.7, -27.2, 0), (10.0, -12.2, 90)): caixa_plastica(x, 0, z, ry + 8, "branco"); caixa_plastica(x, .31, z, ry - 6, "vermelho"); caixa_plastica(x, .62, z, ry + 3, "branco"); sol((x, .46, z), (.62, .92, .42), ry)
-serra(-4.9, -22.6, 90); tambor(-4.9, -12.0, "lata_azul"); tambor(-4.9, -18.6, "lata_a") if False else None
+serra(-4.9, -22.6, 90); cuba(9.7, -21.2, 30, "vermelho", "fig_fri_pano"); gancheira(-1.6, -27.0, 6); cuba(-3.9, -16.9, 80, "chapa"); tambor(-4.9, -12.0, "pint_a"); tambor(-4.9, -18.6, "lata_a") if False else None
 cx("branco", (3.2, 3.32, -27.95), (2.6, .36, .04), .01); por("azul", texto("CÂMARAS FRIAS", "bebas", .34, .006, 0), (3.2, 3.33, -27.92)); cx("branco", (12.96, 2.85, -15.6), (.04, .36, 1.6), .01); por("azul", texto("CÂMARA 1", "bebas", .32, .006, 0), (12.93, 2.86, -15.6), (0, -90, 0))
 # porta da camara 2, fechada pra sempre
-cx("lata_branca", (12.94, 1.3, -24.3), (.14, 2.6, 1.9), .04, seg=2, div=PASSO); cx("inox", (12.85, 1.2, -23.6), (.08, .5, .06), .02); [cx("inox", (12.86, y, -25.0), (.04, .1, .5), .01) for y in (.5, 2.1)]; cx("branco", (12.96, 2.85, -24.3), (.04, .36, 1.6), .01); por("azul", texto("CÂMARA 2", "bebas", .32, .006, 0), (12.93, 2.86, -24.3), (0, -90, 0))
+cx("pint_b", (12.94, 1.3, -24.3), (.14, 2.6, 1.9), .04, seg=2, div=PASSO); cx("inox", (12.85, 1.2, -23.6), (.08, .5, .06), .02); [cx("inox", (12.86, y, -25.0), (.04, .1, .5), .01) for y in (.5, 2.1)]; cx("branco", (12.96, 2.85, -24.3), (.04, .36, 1.6), .01); por("azul", texto("CÂMARA 2", "bebas", .32, .006, 0), (12.93, 2.86, -24.3), (0, -90, 0))
 # moldura do vidro do escritorio
 for z in np.arange(-26.6, -12.5, 2.8): cx("aco_velho", (13.15, 5.55, z), (.12, 2.9, .09), .01)
 for y in (4.1, 7.0): cx("aco_velho", (13.15, y, -19.6), (.14, .1, 14.1), .01, div=1)
