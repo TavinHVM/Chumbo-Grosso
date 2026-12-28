@@ -4,7 +4,7 @@ extends Node
 const PASTA := "res://assets/sons/"
 const VARIACOES := {
 	"tiro": 4, "tiro_inimigo": 4, "capsula": 2, "parede": 3, "carne": 3, "vidro": 3, "passo": 4, "dor": 3,
-	"tiro_revolver": 3, "tiro_12": 3, "tiro_metralha": 4, "soco": 3, "vento": 2,
+	"tiro_revolver": 3, "tiro_12": 3, "tiro_metralha": 4, "soco": 3, "vento": 2, "trovao": 2,
 }
 const UNICOS := ["recarga", "vazio", "queda", "mergulho", "lento_entra", "lento_sai", "coracao", "acerto", "cabeca", "cafe", "porta", "portao", "papel", "bomba", "cartucho", "tambor", "pegar_arma"]
 

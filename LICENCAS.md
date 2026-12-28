@@ -8,7 +8,7 @@
 | Fonte Bebas Neue | Dharma Type | SIL Open Font License 1.1 |
 | Fonte Special Elite | Astigmatic | Apache 2.0 |
 | Gravações dos tiros | The Free Firearm Sound Library, cortadas e tratadas | CC0 |
-| Fontes Bowlby One, Chango, Shrikhand e Yellowtail | autores em `assets/fontes/licencas` | SIL OFL 1.1 (Yellowtail: ver a pasta) |
+| Fontes Bowlby One, Chango, Shrikhand e Yellowtail | autores em `assets/fontes/licencas` | SIL OFL 1.1 (Yellowtail: Apache 2.0) |
 | Armas, cenário, quadrinhos, efeitos, demais sons, trilha e demais texturas | feitos para este jogo | do projeto |
 
 As marcas que aparecem no cenário (Bar do Tonho, cerveja Tamanduá) são inventadas.

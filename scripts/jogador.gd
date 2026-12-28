@@ -92,7 +92,7 @@ func _ready() -> void:
 	camera.top_level = true
 	camera.fov = Ajustes.visao
 	camera.near = 0.05
-	camera.far = 90.0
+	camera.far = 145.0
 	add_child(camera)
 	camera.make_current()
 	_foco = global_position + Vector3.UP * CAMERA_ALTURA

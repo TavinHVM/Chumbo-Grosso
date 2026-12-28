@@ -372,7 +372,7 @@ func movel(pos: Vector3, giro: float, massa: float) -> RigidBody3D:
 	return r
 
 ## claridade = quanto a luz assada no Blender vale; molhada = z a partir do qual chove
-func clima(claridade: float, molhada: float, lua_forte := 0.32) -> void:
+func clima(claridade: float, molhada: float, lua_forte := 0.32, giro_da_cidade := 0.0) -> void:
 	RenderingServer.global_shader_parameter_set("claridade", claridade)
 	RenderingServer.global_shader_parameter_set("rua_molhada", molhada)
 	var e := Environment.new()
@@ -411,6 +411,9 @@ func clima(claridade: float, molhada: float, lua_forte := 0.32) -> void:
 	var w := WorldEnvironment.new()
 	w.environment = e
 	add_child(w)
+	var cupula := Ceu.new()
+	cupula.preparar(giro_da_cidade)
+	add_child(cupula)
 	var lua := DirectionalLight3D.new()
 	lua.light_color = Color("7f9ed8")
 	lua.light_energy = lua_forte

@@ -8,7 +8,10 @@ void fragment() {
 	ALBEDO = f.rgb * tinta;
 	ALPHA = f.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
-	ROUGHNESS = 0.45; SPECULAR = 0.4;
+	ROUGHNESS = 0.8; SPECULAR = 0.12;
 	BACKLIGHT = f.rgb * 0.35;
-	IRRADIANCE = vec4(luz_assada(COLOR) * mix(0.6, 1.3, COLOR.a), 1.0);
+	// folha solta que calhou de assar do lado da lampada nao pode virar um caco aceso
+	vec3 l = luz_assada(COLOR);
+	l *= 0.32 / max(0.32, max(l.r, max(l.g, l.b)));
+	IRRADIANCE = vec4(l * mix(0.6, 1.3, COLOR.a), 1.0);
 }

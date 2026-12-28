@@ -1,0 +1,58 @@
+shader_type spatial;
+// Ceu de temporal sobre a cidade: duas camadas de nuvem andando, claras embaixo por causa das lampadas da rua,
+// a lua tentando passar, e a volta inteira de Goiania pintada na linha do horizonte.
+render_mode unshaded, cull_front, shadows_disabled, fog_disabled, depth_draw_never;
+
+uniform sampler2D horizonte : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D nuvem : repeat_enable, filter_linear_mipmap;
+uniform vec3 lua = vec3(0.25, 0.42, 0.87);
+uniform float giro = 0.0;           // vira a cidade em volta da fase
+uniform float brilho = 3.6;
+uniform float raio = 0.0;           // clarao de relampago, 0 a 1
+
+varying vec3 v_dir;
+
+void vertex() {
+	v_dir = normalize(VERTEX);
+	// a cupula anda junto com a camera: ninguem chega perto do ceu
+	POSITION = PROJECTION_MATRIX * vec4(mat3(VIEW_MATRIX) * (v_dir * 135.0), 1.0);
+}
+
+void fragment() {
+	vec3 d = normalize(v_dir);
+	float alto = max(d.y, 0.0);
+	vec2 p = d.xz / (alto + 0.16);
+	vec2 torce = (texture(nuvem, p * 0.035 + TIME * 0.0011).bg - 0.5) * 0.10;
+	float g = texture(nuvem, p * 0.050 + torce + vec2(TIME * 0.0019, TIME * 0.0007)).r;
+	float f = texture(nuvem, p * 0.145 + torce * 2.0 + vec2(TIME * 0.0034, -TIME * 0.0009)).g;
+	float fio = texture(nuvem, p * 0.36 - torce).b;
+	float dens = smoothstep(0.22, 0.86, g * 0.68 + f * 0.36 + fio * 0.07);
+	// relevo falso: compara com um passo na direcao da lua
+	float g2 = texture(nuvem, p * 0.050 + torce + vec2(TIME * 0.0019, TIME * 0.0007) + lua.xz * 0.014).r;
+	float f2 = texture(nuvem, p * 0.145 + torce * 2.0 + vec2(TIME * 0.0034, -TIME * 0.0009) + lua.xz * 0.020).g;
+	float relevo = clamp((g - g2) * 2.4 + (f - f2) * 1.2 + 0.5, 0.0, 1.0);
+	float perto_lua = max(dot(d, normalize(lua)), 0.0);
+	vec3 fundo = mix(vec3(0.010, 0.014, 0.026), vec3(0.030, 0.032, 0.042), pow(1.0 - alto, 3.0));
+	float disco = smoothstep(0.99955, 0.99972, perto_lua);
+	fundo += vec3(0.75, 0.80, 0.92) * disco * 0.35 + vec3(0.20, 0.23, 0.30) * pow(perto_lua, 90.0) * 0.35;
+	// a cidade ilumina a barriga da nuvem; a lua, a beirada
+	float cidade = pow(1.0 - alto, 2.6);
+	vec3 corpo = mix(vec3(0.018, 0.021, 0.030), vec3(0.075, 0.064, 0.055), cidade);
+	corpo *= 0.35 + relevo * 1.30;
+	corpo += vec3(0.30, 0.34, 0.44) * (pow(perto_lua, 14.0) * 0.38 + pow(perto_lua, 120.0) * 0.4) * (1.0 - dens * 0.82) * (0.4 + relevo);
+	corpo += vec3(0.55, 0.62, 0.85) * raio * (0.25 + relevo) * (0.35 + g);
+	vec3 c = mix(fundo, corpo, dens * 0.96);
+	// no horizonte a chuva apaga tudo
+	vec3 bruma = vec3(0.058, 0.052, 0.049) + vec3(0.10, 0.11, 0.15) * raio;
+	c = mix(c, bruma, exp(-alto * 9.0) * 0.85);
+	float grau = degrees(asin(clamp(d.y, -1.0, 1.0)));
+	vec2 uv = vec2(atan(d.x, d.z) / TAU + giro, (25.0 - grau / 1.8) / 30.0);   // a cidade cresce um pouco pra passar por cima dos muros
+	vec2 dx = dFdx(uv);
+	vec2 dy = dFdy(uv);
+	dx.x -= round(dx.x);            // a emenda da volta nao pode virar um risco
+	dy.x -= round(dy.x);
+	vec4 h = textureGrad(horizonte, vec2(uv.x, clamp(uv.y, 0.002, 0.998)), dx, dy);
+	h.a *= step(0.0, uv.y);
+	c = mix(c * brilho, h.rgb * (0.42 + 1.2 * smoothstep(0.12, 0.45, h.r)) + vec3(0.05, 0.06, 0.09) * raio, h.a);
+	ALBEDO = c;
+}
