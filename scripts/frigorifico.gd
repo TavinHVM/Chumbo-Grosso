@@ -171,9 +171,16 @@ func _canhao() -> String:
 func montar() -> void:
 	raio_de_andar = 0.3
 	armas_da_turma = ["pistola", "pistola", "revolver", "metralha", "spas"]
-	clima(3.2, 0.32, 0.4, 0.62)
+	clima(1.52, 4.9, 0.28, 0.62)
+	_ambiente.glow_intensity = 0.44
+	_ambiente.tonemap_exposure = 1.72
+	_ambiente.volumetric_fog_albedo = Color("b1cbd2")
 	_extra = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "frigorifico_extra.json"))
 	carregar("frigorifico")
+	DetalhesFrio.montar(self)
+	luz(Vector3(3.82, 2.16, -30.18), Color("7cbaca"), 0.94, 3.95, false)
+	luz(Vector3(-19.30, 2.42, -9.57), Color("b3c6ba"), 0.89, 4.25, false)
+	luz(Vector3(-1.22, 3.73, -18.76), Color("bdd3d2"), 2.28, 7.1, false)
 	for m: Array in _extra["metal"]:
 		var s := Metal.new()
 		s.position = Vector3(m[0], m[1], m[2])
@@ -951,9 +958,9 @@ func _esfriar(d: float) -> void:
 		return
 	var la := FRIO.has_point(jogador.global_position + Vector3.UP * 0.5)
 	_frio = move_toward(_frio, 1.0 if la else 0.0, d * 0.8)
-	_ambiente.fog_density = lerpf(0.022, 0.04, _frio)
-	_ambiente.fog_light_color = Color("141c2c").lerp(Color("4a6076"), _frio)
-	_ambiente.volumetric_fog_density = lerpf(0.0052, 0.034, _frio)
+	_ambiente.fog_density = lerpf(0.012, 0.031, _frio)
+	_ambiente.fog_light_color = Color("141c2c").lerp(Color("394f5a"), _frio)
+	_ambiente.volumetric_fog_density = lerpf(0.0027, 0.018, _frio)
 	if _frio <= 0.0:
 		return
 	# quem treme nao acerta

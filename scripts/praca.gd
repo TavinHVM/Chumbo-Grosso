@@ -74,10 +74,14 @@ func montar() -> void:
 	raio_de_andar = 0.4
 	celula = 0.2
 	armas_da_turma = ["pistola", "pistola", "revolver", "metralha"]
-	clima(CLARO, 0.55, 1.1, 2.1)
+	clima(CLARO, 4.8, 0.89, 2.1)
+	_ambiente.glow_intensity = 0.58
+	_ambiente.tonemap_exposure = 2.51
 	_ambiente.fog_density = 0.0085
 	_ambiente.ambient_light_energy = 1.25
 	carregar("praca")
+	DetalhesPraca.montar(self)
+	luz(Vector3(16.11, 2.26, 73.81), Color("b2bfd1"), 0.53, 4.6, false)
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "praca_mapa.json"))
 	_pisos()
 	_rampas()
