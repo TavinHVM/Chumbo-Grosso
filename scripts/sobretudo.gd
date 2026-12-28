@@ -2,10 +2,9 @@ class_name Sobretudo
 extends MeshInstance3D
 ## Aba do casaco. Um pano simples de pontos ligados, preso na cintura, que voa no mergulho.
 
-const COLUNAS := 17
-const LINHAS := 6
-const COMPRIMENTO := 0.56
-const ABERTURA := 0.55        ## vao na frente, em radianos pra cada lado
+const COLUNAS := 25            ## igual ao numero de pontos do anel_casaco.json
+const LINHAS := 8
+const COMPRIMENTO := 0.60
 const PERNAS := [["UpperLeg.L", "LowerLeg.L", 0.115], ["UpperLeg.R", "LowerLeg.R", 0.115], ["LowerLeg.L", "Foot.L", 0.085], ["LowerLeg.R", "Foot.R", 0.085]]
 
 var boneco: Boneco
@@ -20,36 +19,31 @@ var _uv := PackedVector2Array()
 var _tempo := 0.0
 var _quadril := Vector3.ZERO
 
-func vestir(b: Boneco, cor: Color) -> void:
+func vestir(b: Boneco) -> void:
 	boneco = b
 	top_level = true
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	extra_cull_margin = 2.0
 	mesh = _malha
 	var m := StandardMaterial3D.new()
-	m.albedo_color = cor * 1.5
-	m.albedo_texture = preload("res://assets/texturas/grao.jpg")
-	m.roughness = 0.55
-	m.uv1_scale = Vector3(2, 2, 2)
+	m.albedo_texture = load("res://assets/gente/tex/aba_heroi.jpg")
 	m.normal_enabled = true
-	m.normal_texture = preload("res://assets/texturas/tecido_n.jpg")
-	m.normal_scale = 0.35
-	m.clearcoat_enabled = true
-	m.clearcoat = 0.45
-	m.clearcoat_roughness = 0.35
+	m.normal_texture = load("res://assets/gente/tex/aba_heroi_n.jpg")
+	m.roughness_texture = load("res://assets/gente/tex/aba_heroi_r.jpg")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	m.roughness = 1.0
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.rim_enabled = true
-	m.rim = 0.35
 	material_override = m
 	var sk := b.esqueleto
 	_osso = sk.find_bone("Hips")
 	var inv := sk.get_bone_global_rest(_osso).affine_inverse()
-	for i in COLUNAS:
-		var a := lerpf(-PI + ABERTURA, PI - ABERTURA, i / float(COLUNAS - 1))
-		_presos.append(inv * Vector3(sin(a) * 0.178, 1.045, 0.045 - cos(a) * 0.142))
+	# anel medido na barra da jaqueta pelo gerar_personagens.py: a aba nasce exatamente dali
+	var anel: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/gente/anel_casaco.json"))
+	for p: Array in anel:
+		_presos.append(inv * Vector3(p[0], p[1], p[2]))
 	for l in LINHAS:
 		for i in COLUNAS:
-			_uv.append(Vector2(i / float(COLUNAS - 1) * 1.6, l / float(LINHAS - 1)))
+			_uv.append(Vector2(i / float(COLUNAS - 1), l / float(LINHAS - 1)))
 			if l < LINHAS - 1 and i < COLUNAS - 1:
 				var k := l * COLUNAS + i
 				_indices.append_array([k, k + 1, k + COLUNAS, k + 1, k + COLUNAS + 1, k + COLUNAS])

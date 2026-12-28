@@ -6,7 +6,7 @@ signal caiu(capanga: Capanga, texto: String)
 
 enum Estado { FOLGADO, ALERTA, CACANDO, ATIRANDO, MORTO }
 
-const TIPOS := ["capanga1", "capanga2", "capanga3", "capanga4"]
+const TIPOS := ["capanga1", "capanga2", "capanga3", "capanga4", "capanga5", "capanga6"]
 ## um tom por cima da roupa, pra dois iguais nao parecerem gemeos
 const TONS := [Color.WHITE, Color("c9b9a4"), Color("9fb0b8"), Color("b8a3a0"), Color("8f9488")]
 

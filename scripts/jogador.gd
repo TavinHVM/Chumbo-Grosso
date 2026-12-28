@@ -82,7 +82,7 @@ func _ready() -> void:
 	boneco.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	var casaco := Sobretudo.new()
 	boneco.add_child(casaco)
-	casaco.vestir(boneco, Color("26231f"))
+	casaco.vestir(boneco)
 
 	camera = Camera3D.new()
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

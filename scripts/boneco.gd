@@ -5,12 +5,14 @@ extends Node3D
 
 ## cabelo e sobrancelha de cada um; pele, roupa e sapato usam o nome do personagem
 const PELOS := {
-	"heroi": ["cabelo_short02", "eyebrow001"], "capanga1": ["cabelo_short04", "eyebrow006"], "capanga2": ["", "eyebrow009"],
-	"capanga3": ["cabelo_short01", "eyebrow003"], "capanga4": ["", "eyebrow011"],
+	"heroi": ["cabelo_short02", "eyebrow001"], "capanga1": ["cabelo_short04", "eyebrow006", "cabelo_beard_goatee"], "capanga2": ["", "eyebrow009"],
+	"capanga3": ["cabelo_short01", "eyebrow003", "cabelo_beard_short"], "capanga4": ["", "eyebrow011"],
+	"capanga5": ["cabelo_short02", "eyebrow010"], "capanga6": ["cabelo_short03", "eyebrow004"],
 }
 ## aspereza, luz por dentro da pele, verniz
 const JEITO := {
 	"Pele": [0.5, 0.4, 0.0], "Roupa": [0.72, 0.0, 0.0], "Sapato": [0.38, 0.0, 0.5], "Cabelo": [0.55, 0.0, 0.0],
+	"Barba": [0.7, 0.0, 0.0], "Chapeu": [0.7, 0.0, 0.0],
 	"Olho": [0.12, 0.0, 1.0], "Sobrancelha": [0.8, 0.0, 0.0], "Cilio": [0.8, 0.0, 0.0],
 }
 
@@ -75,15 +77,18 @@ func _vestir(nome: String, tom: Color) -> void:
 		var parte := String(m.name)
 		var arq: String = {
 			"Pele": "pele_" + nome, "Roupa": "roupa_" + nome, "Sapato": "sapato_" + nome, "Olho": "olho", "Cilio": "cilio",
-			"Cabelo": PELOS[nome][0], "Sobrancelha": PELOS[nome][1],
+			"Cabelo": PELOS[nome][0], "Sobrancelha": PELOS[nome][1], "Barba": PELOS[nome][-1], "Chapeu": "chapeu_" + nome,
 		}[parte]
-		var pelo := parte in ["Cabelo", "Sobrancelha", "Cilio"]
+		var pelo := parte in ["Cabelo", "Sobrancelha", "Cilio", "Barba"]
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER_PELO if pelo else SHADER
 		mat.set_shader_parameter("foto", load(PASTA + "tex/" + arq + (".png" if pelo else ".jpg")))
 		if ResourceLoader.exists(PASTA + "tex/" + arq + "_n.jpg"):
 			mat.set_shader_parameter("relevo_tex", load(PASTA + "tex/" + arq + "_n.jpg"))
-			mat.set_shader_parameter("relevo", 0.9 if parte == "Roupa" else 0.6)
+			mat.set_shader_parameter("relevo", 1.0)
+		if ResourceLoader.exists(PASTA + "tex/" + arq + "_r.jpg"):
+			mat.set_shader_parameter("orm", load(PASTA + "tex/" + arq + "_r.jpg"))
+			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
 		mat.set_shader_parameter("tom", tom if parte == "Roupa" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", JEITO[parte][0])
@@ -91,7 +96,7 @@ func _vestir(nome: String, tom: Color) -> void:
 		mat.set_shader_parameter("verniz", JEITO[parte][2])
 		m.set_surface_override_material(0, mat)
 		if parte == "Cilio":
-			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.hide()       # de perto virava uma mancha preta tapando o olho
 		_materiais.append(mat)
 
 func _animar() -> void:

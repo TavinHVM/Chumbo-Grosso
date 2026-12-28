@@ -120,7 +120,7 @@ func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false) -> Capanga
 	return c
 
 ## Chegam um atras do outro, ja procurando briga
-func chegando(portas: Array, n: int, tipos := [0, 1, 2, 3]) -> void:
+func chegando(portas: Array, n: int, tipos := [1, 3, 3, 4, 5, 0]) -> void:
 	for i in n:
 		var p: Vector3 = portas[i % portas.size()] + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
 		_vivos += 1
