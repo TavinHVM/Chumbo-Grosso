@@ -20,3 +20,7 @@ __pycache__/
 
 # folha com o rosto do Guto
 assets/cenario/tex/fotos.jpg
+
+# so no PC do dono
+/privado/
+assets/cenario/tex/fotos.jpg.import

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Barra arquivo que nao pode ir pro repositorio publico. Ligar uma vez por clone: git config core.hooksPath ferramentas/ganchos
+r=$(git diff --cached --name-only --diff-filter=AMR | grep -E "gente/(heroi|celine|cido|quintela)\.glb|cabeca_(heroi|celine|cido|quintela)|assets/quadrinhos/|tex/fotos|foto_real|/fotos/|/privado/|^privado/|PRIVADO")
+[ -z "$r" ] || { echo "BARRADO, isto nao pode ir pro repositorio publico:"; echo "$r"; exit 1; }

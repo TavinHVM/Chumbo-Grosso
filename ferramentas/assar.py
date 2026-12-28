@@ -139,5 +139,5 @@ for i, k in enumerate(LISOS):
 pc.save(SAI + "/tex/paleta.png"); pr.save(SAI + "/tex/paleta_r.png"); MAT["paleta"] = ["paleta", 1, "ffffff", 1, 0, 0, 0]
 _mj = SAI + "/materiais.json"; _velho = json.load(open(_mj)) if os.path.exists(_mj) else {"mat": {}, "luz": {}}   # cada fase tem as pichacoes dela: soma, nao troca
 json.dump({"mat": _velho["mat"] | MAT, "luz": _velho["luz"] | {k: v[:2] for k, v in LUZ.items()}}, open(_mj, "w"), indent=0)
-if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath="/home/claude/lab/" + FASE + ".blend")
+if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath=AQUI + "/../build/" + FASE + ".blend")
 print("pronto", round(time.time() - t0), "s")

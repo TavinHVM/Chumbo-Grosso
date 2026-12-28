@@ -3,7 +3,7 @@ Usa os 468 pontos de marcos_rosto.py na foto e no proprio modelo (fotografado de
 import numpy as np, cv2, ctypes, subprocess, os, tempfile
 from scipy.interpolate import RBFInterpolator
 from marcos_rosto import marcos
-FOTOS = os.environ.get("FOTOS_ROSTO", "/mnt/user-data/uploads/"); LAB = "/home/claude/lab/rostos/"
+FOTOS = os.environ.get("FOTOS_ROSTO", ""); LAB = os.environ.get("RASCUNHO_ROSTO", tempfile.gettempdir()) + "/"
 C_ = r'''
 #include <math.h>
 void raster(const float*p,const float*z,int n,int W,int H,int*id,float*bc,float*zb){

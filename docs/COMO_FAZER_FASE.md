@@ -9,7 +9,7 @@ Uma fase tem três partes: o cenário (Blender por código), o roteiro (GDScript
 - `muro()` já faz parede com vãos, os dois lados e colisão. `sol()`/`cil()` anotam colisão, `lamp()` anota luz: `viva=True` = calculada no jogo com sombra (no máximo 1 a 2 por cômodo, nas que dão o clima), senão vai assada; `gente` = quanto dessa luz assada acende nos bonecos (0,3 a 1,2).
 - Face tem lado: a de trás é invisível. Rode `confere` e olhe tudo que ele listar em volta de onde se anda.
 - Texto 3D em objeto repetido pesa: use figura em PNG (`fig`). Meta: glb da fase até 35 MB.
-- Assar: `/home/claude/lab/gb.sh <fase> rapido` pra ver (1 a 4 min), `medio` só no final (5 a 17 min). Depois `godot --headless --path . --import`. O assador é nosso (`ferramentas/luz.cpp`, radiosidade com Embree): grava em `assets/cenario/luz/` o mapa de luz, a direção, o chão, a grade de sondas (luz de gente e coisa solta) e `_tapa.bin` (parede que esconde o que está atrás).
+- Assar: `python3.13 ferramentas/gerar_fase.py <fase> ferramentas/fontes rapido` pra ver (1 a 4 min), `medio` só no final (5 a 17 min). Depois `python ferramentas/teste/rodar.py importa`. O assador é nosso (`ferramentas/luz.cpp`, radiosidade com Embree): grava em `assets/cenario/luz/` o mapa de luz, a direção, o chão, a grade de sondas (luz de gente e coisa solta) e `_tapa.bin` (parede que esconde o que está atrás).
 - Fresta: `python3.13 ferramentas/gerar_fase.py <fase> <fontes> rapido frestas` solta raios de onde se anda e diz por onde dá pra ver o vazio. `confere` faz o mesmo com face virada.
 - Textura é foto CC0 (Poly Haven e ambientCG) tratada por `ferramentas/texturas_de_foto.py`; folha de árvore em `folhas_de_foto.py`. Textura nova: conferir no `.import` se saiu com `compress/mode=2` e mipmap, senão gasta memória e cintila de longe.
 - Pano e papel de dois lados: use `dois_lados()`, nunca duas faces à mão, senão a frente afunda no verso e assa preta.
@@ -35,11 +35,10 @@ Funções prontas em `scripts/fase.gd`:
 - Som novo em `assets/sons/<nome>.wav` toca direto com `Som.em("<nome>", pos)`.
 
 ## 3. Teste
-- `robo.sh <fase> <marco> "x,y,z;x,y,z,e"` anda com altura, aperta E e fala o que apareceu na tela.
-- `CENA=res://cenas/x.tscn ROTA="x,z;x,z" MARCO=0 godot --headless --path . --fixed-fps 60 -s /home/claude/lab/percurso.gd`: robô anda pelos pontos, atira e diz onde ficou preso. Tem que ir do começo ao fim e sair da fase.
-- `CENA=... POSES="nome:x,z:guinada_graus:inclinacao" M=gl_compatibility /home/claude/lab/jogo.sh 960 540` tira foto da câmera do jogo em `/home/claude/lab/j_<nome>.png` (guinada 0 olha pra -Z). Sem `M=` sai na qualidade máxima, mas leva 1 a 2 min por foto. `CENA=... FOTOS="nome:cam:alvo:lente;..." /home/claude/lab/fc.sh 960 540` = câmera livre, em `f_<nome>.png`.
+Tudo por `ferramentas/teste/rodar.py`, explicado em `contexto/06_COMO_RODAR_E_TESTAR.md`.
+- `robo <fase> "x,y,z;x,y,z,e" --marco N` anda pela rota, atira, aperta E e mostra as legendas. Tem que ir do começo ao fim e sair da fase.
+- `foto <fase> "nome:x,z:guinada:inclinação"` = câmera do jogo (guinada 0 olha pra -Z). `camera` = câmera livre.
 - OLHE as fotos. Pergunta de cada uma: dá pra saber onde estou, pra onde vou e o que aconteceu aqui? Parece lugar ou caixa? Refaça o que estiver medíocre.
-- Máquina com 2 núcleos dividida com outras pessoas: tudo que for pesado com `flock /tmp/pesado.lock` (os scripts `gb.sh` e `jogo.sh` já usam). Comando de mais de 10 min em segundo plano. Nunca mate processo dos outros.
 
 ## Texto
 Português do Brasil, sem travessão, frase curta e concreta. Personagem, empresa e marca inventados; rua e praça podem ser reais. Nada tirado do Max Payne.
