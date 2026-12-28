@@ -217,7 +217,7 @@ func _chega_a_tamandua() -> void:
 	Som.em("porta", Vector3(-8, 1.5, 10), 2.0, 0.7)
 	conversa([["VOZ NA RUA: Cadê o Finado?", 0.8], ["VOZ NA RUA: Sumiu! Tem um de casaco!", 0.8], ["VOZ NA RUA: É a visita! Pega a visita também!", 1.0]])
 	armas_da_turma = ["pistola", "pistola", "revolver"]
-	chegando([Vector3(-16.0, 0, 9.6), Vector3(12.2, 0, 11.0), Vector3(-19.0, 0, 11.6), Vector3(11.0, 0, 13.0)], 6, TAMANDUA)
+	chegando([Vector3(-19.0, 0, 11.6), Vector3(12.2, 0, 11.0), Vector3(-26.8, 0, 9.8), Vector3(11.0, 0, 13.0), Vector3(-15.15, 0, 5.6), Vector3(-41.0, 0, 9.7)], 6, TAMANDUA)
 
 # ------------------------------------------------------------------ 3. no escuro
 
@@ -336,7 +336,7 @@ func _chega_o_caminhao() -> void:
 	_regiao.bake_navigation_mesh(true)      # os que vem depois tem que dar a volta nele
 	holofote(_caminhao.transform * Vector3(2.4, 1.15, 0), Vector3.ZERO, Color("ffe2b0"), 9.0, 16.0, 38.0, 2.0).basis = Basis.looking_at(_caminhao.basis.x + Vector3.DOWN * 0.08)
 	var i := 0
-	for e: Array in [[Vector3(-15.8, 0, 10.2), 0.6, "pistola"], [Vector3(-14.6, 0, 13.4), 1.4, "revolver"], [Vector3(-20.6, 0, 9.4), 1.2, "pistola"], [Vector3(-28.6, 0, 9.2), 0.8, "revolver"], [Vector3(-12.6, 0, 11.6), 1.8, "pistola"]]:
+	for e: Array in [[Vector3(-15.8, 0, 10.2), 0.6, "pistola"], [Vector3(-14.6, 0, 13.4), 1.4, "revolver"], [Vector3(-20.6, 0, 9.4), 1.2, "pistola"], [Vector3(-28.6, 0, 9.2), 0.8, "revolver"], [Vector3(-22.2, 0, 14.25), 1.8, "pistola"]]:
 		var c := por_capanga(e[0], e[1], TAMANDUA[i % 4], true, e[2])
 		c.gesto_fixo = ["telefone", "", "fala1", "ouve", ""][i]
 		i += 1

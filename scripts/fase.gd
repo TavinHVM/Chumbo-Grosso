@@ -217,8 +217,10 @@ func _entrar(portas: Array, i: int, tipos: Array) -> void:
 	var lugar := Vector3.INF
 	while is_inside_tree():
 		for k in portas.size():
+			# Teste a posicao final, ja com a folga que separa quem vem da mesma porta.
 			var p: Vector3 = portas[(i + k) % portas.size()]
-			if escondido(p, 9.0):
+			p += Vector3(randf_range(-0.32, 0.32), 0, randf_range(-0.32, 0.32))
+			if escondido(p, 9.0) and (_tapado(p) or p.distance_to(jogador.global_position) > 46.0):
 				lugar = p
 				break
 		if lugar == Vector3.INF and esperou > 4.0:
@@ -230,7 +232,7 @@ func _entrar(portas: Array, i: int, tipos: Array) -> void:
 	if not is_inside_tree():
 		return
 	_vivos -= 1
-	var cara := por_capanga(lugar + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)), 0.0, tipos.pick_random())
+	var cara := por_capanga(lugar, 0.0, tipos.pick_random())
 	cara.acordar()
 
 ## Da pra alguem aparecer aqui sem o jogador perceber? Longe, e nem na tela nem a um giro de cabeca dela
@@ -246,8 +248,10 @@ func escondido(p: Vector3, longe := 9.0) -> bool:
 func _tapado(p: Vector3) -> bool:
 	var olhos := [jogador.camera.global_position, jogador.global_position + Vector3.UP * 1.5]
 	for o: Vector3 in olhos:
-		for h: float in [0.3, 1.0, 1.75]:
-			if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, p + Vector3.UP * h, 1)).is_empty():
+		# Um poste fino pode tapar o centro e deixar os dois ombros visiveis.
+		var lado := (o - p).cross(Vector3.UP).normalized() * 0.38
+		for ponto: Vector3 in [p + Vector3.UP, p + Vector3.UP * 0.3, p + Vector3.UP * 1.65, p + Vector3.UP * 1.85, p + lado + Vector3.UP * 1.4, p - lado + Vector3.UP * 1.4]:
+			if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, ponto, 1)).is_empty():
 				return false
 	return true
 
@@ -264,7 +268,8 @@ func _canto_escondido(perto: Vector3) -> Vector3:
 		var c := NavigationServer3D.map_get_path(mapa, p, jogador.global_position, true)
 		if c.is_empty() or c[c.size() - 1].distance_to(jogador.global_position) > 1.5:
 			continue
-		var n := p.distance_to(perto)
+		# Prefere cobertura de verdade. So usa a retaguarda em patio sem abrigo.
+		var n := p.distance_to(perto) + (0.0 if _tapado(p) else 100.0)
 		if n < nota:
 			nota = n
 			melhor = p
