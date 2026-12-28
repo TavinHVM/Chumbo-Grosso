@@ -87,10 +87,10 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var eixo := FRENTE.cross(dir).normalized()
 		if not eixo.is_normalized():
 			eixo = Vector3.UP
-		var ang := minf(q.get_angle(), 1.3) * peso_tronco
+		var ang := minf(q.get_angle(), 1.75) * peso_tronco
 		for b in _tronco:
-			_girar(sk, b, Quaternion(eixo, ang * 0.2))
-		_girar(sk, _cabeca, Quaternion(eixo, ang * 0.32))
+			_girar(sk, b, Quaternion(eixo, ang * 0.27))
+		_girar(sk, _cabeca, Quaternion(eixo, ang * 0.17))
 
 	if peso_braco > 0.001:
 		dir = (a - sk.get_bone_global_pose(_braco[0]).origin).normalized()

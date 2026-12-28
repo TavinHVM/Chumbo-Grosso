@@ -267,7 +267,7 @@ func onda_limpa() -> void:
 		"bombas":
 			_etapa = "chefe"
 			tela.narrar("RÁDIO: O magro foi pra grade. Segura quem vier.", 2.4)
-			armas_da_turma = ["ak", "metralha", "doze", "ak"]
+			armas_da_turma = ["ak", "metralha", "spas", "ak"]
 			chegando([Vector3(0, 0, -129.4), Vector3(-11.2, 0, -127.0), Vector3(11.2, 0, -127.0)], 4, T)
 			depois(1.2, func() -> void:
 				var c := por_capanga(Vector3(0, 0, -128.8), 0.0, 13, false, "m4", 240.0)
@@ -327,7 +327,7 @@ func _roteiro() -> void:
 		conversa([["PROFESSOR: Moço. O das sete e quinze tá atrasado.", 1.2], ["PROFESSOR: Tá entrando água na estação.", 1.4], ["GUTO: Eu vou ver isso pro senhor.", 1.2], ["PROFESSOR: Obrigado. O senhor é da Rede?", 1.0], ["GUTO: Do posto.", 2.0]]), 1.9)
 	gatilho(Vector3(0, 1, -100.8), Vector3(5, 3, 2.6), func() -> void:
 		_tarefa("Atravessar a casa de bombas")
-		_turma("bombas", [[Vector3(-11.0, 0, -107.6), 0, 9, "ak"], [Vector3(11.0, 0, -108.4), 0, 12, "metralha"], [Vector3(0.4, 0, -119.4), 0, 10, "ak"], [Vector3(-11.0, 0, -122.4), 20, 11, "doze"], [Vector3(11.0, 0, -121.0), -10, 14, "ak"]]))
+		_turma("bombas", [[Vector3(-11.0, 0, -107.6), 0, 9, "ak"], [Vector3(11.0, 0, -108.4), 0, 12, "metralha"], [Vector3(0.4, 0, -119.4), 0, 10, "ak"], [Vector3(-11.0, 0, -122.4), 20, 11, "spas"], [Vector3(11.0, 0, -121.0), -10, 14, "ak"]]))
 	gatilho(Vector3(0, 1, -133.0), Vector3(4.4, 3, 2.4), func() -> void:
 		_tarefa("Alcançar o Cido")
 		conversa([["O Cido estava de costas. Ele sempre sentou assim,\ncom um pé em cima do outro.", 3.2]]), 5)
@@ -343,7 +343,7 @@ func _roteiro() -> void:
 	cafezinho(Vector3(8.0, 0.8, -62.4))
 	cafezinho(Vector3(-11.6, 0.95, -111.8))
 	cafezinho(Vector3(1.0, 0.05, -96.0))
-	arma_no_chao("doze", Vector3(13.2, 0.85, -58.0), 30)
+	arma_no_chao("spas", Vector3(13.2, 0.85, -58.0), 30)
 
 func _encher_sem_pressa() -> void:
 	gatilho(Vector3(0, 0.6, -67.0), Vector3(3.4, 3, 2.2), func() -> void:

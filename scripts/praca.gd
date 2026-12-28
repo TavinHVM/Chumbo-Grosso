@@ -459,7 +459,7 @@ func _hora_de_descer() -> void:
 	armas_da_turma = ["ak", "pistola", "metralha", "ak"]
 	por_capanga(Vector3(54.0, 6.85, -4.0), 0.0, 11, false, "ak").acordar(1.0)
 	por_capanga(Vector3(50.0, 3.45, 11.5), 0.0, 10, false, "metralha")
-	por_capanga(Vector3(48.2, 0.05, 11.8), 1.6, 12, false, "doze")
+	por_capanga(Vector3(48.2, 0.05, 11.8), 1.6, 12, false, "spas")
 
 # ------------------------------------------------------------------ gente
 
@@ -722,7 +722,7 @@ func _travessia() -> void:
 		if is_instance_valid(c) and c.estado != Capanga.Estado.MORTO:
 			c.de_paz = false
 			c.vista = 7.0
-	for q: Array in [[Vector3(20.0, 0, -2.4), 1.5, 14, "ak"], [Vector3(24.0, 0, -9.6), 1.2, 9, "pistola"], [Vector3(6.4, 0, -11.0), 1.0, 12, "metralha"], [Vector3(-8.4, 0, -12.8), 1.2, 15, "revolver"], [Vector3(-16.4, 0.92, 15.6), 2.4, 10, "ak"], [Vector3(-14.6, 0, -22.4), 0.9, 13, "doze"]]:
+	for q: Array in [[Vector3(20.0, 0, -2.4), 1.5, 14, "ak"], [Vector3(24.0, 0, -9.6), 1.2, 9, "pistola"], [Vector3(6.4, 0, -11.0), 1.0, 12, "metralha"], [Vector3(-8.4, 0, -12.8), 1.2, 15, "revolver"], [Vector3(-16.4, 0.92, 15.6), 2.4, 10, "ak"], [Vector3(-14.6, 0, -22.4), 0.9, 13, "spas"]]:
 		var c := por_capanga(q[0], q[1], q[2], false, q[3], 230.0 if q[2] == 13 else 100.0)
 		c.vista = 13.0
 		_lanterna(c)

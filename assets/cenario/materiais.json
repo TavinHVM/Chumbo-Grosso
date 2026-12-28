@@ -46,7 +46,7 @@
 1
 ],
 "viga": [
-"madeira",
+"madeira_crua",
 1.6,
 "5b4a3a",
 0.8,
@@ -73,7 +73,7 @@
 1
 ],
 "caixote": [
-"madeira",
+"madeira_crua",
 1.0,
 "a08863",
 0.9,
@@ -460,7 +460,7 @@
 1
 ],
 "tabua_crua": [
-"madeira",
+"madeira_crua",
 0.9,
 "8d7a5e",
 0.95,
@@ -478,7 +478,7 @@
 1.4
 ],
 "vagao_v": [
-"lata",
+"lata_velha",
 1.3,
 "6e2a1c",
 0.7,
@@ -487,7 +487,7 @@
 1
 ],
 "vagao_a": [
-"lata",
+"aco_podre",
 1.3,
 "2f4657",
 0.5,
@@ -496,7 +496,7 @@
 1
 ],
 "vagao_c": [
-"lata",
+"aco_podre",
 1.3,
 "b8a878",
 0.5,
@@ -505,7 +505,7 @@
 1
 ],
 "aco_velho": [
-"lata",
+"lata_velha",
 0.8,
 "5a5048",
 0.7,
@@ -541,9 +541,9 @@
 1
 ],
 "telha": [
-"tijolo",
-0.7,
-"8a5a44",
+"telha",
+2.0,
+"b08a70",
 0.95,
 0,
 0,
@@ -676,21 +676,39 @@
 0
 ],
 "coronha": [
-"madeira",
+"madeira_fina",
 1,
-"d08a58",
+"b4835a",
 0.42,
 0,
 0.6,
 0.5
 ],
 "nogueira": [
-"madeira",
+"madeira_fina",
 1,
 "a08c72",
 0.5,
 0,
 0.4,
+0.5
+],
+"cabo": [
+"madeira_fina",
+-1,
+"9a7c5e",
+0.45,
+0,
+0.5,
+0.5
+],
+"coronha_e": [
+"madeira_fina",
+1,
+"6a5844",
+0.7,
+0,
+0,
 0.5
 ],
 "lamina": [
@@ -784,22 +802,22 @@
 1.3
 ],
 "tinta_porta": [
-"reboco",
-3.0,
+"tinta_porta",
+2.2,
 "a49c86",
 0.5,
 0,
 0.35,
-0.4
+0.5
 ],
 "tinta_porta_v": [
-"reboco",
-3.0,
+"tinta_porta",
+2.2,
 "6f8274",
 0.5,
 0,
 0.35,
-0.4
+0.5
 ],
 "lencol": [
 "",
@@ -1233,6 +1251,96 @@
 0,
 0.3
 ],
+"pixo_caroco_mata_f2d": [
+"pixo",
+1,
+"pixo_caroco_mata_f2d",
+0.75,
+0,
+0,
+0
+],
+"pixo_falar_com_ninguem_7dd": [
+"pixo",
+1,
+"pixo_falar_com_ninguem_7dd",
+0.75,
+0,
+0,
+0
+],
+"pixo_volta_logo_trem_404": [
+"pixo",
+1,
+"pixo_volta_logo_trem_404",
+0.75,
+0,
+0,
+0
+],
+"pixo_aqui_jaz_o_ponto_final_30f": [
+"pixo",
+1,
+"pixo_aqui_jaz_o_ponto_final_30f",
+0.75,
+0,
+0,
+0
+],
+"pixo_zoio_94_c33": [
+"pixo",
+1,
+"pixo_zoio_94_c33",
+0.75,
+0,
+0,
+0
+],
+"pixo_kbca_978": [
+"pixo",
+1,
+"pixo_kbca_978",
+0.75,
+0,
+0,
+0
+],
+"pixo_os_trem_bao_3d4": [
+"pixo",
+1,
+"pixo_os_trem_bao_3d4",
+0.75,
+0,
+0,
+0
+],
+"pixo_ratim_vl_nova_bec": [
+"pixo",
+1,
+"pixo_ratim_vl_nova_bec",
+0.75,
+0,
+0,
+0
+],
+"pixo_pingo_7d1": [
+"pixo",
+1,
+"pixo_pingo_7d1",
+0.75,
+0,
+0,
+0
+],
+"pixo_zoio_6da": [
+"pixo",
+1,
+"pixo_zoio_6da",
+0.75,
+0,
+0,
+0
+],
 "folhagem": [
 "alfa",
 1,
@@ -1283,6 +1391,123 @@
 1,
 "ffffff",
 1,
+0,
+0,
+0
+],
+"pixo_que_trem_777": [
+"pixo",
+1,
+"pixo_que_trem_777",
+0.75,
+0,
+0,
+0
+],
+"pixo_zoio_20c": [
+"pixo",
+1,
+"pixo_zoio_20c",
+0.75,
+0,
+0,
+0
+],
+"pixo_kbca_3c8": [
+"pixo",
+1,
+"pixo_kbca_3c8",
+0.75,
+0,
+0,
+0
+],
+"pixo_trem_nenhum_volta_ff9": [
+"pixo",
+1,
+"pixo_trem_nenhum_volta_ff9",
+0.75,
+0,
+0,
+0
+],
+"pixo_desde_sempre_7be": [
+"pixo",
+1,
+"pixo_desde_sempre_7be",
+0.75,
+0,
+0,
+0
+],
+"pixo_caroco_mata_parado_53f": [
+"pixo",
+1,
+"pixo_caroco_mata_parado_53f",
+0.75,
+0,
+0,
+0
+],
+"pixo_cade_o_trem_9ba": [
+"pixo",
+1,
+"pixo_cade_o_trem_9ba",
+0.75,
+0,
+0,
+0
+],
+"pixo_obra_parada_desde_1991_f49": [
+"pixo",
+1,
+"pixo_obra_parada_desde_1991_f49",
+0.75,
+0,
+0,
+0
+],
+"pixo_nao_pise_no_cimento_fresco_3ed": [
+"pixo",
+1,
+"pixo_nao_pise_no_cimento_fresco_3ed",
+0.75,
+0,
+0,
+0
+],
+"pixo_zoio_94_683": [
+"pixo",
+1,
+"pixo_zoio_94_683",
+0.75,
+0,
+0,
+0
+],
+"pixo_volta_logo_trem_b4c": [
+"pixo",
+1,
+"pixo_volta_logo_trem_b4c",
+0.75,
+0,
+0,
+0
+],
+"pixo_obra_parada_7bb": [
+"pixo",
+1,
+"pixo_obra_parada_7bb",
+0.75,
+0,
+0,
+0
+],
+"pixo_quem_viu_nao_fala_d91": [
+"pixo",
+1,
+"pixo_quem_viu_nao_fala_d91",
+0.75,
 0,
 0,
 0

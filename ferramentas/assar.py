@@ -3,13 +3,40 @@ import time
 MAT["folhagem"] = ["alfa", 1, "folhagem", .7, 0, 0, 0]; MAT["carimbo"] = ["alfa", 1, "carimbo", .8, 0, 0, 0]; MAT["garrafa"] = ["garrafa", 1, "ffffff", .1, 0, 1, 0]; MAT["rotulo"] = ["", 1, "c9bd98", .7, 0, 0, 0]; MAT["vidro"] = ["vidro", 1, "9fb0b0", .05, 0, 0, 0]; LUZ["tela_predio"] = ("6a7078", .5, 0)
 _c = cores
 def cores(n):
-    if n == "carimbo": return (.2, .03, .02)
+    if n == "carimbo" or n.startswith("pixo_"): return (.2, .03, .02)
     if n == "folhagem": return (.03, .045, .02)
     if n in ("garrafa", "vidro"): return (.1, .1, .08)
     return _c(n)
 t0 = time.time(); sc = bpy.context.scene; obs = objetos(cores, 8.0)
 print("objetos", len(obs), "faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs))
 fixos = [o for o in obs if o.name.startswith("fixo")]; soltos = [o for o in obs if not o.name.startswith("fixo")]
+exec(open(AQUI + "/mapa_de_luz.py").read())   # mapear(), assa_mapa(), assa_chao(), assa_sondas()
+for o in obs:
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.4), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={'UV', 'SHARP', 'MATERIAL'}); bm.to_mesh(o.data); bm.free()
+print("sem quadriculado: faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs), round(time.time() - t0), "s", flush=True)
+if fixos:   # as faces grandes e opacas tapam o que esta atras: o jogo nem desenha
+    tapa = []
+    for o in fixos:
+        mt_ = o.name.split("|")[1]
+        if mt_ in ("vidro", "folhagem", "carimbo", "garrafa") or mt_.startswith(("pixo_", "luz_", "tela_")): continue
+        me = o.data; me.calc_loop_triangles(); co_ = np.array([v.co[:] for v in me.vertices], np.float32); ar_ = np.array([p.area for p in me.polygons]); tr_ = np.array([(t.polygon_index, *t.vertices) for t in me.loop_triangles], np.int32)
+        if len(tr_): tr_ = tr_[ar_[tr_[:, 0]] > 2.2]; tapa.append(co_[tr_[:, 1:]].reshape(-1, 3)[:, [0, 2, 1]] * (1, 1, -1))
+    tapa = np.vstack(tapa).astype(np.float32); q_ = tapa.reshape(-1, 3, 3); ar_ = np.linalg.norm(np.cross(q_[:, 1] - q_[:, 0], q_[:, 2] - q_[:, 0]), axis=1) / 2; tapa = q_[ar_ > .12].reshape(-1, 3); os.makedirs(SAI + "/luz", exist_ok=True); tapa.astype(np.float32).tofile(f"{SAI}/luz/{FASE}_tapa.bin"); print("tapa a vista:", len(tapa) // 3, "triangulos")
+if fixos: mapear(fixos)
+def gastar(o):
+    """arma: a tirinha do chanfro vira face solta marcada como gasta (a mao come a oxidacao da quina). COLOR.r = gasto, COLOR.g = 1"""
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); lim = math.radians(20); fs = set()
+    for f in bm.faces:
+        c = max(e.calc_length() for e in f.edges); a = f.calc_area()
+        if a / max(c, 1e-6) > .055 or c < .03: continue
+        if sum(1 for e in f.edges for q in e.link_faces if q is not f and q.calc_area() > a * 1.6 and e.is_convex and f.normal.angle(q.normal, 0) > lim) >= 2: fs.add(f)
+    cam = bm.verts.layers.float.new("gasto")
+    if fs:
+        bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if 0 < sum(1 for q in e.link_faces if q in fs) < len(e.link_faces)])
+        for f in fs:
+            for v in f.verts: v[cam] = 1.
+    bm.to_mesh(o.data); bm.free(); return len(fs)
+if SOLTOS == "objetos": print("quinas gastas", sum(gastar(o) for o in obs if "arma_" in o.name))
 for o in obs:   # quina viva vira quina separada: cada lado guarda a luz dele
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.split_edges(bm, edges=[e for e in bm.edges if not e.smooth or len(e.link_faces) != 2]); bm.to_mesh(o.data); bm.free()
     if any(k in o.name for k in ("|caixa", "|aco")): pass
@@ -41,24 +68,17 @@ def assa(alvo, tipo, nome, spp, **k):
     bpy.context.view_layer.objects.active = alvo[0]; sc.cycles.samples = spp; bpy.ops.object.bake(type=tipo, target='VERTEX_COLORS', **k); print(nome, round(time.time() - t0), "s", flush=True)
 def junta(lista):
     """um malhao so pra assar de uma vez: o Cycles remonta a cena a cada objeto, e com 400 isso nao acaba nunca"""
-    V, F, M, mats, n = [], [], [], {}, 0
+    V, F, M, mats, n, UL = [], [], [], {}, 0, []
     for o in lista:
+        u = np.empty(len(o.data.loops) * 2, np.float32); o.data.uv_layers["Luz"].data.foreach_get("uv", u); UL.append(u)
         a = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", a); V.append(a.reshape(-1, 3)); i = mats.setdefault(o.data.materials[0], len(mats))
         for f in o.data.polygons: F.append([q + n for q in f.vertices]); M.append(i)
         n += len(a) // 3
-    me = bpy.data.meshes.new("junto"); me.from_pydata(np.vstack(V), [], F); [me.materials.append(x) for x in mats]; me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True] * len(F)); o = bpy.data.objects.new("junto", me); sc.collection.objects.link(o); return o
+    me = bpy.data.meshes.new("junto"); me.from_pydata(np.vstack(V), [], F); [me.materials.append(x) for x in mats]; me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True] * len(F)); me.uv_layers.new(name="Luz").data.foreach_set("uv", np.concatenate(UL)); o = bpy.data.objects.new("junto", me); sc.collection.objects.link(o); return o
 junto = junta(fixos) if fixos else None
 for o in obs: o.hide_render = True
-A1, A2, A3 = (24, 32, 16) if RAPIDO else (64, 110, 40) if MEDIO else (160, 256, 64)
-for l in assadas: l.hide_render = True
-forca_emissao(0); fundo.inputs[1].default_value = 0
-if fixos: assa([junto], 'DIFFUSE', "ind", A1, pass_filter={'INDIRECT'})
-forca_emissao(1); fundo.inputs[0].default_value = (*linear("56657e"), 1); fundo.inputs[1].default_value = .12
-for l in vivas: l.hide_render = True
-for l in assadas: l.hide_render = False
-if fixos: assa([junto], 'DIFFUSE', "ceu", A2, pass_filter={'DIRECT', 'INDIRECT'})
-sc.world.light_settings.distance = .9
-if fixos: assa([junto], 'AO', "ao", A3)
+A3 = 16 if RAPIDO else 32
+if fixos: cor_j = radiosidade(junto, extra, 25 if RAPIDO else 64 if MEDIO else 144)
 for o in ([junto] if fixos else []) + extra: o.hide_render = True
 nomes = sorted({o.name.split("|")[0] for o in soltos})
 for g_ in nomes:
@@ -72,14 +92,15 @@ def alisa(o, C, voltas=2):
     for _ in range(voltas):
         S = np.stack([np.bincount(E_[:, 0], C[E_[:, 1], k], n) + np.bincount(E_[:, 1], C[E_[:, 0], k], n) for k in range(3)], 1); C = np.where(gr > 0, .5 * C + .5 * S / np.maximum(gr, 1), C)
     return C
-if fixos: cor_j = {n: pega(junto, n) for n in ("ind", "ceu", "ao")}
-if fixos: cor_j = {"ind": alisa(junto, cor_j["ind"], 3), "ceu": alisa(junto, cor_j["ceu"], 3), "ao": alisa(junto, cor_j["ao"], 1)}
+if fixos: cor_j = {n: alisa(junto, cor_j[n], 1) for n in ("luz", "ao")}
 tot, pos = [], 0
 for o in obs:
     if o in fixos:
-        k = slice(pos, pos + len(o.data.vertices)); pos = k.stop; ao = cor_j["ao"][k][:, :1]; L = cor_j["ind"][k] + .9 * cor_j["ceu"][k]; tot.append(L.mean(1))
+        k = slice(pos, pos + len(o.data.vertices)); pos = k.stop; ao = cor_j["ao"][k][:, :1]; L = cor_j["luz"][k]; tot.append(L.mean(1))
     else: ao = alisa(o, pega(o, "ao"), 1)[:, :1]; L = np.zeros((len(ao), 3), np.float32)
     C = np.concatenate([np.sqrt(np.clip(L / 4, 0, 1)), np.clip(ao, 0, 1)], 1).astype(np.float32)
+    if "gasto" in o.data.attributes:
+        a = np.empty(len(o.data.vertices), np.float32); o.data.attributes["gasto"].data.foreach_get("value", a); C[:, 0] = a; C[:, 1] = 1; o.data.attributes.remove(o.data.attributes["gasto"])
     for n in ("ind", "ceu", "ao"):
         if n in o.data.color_attributes: o.data.color_attributes.remove(o.data.color_attributes[n])
     a = o.data.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT'); a.data.foreach_set("color", C.ravel()); o.data.color_attributes.active_color = a
@@ -95,26 +116,28 @@ def remonta(lista):
         g_, mt, q = o.name.split("|"); gr.setdefault((g_, "paleta" if mt in LISOS else mt, q.split(".")[0]), []).append((o, mt))
     out = []
     for (g_, mt, q), itens in gr.items():
-        V, F, U, C, n = [], [], [], [], 0
+        V, F, U, C, n, UL = [], [], [], [], 0, []
         for o, orig in itens:
+            if "Luz" in o.data.uv_layers: ul = np.empty(len(o.data.loops) * 2, np.float32); o.data.uv_layers["Luz"].data.foreach_get("uv", ul); UL.append(ul)
             d = o.data; a = np.empty(len(d.vertices) * 3, np.float32); d.vertices.foreach_get("co", a); V.append(a.reshape(-1, 3)); c = np.empty(len(d.vertices) * 4, np.float32); d.color_attributes["Col"].data.foreach_get("color", c); C.append(c)
-            F += [[i + n for i in f.vertices] for f in d.polygons]; n += len(d.vertices); u = np.empty(len(d.loops) * 2, np.float32); d.uv_layers[0].data.foreach_get("uv", u)
+            F += [[i + n for i in f.vertices] for f in d.polygons]; n += len(d.vertices); u = np.empty(len(d.loops) * 2, np.float32); d.uv_layers["UV"].data.foreach_get("uv", u)
             if mt == "paleta": u = u.reshape(-1, 2); u[:, 0] = (LISOS.index(orig) + .5) / 64; u[:, 1] = .5; u = u.ravel()
             U.append(u)
-        me = bpy.data.meshes.new(f"{g_}~{mt}~{q}"); me.from_pydata(np.vstack(V), [], F); me.uv_layers.new(name="UV").data.foreach_set("uv", np.concatenate(U)); a = me.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT'); a.data.foreach_set("color", np.concatenate(C)); me.color_attributes.active_color = a
+        me = bpy.data.meshes.new(f"{g_}~{mt}~{q}"); me.from_pydata(np.vstack(V), [], F); me.uv_layers.new(name="UV").data.foreach_set("uv", np.concatenate(U)); (me.uv_layers.new(name="Luz").data.foreach_set("uv", np.concatenate(UL)) if UL else None); me.uv_layers.active_index = 0; me.uv_layers["UV"].active_render = True; a = me.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT'); a.data.foreach_set("color", np.concatenate(C)); me.color_attributes.active_color = a
         me.polygons.foreach_set("use_smooth", [True] * len(F)); me.materials.append(bpy.data.materials.get(mt) or bpy.data.materials.new(mt)); o = bpy.data.objects.new(f"{g_}~{mt}~{q}", me); sc.collection.objects.link(o); out.append(o)
     return out
 for o in obs: o.hide_render = False
 ef, es = remonta(fixos), remonta(soltos); print("malhas no jogo:", len(ef), "+", len(es))
 if fixos: exporta(ef, f"{SAI}/{FASE}.glb")
 if es: exporta(es, f"{SAI}/{SOLTOS}.glb")
-if fixos: json.dump({"solidos": SOL, "cilindros": CIL, "luzes": [l for l in LAMP if l["viva"] or l["gente"]]}, open(f"{SAI}/{FASE}.json", "w"))
+if fixos: json.dump({"solidos": SOL, "cilindros": CIL, "luzes": [l for l in LAMP if l["viva"] or l["gente"]], "chao": CHAO_AREA, "sonda": SONDA_AREA}, open(f"{SAI}/{FASE}.json", "w"))
 from PIL import Image
 pc, pr = Image.new("RGB", (64, 4)), Image.new("RGB", (64, 4))
 for i, k in enumerate(LISOS):
     v = MAT[k]
     for y in range(4): pc.putpixel((i, y), tuple(int(v[2][j:j + 2], 16) for j in (0, 2, 4))); pr.putpixel((i, y), (int(v[3] * 255), int(v[4] * 255), int(v[5] * 255)))
 pc.save(SAI + "/tex/paleta.png"); pr.save(SAI + "/tex/paleta_r.png"); MAT["paleta"] = ["paleta", 1, "ffffff", 1, 0, 0, 0]
-json.dump({"mat": MAT, "luz": {k: v[:2] for k, v in LUZ.items()}}, open(SAI + "/materiais.json", "w"), indent=0)
+_mj = SAI + "/materiais.json"; _velho = json.load(open(_mj)) if os.path.exists(_mj) else {"mat": {}, "luz": {}}   # cada fase tem as pichacoes dela: soma, nao troca
+json.dump({"mat": _velho["mat"] | MAT, "luz": _velho["luz"] | {k: v[:2] for k, v in LUZ.items()}}, open(_mj, "w"), indent=0)
 if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath="/home/claude/lab/" + FASE + ".blend")
 print("pronto", round(time.time() - t0), "s")

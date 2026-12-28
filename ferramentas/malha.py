@@ -6,6 +6,7 @@ import bpy, bmesh
 from mathutils import Vector
 
 FONTES = ""
+DIVIDE = False   # quadricular parede era pra luz por vertice; agora a luz mora numa textura
 baldes = {}
 
 def rot(rx=0, ry=0, rz=0):
@@ -179,12 +180,15 @@ def soma(*Ms):
 
 def dois_lados(V, F, UV=None):
     """folha fina vista dos dois lados: o verso ganha vertices proprios, senao o Blender joga a face repetida fora"""
+    # corta em triangulo antes de virar: com a diagonal trocada, a frente de um pano torto afunda no verso e assa preta
+    if UV: UV = [t for u in UV for t in ([u[0], u[k], u[k + 1]] for k in range(1, len(u) - 1))]
+    F = [[f[0], f[k], f[k + 1]] for f in F for k in range(1, len(f) - 1)]
     n = len(V); return np.vstack([V, V]), F + [[i + n for i in f[::-1]] for f in F], UV + [u[::-1] for u in UV] if UV else None
 
 def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), esc=1., grupo="fixo", divide=0.):
     assert isinstance(mat, str), mat
     V, F, UV = aplica(M, pos, r, esc)
-    if divide: V, F, UV = fatiar(V, F, UV, divide)
+    if divide and DIVIDE: V, F, UV = fatiar(V, F, UV, divide)
     b = baldes.setdefault((grupo, mat), [[], [], [], 0]); n = b[3]
     b[0].append(V); b[1] += [[i + n for i in f] for f in F]; b[3] += len(V)
     if UV is None: UV = [None] * len(F)

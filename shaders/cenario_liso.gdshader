@@ -7,11 +7,17 @@ uniform sampler2D paleta_r : repeat_disable, filter_nearest;
 void fragment() {
 	vec3 p = texture(paleta_r, UV).rgb;
 	float risco = texture(aspereza_tex, mundo.xy * 1.7 + mundo.zz * 0.9).r;
+	vec3 d; float ao;
+	vec3 luz = luz_assada(UV2, COLOR, d, ao);
 	vec3 a; float r; float m;
-	acabar(texture(paleta, UV).rgb, p.r * mix(0.75, 1.2, risco), p.g, p.b, COLOR, a, r, m);
+	acabar(texture(paleta, UV).rgb * mix(0.86, 1.08, risco), p.r * mix(0.75, 1.25, risco), p.g, p.b, ao, a, r, m);
+	vec3 vista = normalize(CAMERA_POSITION_WORLD - mundo);
+	vec3 np = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (UV2.x < -0.5) { vec3 lixo = luz_da_sonda(mundo, np, np, d); }
 	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
-	CLEARCOAT = p.b * COLOR.a;
+	CLEARCOAT = p.b * ao;
 	CLEARCOAT_ROUGHNESS = 0.15;
-	AO = COLOR.a; AO_LIGHT_AFFECT = 0.25;
-	IRRADIANCE = vec4(luz_assada(COLOR), 1.0);
+	AO = ao; AO_LIGHT_AFFECT = 0.2;
+	IRRADIANCE = vec4(luz, 1.0);
+	EMISSION = brilho_assado(luz, np, vista, d, r, mix(vec3(0.036), a, m)) + brilho_assado(luz, np, vista, d, 0.2, vec3(0.04)) * p.b;
 }

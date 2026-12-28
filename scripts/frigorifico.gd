@@ -161,7 +161,7 @@ func bagagem() -> Dictionary:
 	return b
 
 func _espingarda() -> String:
-	return "spas" if Armas.T.has("spas") else "doze"
+	return "spas" if Armas.T.has("spas") else "spas"
 
 func _canhao() -> String:
 	return "aguia" if Armas.T.has("aguia") else "revolver"
@@ -170,7 +170,7 @@ func _canhao() -> String:
 
 func montar() -> void:
 	raio_de_andar = 0.3
-	armas_da_turma = ["pistola", "pistola", "revolver", "metralha", "doze"]
+	armas_da_turma = ["pistola", "pistola", "revolver", "metralha", "spas"]
 	clima(3.2, 0.32, 0.4, 0.62)
 	_extra = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "frigorifico_extra.json"))
 	carregar("frigorifico")
@@ -492,7 +492,7 @@ func _encher_desossa() -> void:
 		return
 	_turma("desossa", [
 		[Vector3(-11.4, 0, -14.4), 180, 11, "machete", "trabalha"], [Vector3(-18.4, 0, -17.5), 60, 5, "metralha"], [Vector3(-13.0, 0, -21.0), 0, 12, "revolver", "trabalha"],
-		[Vector3(-22.4, 0, -20.6), -90, 9, "doze", "trabalha"], [Vector3(-9.2, 0, -24.6), 10, 14, "pistola"], [Vector3(-20.8, 0, -13.2), 80, 10, "pistola", "anota"]])
+		[Vector3(-22.4, 0, -20.6), -90, 9, "spas", "trabalha"], [Vector3(-9.2, 0, -24.6), 10, 14, "pistola"], [Vector3(-20.8, 0, -13.2), 80, 10, "pistola", "anota"]])
 	_reforco("desossa", [Vector3(-7.4, 0, -24.8), Vector3(-7.2, 0, -14.6), Vector3(-7.6, 0, -25.4)], 3, 9.0)
 
 # ------------------------------------------------------------------ o trilho
@@ -566,7 +566,7 @@ func _entrar_no_trilho() -> void:
 	if _conta_de.has("trilho"):
 		return
 	var l := _turma("trilho", [
-		[Vector3(6.6, 0, -14.6), -80, 10, "metralha"], [Vector3(9.8, 0, -18.4), -90, 5, "pistola"], [Vector3(0.6, 0, -26.2), -60, 13, "doze"],
+		[Vector3(6.6, 0, -14.6), -80, 10, "metralha"], [Vector3(9.8, 0, -18.4), -90, 5, "pistola"], [Vector3(0.6, 0, -26.2), -60, 13, "spas"],
 		[Vector3(10.6, 0, -23.4), -80, 12, "machete"], [Vector3(5.6, 0, -22.6), -90, 9, "metralha"],
 		[Vector3(1.6, 3.36, -12.1), -70, 14, "pistola"], [Vector3(10.6, 3.36, -12.1), -80, 14, "metralha"]])
 	# quem cai na botoeira liga a corrente. Se ele demorar a cair, alguem esbarra
@@ -953,7 +953,7 @@ func _esfriar(d: float) -> void:
 	_frio = move_toward(_frio, 1.0 if la else 0.0, d * 0.8)
 	_ambiente.fog_density = lerpf(0.022, 0.04, _frio)
 	_ambiente.fog_light_color = Color("141c2c").lerp(Color("4a6076"), _frio)
-	_ambiente.volumetric_fog_density = lerpf(0.011, 0.038, _frio)
+	_ambiente.volumetric_fog_density = lerpf(0.0052, 0.034, _frio)
 	if _frio <= 0.0:
 		return
 	# quem treme nao acerta

@@ -143,7 +143,7 @@ func _roteiro() -> void:
 		_tarefa("Achar a chave da plataforma")
 		_turma("chefia", [[Vector3(-12.6, 0, -7.6), 80, 11, "pistola"], [Vector3(-9.4, 0, -1.2), 160, 10, "revolver"]])
 		# o Portao estava atras da porta da bilheteria com uma 12
-		var p := por_capanga(Vector3(-10.4, 0, -3.4), PI, 13, false, "doze", 230.0)
+		var p := por_capanga(Vector3(-10.4, 0, -3.4), PI, 13, false, "spas", 230.0)
 		p.acordar(0.6)
 		Som.em("porta", Vector3(-10.2, 1.2, -5.1), 3.0, 0.6)
 		p.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Abriu a porta com uma 12. Eu tinha batido.", 2.4]])), 2)
@@ -215,14 +215,14 @@ func _dentro_do_armazem() -> void:
 	_tarefa("Armazém 2")
 	_turma("armazem", [
 		[Vector3(23.6, 0, -2.4), 180, 10, "pistola"], [Vector3(18.6, 0, -2.6), 170, 12, "metralha", "anota"], [Vector3(27.6, 0, -5.6), 190, 9, "pistola"],
-		[Vector3(20.8, 0, 0.6), 180, 11, "doze"]])
+		[Vector3(20.8, 0, 0.6), 180, 11, "spas"]])
 
 func _segunda_leva() -> void:
 	tela.narrar("Um caminhão parou lá fora.\nNinguém desliga o motor quando a visita é curta.", 2.6)
 	_etapa = "final"
 	depois(3.2, func() -> void:
 		_etapa = "final"
-		armas_da_turma = ["pistola", "metralha", "pistola", "doze"]
+		armas_da_turma = ["pistola", "metralha", "pistola", "spas"]
 		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, T)
 		depois(6.0, _tiro_de_longe))
 

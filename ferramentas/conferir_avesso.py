@@ -4,7 +4,7 @@ from mathutils import Vector as Ve
 from collections import Counter
 VS, FS, MT, n = [], [], [], 0
 for (g, mt), (Vs, F, UV, _) in baldes.items():
-    if g != "fixo" or mt in ("vidro", "folhagem", "carimbo"): continue
+    if not g.startswith("fixo") or mt in ("vidro", "folhagem", "carimbo"): continue
     V = np.vstack(Vs); VS.append(V); FS += [[i + n for i in f] for f in F]; MT += [mt] * len(F); n += len(V)
 arv = BVHTree.FromPolygons([tuple(v) for v in np.vstack(VS)], FS); r = np.random.default_rng(3); D = r.normal(size=(260, 3)); D[:, 1] *= .6; D /= np.linalg.norm(D, axis=1)[:, None]; ruim, tot = Counter(), 0
 def preso(o): return any(abs(o[0] - q[0]) < q[3] / 2 + .05 and abs(o[1] - q[1]) < q[4] / 2 and abs(o[2] - q[2]) < q[5] / 2 + .05 for q in SOL)

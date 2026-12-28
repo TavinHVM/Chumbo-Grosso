@@ -1,42 +1,90 @@
 class_name Porta
 extends AnimatableBody3D
-## Porta de dobradica: abre pro lado contrario de quem encosta. Trancada so abre quando a fase manda.
+## Porta de dobradica com fisica: abre porque alguem encosta, no embalo de quem passa, e fica onde parou.
+## Fechada ou aberta, segura bala e tapa a vista. Trancada so abre quando a fase manda.
 
 signal abriu
 
+const LIMITE := 1.92
+const CORPO := 0.34              ## raio de quem empurra, ja com a folga
+
 var peca := "porta_verde"
+var arquivo := "estacao_pecas"
 var larg := 1.12
 var alto := 2.18
 var trancada := false
+var angulo := 0.0
+var _vel := 0.0
 var _aberta := false
 var _base := 0.0
-var _conta := 0
+var _lado := {}                  ## de que lado da folha cada um estava
+var _calada := 0.0
 
 func _ready() -> void:
 	sync_to_physics = false
 	collision_layer = 1
 	_base = rotation.y
-	Cenario.por_peca(self, peca, Transform3D.IDENTITY, "estacao_pecas")
+	Cenario.por_peca(self, peca, Transform3D.IDENTITY, arquivo)
 	Obra.colisor(self, Vector3(larg, alto, 0.06), Vector3(larg * 0.5, alto * 0.5, 0))
 
-func _physics_process(_d: float) -> void:
-	_conta += 1
-	if _aberta or trancada or _conta % 5 != 0:
+func _physics_process(d: float) -> void:
+	_calada -= d
+	if trancada:
 		return
-	var meio := global_transform * Vector3(larg * 0.5, 0, 0)
+	var antes := angulo
+	var mexe := false
 	for n: Node3D in get_tree().get_nodes_in_group("abre_porta") + get_tree().get_nodes_in_group("capangas"):
-		var parado := n is Capanga and (n as Capanga).estado == Capanga.Estado.FOLGADO
-		if not parado and n.global_position.distance_to(meio) < 1.15:
-			abrir(n.global_position)
-			return
-
-func abrir(de: Vector3) -> void:
-	if _aberta:
+		if n is Capanga and (n as Capanga).estado == Capanga.Estado.FOLGADO:
+			continue
+		var p := (n.global_position - global_position).rotated(Vector3.UP, -_base)
+		var longe := Vector2(p.x, p.z).length()
+		if absf(p.y) > 1.6 or longe > larg + 0.4 or longe < 0.05:
+			_lado.erase(n.get_instance_id())
+			continue
+		# angulo de quem encosta, medido em volta da dobradica do mesmo jeito que a folha
+		var dele := atan2(-p.z, p.x)
+		var dif := wrapf(dele - angulo, -PI, PI)
+		var id := n.get_instance_id()
+		var corre := 0.0
+		if n is CharacterBody3D:
+			corre = Vector2((n as CharacterBody3D).velocity.x, (n as CharacterBody3D).velocity.z).length()
+		var folga := asin(clampf((CORPO + 0.02 * corre) / maxf(longe, CORPO + 0.02 * corre), 0.0, 1.0))
+		if not _lado.has(id) or absf(dif) > folga * 1.3:
+			_lado[id] = signf(dif) if dif != 0.0 else 1.0
+		var lado: float = _lado[id]
+		if dif * lado < folga and absf(dif) < 1.7:
+			angulo = clampf(dele - lado * folga, -LIMITE, LIMITE)
+			mexe = true
+	if mexe:
+		_vel = clampf((angulo - antes) / d, -9.0, 9.0) * 0.55
+	elif absf(_vel) > 0.02:
+		angulo += _vel * d
+		_vel *= exp(-2.4 * d)
+		if absf(angulo) > LIMITE:
+			angulo = clampf(angulo, -LIMITE, LIMITE)
+			if absf(_vel) > 1.6:
+				Som.em("porta_bate", global_position + Vector3.UP, -7.0, 1.1)
+			_vel *= -0.22
+	if angulo == antes:
 		return
-	_aberta = true
+	if absf(_vel) > 0.7 and _calada <= 0.0:
+		_calada = 1.4
+		Som.em("porta" if absf(antes) < 0.15 else "porta_range", global_position + Vector3.UP, -5.0, randf_range(0.92, 1.08))
+	rotation.y = _base + angulo
+	if not _aberta and absf(angulo) > 0.35:
+		_aberta = true
+		abriu.emit()
+
+## A fase abre sozinha (alguem que sai de la, um chute)
+func abrir(de: Vector3) -> void:
 	trancada = false
-	var lado := signf((global_transform.affine_inverse() * de).z)
-	Som.em("porta", global_position + Vector3.UP, -2.0)
-	var t := create_tween()
-	t.tween_property(self, "rotation:y", _base + 1.75 * (lado if lado != 0.0 else 1.0), 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	abriu.emit()
+	var z := (de - global_position).rotated(Vector3.UP, -_base).z
+	_vel = (1.0 if z >= 0.0 else -1.0) * 5.2
+
+## Bala na folha: marca, e a porta balanca
+func levar_bala(onde: Vector3, dir: Vector3) -> bool:
+	var frente := global_basis.z
+	Efeitos.parede(onde, frente * (-1.0 if frente.dot(dir) > 0.0 else 1.0))
+	if not trancada and absf(angulo) > 0.05:
+		_vel += -frente.dot(dir) * 0.8 * clampf(global_position.distance_to(onde), 0.2, 1.1)
+	return true

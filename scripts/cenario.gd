@@ -7,6 +7,8 @@ const CAMADA := 1 << 3             ## camada visual do que ja vem com luz assada
 static var _mats := {}
 static var _dados := {}
 static var _pecas := {}
+static var _sonda: ImageTexture3D
+static var _mapas := {}
 
 static func _ler() -> void:
 	if _dados.is_empty():
@@ -46,7 +48,7 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 		return Obra.vidro(Color(0.75, 0.82, 0.82, 0.14))
 	var m := ShaderMaterial.new()
 	var base := "cenario" if assado else "peca"
-	m.set_shader_parameter("mancha_tex", load("res://assets/texturas/pocas.jpg"))
+	m.set_shader_parameter("mancha_tex", load("res://assets/texturas/mancha.jpg"))
 	match d[0] as String:
 		"paleta":
 			m.shader = load("res://shaders/%s_liso.gdshader" % base)
@@ -57,8 +59,12 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 		"alfa":
 			m.shader = load("res://shaders/cenario_folha.gdshader")
 			m.set_shader_parameter("folha_tex", load(PASTA + "tex/%s.png" % d[2]))
-			m.set_shader_parameter("tinta", Color("b8b8a8") if nome == "folhagem" else Color.WHITE)
+			m.set_shader_parameter("tinta", Color.WHITE)
 			return m
+	if d[0] == "pixo":
+		m.shader = load("res://shaders/cenario_pixo.gdshader")
+		m.set_shader_parameter("spray", load(PASTA + "tex/%s.png" % d[2]))
+		return m
 	m.shader = load("res://shaders/%s.gdshader" % base)
 	var tex: String = d[0]
 	if tex == "fig":
@@ -77,6 +83,59 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 	m.set_shader_parameter("verniz", d[5])
 	return m
 
+## Mapa ja comprimido no formato da placa (ferramentas/blocos.cpp)
+static func _blocos(arq: String) -> ImageTexture:
+	var b := FileAccess.get_file_as_bytes(arq)
+	return ImageTexture.create_from_image(Image.create_from_data(b.decode_s32(4), b.decode_s32(8), false, Image.FORMAT_BPTC_RGBFU if b.decode_s32(0) == 1 else Image.FORMAT_BPTC_RGBA, b.slice(12)))
+
+## Parede e laje tapam o que esta atras: o que nao aparece nem vai pra placa de video
+static func tapar(pai: Node3D, nome: String) -> void:
+	var p := PASTA + "luz/%s_tapa.bin" % nome
+	if not FileAccess.file_exists(p):
+		return
+	var v := FileAccess.get_file_as_bytes(p).to_float32_array()
+	var pontos := PackedVector3Array()
+	pontos.resize(v.size() / 3)
+	var ordem := PackedInt32Array()
+	ordem.resize(pontos.size())
+	for i in pontos.size():
+		pontos[i] = Vector3(v[i * 3], v[i * 3 + 1], v[i * 3 + 2])
+		ordem[i] = i
+	var o := ArrayOccluder3D.new()
+	o.set_arrays(pontos, ordem)
+	var no := OccluderInstance3D.new()
+	no.occluder = o
+	pai.add_child(no)
+
+## Liga os mapas de luz da fase: parede, chao e a grade de sondas que ilumina gente e coisa solta
+static func ligar_luz(nome: String, d: Dictionary) -> bool:
+	var p := PASTA + "luz/" + nome
+	var tem := FileAccess.file_exists(p + ".bin") and d.has("sonda")
+	RenderingServer.global_shader_parameter_set("chao_area", Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("sonda_n", Vector3.ZERO)
+	if not tem:
+		return false
+	for q: Array in [["mapa_luz", ""], ["mapa_dir", "_dir"], ["chao_luz", "_chao"], ["chao_dir", "_chao_dir"]]:
+		_mapas[q[0]] = _blocos(p + q[1] + ".bin")
+		RenderingServer.global_shader_parameter_set(q[0], _mapas[q[0]])
+	var c: Array = d["chao"]
+	if c[2] > 2.0:
+		RenderingServer.global_shader_parameter_set("chao_area", Vector4(c[0], c[1], c[2], c[3]))
+	var s: Dictionary = d["sonda"]
+	var n := Vector3i(s["n"][0], s["n"][1], s["n"][2])
+	var bruto := FileAccess.get_file_as_bytes(p + "_sonda.bin")
+	var folha := n.x * 6 * n.y * 8
+	var fatias: Array[Image] = []
+	for z in n.z:
+		fatias.append(Image.create_from_data(n.x * 6, n.y, false, Image.FORMAT_RGBAH, bruto.slice(z * folha, (z + 1) * folha)))
+	_sonda = ImageTexture3D.new()
+	_sonda.create(Image.FORMAT_RGBAH, n.x * 6, n.y, n.z, false, fatias)
+	RenderingServer.global_shader_parameter_set("sonda_tex", _sonda)
+	RenderingServer.global_shader_parameter_set("sonda_origem", Vector3(s["origem"][0], s["origem"][1], s["origem"][2]))
+	RenderingServer.global_shader_parameter_set("sonda_passo", Vector3(s["passo"][0], s["passo"][1], s["passo"][2]))
+	RenderingServer.global_shader_parameter_set("sonda_n", Vector3(n))
+	return true
+
 ## Poe o cenario parado na cena
 static func montar(pai: Node3D, arquivo: String) -> void:
 	var raiz: Node3D = (load(PASTA + arquivo + ".glb") as PackedScene).instantiate()
@@ -84,7 +143,7 @@ static func montar(pai: Node3D, arquivo: String) -> void:
 		var nome := (mi.mesh.surface_get_material(0) as Material).resource_name
 		mi.material_override = material(nome)
 		mi.layers = CAMADA
-		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_") or nome == "carimbo":
+		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_") or nome == "carimbo" or nome.begins_with("pixo_"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	raiz.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	pai.add_child(raiz)
@@ -101,7 +160,7 @@ static func peca(nome: String, arquivo := "pecas") -> Array:
 			d[g].append([mi.mesh, (mi.mesh.surface_get_material(0) as Material).resource_name])
 		raiz.free()
 		_pecas[arquivo] = d
-	return _pecas[arquivo][nome]
+	return _pecas[arquivo].get(nome, [])
 
 static func por_peca(pai: Node3D, nome: String, xf := Transform3D.IDENTITY, arquivo := "pecas") -> void:
 	for p: Array in peca(nome, arquivo):

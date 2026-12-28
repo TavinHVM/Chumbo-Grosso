@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
 	if _i >= planos.size() or not is_instance_valid(fase.jogador):
 		return
 	_t += minf(delta / maxf(Engine.time_scale, 0.001), 0.05)
-	if Input.is_action_just_pressed("bater") or Input.is_action_just_pressed("ui_accept"):
+	if Input.is_action_just_pressed("usar") or Input.is_action_just_pressed("ui_accept"):
 		while _i < planos.size() - 1:      # pula tudo, mas o que tinha que acontecer acontece
 			_i += 1
 			if planos[_i].has("faz"):

@@ -10,7 +10,7 @@ uniform float lente = 0.0;     // > 0 incha o meio, < 0 afunda
 uniform float faixa = 0.0;     // tarja preta de cinema
 uniform float brilho = 1.0;
 uniform float granulado = 1.0;
-uniform float cor_viva : hint_range(0.0, 1.0) = 0.24;
+uniform float cor_viva : hint_range(0.0, 1.0) = 0.75;
 
 float ruido(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -35,22 +35,24 @@ void fragment() {
 
 	cor = pow(cor, vec3(1.0 / brilho));
 	float l = dot(cor, vec3(0.3, 0.59, 0.11));
-	// noir: quase preto e branco. So o vermelho de verdade (neon, sangue, gravata) continua vivo
+	// revelacao de filme noturno: sombra puxando pro azul esverdeado, luz pro ambar, preto que nao fecha de vez
+	vec3 filme = mix(vec3(l), cor, mix(0.45, 1.18, cor_viva));
+	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.30);
+	filme *= mix(vec3(0.90, 1.01, 1.10), vec3(1.05, 1.0, 0.93), smoothstep(0.04, 0.62, l));
+	filme += vec3(0.004, 0.007, 0.011) * (1.0 - smoothstep(0.0, 0.25, l));
+	// camera lenta: a cor vai embora e sobra um sepia, com o vermelho ainda vivo
 	float maior = max(cor.r, max(cor.g, cor.b)) + 0.001;
 	float vermelho = smoothstep(0.52, 0.80, (cor.r - max(cor.g, cor.b)) / maior) * (1.0 - smoothstep(0.07, 0.24, (cor.g - cor.b) / maior));
-	vec3 prata = l * mix(vec3(0.90, 0.99, 1.10), vec3(1.03, 1.0, 0.95), smoothstep(0.05, 0.6, l));
-	vec3 filme = mix(prata, cor, mix(cor_viva, 0.92, vermelho));
-	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.38);
-	vec3 frio = mix(vec3(l) * vec3(1.10, 0.99, 0.78), cor, mix(0.22, 0.8, vermelho));
-	cor = mix(filme, frio * 1.06, lento);
+	vec3 frio = mix(vec3(l) * vec3(1.10, 0.99, 0.78), cor, mix(0.30, 0.85, vermelho));
+	cor = mix(filme, frio * 1.06, lento * 0.85);
 	cor = mix(cor, vec3(l) * vec3(0.95, 0.3, 0.26), morto * 0.75);
 
 	float v = smoothstep(0.75, 0.12, r * (1.25 + 0.55 * lento));
-	cor *= mix(0.6, 1.0, v);
+	cor *= mix(0.72, 1.0, v);
 	cor = mix(cor, vec3(0.42, 0.02, 0.01), dano * smoothstep(0.06, 0.42, r) * 0.75);
 
 	float g = ruido(floor(FRAGCOORD.xy / 1.5) + floor(relogio * 24.0) * 17.0) - 0.5;
-	cor += g * granulado * (0.038 + 0.03 * lento) * (1.0 - 0.5 * l);
+	cor += g * granulado * (0.024 + 0.03 * lento) * (1.0 - 0.5 * l);
 	cor *= smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, SCREEN_UV.y) * smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, 1.0 - SCREEN_UV.y);
 	COLOR = vec4(cor, 1.0);
 }

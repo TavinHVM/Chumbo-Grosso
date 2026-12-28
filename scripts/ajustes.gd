@@ -9,7 +9,7 @@ var volume_trilha := 0.6
 var qualidade := 2          ## 0 leve, 1 medio, 2 bonito
 var desfoque := true
 var volume_chuva := 0.6
-var brilho := 1.15
+var brilho := 1.0
 var inverter := false
 var tela_cheia := true
 var mostrar_fps := false
@@ -26,7 +26,7 @@ var nevoa := true
 var oclusao := true
 var clarao := true
 var granulado := 1.0
-var cor_viva := 0.24
+var cor_viva := 0.75
 var visao := 62.0
 
 const RESOLUCOES := [Vector2i.ZERO, Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1440, 1080), Vector2i(1280, 960), Vector2i(1024, 768), Vector2i(800, 600), Vector2i(1280, 1024)]
@@ -36,6 +36,8 @@ const NOMES_LIMITE := ["Sem limite", "30", "60", "75", "120", "144", "165", "240
 ## [escala, suavizar, sombra, espelho, nevoa, oclusao, clarao, desfoque]
 const PACOTES := [[0.75, 1, 0, 1, false, false, true, false], [1.0, 2, 1, 2, true, false, true, false], [1.0, 2, 2, 3, true, true, true, true]]
 
+const VERSAO := 2
+const REFEITOS := ["brilho", "cor_viva", "granulado"]
 const LISTA := ["sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "granulado", "cor_viva", "visao"]
 
 func pacote(n: int) -> void:
@@ -51,32 +53,67 @@ func pacote(n: int) -> void:
 		clarao = p[6]
 		desfoque = p[7]
 
+## Tudo que da pra trocar de tecla, na ordem do menu: [acao, o que faz, tecla de fabrica (numero de tecla, ou botao do mouse com sinal de menos)]
+const COMANDOS := [
+	["frente", "Andar pra frente", KEY_W], ["tras", "Andar pra trás", KEY_S], ["esquerda", "Andar pra esquerda", KEY_A], ["direita", "Andar pra direita", KEY_D],
+	["atirar", "Atirar", -MOUSE_BUTTON_LEFT], ["camera_lenta", "Câmera lenta", -MOUSE_BUTTON_RIGHT], ["mergulhar", "Mergulhar atirando", KEY_ALT],
+	["rolar", "Pular. Andando, rola", KEY_SPACE], ["agachar", "Agachar (segurar)", KEY_CTRL], ["usar", "Usar, pegar, ler", KEY_E], ["bater", "Bater", KEY_F],
+	["recarregar", "Recarregar", KEY_R], ["cafe", "Tomar café (vida)", KEY_G], ["luneta", "Olhar na luneta", KEY_C], ["guardar", "Guardar ou puxar a arma", KEY_H],
+	["rodela", "Rodela de armas (segurar)", KEY_Q], ["trocar_ombro", "Trocar a câmera de ombro", KEY_V], ["pausar", "Pausar", KEY_ESCAPE],
+]
+var teclas := {}
+
 func _enter_tree() -> void:
-	_acao("frente", [KEY_W, KEY_UP])
-	_acao("tras", [KEY_S, KEY_DOWN])
-	_acao("esquerda", [KEY_A, KEY_LEFT])
-	_acao("direita", [KEY_D, KEY_RIGHT])
-	_acao("atirar", [], [MOUSE_BUTTON_LEFT])
-	_acao("mergulhar", [KEY_CTRL], [MOUSE_BUTTON_RIGHT])
-	_acao("camera_lenta", [KEY_ALT], [MOUSE_BUTTON_MIDDLE])
-	_acao("rolar", [KEY_SPACE])
-	_acao("recarregar", [KEY_R])
-	_acao("cafe", [KEY_F])
-	_acao("trocar_ombro", [KEY_V])
-	_acao("luneta", [KEY_C])
-	_acao("bater", [KEY_E])
-	_acao("guardar", [KEY_H])
-	_acao("rodela", [KEY_Q, KEY_TAB])
-	_acao("proxima_arma", [], [MOUSE_BUTTON_WHEEL_DOWN])
-	_acao("arma_anterior", [], [MOUSE_BUTTON_WHEEL_UP])
+	for c: Array in COMANDOS:
+		InputMap.add_action(c[0])
+	for q: Array in [["proxima_arma", MOUSE_BUTTON_WHEEL_DOWN], ["arma_anterior", MOUSE_BUTTON_WHEEL_UP]]:
+		_acao(q[0], [], [q[1]])
 	for i in 6:
 		_acao("arma_%d" % (i + 1), [KEY_1 + i])
-	_acao("pausar", [KEY_ESCAPE, KEY_P])
+	teclas_de_fabrica()
 	_carregar()
 
-func _acao(nome: String, teclas: Array, botoes: Array = []) -> void:
+func teclas_de_fabrica() -> void:
+	for c: Array in COMANDOS:
+		teclas[c[0]] = c[2]
+		_ligar_tecla(c[0])
+
+func _ligar_tecla(acao: String) -> void:
+	InputMap.action_erase_events(acao)
+	var t: int = teclas[acao]
+	if t == 0:
+		return
+	if t < 0:
+		var m := InputEventMouseButton.new()
+		m.button_index = -t as MouseButton
+		InputMap.action_add_event(acao, m)
+		return
+	var e := InputEventKey.new()
+	e.physical_keycode = t as Key
+	InputMap.action_add_event(acao, e)
+
+## Troca a tecla de uma acao. Se outra ja usava, as duas trocam entre si
+func por_tecla(acao: String, t: int) -> void:
+	for a: String in teclas:
+		if a != acao and teclas[a] == t:
+			teclas[a] = teclas[acao]
+			_ligar_tecla(a)
+	teclas[acao] = t
+	_ligar_tecla(acao)
+	salvar()
+
+func nome_da_tecla(acao: String) -> String:
+	var t: int = teclas.get(acao, 0)
+	if t == 0:
+		return "(sem tecla)"
+	if t < 0:
+		return {1: "Botão esquerdo", 2: "Botão direito", 3: "Botão do meio", 8: "Botão lateral 1", 9: "Botão lateral 2"}.get(-t, "Botão %d" % -t)
+	var visto := DisplayServer.keyboard_get_keycode_from_physical(t as Key) if DisplayServer.get_name() != "headless" else t
+	return {KEY_SPACE: "Espaço", KEY_CTRL: "Ctrl", KEY_ALT: "Alt", KEY_SHIFT: "Shift", KEY_ESCAPE: "Esc", KEY_TAB: "Tab", KEY_ENTER: "Enter", KEY_BACKSPACE: "Apagar", KEY_CAPSLOCK: "Caps Lock"}.get(t, OS.get_keycode_string(visto))
+
+func _acao(nome: String, tecs: Array, botoes: Array = []) -> void:
 	InputMap.add_action(nome)
-	for t: Key in teclas:
+	for t: Key in tecs:
 		var e := InputEventKey.new()
 		e.physical_keycode = t
 		InputMap.action_add_event(nome, e)
@@ -88,13 +125,23 @@ func _acao(nome: String, teclas: Array, botoes: Array = []) -> void:
 func _carregar() -> void:
 	var c := ConfigFile.new()
 	if c.load(ARQUIVO) == OK:
+		var velho: int = c.get_value("jogo", "versao", 1)
 		for n: String in LISTA:
+			if velho < VERSAO and n in REFEITOS:
+				continue      # a imagem mudou inteira: o numero antigo nao serve mais
 			set(n, c.get_value("jogo", n, get(n)))
+		for a: String in teclas:
+			if c.has_section_key("teclas", a):
+				teclas[a] = int(c.get_value("teclas", a))
+				_ligar_tecla(a)
 
 func salvar() -> void:
 	var c := ConfigFile.new()
+	c.set_value("jogo", "versao", VERSAO)
 	for n: String in LISTA:
 		c.set_value("jogo", n, get(n))
+	for a: String in teclas:
+		c.set_value("teclas", a, teclas[a])
 	c.save(ARQUIVO)
 
 func _ready() -> void:

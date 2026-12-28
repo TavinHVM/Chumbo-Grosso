@@ -16,7 +16,9 @@ const MERGULHO_VEL := 8.0
 const MERGULHO_PULO := 5.4
 const MERGULHO_PESO := 11.5     ## gravidade durante o mergulho
 const PULO := 4.7               ## espaco parado: pula reto pra cima
-const LEVANTAR_TEMPO := 0.78
+const LEVANTAR_TEMPO := 1.12
+const DESCANSO_MERGULHO := 0.55  ## depois de ficar em pe, quanto espera ate poder mergulhar de novo
+const AGACHADO := 0.42           ## quanto da corrida sobra agachado
 const ROLAR_VEL := 7.4
 const ROLAR_TEMPO := 0.68
 const FOLEGO_LIVRE := 15.0      ## % de camera lenta gasta por segundo real
@@ -77,13 +79,19 @@ var _filmado: Capanga              ## camera que vai ate quem caiu
 var _vitima_t := 0.0
 var _vitima_lado := 1.0
 var _vitima_dir := Vector3.FORWARD
-var _proxima_vitima := 25.0      ## so depois disto pode ter outra (raro de proposito)
+var _proxima_vitima := 8.0       ## so depois disto pode ter outra
 var luneta := 0.0               ## 1 = olho na luneta
 var _quer_luneta := false
 var _giro_recarga := false
 var escolhendo := false         ## rodela de armas aberta: o mouse escolhe em vez de mirar
 var dedo := Vector2.ZERO        ## pra onde o mouse foi desde que a rodela abriu
 var _espera_golpe := 0.0
+var agachado := false
+var _abaixa := 0.0               ## 0 em pe, 1 agachado (suavizado)
+var _espera_mergulho := 0.0
+var _entalado := 0.0             ## ha quanto tempo esta no ar sem sair do lugar
+var _sair_pra := Vector3.INF     ## canto apertado: pra onde o corpo escorrega enquanto levanta
+var _perto_da_parede := 0.0
 var _golpe_vale := 0.0
 var _golpe := ""
 var _combo := 0
@@ -125,7 +133,7 @@ func _ready() -> void:
 	cheia.omni_range = 5.0
 	cheia.omni_attenuation = 1.1
 	cheia.light_color = Color(0.72, 0.82, 1.0)
-	cheia.light_energy = 0.85
+	cheia.light_energy = 0.22
 	cheia.light_specular = 0.7
 	camera.add_child(cheia)
 	_foco = global_position + Vector3.UP * CAMERA_ALTURA
@@ -149,6 +157,7 @@ func _physics_process(delta: float) -> void:
 	var d := delta * v
 	_tempo_estado += d
 	_espera_tiro -= d
+	_espera_mergulho -= d
 
 	var quer := Vector2.ZERO
 	if ativo:
@@ -195,9 +204,14 @@ func _ler_acoes(quer: Vector2) -> void:
 			trocar_arma(o[0], o[1])
 	if escolhendo:
 		return
-	if Input.is_action_just_pressed("mergulhar") and (estado in [Estado.NORMAL, Estado.ROLANDO] or estado == Estado.LEVANTANDO and _tempo_estado > 0.4) and (is_on_floor() or _tempo_estado < 0.1):
+	var quer_baixo := Input.is_action_pressed("agachar") and estado == Estado.NORMAL
+	if quer_baixo != agachado and (quer_baixo or _cabe(global_position, 1.7)):
+		agachado = quer_baixo
+		_tamanho(1.12 if agachado else 1.7)
+	if Input.is_action_just_pressed("mergulhar") and estado == Estado.NORMAL and is_on_floor() and _espera_mergulho <= 0.0:
+		agachado = false
 		_comecar_mergulho(quer)
-	elif Input.is_action_just_pressed("rolar") and estado in [Estado.NORMAL, Estado.CHAO, Estado.LEVANTANDO]:
+	elif Input.is_action_just_pressed("rolar") and (estado == Estado.NORMAL or estado == Estado.CHAO and _tempo_estado > 0.3):
 		if quer.length() > 0.1:
 			_comecar_rolar(quer)
 		elif estado == Estado.NORMAL and is_on_floor():
@@ -211,9 +225,11 @@ func _ler_acoes(quer: Vector2) -> void:
 	if Input.is_action_just_pressed("guardar"):
 		trocar_arma("" if na_mao != "" else _ultima[0], _ultima[1] if na_mao == "" else false)
 	if Input.is_action_just_pressed("bater"):
+		_bater()
+	if Input.is_action_just_pressed("usar"):
 		var f := get_tree().current_scene as Fase
-		if f == null or not f.usar():
-			_bater()
+		if f:
+			f.usar()
 	for i in range(1, 7):
 		if Input.is_action_just_pressed("arma_%d" % i):
 			_da_familia(i)
@@ -242,7 +258,7 @@ func _da_familia(i: int) -> void:
 	trocar_arma(o[0], o[1])
 
 func _andar(quer: Vector2, d: float, v: float) -> void:
-	var alvo := _dir_mundo(quer) * CORRIDA * (1.0 - _tombo * 0.7)
+	var alvo := _dir_mundo(quer) * CORRIDA * (1.0 - _tombo * 0.7) * lerpf(1.0, AGACHADO, _abaixa)
 	if _espera_golpe > 0.0:
 		alvo *= 0.35
 		if _golpe_vale > 0.0:
@@ -261,6 +277,10 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 	h = h.move_toward(alvo, (ACELERACAO if quer.length() > 0.1 else FREADA) * d)
 	var y := velocity.y / v
 	y = -0.5 if is_on_floor() and y <= 0.0 else y - GRAVIDADE * d
+	var sobe := _na_escada(alvo)
+	if sobe != Vector3.ZERO:
+		h = Vector3(sobe.x, 0, sobe.z)
+		y = sobe.y
 	_mover(h + Vector3.UP * y, v)
 	if _pulou and is_on_floor() and y < 0.0:
 		_pulou = false
@@ -268,9 +288,31 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 		Som.em("passo", global_position, -4.0, 0.8)
 	if is_on_floor() and h.length() > 1.0:
 		_passada += h.length() * d
-		if _passada > 2.05:
+		if _passada > (2.05 if not agachado else 1.2):
 			_passada = 0.0
-			Som.em("passo", global_position, -9.0)
+			Som.em("passo", global_position, -9.0 if not agachado else -19.0)
+
+## Escada de marinheiro: andando contra ela, sobe; chegou em cima, passa pro piso
+func _na_escada(alvo: Vector3) -> Vector3:
+	var f := get_tree().current_scene as Fase
+	if f == null or f.escadas.is_empty() or alvo.length() < 0.5:
+		return Vector3.ZERO
+	for e: Array in f.escadas:
+		var pe: Vector3 = e[0]
+		var olha: Vector3 = e[2]
+		var ate := global_position - pe
+		var fora := ate.dot(olha)
+		var lado := absf(ate.dot(olha.cross(Vector3.UP)))
+		if lado > 0.55 or fora > 0.75 or fora < -0.7 or ate.y < -0.6 or global_position.y > float(e[1]) + 0.12 or alvo.normalized().dot(-olha) < 0.35:
+			continue
+		if global_position.y > float(e[1]) - 0.25:
+			return -olha * 2.4 + Vector3.UP * 2.4
+		_passada += 0.03
+		if _passada > 1.0:
+			_passada = 0.0
+			Som.em("ferrolho", global_position, -20.0, 0.6)
+		return -olha * 0.6 + Vector3.UP * 2.1
+	return Vector3.ZERO
 
 func _comecar_mergulho(quer: Vector2) -> void:
 	_dir_acao = _dir_mundo(quer if quer.length() > 0.1 else Vector2(0, 1)).normalized()
@@ -295,7 +337,10 @@ func _mergulhar(d: float, v: float) -> void:
 		# bateu na parede: escorrega em vez de grudar
 		velocity.x *= 0.8
 		velocity.z *= 0.8
-	if is_on_floor() and _tempo_estado > 0.12:
+	# entalou entre um movel e a parede: nunca acha chao, entao cai deitado ali mesmo
+	_entalado = _entalado + d if get_real_velocity().length() < 0.9 * v else 0.0
+	if _tempo_estado > 0.12 and (is_on_floor() or _entalado > 0.16 or _tempo_estado > 2.6):
+		_entalado = 0.0
 		estado = Estado.CHAO
 		_tempo_estado = 0.0
 		_lento_ate = _relogio + 0.45
@@ -316,21 +361,62 @@ func _no_chao(quer: Vector2, d: float, v: float) -> void:
 	elif not Input.is_action_pressed("atirar") and _tempo_estado > 0.55:
 		_comecar_a_levantar()
 
+## Tem espaco pra um corpo deste tamanho aqui?
+func _cabe(onde: Vector3, altura: float) -> bool:
+	var c := CapsuleShape3D.new()
+	c.radius = 0.27
+	c.height = altura - 0.12
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = c
+	q.transform = Transform3D(Basis.IDENTITY, onde + Vector3.UP * (altura * 0.5 + 0.06))
+	q.collision_mask = 1 | (1 << 8)
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+## O lugar em pe mais perto daqui: se ja cabe, e aqui mesmo; senao procura em volta, sem atravessar parede
+func _lugar_pra_levantar() -> Vector3:
+	if _cabe(global_position, 1.7):
+		return Vector3.INF
+	var espaco := get_world_3d().direct_space_state
+	var alto := global_position + Vector3.UP * 0.5
+	for r: float in [0.25, 0.45, 0.7, 1.0, 1.4, 1.9]:
+		for i in 12:
+			var p := global_position + Vector3(cos(i * TAU / 12.0), 0, sin(i * TAU / 12.0)) * r
+			for sobe: float in [0.0, 0.5, 1.0]:
+				var q := p + Vector3.UP * sobe
+				if _cabe(q, 1.7) and espaco.intersect_ray(PhysicsRayQueryParameters3D.create(alto + Vector3.UP * sobe, q + Vector3.UP * 0.9, 1)).is_empty():
+					var chao := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 0.5, q + Vector3.DOWN * 3.0, 1))
+					if not chao.is_empty():
+						return chao["position"] if _cabe(chao["position"], 1.7) else q
+	return Vector3.INF
+
 ## Do chao pra em pe: junta o joelho, apoia e sobe. O comeco e rapido, o fim pesa
 func _comecar_a_levantar() -> void:
 	estado = Estado.LEVANTANDO
 	_tempo_estado = 0.0
 	_lento_ate = 0.0
-	_tamanho(1.7)
+	_sair_pra = _lugar_pra_levantar()
+	if _sair_pra == Vector3.INF:
+		_tamanho(1.7)
 	boneco.levantar(LEVANTAR_TEMPO / Tempo.vantagem())
 	Som.em("mergulho", global_position, -16.0, 0.8)
 
 func _levantando(quer: Vector2, d: float, v: float) -> void:
 	var p := _tempo_estado / LEVANTAR_TEMPO
+	if _sair_pra != Vector3.INF:
+		# escorrega pra fora do aperto enquanto sobe; a colisao so volta quando chega
+		global_position = global_position.lerp(_sair_pra, 1.0 - exp(-7.0 * d))
+		velocity = Vector3.ZERO
+		if p >= 0.75:
+			global_position = _sair_pra
+			_sair_pra = Vector3.INF
+			_tamanho(1.7)
+		return
 	var alvo := _dir_mundo(quer) * CORRIDA * smoothstep(0.45, 1.0, p) * 0.7
 	var h := (Vector3(velocity.x, 0, velocity.z) / v).move_toward(alvo, 26.0 * d)
 	_mover(h + Vector3.UP * (-0.5 if is_on_floor() else velocity.y / v - GRAVIDADE * d), v)
 	if p >= 1.0:
+		_espera_mergulho = DESCANSO_MERGULHO
 		_levantar()
 
 func _levantar() -> void:
@@ -340,6 +426,7 @@ func _levantar() -> void:
 	_tamanho(1.7)
 
 func _comecar_rolar(quer: Vector2) -> void:
+	agachado = false
 	_dir_acao = _dir_mundo(quer if quer.length() > 0.1 else Vector2(0, 1)).normalized()
 	estado = Estado.ROLANDO
 	_tempo_estado = 0.0
@@ -354,7 +441,11 @@ func _rolar(d: float, v: float) -> void:
 	y = -0.5 if is_on_floor() else y - GRAVIDADE * d
 	_mover(_dir_acao * ROLAR_VEL * lerpf(1.05, 0.72, p) + Vector3.UP * y, v)
 	if p >= 1.0:
+		_espera_mergulho = maxf(_espera_mergulho, 0.25)
 		_levantar()
+		var livre := _lugar_pra_levantar()
+		if livre != Vector3.INF:
+			global_position = livre
 
 func _tamanho(altura: float) -> void:
 	_capsula.height = maxf(altura, _capsula.radius * 2.0)
@@ -391,18 +482,20 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 		base = Basis(Vector3.UP.cross(_dir_acao).normalized(), ang * t) * base
 	# gira em torno do quadril, e desce ate encostar no chao
 	var quadril := Vector3(0, 0.9, 0)
-	boneco.transform = Transform3D(base, quadril - base * quadril + Vector3.DOWN * (lerpf(0.30, 0.66, _afunda) * t + 0.13 * boneco.recarga.agacha + 0.10 * sin(_amassa * PI) * float(estado == Estado.NORMAL) - (0.24 * sin(clampf(_tempo_estado / LEVANTAR_TEMPO, 0.0, 1.0) * PI) if estado == Estado.LEVANTANDO else 0.0)))
+	boneco.transform = Transform3D(base, quadril - base * quadril + Vector3.DOWN * (lerpf(0.30, 0.66, _afunda) * t + 0.13 * boneco.recarga.agacha + 0.10 * sin(_amassa * PI) * float(estado == Estado.NORMAL) ))
 
 	boneco.voar(clampf(_tombo * 1.3, 0.0, 1.0) if estado != Estado.NORMAL or not _pulou else 0.55)
 	var local := Vector2(velocity.dot(Vector3(cos(guinada), 0, -sin(guinada))), velocity.dot(Vector3(-sin(guinada), 0, -cos(guinada)))) / (CORRIDA * Tempo.vantagem())
-	boneco.locomover(local.limit_length(1.0), maxf(0.6, local.length()) * 1.12 * Tempo.vantagem())
+	_abaixa = move_toward(_abaixa, 1.0 if agachado else 0.0, d * 5.0)
+	boneco.abaixado = _abaixa
+	boneco.locomover(local.limit_length(1.05), Tempo.vantagem())
 
 	var m := boneco.mira
 	boneco.recarga.pausa = estado == Estado.ROLANDO or boneco.golpeando > 0.0
 	var braco := 1.0
 	if estado == Estado.ROLANDO or estado == Estado.LEVANTANDO and _tempo_estado < 0.34:
 		braco = 0.0
-	elif na_mao == "" or boneco.golpeando > 0.08:
+	elif na_mao == "" or Armas.lamina(na_mao) or boneco.golpeando > 0.08:
 		braco = 0.0
 	elif _recarregando > 0.0:
 		braco = 0.12 if dupla else 1.0
@@ -419,7 +512,10 @@ func _mirar() -> void:
 	q.collide_with_areas = true
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	_mira_mundo = r.position if not r.is_empty() else olho + frente * 80.0
-	boneco.mira.alvo = _mira_mundo
+	# de cara pra parede o ponto fica colado no corpo e o tronco se torcia pra cima: ai o corpo aponta pra frente, e so a bala vai no ponto
+	var ombro := global_position + Vector3.UP * lerpf(1.42, 0.95, _abaixa)
+	var longe := smoothstep(1.3, 3.0, ombro.distance_to(_mira_mundo))
+	boneco.mira.alvo = (ombro + frente * 9.0).lerp(_mira_mundo, longe)
 
 func _frente_camera() -> Vector3:
 	return Basis.from_euler(Vector3(inclinacao, guinada, 0)) * Vector3.FORWARD
@@ -519,8 +615,8 @@ func pegar_arma(t: String, balas_dela: int) -> String:
 	return "MUNIÇÃO: %s" % (f["nome"] as String).to_upper()
 
 ## Sequencia de pancada de cada tipo de arma, e quanto cada uma machuca
-const SEQUENCIA := {"": ["soco_e", "soco_d", "chute"], "curta": ["soco_d", "chute"], "dupla": ["soco_e", "soco_d", "chute"], "longa": ["coronhada", "coronhada", "chute"], "lamina": ["corte", "corte"]}
-const MACHUCA := {"soco_e": 38.0, "soco_d": 48.0, "chute": 66.0, "coronhada": 92.0, "corte": 135.0}
+const SEQUENCIA := {"": ["soco_e", "soco_d", "gancho", "chute"], "curta": ["soco_e", "gancho", "chute"], "dupla": ["soco_e", "soco_d", "chute"], "longa": ["coronhada", "coronhada", "chute"], "lamina": ["corte", "corte_b", "corte_c"]}
+const MACHUCA := {"soco_e": 38.0, "soco_d": 48.0, "gancho": 62.0, "chute": 66.0, "coronhada": 92.0, "corte": 110.0, "corte_b": 120.0, "corte_c": 260.0}
 
 func _bater() -> void:
 	if estado != Estado.NORMAL or _espera_golpe > 0.0:
@@ -538,7 +634,7 @@ func _bater() -> void:
 	var t := boneco.golpear(_golpe, Vector2(velocity.x, velocity.z).length() > 1.5)
 	_golpe_vale = t[0]
 	_espera_golpe = t[1] - 0.10
-	Som.em("vento", global_position + Vector3.UP * 1.3, -4.0, 1.15 if _golpe.begins_with("soco") else 0.95)
+	Som.em("facao" if tipo == "lamina" else "vento", global_position + Vector3.UP * 1.3, -4.0, 1.15 if _golpe.begins_with("soco") else 0.95)
 
 ## Quem esta mais na cara, ate dois passos e meio. A pancada puxa o Guto pra cima dele
 func _quem_na_frente() -> Node3D:
@@ -571,7 +667,7 @@ func _golpear() -> void:
 		# de costas ou distraido, uma basta
 		var folgado := _vitima is Capanga and (_vitima as Capanga).estado == Capanga.Estado.FOLGADO
 		_vitima.call("levar_golpe", 200.0 if folgado else MACHUCA[_golpe], frente * (1.8 if _golpe == "chute" else 1.0))
-		if _golpe == "corte" or _combo % 2 == 0:
+		if _golpe.begins_with("corte") or _combo % 2 == 0:
 			Efeitos.sangue(onde, frente)
 		bateu = true
 	var e := SphereShape3D.new()
@@ -590,7 +686,10 @@ func _golpear() -> void:
 			(o as RigidBody3D).apply_impulse(frente * 16.0 + Vector3.UP * 4.0, Vector3.UP * 0.2)
 			bateu = true
 	if bateu:
-		Som.em("soco", onde, 2.0, 0.9 if _golpe == "chute" else 1.0)
+		if _golpe.begins_with("corte") and alguem:
+			Som.em("lamina", onde, 1.0)
+		else:
+			Som.em("soco", onde, 2.0, 0.9 if _golpe == "chute" else 1.0)
 		_tremer(0.42 if alguem else 0.25)
 		_coice += Vector2(randf_range(-0.012, 0.012), -0.02)
 		Tempo.congelar(0.085 if alguem else 0.04)
@@ -672,7 +771,7 @@ func _atirar(d: float) -> void:
 	if f.has("janela") and na_mao != "awm":
 		Efeitos.capsula(boneco.janela_da_arma(_mao_da_vez), dir.cross(Vector3.UP).normalized())
 	Som.em(f["som"], boca, 0.0)
-	if na_mao == "doze":
+	if na_mao in ["doze", "spas"]:
 		get_tree().create_timer(0.3).timeout.connect(func() -> void: Som.em("bomba", global_position + Vector3.UP * 1.2, -3.0))
 	elif na_mao == "awm":
 		get_tree().create_timer(0.42).timeout.connect(func() -> void:
@@ -762,7 +861,7 @@ func _mover_camera(real: float) -> void:
 		return
 	var pos := get_global_transform_interpolated().origin
 	# no mergulho e no chao a camera quase nao desce: quem se mexe e o boneco, nao a tela
-	var altura := lerpf(CAMERA_ALTURA, 1.35, smoothstep(0.0, 1.0, _tombo))
+	var altura := lerpf(CAMERA_ALTURA - 0.52 * smoothstep(0.0, 1.0, _abaixa), 1.35, smoothstep(0.0, 1.0, _tombo))
 	if estado == Estado.MORTO and boneco.queda and not boneco.queda.corpos.is_empty():
 		pos = (boneco.queda.corpos["peito"] as RigidBody3D).get_global_transform_interpolated().origin
 		altura = 0.9
@@ -779,30 +878,37 @@ func _mover_camera(real: float) -> void:
 	var rot := Basis.from_euler(Vector3(inclinacao + _coice.y, guinada + _coice.x, 0) + balanco)
 
 	var espaco := get_world_3d().direct_space_state
-	var ombro := _foco + rot.x * CAMERA_OMBRO * _ombro_suave
+	# de costas pra parede nao cabe a camera atras: ela sobe, abre pro lado do ombro e a lente abre junto, em vez de entrar no boneco
+	var aperto := _perto_da_parede
+	var ombro := _foco + rot.x * lerpf(CAMERA_OMBRO, 0.62, aperto) * _ombro_suave + Vector3.UP * 0.16 * aperto
 	ombro = _parar_na_parede(espaco, _foco, ombro)
 	var longe := CAMERA_DIST + (0.6 if estado == Estado.MORTO else 0.0)
 	var fundo := _parar_na_parede(espaco, ombro, ombro + rot.z * longe)
 	var dist := ombro.distance_to(fundo)
-	_dist = dist if dist < _dist else lerpf(_dist, dist, 1.0 - exp(-7.0 * real))
+	_perto_da_parede = lerpf(_perto_da_parede, 1.0 - smoothstep(0.7, 2.1, dist), 1.0 - exp(-9.0 * real))
+	_dist = lerpf(_dist, dist, 1.0 - exp(-(26.0 if dist < _dist else 7.0) * real))
+	if _dist > dist + 0.25:
+		_dist = dist + 0.25
 	camera.global_transform = Transform3D(rot, ombro + rot.z * _dist)
 	luneta = move_toward(luneta, 1.0 if _quer_luneta and estado in [Estado.NORMAL, Estado.CHAO, Estado.MERGULHO] else 0.0, real * 6.0)
 	if luneta > 0.0:
 		var olho := boneco.posicao("Head") + Vector3.UP * 0.1 - rot.z * 0.25
 		var l := smoothstep(0.0, 1.0, luneta)
 		camera.global_position = camera.global_position.lerp(olho, l)
-	camera.fov = lerpf(Ajustes.visao, 11.0, smoothstep(0.35, 1.0, luneta))
+	camera.fov = lerpf(Ajustes.visao + 9.0 * aperto, 11.0, smoothstep(0.35, 1.0, luneta))
 	# some com o boneco se a camera entrar nele
-	boneco.visible = luneta < 0.55 and ( estado == Estado.MORTO or camera.global_position.distance_to(_foco) > 0.7)
+	boneco.visible = luneta < 0.55
+	boneco.sumico(0.0 if estado == Estado.MORTO else 1.0 - smoothstep(0.55, 1.25, camera.global_position.distance_to(global_position + Vector3.UP * minf(altura, 1.5))))
 
 const VITIMA_TEMPO := 1.15
 
 ## Abate bonito de longe: a camera vai ate ele por um segundo e volta. Rara, e nunca com alguem atirando na sua cara
 func talvez_filmar(c: Capanga, cabeca: bool, ultimo: bool) -> void:
 	var d := c.global_position.distance_to(global_position)
-	if _relogio < _proxima_vitima or _vitima_t > 0.0 or filmando or d < 6.5 or estado == Estado.MORTO or luneta > 0.3 and not cabeca:
+	if _relogio < _proxima_vitima or _vitima_t > 0.0 or filmando or d < 4.0 or estado == Estado.MORTO or luneta > 0.3 and not cabeca:
 		return
-	if not (cabeca and (ultimo or estado == Estado.MERGULHO or na_mao == "awm" or d > 14.0)) and not (ultimo and estado == Estado.MERGULHO):
+	# tiro na testa, o ultimo da turma ou abate no ar sempre valem; o resto, as vezes
+	if not (cabeca or ultimo or estado == Estado.MERGULHO) and randf() > 0.22:
 		return
 	var pra_ca := (global_position - c.global_position).slide(Vector3.UP).normalized()
 	var espaco := get_world_3d().direct_space_state
@@ -814,7 +920,7 @@ func talvez_filmar(c: Capanga, cabeca: bool, ultimo: bool) -> void:
 			_vitima_lado = lado
 			_vitima_dir = dir
 			_vitima_t = VITIMA_TEMPO
-			_proxima_vitima = _relogio + randf_range(40.0, 60.0)
+			_proxima_vitima = _relogio + randf_range(11.0, 19.0)
 			Som.tocar("lento_entra", -6.0, 0.8)
 			return
 

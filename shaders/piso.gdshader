@@ -1,6 +1,10 @@
 shader_type spatial;
 // Chao com reflexo planar: caquinho encerado dentro do bar, asfalto com poca e pingo de chuva fora.
 
+#include "res://shaders/sonda.gdshaderinc"
+global uniform highp sampler2D chao_luz : repeat_disable, filter_linear;
+global uniform sampler2D chao_dir : repeat_disable, filter_linear;
+global uniform vec4 chao_area;      // x, z, largura, fundo; largura 0 = fase sem mapa
 global uniform sampler2D espelho : repeat_disable, filter_linear;
 global uniform float espelho_forca;
 
@@ -44,6 +48,7 @@ vec2 pingos(vec2 p, float t) {
 }
 
 void fragment() {
+	TANGENT = eixo_bom(TANGENT, NORMAL); BINORMAL = eixo_bom(BINORMAL, TANGENT);
 	vec2 uv = mundo.xz / metros;
 	vec3 c = texture(cor_tex, uv).rgb * tinta;
 	vec3 n = texture(normal_tex, uv).rgb;
@@ -76,10 +81,26 @@ void fragment() {
 	refl /= espelho_srgb ? 3.0 : 6.0;   // no modo leve o espelho vem mais escuro
 	float quanto = reflexo * espelho_forca * mix(1.0 - asp * 0.9, 1.0, poca) * mix(fres, 0.25 + 0.75 * fres, 0.35);
 
+	vec3 luz = vec3(0.0), dl = vec3(0.0), np = normalize(vec3(torto.x, 1.0, torto.y));
+	float ao = 1.0;
+	if (chao_area.z > 0.5) {
+		vec2 m = (mundo.xz - chao_area.xy) / chao_area.zw;
+		luz = max(texture(chao_luz, m).rgb, vec3(0.0)) * claridade;
+		vec4 q = texture(chao_dir, m);
+		dl = q.rgb * 2.0 - 1.0; ao = q.a;
+		float k = min(length(dl), 1.0);
+		vec3 l = dl / max(length(dl), 0.001);
+		luz *= mix(1.0, clamp(max(dot(np, l), 0.0) / max(l.y, 0.22), 0.0, 1.9), k * 0.9);
+		float mancha = texture(pocas_tex, mundo.xz * 0.061 + 0.3).r;
+		c *= mix(0.55, 1.0, smoothstep(0.1, 0.75, ao)) * mix(0.82, 1.06, mancha);
+		quanto *= mix(0.35, 1.0, smoothstep(0.0, 0.6, ao));
+		IRRADIANCE = vec4(luz, 1.0);
+		AO = ao; AO_LIGHT_AFFECT = 0.25;
+	}
 	ALBEDO = c * (1.0 - quanto * 0.6);
 	ROUGHNESS = clamp(asp, 0.04, 1.0);
 	SPECULAR = mix(0.5, 0.35, espelho_forca);
 	NORMAL_MAP = vec3(torto * 0.5 + 0.5, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	EMISSION = refl * quanto;
+	EMISSION = refl * quanto + brilho_assado(luz, np, vista, dl, asp, vec3(0.04)) * (1.0 - quanto * 0.7);
 }

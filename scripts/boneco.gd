@@ -11,15 +11,17 @@ const JEITO := {
 const PASTA := "res://assets/gente/"
 ## pancada: [animacao de origem, comeco, fim, hora do acerto, precisa do corpo todo]. O comeco pula a preparacao, que e lenta demais pra jogo
 const GOLPES := {
-	"soco_e": ["Punch_Left", 0.26, 0.80, 0.47, false], "soco_d": ["Punch_Right", 0.26, 0.80, 0.50, false],
-	"chute": ["Kick_Right", 0.20, 0.90, 0.53, true], "corte": ["Sword_Slash", 0.10, 0.80, 0.36, false],
+	"soco_e": ["m/soco_reto", 0.10, 0.70, 0.27, false], "soco_d": ["m/soco_cruzado", 0.12, 0.86, 0.36, false], "gancho": ["m/gancho", 0.10, 0.47, 0.27, true],
+	"chute": ["Kick_Right", 0.20, 0.90, 0.53, true],
+	"corte": ["m/corte_a", 0.05, 0.43, 0.24, true], "corte_b": ["m/corte_b", 0.0, 0.53, 0.24, true], "corte_c": ["m/corte_c", 0.34, 1.34, 0.80, true],
 }
 const RITMO_GOLPE := 1.18
-const LEVANTA := [0.93, 1.333]        ## o fim do rolamento serve de levantar: senta, apoia o pe, sobe
+const LEVANTA := [0.52, 1.50]        ## da metade de quem ja sentou: apoia o joelho, a mao, e sobe
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
-const LACOS := ["Idle_Gun", "Idle_Gun_Pointing", "Idle_Neutral", "Run", "Run_Back", "Run_Left", "Run_Right", "Walk"]
+const LACOS := ["Idle_Gun", "Idle_Gun_Pointing", "Idle_Neutral", "Run", "Run_Back", "Walk"]
+const LACOS_M := ["parado", "parado_arma", "agacha", "agacha_anda", "trote", "corre", "passo", "guarda_faca", "no_ar"]
 
 ## osso de origem, osso da ponta, raio, parte do corpo
 const AREAS := [
@@ -134,6 +136,10 @@ func empunhar(tipo: String, dupla := false) -> void:
 		pistola = Arma.nova(tipo)
 		# no osso da mao o cano aponta pra +Y e o topo da arma pra -X; na esquerda o topo vai pra +X
 		pistola.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)), Vector3(-0.036, 0.1, -0.022))
+		if Armas.lamina(tipo):
+			var folha := Vector3(-0.94, 0.34, 0.0).normalized()
+			var dorso := Vector3(-0.34, -0.94, 0.0).normalized()
+			pistola.transform = Transform3D(Basis(folha, dorso, folha.cross(dorso)), Vector3(0.02, 0.045, -0.012))
 		_suporte[0].add_child(pistola)
 		_boca_arma = pistola.transform * pistola.boca()
 		if mira:
@@ -197,10 +203,12 @@ func _animar() -> void:
 	mira = ModMira.new()
 	mira.guardar_referencia(esqueleto)
 	ap.stop()
+	if not ap.has_animation_library("m"):
+		ap.add_animation_library("m", _movimento())
 	if not ap.has_animation("voo"):
 		var bib := ap.get_animation_library(ap.get_animation_library_list()[0])
 		bib.add_animation("voo", _congelar_pose(ap.get_animation("Run"), 0.13))
-		bib.add_animation("levanta", _recortar(ap.get_animation("Roll"), LEVANTA[0], LEVANTA[1]))
+		bib.add_animation("levanta", _recortar(ap.get_animation("m/levanta_costas"), LEVANTA[0], LEVANTA[1]))
 		for g: String in GOLPES:
 			if ap.has_animation(GOLPES[g][0]):
 				bib.add_animation(g, _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2]))
@@ -208,9 +216,18 @@ func _animar() -> void:
 	if not ap.has_animation_library("g"):
 		ap.add_animation_library("g", _biblioteca(MULHERES.has(_nome)))
 
-	var corrida := AnimationNodeBlendSpace2D.new()
-	for p: Array in [["Idle_Gun", Vector2.ZERO], ["Walk", Vector2(0, 0.4)], ["Run", Vector2(0, 1)], ["Run_Back", Vector2(0, -1)], ["Run_Left", Vector2(-1, 0)], ["Run_Right", Vector2(1, 0)]]:
-		corrida.add_blend_point(_no(p[0]), p[1], -1, p[0])
+	# uma reta so: de costas, parado, andando, trotando, correndo. Pra que lado ele vai quem resolve e o quadril (ver locomover)
+	var corrida := AnimationNodeBlendSpace1D.new()
+	corrida.min_space = -1.0
+	corrida.max_space = 1.1
+	corrida.sync = true
+	for p: Array in [["Run_Back", -0.5], ["m/parado", 0.0], ["m/passo", 0.18], ["m/trote", 0.8], ["m/corre", 1.05]]:
+		corrida.add_blend_point(_no(p[0]), p[1], -1, (p[0] as String).replace("/", "_"))
+	var baixo := AnimationNodeBlendSpace1D.new()
+	baixo.min_space = 0.0
+	baixo.max_space = 1.0
+	baixo.add_blend_point(_no("m/agacha"), 0.0, -1, "parado")
+	baixo.add_blend_point(_no("m/agacha_anda"), 1.0, -1, "anda")
 
 	var filtro_dor := AnimationNodeOneShot.new()
 	filtro_dor.filter_enabled = true
@@ -225,6 +242,9 @@ func _animar() -> void:
 	var r := AnimationNodeBlendTree.new()
 	r.add_node("corrida", corrida)
 	r.add_node("ritmo", AnimationNodeTimeScale.new())
+	r.add_node("baixo", baixo)
+	r.add_node("ritmo_baixo", AnimationNodeTimeScale.new())
+	r.add_node("abaixa", AnimationNodeBlend2.new())
 	r.add_node("pose_voo", _no("voo"))
 	r.add_node("voo", AnimationNodeBlend2.new())
 	_no_rolar = _no("Roll")
@@ -235,7 +255,10 @@ func _animar() -> void:
 	r.add_node("anim_dor", _no("HitRecieve"))
 	r.add_node("dor", filtro_dor)
 	r.connect_node("ritmo", 0, "corrida")
-	r.connect_node("voo", 0, "ritmo")
+	r.connect_node("ritmo_baixo", 0, "baixo")
+	r.connect_node("abaixa", 0, "ritmo")
+	r.connect_node("abaixa", 1, "ritmo_baixo")
+	r.connect_node("voo", 0, "abaixa")
 	r.connect_node("voo", 1, "pose_voo")
 	r.connect_node("ritmo_rolar", 0, "anim_rolar")
 	r.connect_node("rolar", 0, "voo")
@@ -284,6 +307,17 @@ func _animar() -> void:
 		aba = ModAba.new()
 		aba.preparar(esqueleto)
 		esqueleto.add_child(aba)
+
+static func _movimento() -> AnimationLibrary:
+	if not _gestos.has("m"):
+		var n := (load(PASTA + "movimento.glb") as PackedScene).instantiate()
+		var ap := n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var b := ap.get_animation_library(ap.get_animation_library_list()[0])
+		for a: String in LACOS_M:
+			b.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		_gestos["m"] = b
+		n.free()
+	return _gestos["m"]
 
 static func _biblioteca(mulher: bool) -> AnimationLibrary:
 	var q := "gestos_m" if mulher else "gestos_h"
@@ -405,10 +439,37 @@ func _process(delta: float) -> void:
 		for m in _materiais:
 			m.set_shader_parameter("dor", _dor)
 
-## v: velocidade local normalizada (x direita, y frente); ritmo: velocidade da passada
-func locomover(v: Vector2, ritmo: float) -> void:
-	arvore.set("parameters/corrida/blend_position", v)
-	arvore.set("parameters/ritmo/scale", ritmo)
+var _giro_passo := 0.0            ## quanto o quadril virou pro lado em que ele anda
+var _pra_tras := false
+var abaixado := 0.0               ## 0 em pe, 1 agachado
+
+## v: velocidade local (x direita, y frente; 1 = correndo); ritmo: pressa do relogio de quem se mexe.
+## O corpo vira pro lado em que anda e so a cintura pra cima continua olhando pra mira. Andando pra tras, vira ao contrario e recua
+func locomover(v: Vector2, ritmo := 1.0) -> void:
+	var q := v.length()
+	var alvo := 0.0
+	if q > 0.06:
+		var a := atan2(v.x, v.y)
+		_pra_tras = absf(a) > (1.85 if not _pra_tras else 1.35)
+		alvo = clampf(a - signf(a) * PI if _pra_tras else a, -1.15, 1.15)
+	var d := get_process_delta_time()
+	_giro_passo = lerp_angle(_giro_passo, alvo, 1.0 - exp(-11.0 * d * ritmo))
+	modelo.rotation.y = -_giro_passo
+	arvore.set("parameters/corrida/blend_position", -q if _pra_tras else q)
+	arvore.set("parameters/ritmo/scale", ritmo * (clampf(q / 0.55, 0.8, 1.55) if _pra_tras else clampf(q / 0.86, 1.0, 1.35)))
+	arvore.set("parameters/baixo/blend_position", clampf(q * 6.0, 0.0, 1.0))
+	arvore.set("parameters/ritmo_baixo/scale", ritmo * clampf(q * 5.2 / 0.85, 1.0, 2.3) * (-1.0 if _pra_tras else 1.0))
+	arvore.set("parameters/abaixa/blend_amount", smoothstep(0.0, 1.0, abaixado))
+
+var _sumico := 0.0
+## Fica rendado quando a camera encosta (0 = inteiro, 1 = some)
+func sumico(q: float) -> void:
+	q = clampf(q, 0.0, 0.92)
+	if absf(q - _sumico) < 0.01:
+		return
+	_sumico = q
+	for m in _materiais:
+		m.set_shader_parameter("sumico", q)
 
 func voar(peso: float) -> void:
 	arvore.set("parameters/voo/blend_amount", peso)
@@ -422,8 +483,8 @@ func rolar(duracao: float) -> void:
 
 func levantar(duracao: float) -> void:
 	_no_rolar.animation = "levanta"
-	_filtro_rolar.fadein_time = 0.20
-	_filtro_rolar.fadeout_time = 0.34
+	_filtro_rolar.fadein_time = 0.24
+	_filtro_rolar.fadeout_time = 0.30
 	arvore.set("parameters/ritmo_rolar/scale", (LEVANTA[1] - LEVANTA[0]) / duracao)
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 

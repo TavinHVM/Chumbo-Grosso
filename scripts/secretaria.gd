@@ -255,7 +255,7 @@ func _abriu(i: int) -> void:
 		"Homenagens. Metade é pra quem assinou.", "Isenções. Essa é grossa.", "Juninho. Tinha um corredor só dele.", "Kombis, aluguel de.", "Licitações. Vazio."][clampi(i, 0, 10)], 2.4)
 
 func _reforco() -> void:
-	armas_da_turma = ["ak", "metralha", "pistola", "doze"]
+	armas_da_turma = ["ak", "metralha", "pistola", "spas"]
 	_etapa = "arquivo"
 	chegando([Vector3(15.5, HS, -25.6), Vector3(-18.0, HS, -21.8), Vector3(4.6, HS, -31.6)], 6, T)
 

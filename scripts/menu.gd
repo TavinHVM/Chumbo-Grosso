@@ -261,19 +261,69 @@ func _escolha(v: Container, nome: String, prop: String, opcoes: Array) -> void:
 	_pintores.append(pinta)
 	v.add_child(h)
 
+var _esperando := ""              ## acao que esta esperando a tecla nova
+var _botao_tecla := {}
+
 func _controles() -> void:
 	var v := _pagina("controles")
 	_cabeca(v, "CONTROLES")
+	v.add_child(Estilo.rotulo("Clique na tecla pra trocar.", 17, Color(Estilo.PAPEL, 0.5)))
+	v.add_child(_espaco(8))
 	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 34)
-	g.add_theme_constant_override("v_separation", 4)
-	for l: Array in [["W A S D", "Andar"], ["Mouse", "Mirar"], ["Botão esquerdo", "Atirar"], ["Botão direito ou Ctrl", "Mergulhar (segura pra ficar no chão)"], ["Alt", "Câmera lenta"], ["Espaço", "Pular. Andando, rola pro lado que você estiver indo"], ["R", "Recarregar"], ["E", "Usar o que estiver perto, ou bater"], ["Q (segurar)", "Rodela de armas"], ["1 a 4, ou a rodinha", "Trocar de arma (o mesmo número de novo: dupla)"], ["H", "Guardar ou puxar a arma"], ["F", "Tomar um café e recuperar vida"], ["V", "Trocar a câmera de ombro"], ["Esc", "Pausar"]]:
-		g.add_child(Estilo.rotulo(l[0], 22, Color.WHITE))
-		g.add_child(Estilo.rotulo(l[1], 22, Color(Estilo.PAPEL, 0.75)))
+	g.columns = 4
+	g.add_theme_constant_override("h_separation", 22)
+	g.add_theme_constant_override("v_separation", 0)
+	var n := Ajustes.COMANDOS.size()
+	var meio := ceili(n / 2.0)
+	for i in meio:
+		for k: int in [i, i + meio]:
+			if k >= n:
+				continue
+			var c: Array = Ajustes.COMANDOS[k]
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(176, 36)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			Estilo.botao(b, 21, true)
+			b.pressed.connect(func() -> void:
+				_esperando = c[0]
+				_pintar_teclas())
+			_botao_tecla[c[0]] = b
+			g.add_child(b)
+			var l := Estilo.rotulo(c[1], 20, Color(Estilo.PAPEL, 0.75))
+			l.custom_minimum_size.x = 290
+			g.add_child(l)
 	v.add_child(g)
-	v.add_child(_espaco(22))
+	v.add_child(_espaco(6))
+	v.add_child(Estilo.rotulo("1 a 6 ou a rodinha trocam de arma. O mesmo número de novo: dupla, quando tiver duas.", 16, Color(Estilo.PAPEL, 0.5)))
+	v.add_child(_espaco(12))
+	_item(v, "Voltar às teclas de fábrica", func() -> void:
+		Ajustes.teclas_de_fabrica()
+		Ajustes.salvar()
+		_pintar_teclas())
 	_item(v, "Voltar", func() -> void: ir(_tras))
+	_pintar_teclas()
+
+func _pintar_teclas() -> void:
+	for a: String in _botao_tecla:
+		var b: Button = _botao_tecla[a]
+		b.text = "aperte..." if a == _esperando else Ajustes.nome_da_tecla(a)
+		b.add_theme_color_override("font_color", Color("e8c070") if a == _esperando else Color.WHITE)
+
+func _input(e: InputEvent) -> void:
+	if _esperando == "" or not is_visible_in_tree():
+		return
+	var t := 0
+	if e is InputEventKey and e.pressed and not e.echo:
+		t = (e as InputEventKey).physical_keycode
+	elif e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index not in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		t = -(e as InputEventMouseButton).button_index
+	if t == 0:
+		return
+	get_viewport().set_input_as_handled()
+	if t != KEY_ESCAPE or _esperando == "pausar":
+		Ajustes.por_tecla(_esperando, t)
+	_esperando = ""
+	_pintar_teclas()
 
 func _fim() -> void:
 	var v := _pagina("fim")
@@ -291,6 +341,7 @@ func _ir_com_volta(nome: String, tras: String) -> void:
 	ir(nome)
 
 func ir(nome: String) -> void:
+	_esperando = ""
 	_atual = nome
 	_veu.visible = nome != "inicio"
 	for n: String in _paginas:
@@ -319,7 +370,7 @@ func _creditos() -> void:
 	var v := _pagina("creditos")
 	_cabeca(v, "CRÉDITOS")
 	for l: Array in [["Ideia, direção e Guto Martins", "Gustavo Martins"], ["Rostos", "Gustavo e gente querida, com carinho"],
-		["Código, cenários, texto e quadrinhos", "Claude, da Anthropic, com direção do Gustavo"], ["Motor", "Godot Engine (MIT)"],
+		["Código, cenários, texto e quadrinhos", "Claude, da Anthropic, com direção do Gustavo"], ["Motor", "Godot Engine (MIT)"], ["Texturas e móveis de foto", "Poly Haven e ambientCG (CC0)"],
 		["Corpos e gestos", "Microsoft Rocketbox, © Microsoft Corporation (MIT)"], ["Esqueleto e movimentos de combate", "Quaternius (CC0)"],
 		["Tiros gravados", "The Free Firearm Sound Library (CC0)"], ["Letras", "Bebas Neue, Bowlby One, Chango, Shrikhand (OFL), Yellowtail e Special Elite (Apache)"]]:
 		v.add_child(Estilo.rotulo(l[0], 15, Color(Estilo.PAPEL, 0.5)))

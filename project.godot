@@ -60,9 +60,46 @@ rua_molhada={
 "type": "float",
 "value": 999.0
 }
+mapa_luz={
+"type": "sampler2D",
+"value": ""
+}
+mapa_dir={
+"type": "sampler2D",
+"value": ""
+}
+chao_luz={
+"type": "sampler2D",
+"value": ""
+}
+chao_dir={
+"type": "sampler2D",
+"value": ""
+}
+chao_area={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+sonda_tex={
+"type": "sampler3D",
+"value": ""
+}
+sonda_origem={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+sonda_passo={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+sonda_n={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 
 [rendering]
 
+occlusion_culling/use_occlusion_culling=true
 renderer/rendering_method="forward_plus"
 renderer/rendering_method.web="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
@@ -73,3 +110,7 @@ environment/volumetric_fog/volume_size=96
 environment/volumetric_fog/volume_depth=96
 textures/default_filters/anisotropic_filtering_level=3
 environment/defaults/default_clear_color=Color(0.01, 0.012, 0.02, 1)
+
+[threading]
+
+worker_pool/max_threads=8

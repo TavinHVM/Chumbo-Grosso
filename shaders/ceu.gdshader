@@ -7,7 +7,7 @@ uniform sampler2D horizonte : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D nuvem : repeat_enable, filter_linear_mipmap;
 uniform vec3 lua = vec3(0.25, 0.42, 0.87);
 uniform float giro = 0.0;           // vira a cidade em volta da fase
-uniform float brilho = 3.6;
+uniform float brilho = 1.7;
 uniform float raio = 0.0;           // clarao de relampago, 0 a 1
 
 varying vec3 v_dir;

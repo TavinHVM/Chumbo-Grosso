@@ -9,9 +9,12 @@ Uma fase tem três partes: o cenário (Blender por código), o roteiro (GDScript
 - `muro()` já faz parede com vãos, os dois lados e colisão. `sol()`/`cil()` anotam colisão, `lamp()` anota luz: `viva=True` = calculada no jogo com sombra (no máximo 1 a 2 por cômodo, nas que dão o clima), senão vai assada; `gente` = quanto dessa luz assada acende nos bonecos (0,3 a 1,2).
 - Face tem lado: a de trás é invisível. Rode `confere` e olhe tudo que ele listar em volta de onde se anda.
 - Texto 3D em objeto repetido pesa: use figura em PNG (`fig`). Meta: glb da fase até 35 MB.
-- Assar: `/home/claude/lab/gb.sh <fase> rapido` pra ver (minutos), `medio` só no final (até 20 min). Depois `godot --headless --path . --import`.
+- Assar: `/home/claude/lab/gb.sh <fase> rapido` pra ver (1 a 4 min), `medio` só no final (5 a 17 min). Depois `godot --headless --path . --import`. O assador é nosso (`ferramentas/luz.cpp`, radiosidade com Embree): grava em `assets/cenario/luz/` o mapa de luz, a direção, o chão, a grade de sondas (luz de gente e coisa solta) e `_tapa.bin` (parede que esconde o que está atrás).
+- Fresta: `python3.13 ferramentas/gerar_fase.py <fase> <fontes> rapido frestas` solta raios de onde se anda e diz por onde dá pra ver o vazio. `confere` faz o mesmo com face virada.
+- Textura é foto CC0 (Poly Haven e ambientCG) tratada por `ferramentas/texturas_de_foto.py`; folha de árvore em `folhas_de_foto.py`. Textura nova: conferir no `.import` se saiu com `compress/mode=2` e mipmap, senão gasta memória e cintila de longe.
+- Pano e papel de dois lados: use `dois_lados()`, nunca duas faces à mão, senão a frente afunda no verso e assa preta.
 - Nada de caixa pelada. Quina com chanfro, rodapé, moldura, cano, fio, infiltração, papel no chão, objeto com história. Repetição se nota: varie giro, altura e estado.
-- Clima: noite, chuva, quase preto e branco, um vermelho ou amarelo por cena. Cada cômodo tem um ponto de luz que manda no olhar e aponta o caminho.
+- Clima: noite, chuva, cor de filme: luz quente dentro, azul fora, um vermelho ou amarelo forte por cena. Cada cômodo tem um ponto de luz que manda no olhar e aponta o caminho.
 - Espaço: o dono reclamou que os mapas eram PEQUENOS. Faça grande, com cômodos que se ligam em volta (mais de um caminho), janela que mostra onde se vai chegar, pelo menos dois andares ou desníveis onde a história pede, e coisa pra ver além dos muros (o céu e a cidade ao longe já vêm prontos em `clima()`).
 
 ## 2. Roteiro (`extends Fase`)

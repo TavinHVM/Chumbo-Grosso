@@ -21,6 +21,9 @@ func _ready() -> void:
 	add_child(boneco)
 	boneco.montar(corpo if corpo != "" else Capanga.TIPOS[tipo % Capanga.TIPOS.size()], self, 1 << 2, Color.WHITE if corpo != "" else [Color("8f8a80"), Color("a39a8c"), Color("77706a")].pick_random())
 	boneco.empunhar("")
+	if jeito == Jeito.NORMAL:
+		_viver()
+		return
 	boneco.arvore.active = false
 	boneco.mira.active = false
 	var ap := boneco.modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -29,33 +32,101 @@ func _ready() -> void:
 		ap.seek(ap.get_animation("Death").length - 0.01, true)
 		ap.pause()
 		return
-	ap.play("Idle_Neutral", -1, 0.35 if jeito != Jeito.NORMAL else 0.8)
-	if jeito == Jeito.NORMAL:
-		return
+	ap.play("Idle_Neutral", -1, 0.35)
 	var m := ModTravado.new()
 	_mod = m
 	m.sentado = jeito == Jeito.SENTADO
 	m.fundura = randf_range(0.82, 1.15)
 	boneco.esqueleto.add_child(m)
-	if jeito == Jeito.EM_PE:
-		var c := StaticBody3D.new()
-		c.name = "Corpo"
-		c.collision_layer = 1 << 3
-		add_child(c)
-		Obra.colisor(c, Vector3(0.45, 1.5, 0.5), Vector3(0, 0.75, 0.15))
+	if m.sentado:
+		_ocupar(Vector3(0.5, 0.9, 0.75), Vector3(0, 0.45, 0.12))
+	else:
+		_ocupar(Vector3(0.45, 1.5, 0.5), Vector3(0, 0.75, 0.15))
+
+## Ninguem atravessa um corpo
+func _ocupar(tam: Vector3, onde: Vector3) -> void:
+	var c := StaticBody3D.new()
+	c.name = "Corpo"
+	c.collision_layer = 1 << 3
+	add_child(c)
+	Obra.colisor(c, tam, onde)
+
+# ---- quem esta acordado: troca de gesto, acompanha o jogador com a cabeca e se assusta com tiro
+
+const A_TOA := ["espera1", "olha", "espera2", "coca", "olha2", "espera3", "tosse", "espera1"]
+var _gesto_ate := 0.0
+var _medo_ate := 0.0
+var _olhar := 0.0
+var _hora := randf() * 3.0
+var _mandado := ""               ## a fase pediu um gesto: fica nele ate alguem atirar
+
+func _viver() -> void:
+	_ocupar(Vector3(0.46, 1.7, 0.46), Vector3(0, 0.85, 0))
+	boneco.mira.peso_braco = 0.0
+	boneco.gesto("espera1", 0.1)
+	Balas.tiro_dado.connect(_ouviu_tiro)
+
+func _ouviu_tiro() -> void:
+	var j := _jogador()
+	if morto or j == null or j.global_position.distance_to(global_position) > 18.0:
+		return
+	if _medo_ate <= _hora:
+		_mandado = boneco.gesto_agora
+		boneco.gesto("agachado", 0.3)
+	_medo_ate = _hora + 5.0
+
+func _jogador() -> Jogador:
+	var f := get_tree().current_scene as Fase
+	return f.jogador if f else null
+
+func _process(d: float) -> void:
+	if jeito != Jeito.NORMAL or morto:
+		return
+	_hora += d
+	var j := _jogador()
+	if _medo_ate > 0.0:
+		if _hora > _medo_ate:
+			_medo_ate = 0.0
+			boneco.gesto(_mandado if _mandado != "" else "nervoso", 0.8)
+			_gesto_ate = _hora + 7.0
+	elif boneco.gesto_agora in A_TOA and _hora > _gesto_ate:
+		var g: String = A_TOA.pick_random()
+		boneco.gesto(g, 0.7)
+		_gesto_ate = _hora + clampf(boneco.duracao_do_gesto(g), 3.5, 9.0)
+	# olha pra quem chega perto, se der pra virar so o pescoco e o ombro
+	var quer := 0.0
+	if j and _medo_ate <= 0.0:
+		var ate := j.global_position - global_position
+		if ate.length() < 6.5 and absf(ate.y) < 2.0 and global_basis.z.angle_to(ate.slide(Vector3.UP)) < 1.45:
+			quer = 0.55
+			boneco.mira.alvo = boneco.mira.alvo.lerp(j.global_position + Vector3.UP * 1.55, 1.0 - exp(-5.0 * d)) if _olhar > 0.02 else j.global_position + Vector3.UP * 1.55
+	_olhar = move_toward(_olhar, quer, d * 0.9)
+	boneco.mira.peso_tronco = _olhar
 
 func levar_tiro(dano: float, parte: String, osso: String, onde: Vector3, dir: Vector3) -> void:
 	if morto:
 		return
 	vida -= dano * (4.0 if parte == "cabeca" else 1.0)
 	Som.em("carne", onde, -2.0)
+	var j := _jogador()
 	if vida <= 0.0:
 		_morrer(osso, dir)
+		if j:
+			j.acertou.emit(parte == "cabeca", true)
+		return
+	Som.em("dor", onde, -6.0, randf_range(0.8, 0.95))
+	if jeito == Jeito.NORMAL:
+		boneco.sentir()
+	if j:
+		j.acertou.emit(false, false)
 
 func levar_golpe(dano: float, dir: Vector3) -> void:
 	if morto:
 		return
 	vida -= dano
+	var j := _jogador()
+	if j:
+		j.acertou.emit(false, vida <= 0.0)
 	if vida <= 0.0:
 		_morrer("Torso", dir)
 

@@ -7,7 +7,7 @@ import numpy as np, bpy, bmesh
 import malha as m
 from malha import *
 FASE = sys.argv[1]; m.FONTES = sys.argv[2]; RAPIDO = "rapido" in sys.argv; MEDIO = "medio" in sys.argv
-SAI = AQUI + "/../assets/cenario"
+SAI = os.environ.get("SAIDA") or AQUI + "/../assets/cenario"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = np.random.default_rng(7); sorte = rng.random
 pi = math.pi
@@ -15,8 +15,8 @@ pi = math.pi
 # nome: [textura, metros por repeticao, tinta, aspereza, metal, verniz, relevo]
 MAT = {
  "azulejo": ["azulejo", 1.2, "c9cdbf", .32, 0, 0, 1], "parede": ["reboco", 3.0, "b9b39c", .9, 0, 0, 1], "parede_verde": ["reboco", 3.0, "7f8f7c", .75, 0, 0, 1],
- "granilite": ["granilite", 1.1, "8f877a", .5, 0, .3, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira", 1.6, "5b4a3a", .8, 0, 0, 1],
- "madeira": ["madeira", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["madeira", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira", 1.0, "a08863", .9, 0, 0, 1],
+ "granilite": ["granilite", 1.1, "8f877a", .5, 0, .3, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira_crua", 1.6, "5b4a3a", .8, 0, 0, 1],
+ "madeira": ["madeira", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["madeira", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira_crua", 1.0, "a08863", .9, 0, 0, 1],
  "ocre": ["ocre", 3.4, "c9b28a", .9, 0, 0, 1.3], "creme": ["reboco", 2.6, "cfc3a2", .85, 0, 0, 1], "concreto": ["concreto", 2.6, "8a867d", .85, 0, 0, 1.2], "tijolo": ["tijolo", 2.4, "8d8880", .85, 0, 0, 1.2],
  "lata_v": ["lata", .9, "8c1a14", .5, .25, .5, .6], "lata_a": ["lata", .9, "b8893a", .5, .25, .5, .6], "lata_verde": ["lata", .9, "2f4a3d", .5, .25, .3, .6], "lata_cinza": ["lata", 1.1, "6f7475", .5, .5, 0, .6], "lata_branca": ["lata", 1.4, "c9c7bb", .4, .1, .5, .5], "lata_azul": ["lata", 1.2, "3d5568", .45, .3, .5, .5],
  "aco": ["", 1, "8d9094", .32, .9, 0, 0], "inox": ["", 1, "b9bcbe", .22, .95, 0, 0], "latao": ["", 1, "a9803c", .3, .9, 0, 0], "ferro": ["", 1, "26282a", .6, .5, 0, 0], "cobre": ["", 1, "8a5236", .4, .8, 0, 0],
@@ -25,18 +25,18 @@ MAT = {
  "massa": ["", 1, "a86c2c", .75, 0, 0, 0], "cafe": ["", 1, "1a0d07", .1, 0, .5, 0], "planta": ["", 1, "33452c", .8, 0, 0, 0], "folha_a": ["", 1, "7f6a34", .85, 0, 0, 0], "terra": ["", 1, "2c2018", .95, 0, 0, 0],
  # daqui pra baixo entrou depois do bar: material novo sempre no fim, pra nao trocar a ordem da paleta
  "desc_creme": ["descascado", 4.6, "c4b48c", .85, 0, 0, 1], "desc_verde": ["descascado", 4.0, "8fa08c", .8, 0, .2, 1], "desc_azul": ["descascado", 3.0, "7f92a0", .8, 0, 0, 1], "desc_branco": ["descascado", 5.2, "c9c6bb", .85, 0, 0, 1], "teto": ["descascado", 5.6, "a9a392", .9, 0, 0, 1],
- "pastilha": ["pastilha", .72, "6f8f86", .35, 0, .3, 1], "pastilha_v": ["pastilha", .72, "8c4030", .35, 0, .3, 1], "tabua_verde": ["tinta_madeira", 1.9, "4d6a58", .75, 0, 0, 1], "tabua_azul": ["tinta_madeira", 1.5, "4a6175", .75, 0, 0, 1], "tabua_crua": ["madeira", .9, "8d7a5e", .95, 0, 0, 1.2],
- "brita": ["brita", 1.4, "8c867c", .95, 0, 0, 1.4], "vagao_v": ["lata", 1.3, "6e2a1c", .7, .2, 0, 1], "vagao_a": ["lata", 1.3, "2f4657", .5, .2, .3, 1], "vagao_c": ["lata", 1.3, "b8a878", .5, .2, .3, 1], "aco_velho": ["lata", .8, "5a5048", .7, .5, 0, 1],
- "lona": ["", 1, "8a7f62", .85, 0, 0, 0], "tabua_branca": ["tinta_madeira", 1.9, "928d7c", .75, 0, 0, 1], "taco_g": ["taco", 1.6, "b09a80", .5, 0, .5, 1], "telha": ["tijolo", .7, "8a5a44", .95, 0, 0, 1.2],
+ "pastilha": ["pastilha", .72, "6f8f86", .35, 0, .3, 1], "pastilha_v": ["pastilha", .72, "8c4030", .35, 0, .3, 1], "tabua_verde": ["tinta_madeira", 1.9, "4d6a58", .75, 0, 0, 1], "tabua_azul": ["tinta_madeira", 1.5, "4a6175", .75, 0, 0, 1], "tabua_crua": ["madeira_crua", .9, "8d7a5e", .95, 0, 0, 1.2],
+ "brita": ["brita", 1.4, "8c867c", .95, 0, 0, 1.4], "vagao_v": ["lata_velha", 1.3, "6e2a1c", .7, .2, 0, 1], "vagao_a": ["aco_podre", 1.3, "2f4657", .5, .2, .3, 1], "vagao_c": ["aco_podre", 1.3, "b8a878", .5, .2, .3, 1], "aco_velho": ["lata_velha", .8, "5a5048", .7, .5, 0, 1],
+ "lona": ["", 1, "8a7f62", .85, 0, 0, 0], "tabua_branca": ["tinta_madeira", 1.9, "928d7c", .75, 0, 0, 1], "taco_g": ["taco", 1.6, "b09a80", .5, 0, .5, 1], "telha": ["telha", 2.0, "b08a70", .95, 0, 0, 1.2],
  "couro_verde": ["", 1, "26382c", .5, 0, .3, 0], "caroco": ["", 1, "d8a022", .35, 0, .6, 0], "plastico": ["", 1, "9aa0a0", .25, 0, .4, 0], "jornal": ["", 1, "a39c88", .95, 0, 0, 0], "gelo": ["", 1, "b9c6cc", .3, 0, .5, 0],
  # armas novas (obj_armas_2.py)
  "oxidado": ["", 1, "1e2126", .36, .75, 0, 0], "fosfato": ["", 1, "2c2f33", .55, .5, 0, 0], "polimero": ["", 1, "141516", .72, 0, .1, 0], "areia": ["", 1, "75634a", .7, 0, 0, 0], "oliva": ["", 1, "3b4130", .7, 0, 0, 0],
  "niquel": ["", 1, "a2a4a6", .3, .9, 0, 0], "lente": ["", 1, "1c2748", .06, .3, 1, 0], "barbante": ["", 1, "8c7650", .95, 0, 0, 0], "fio": ["", 1, "dcdfe0", .26, .5, 0, 0],
- "coronha": ["madeira", 1, "d08a58", .42, 0, .6, .5], "nogueira": ["madeira", 1, "a08c72", .5, 0, .4, .5], "lamina": ["concreto", 5, "b3b0aa", .4, .75, 0, .12],
+ "coronha": ["madeira_fina", 1, "b4835a", .42, 0, .6, .5], "nogueira": ["madeira_fina", 1, "a08c72", .5, 0, .4, .5], "cabo": ["madeira_fina", -1, "9a7c5e", .45, 0, .5, .5], "coronha_e": ["madeira_fina", 1, "6a5844", .7, 0, 0, .5], "lamina": ["concreto", 5, "b3b0aa", .4, .75, 0, .12],
  # hotel (hot_*.py)
  "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
  "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
- "tinta_porta": ["reboco", 3.0, "a49c86", .5, 0, .35, .4], "tinta_porta_v": ["reboco", 3.0, "6f8274", .5, 0, .35, .4],
+ "tinta_porta": ["tinta_porta", 2.2, "a49c86", .5, 0, .35, .5], "tinta_porta_v": ["tinta_porta", 2.2, "6f8274", .5, 0, .35, .5],
  "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
@@ -84,6 +84,10 @@ def fig(nome, p, w, h, r=(0, 0, 0), g="fixo", borda=None):
     if borda:
         R = rot(*r); q = lambda x, y, z=0: tuple(np.array(p) + R @ np.array([x, y, z]))
         for x, y, a, b in [(0, h / 2, w + .05, .035), (0, -h / 2, w + .05, .035), (w / 2, 0, .035, h), (-w / 2, 0, .035, h)]: por(borda, caixa(a, b, .03, .006), q(x, y), r, grupo=g)
+import pixo as _px
+def pixo(t, tam, cor, p, r=(0, 0, 0), jeito="mao"):
+    """pichacao de spray; tam = altura da letra"""
+    nome, prop = _px.faz(t, jeito, _px.CORES[cor]); h_ = tam * 1.9 * (3.7 + 2.75 * t.count("\n")) / 3.7; MAT[nome] = ["pixo", 1, nome, .75, 0, 0, 0]; por(nome, quadro(h_ * prop, h_), p, r)
 def arco_porta(x0, x1, y0, y1, r, n=10): return [(x0, y0), (x1, y0)] + [(x1 - r + r * math.cos(a), y1 - r + r * math.sin(a)) for a in np.linspace(0, pi / 2, n)] + [(x0 + r - r * math.sin(a), y1 - r + r * math.cos(a)) for a in np.linspace(0, pi / 2, n)]
 def recuo(c, d):
     """encolhe (d>0) ou cresce um contorno fechado"""
@@ -162,7 +166,9 @@ PARTES["praca"] = ["comum_rua", "pra_praca", "pra_predios", "pra_pecas", "pra_lu
 PARTES["galeria"] = ["comum_rua", "gal_tunel", "gal_luz"]
 PARTES["secretaria"] = ["comum_rua", "sec_predio", "sec_sub", "sec_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []
+# x0, x1, z0, z1 do piso que o jogo desenha (reflexo), pra ele tambem receber luz assada
+AREA_CHAO = {"bar": (-48, 18, -20.2, 15.8), "estacao": (-16, 31.2, -17.02, 17.2), "hotel": (-33.5, 33.5, -19.6, 14.9), "frigorifico": (-30.2, 30.2, -50.2, 36.3), "praca": (-48, 60, -44, 86), "secretaria": (-20, 20, 5.8, 40)}.get(FASE, (0, 1, 0, 1))
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
 if "conta" in sys.argv:
     q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()
-exec(open(AQUI + ("/conferir_avesso.py" if "confere" in sys.argv else "/assar.py")).read())
+exec(open(AQUI + ("/conferir_avesso.py" if "confere" in sys.argv else "/conferir_frestas.py" if "frestas" in sys.argv else "/assar.py")).read())

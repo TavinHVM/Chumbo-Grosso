@@ -25,6 +25,7 @@ var _relogio := 0.0
 var _regiao: NavigationRegion3D
 var _ambiente: Environment
 var _claridade := 1.0
+var _tem_sonda := false
 var _gatilhos: Array = []
 var raio_de_andar := 0.4
 var celula := 0.1                  ## malha de caminho: fase aberta e grande usa 0.2
@@ -110,6 +111,7 @@ func _aquecer() -> void:
 
 func _enquadrar_menu() -> void:
 	Som.musica_do_menu(true)
+	Som.calar(true)
 	var c := camera_do_menu()
 	if c.is_empty():
 		return
@@ -124,6 +126,7 @@ func _comecar() -> void:
 	jogador.guinada = nascimento()[1]
 	jogador.ativo = true
 	Som.musica_do_menu(false)
+	Som.calar(false)
 	nova_onda()
 	abertura()
 
@@ -145,6 +148,14 @@ func nova_onda() -> void:
 	tela.onda("ONDA %d" % onda)
 
 func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false, arma := "", vida := 100.0) -> Capanga:
+	var espera := false
+	# no meio do jogo ninguem brota na frente do jogador: se ele esta vendo este ponto, o sujeito vem de outro canto
+	if jogador and jogador.ativo and not jogador.filmando and is_inside_tree() and Engine.get_process_frames() > 60 and (a_vista(p) or p.distance_to(jogador.global_position) < 4.0):
+		var outro := _canto_escondido(p)
+		if outro != Vector3.INF:
+			p = outro
+		else:
+			espera = true
 	var c := Capanga.new()
 	c.arma = arma if arma != "" else ("" if armas_da_turma.is_empty() else String(armas_da_turma.pick_random()))
 	c.vida = vida
@@ -156,7 +167,29 @@ func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false, arma := ""
 	add_child(c)
 	c.caiu.connect(_caiu)
 	_vivos += 1
+	if espera:
+		_so_quando_nao_olhar(c)
 	return c
+
+## Lugar aberto, sem canto pra se esconder: o sujeito so passa a existir quando o jogador olha pra outro lado
+func _so_quando_nao_olhar(c: Capanga) -> void:
+	c.visible = false
+	c.process_mode = Node.PROCESS_MODE_DISABLED
+	var camada := c.collision_layer
+	c.collision_layer = 0
+	for i in 120:
+		await get_tree().create_timer(0.1, false).timeout
+		if not is_instance_valid(c) or not is_inside_tree():
+			return
+		if i % 12 == 11:
+			var p := _canto_escondido(c.global_position)
+			if p != Vector3.INF:
+				c.global_position = p + Vector3.UP * 0.05
+		if not a_vista(c.global_position) and c.global_position.distance_to(jogador.global_position) > 4.0:
+			break
+	c.visible = true
+	c.collision_layer = camada
+	c.process_mode = Node.PROCESS_MODE_INHERIT
 
 ## O jogador esta vendo este ponto agora? (dentro da lente e sem parede na frente)
 func a_vista(p: Vector3) -> bool:
@@ -185,23 +218,57 @@ func _entrar(portas: Array, i: int, tipos: Array) -> void:
 	while is_inside_tree():
 		for k in portas.size():
 			var p: Vector3 = portas[(i + k) % portas.size()]
-			if p.distance_to(jogador.global_position) > 5.0 and not a_vista(p):
+			if escondido(p, 9.0):
 				lugar = p
 				break
+		if lugar == Vector3.INF and esperou > 4.0:
+			lugar = _canto_escondido(portas[i % portas.size()])
 		if lugar != Vector3.INF:
 			break
 		esperou += 0.35
-		if esperou > 9.0:
-			lugar = portas[0]
-			for p: Vector3 in portas:
-				if p.distance_to(jogador.global_position) > lugar.distance_to(jogador.global_position):
-					lugar = p
-			break
 		await get_tree().create_timer(0.35, false).timeout
 	if not is_inside_tree():
 		return
 	_vivos -= 1
-	por_capanga(lugar + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)), 0.0, tipos.pick_random()).acordar()
+	var cara := por_capanga(lugar + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)), 0.0, tipos.pick_random())
+	cara.acordar()
+
+## Da pra alguem aparecer aqui sem o jogador perceber? Longe, e nem na tela nem a um giro de cabeca dela
+func escondido(p: Vector3, longe := 9.0) -> bool:
+	if jogador == null:
+		return true
+	var j := jogador.global_position
+	if p.distance_to(j) < longe:
+		# perto so vale com parede no meio
+		return p.distance_to(j) > 5.0 and _tapado(p)
+	return not a_vista(p) and (_tapado(p) or p.distance_to(j) > 26.0)
+
+func _tapado(p: Vector3) -> bool:
+	var olhos := [jogador.camera.global_position, jogador.global_position + Vector3.UP * 1.5]
+	for o: Vector3 in olhos:
+		for h: float in [0.3, 1.0, 1.75]:
+			if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, p + Vector3.UP * h, 1)).is_empty():
+				return false
+	return true
+
+## Nenhum lugar combinado serve: acha outro na malha de caminho, atras de parede, perto de onde ele viria
+func _canto_escondido(perto: Vector3) -> Vector3:
+	var mapa := get_world_3d().navigation_map
+	var melhor := Vector3.INF
+	var nota := 1e9
+	for i in 90:
+		var a := randf() * TAU
+		var p := NavigationServer3D.map_get_closest_point(mapa, jogador.global_position + Vector3(cos(a), 0, sin(a)) * randf_range(9.0, 30.0 if i < 50 else 48.0))
+		if absf(p.y - jogador.global_position.y) > 4.5 or not escondido(p, 9.0):
+			continue
+		var c := NavigationServer3D.map_get_path(mapa, p, jogador.global_position, true)
+		if c.is_empty() or c[c.size() - 1].distance_to(jogador.global_position) > 1.5:
+			continue
+		var n := p.distance_to(perto)
+		if n < nota:
+			nota = n
+			melhor = p
+	return melhor
 
 func _caiu(c: Capanga, texto: String) -> void:
 	_vivos -= 1
@@ -230,6 +297,11 @@ func filmar(planos: Array, no_fim := Callable()) -> void:
 	f.planos = planos
 	f.no_fim = no_fim
 	add_child(f)
+
+## Escada de marinheiro: [pe da escada, altura do topo, pra que lado ela olha]. Sobe quem anda contra ela
+var escadas: Array = []
+func escada_de_mao(pe: Vector3, topo: float, olha: Vector3) -> void:
+	escadas.append([pe, topo, olha])
 
 func ir_para_fase(cena: String) -> void:
 	marco = 0
@@ -289,7 +361,7 @@ func _procurar_usavel() -> void:
 			nota = d + ang
 			melhor = u
 	_perto = melhor
-	tela.dica(("E   " + melhor["texto"]) if not melhor.is_empty() else "")
+	tela.dica(("%s   %s" % [Ajustes.nome_da_tecla("usar"), melhor["texto"]]) if not melhor.is_empty() else "")
 
 ## O jogador apertou E. Devolve true se tinha o que usar
 func usar() -> bool:
@@ -321,7 +393,7 @@ func conversa(falas: Array, no_fim := Callable()) -> void:
 		if eu != _falando or not is_inside_tree() or jogador.estado == Jogador.Estado.MORTO:
 			return
 		tela.narrar(f[0], f[1])
-		await get_tree().create_timer(f[1] + (f[0] as String).length() * 0.035 + 0.35, false, false, true).timeout
+		await get_tree().create_timer(Tela.tempo_da_frase(f[0], f[1]) + 0.3, false, false, true).timeout
 	if eu == _falando and no_fim.is_valid() and is_inside_tree():
 		no_fim.call()
 
@@ -337,7 +409,7 @@ func papo(quem: Array, falas: Array, alcance := 11.0) -> void:
 				return
 		if jogador.global_position.distance_to(p) > alcance * 1.6 or jogador.filmando:
 			return
-		var tempo: float = f[1] + (f[0] as String).length() * 0.035
+		var tempo := Tela.tempo_da_frase(f[0], f[1])
 		var nome := (f[0] as String).get_slice(":", 0)
 		if not nomes.has(nome):
 			nomes.append(nome)
@@ -397,6 +469,8 @@ func apagao(apagado: bool, menos: Array = [], resto := 0.07) -> void:
 func carregar(nome: String) -> void:
 	Cenario.montar(self, nome)
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + nome + ".json"))
+	_tem_sonda = Cenario.ligar_luz(nome, d)
+	Cenario.tapar(self, nome)
 	for s: Array in d["solidos"]:
 		var b := solido(Vector3(s[3], s[4], s[5]), Vector3(s[0], s[1], s[2]), s[6])
 		# guarda-corpo vazado: segura gente, mas a bala passa entre as barras
@@ -411,6 +485,8 @@ func _luz_anotada(l: Dictionary) -> void:
 	var p := Vector3(l["p"][0], l["p"][1], l["p"][2])
 	var cor := Color(l["cor"] as String)
 	if not l["viva"]:
+		if _tem_sonda:
+			return      # gente e coisa solta ja recebem esta lampada pela sonda
 		luz(p, cor, l["forca"] * l["gente"], l["alcance"])
 		return
 	if l.has("tubo"):
@@ -628,14 +704,16 @@ func clima(claridade: float, molhada: float, lua_forte := 0.32, giro_da_cidade :
 	e.ambient_light_energy = 0.7
 	e.ssao_radius = 0.7
 	e.ssao_intensity = 2.2
-	e.volumetric_fog_density = 0.011
+	e.volumetric_fog_density = 0.0052
 	e.volumetric_fog_albedo = Color("c9d2e0")
 	e.volumetric_fog_anisotropy = 0.45
 	e.volumetric_fog_length = 26.0
-	e.volumetric_fog_ambient_inject = 0.04
-	e.volumetric_fog_sky_affect = 0.4
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 2.15
+	e.volumetric_fog_ambient_inject = 0.0
+	e.volumetric_fog_sky_affect = 0.0
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_exposure = 2.6
+	if Grafico.forte:
+		e.tonemap_agx_contrast = 1.5
 	e.fog_enabled = true
 	e.fog_light_color = Color("141c2c")
 	e.fog_density = 0.022

@@ -16,7 +16,7 @@ const T := {
 	"doze": {"nome": "escopeta 12", "pente": 7, "reserva": 14, "cadencia": 0.86, "dano": 17.0, "vel": 210.0, "erro": 0.052, "chumbos": 9, "recarga": 0.46, "jeito": "tubo", "anda": "bomba", "curso": 0.075,
 		"som": "tiro_12", "coice": 0.03, "tremor": 0.5, "dupla": false, "longa": true,
 		"boca": Vector3(0.495, 0.05, 0), "janela": Vector3(0.09, 0.055, 0.02), "mao_e": Vector3(0.30, 0.012, 0), "pente_em": Vector3(0.10, 0.02, 0), "sai": Vector3(-0.45, -0.9, 0)},
-	"spas": {"nome": "escopeta de combate", "pente": 8, "reserva": 16, "cadencia": 0.40, "dano": 15.0, "vel": 210.0, "erro": 0.058, "chumbos": 9, "recarga": 0.42, "jeito": "tubo", "anda": "ferrolho", "curso": 0.075,
+	"spas": {"nome": "SPAS-12", "pente": 8, "reserva": 16, "cadencia": 0.62, "dano": 17.0, "vel": 210.0, "erro": 0.058, "chumbos": 9, "recarga": 0.42, "jeito": "tubo", "anda": "ferrolho", "curso": 0.075,
 		"som": "tiro_spas", "coice": 0.028, "tremor": 0.46, "dupla": false, "longa": true,
 		"boca": Vector3(0.71, 0.065, 0), "janela": Vector3(0.086, 0.0635, 0.019), "mao_e": Vector3(0.368, 0.012, 0), "pente_em": Vector3(0.10, 0.02, 0), "sai": Vector3(-0.45, -0.9, 0)},
 	"metralha": {"nome": "metralhadora 9 mm", "pente": 32, "reserva": 64, "cadencia": 0.078, "dano": 17.0, "vel": 260.0, "erro": 0.017, "chumbos": 1, "recarga": 1.55, "jeito": "pente", "anda": "recuo", "curso": 0.035,

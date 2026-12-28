@@ -187,6 +187,7 @@ func fechar_historia(titulo: String, texto: String) -> void:
 
 func _apertou() -> void:
 	_menu.hide()
+	Som.calar(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if _abertura:
 		_abertura = false
@@ -197,6 +198,7 @@ func _apertou() -> void:
 func pausar() -> void:
 	if _abertura or _fim:
 		return
+	Som.calar(true)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_menu.ir("pausa")
@@ -247,14 +249,23 @@ func torcer(q: float) -> void:
 
 ## Frase da narracao, batida a maquina
 func narrar(texto: String, espera := 3.2) -> void:
+	# a frase velha ainda estava sumindo e levava a nova junto
+	if _frase_t:
+		_frase_t.kill()
 	_frase.text = texto
 	Som.voz(texto)
 	_frase.visible_ratio = 0.0
 	_frase.modulate.a = 1.0
-	var t := _frase.create_tween().set_ignore_time_scale(true)
-	t.tween_property(_frase, "visible_ratio", 1.0, texto.length() * 0.035)
-	t.tween_interval(espera)
-	t.tween_property(_frase, "modulate:a", 0.0, 0.7)
+	_frase_t = _frase.create_tween().set_ignore_time_scale(true)
+	_frase_t.tween_property(_frase, "visible_ratio", 1.0, texto.length() * LETRA)
+	_frase_t.tween_interval(tempo_da_frase(texto, espera) - texto.length() * LETRA)
+	_frase_t.tween_property(_frase, "modulate:a", 0.0, 0.5)
+
+const LETRA := 0.026
+var _frase_t: Tween
+## Quanto uma frase fica na tela: o tempo de escrever e mais o de ler com calma
+static func tempo_da_frase(texto: String, folga: float) -> float:
+	return texto.length() * LETRA + maxf(folga, 1.0 + texto.length() * 0.036)
 
 ## Fala de quem esta em volta, em cima da narracao. Some sozinha
 func fala(texto: String, segundos := 1.7) -> void:
@@ -264,7 +275,7 @@ func fala(texto: String, segundos := 1.7) -> void:
 	if _fala_t:
 		_fala_t.kill()
 	_fala_t = _fala.create_tween().set_ignore_time_scale(true)
-	_fala_t.tween_interval(segundos)
+	_fala_t.tween_interval(maxf(segundos, 0.9 + texto.length() * 0.05))
 	_fala_t.tween_property(_fala, "modulate:a", 0.0, 0.4)
 
 ## Linha de "aperte E" embaixo da mira

@@ -56,7 +56,7 @@ carro(12.6, 4.6, 180, "lata_verde"); sol((12.6, .6, 4.6), (4.3, 1.3, 1.75)); car
 onibus(29.6, 8.0, 84, "SETOR NORTE", "vagao_c", "vagao_a")
 # ponta oeste: obra da rua com tapume e cavalete
 for i in range(15): x = -32.6 + sorte() * .06; cx("tabua_crua" if i % 4 else "tabua_azul", (x, 1.15, .8 + i * .92), (.04, 2.3 + sorte() * .1, .88), .006, (0, 0, sorte() * 3 - 1.5))
-[cx("viga", (-32.7, y, 7.2), (.07, .1, 14), .01) for y in (.5, 1.9)]; por("vermelho", texto("OBRA PARADA", "bebas", .8, .004, 0), (-32.55, 1.45, 5.2), (0, 90, 0)); por("preto", texto("desde sempre", "yellowtail", .42, .004, 0), (-32.55, .85, 6.4), (0, 90, 3))
+[cx("viga", (-32.7, y, 7.2), (.07, .1, 14), .01) for y in (.5, 1.9)]; pixo("OBRA PARADA", .8, "vermelho", (-32.55, 1.45, 5.2), (0, 90, 0)); pixo("desde sempre", .42, "preto", (-32.55, .85, 6.4), (0, 90, 3))
 for z in (3.4, 6.8, 10.4): q = loc(-30.6, z, 82 + z * 2); [por("lata_a", caixa(1.5, .16, .03, .006), q(0, y, 0), (0, 82 + z * 2, 0)) for y in (.95, .65)]; [tubo("ferro", [q(a, 0, b), q(a, 1.05, 0)], .016, 5) for a in (-.6, .6) for b in (-.25, .25)]; por("luz_vermelha", esfera(.05, 9, 6), q(-.6, 1.12, 0)); sol((-30.6, .5, z), (1.5, 1, .4), 82 + z * 2)
 entulho(-29.4, 8.6, 1.8, 2.4, 60, .5); tambor(-28.6, 5.2, "lata_a")
 # vizinhos: deposito de cereal a oeste, sobrados a leste
@@ -68,7 +68,7 @@ fachada_v(24.6, 33.4, 5.0, "desc_azul", [(25.4, 29.2, 0, 3.2), (30.4, 32.4, 1.0,
 muro((33.3, .2), (33.3, 15), 0, 5.5, .3, (), (), [(1, "concreto"), (None, "tijolo")]) if False else None; cx("tijolo", (33.6, 2.6, 7.4), (.4, 5.2, 14.6), .02, div=1.) ; cx("tijolo", (-33.4, 1.5, 7.4), (.3, 3.0, 14.6), .02, div=1.)
 # ferrovia: muro baixo com alambrado, dois trilhos, vagoes parados, caixa-d'agua, sinal
 cx("tijolo", (0, .45, 14.9), (67, .9, .24), .02, div=1.); cx("concreto", (0, .93, 14.9), (67, .07, .32), .02, div=1.4); [tubo("concreto", [(x, .9, 14.9), (x, 2.7, 14.9), (x, 3.05, 14.65)], .05, 6) for x in np.arange(-32, 33, 3.2)]; [tubo("ferro", [(-33, y, 14.9), (33, y, 14.9)], .006, 4) for y in (1.3, 1.7, 2.1, 2.5)]; sol((0, 2, 14.9), (67, 4, .24))
-por("branco", texto("CAROÇO MATA PARADO", "bebas", .55, .004, 0), (-3.5, .47, 14.77), (0, 180, 0)); por("vermelho", texto("volta logo, trem", "yellowtail", .5, .004, 0), (13.5, .5, 14.77), (0, 180, 2))
+pixo("CAROÇO MATA PARADO", .55, "branco", (-3.5, .47, 14.77), (0, 180, 0)); pixo("volta logo, trem", .5, "vermelho", (13.5, .5, 14.77), (0, 180, 2))
 por("brita", caixa(90, .1, 22, 0), (0, -.12, 26.2), divide=2.4)
 for zt in (19.0, 24.4):
     for z in (zt - .6, zt + .6): cx("aco_velho", (0, .03, z), (90, .13, .07), .01)
@@ -87,3 +87,8 @@ predios(((-44, 62, 13, 12, 44, 0), (-24, 78, 12, 11, 60, 1), (4, 88, 13, 12, 52,
 for i in range(16): jornal(-28 + sorte() * 54, 1.0 + sorte() * 12.6, sorte() * 360)
 for i in range(16): lata_bebida(-28 + sorte() * 54, .8 + sorte() * 12.6, deitada=sorte() < .7)
 for x, z, s in ((-17.0, 1.0, 1.1), (-17.8, .9, .9), (-17.4, 1.6, 1.), (15.4, .8, 1.), (16.0, 1.2, .9)): saco(x, z, s)
+for t_, x_, y_, tm_, c_ in (("KBÇA", -22.0, .5, .42, "preto"), ("ZÓIO 94", 5.6, .5, .4, "azul"), ("PINGO", 22.4, .5, .42, "preto")): pixo(t_, tm_, c_, (x_, y_, 14.771), (0, 180, float(rng.uniform(-3, 3))), "reto")
+pixo("ZÓIO", .8, "preto", (-32.551, 2.6, 8.8), (0, 90, 3), "reto")
+
+# o vao entre o hotel e os vizinhos: parede recuada, pra nao ver a noite pela fresta
+for s_ in (-1, 1): por("concreto", caixa(.62, 6.4, .3, 0), (s_ * 16.2, 3.2, -.28)); sol((s_ * 16.2, 1.6, -.1), (.6, 3.2, .3))

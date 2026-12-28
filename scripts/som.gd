@@ -5,9 +5,9 @@ const PASTA := "res://assets/sons/"
 const VARIACOES := {
 	"tiro": 4, "tiro_inimigo": 4, "capsula": 2, "parede": 3, "carne": 3, "vidro": 3, "passo": 4, "dor": 3,
 	"tiro_revolver": 3, "tiro_12": 3, "tiro_metralha": 4, "soco": 3, "vento": 2, "trovao": 2,
-	"tiro_aguia": 3, "tiro_spas": 3, "tiro_ak": 4, "tiro_m4": 4, "tiro_thompson": 4, "tiro_awm": 2,
+	"facao": 3, "lamina": 2, "tiro_aguia": 3, "tiro_spas": 3, "tiro_ak": 4, "tiro_m4": 4, "tiro_thompson": 4, "tiro_awm": 2,
 }
-const UNICOS := ["recarga", "vazio", "queda", "mergulho", "lento_entra", "lento_sai", "coracao", "acerto", "cabeca", "cafe", "porta", "portao", "papel", "bomba", "cartucho", "tambor", "pegar_arma", "pente_sai", "pente_entra", "pente_cai", "ferrolho"]
+const UNICOS := ["recarga", "vazio", "queda", "mergulho", "lento_entra", "lento_sai", "coracao", "acerto", "cabeca", "cafe", "porta", "porta_range", "porta_bate", "portao", "papel", "bomba", "cartucho", "tambor", "pegar_arma", "pente_sai", "pente_entra", "pente_cai", "ferrolho"]
 
 var _banco := {}
 var _vozes_3d: Array[AudioStreamPlayer3D] = []
@@ -27,6 +27,11 @@ func _ready() -> void:
 	AudioServer.set_bus_name(1, "Lugar")
 	_eco = AudioEffectReverb.new()
 	AudioServer.add_bus_effect(1, _eco)
+	# e o resto do jogo por este outro, pra pausa calar tudo menos a musica do menu
+	AudioServer.add_bus(2)
+	AudioServer.set_bus_name(2, "Jogo")
+	AudioServer.set_bus_send(1, "Jogo")
+	AudioServer.move_bus(2, 1)
 	var teto := AudioEffectHardLimiter.new()
 	teto.ceiling_db = -0.8
 	AudioServer.add_bus_effect(0, teto)
@@ -48,11 +53,14 @@ func _ready() -> void:
 		_vozes_3d.append(v)
 	for i in 10:
 		var v := AudioStreamPlayer.new()
+		v.bus = "Jogo"
 		add_child(v)
 		_vozes.append(v)
 	trilha = _laco("trilha", -9.0)
 	tema = _laco("trilha_menu", -60.0)
 	chuva = _laco("chuva", -15.0)
+	trilha.bus = "Jogo"
+	chuva.bus = "Jogo"
 	aplicar_volume()
 
 func _laco(nome: String, db: float) -> AudioStreamPlayer:
@@ -63,6 +71,17 @@ func _laco(nome: String, db: float) -> AudioStreamPlayer:
 	p.volume_db = db
 	add_child(p)
 	return p
+
+## Pausa e menu: so a musica do menu continua
+func calar(sim: bool) -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Jogo"), sim)
+
+## Alt-tab: silencio total ate voltar
+func _notification(o: int) -> void:
+	if o == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		AudioServer.set_bus_mute(0, true)
+	elif o == NOTIFICATION_APPLICATION_FOCUS_IN:
+		AudioServer.set_bus_mute(0, false)
 
 ## Lugar fechado: eco curto e perto. Rua: cauda longa e distante.
 func eco(fechado: bool) -> void:
@@ -87,7 +106,7 @@ func aplicar_volume() -> void:
 	var m := linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
 	trilha.volume_db = -70.0 if _no_menu else m
 	tema.volume_db = m + 1.0 if _no_menu else -70.0
-	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 10.0
+	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 14.0
 
 func em(nome: String, pos: Vector3, db := 0.0, tom := 1.0, variar := 0.06) -> void:
 	var v := _vozes_3d[_i3]

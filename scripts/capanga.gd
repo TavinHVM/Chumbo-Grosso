@@ -84,7 +84,7 @@ func _ready() -> void:
 	boneco.montar(TIPOS[tipo % TIPOS.size()], self, 1 << 2, TONS.pick_random())
 	if arma == "":
 		var r := randf()
-		arma = "pistola" if de_paz or r < 0.5 else "revolver" if r < 0.7 else "metralha" if r < 0.87 else "doze"
+		arma = "pistola" if de_paz or r < 0.5 else "revolver" if r < 0.7 else "metralha" if r < 0.87 else "spas"
 	if arma != "pistola":
 		boneco.empunhar(arma)
 	bruto = TIPOS[tipo % TIPOS.size()] == "bruto"
@@ -212,7 +212,7 @@ func _corpo(delta: float) -> void:
 	var inv := Basis(Vector3.UP, _giro).inverse()
 	var l := inv * velocity
 	# olhando pra +Z, a direita do boneco e -X
-	boneco.locomover(Vector2(-l.x, l.z) / VEL * 0.85, clampf(Vector2(l.x, l.z).length() / 4.6, 0.7, 1.2))
+	boneco.locomover(Vector2(-l.x, l.z) / 5.2)
 	var acordado := estado != Estado.FOLGADO and estado != Estado.ESQUIVA and not (estado == Estado.COBERTO and _espera > 0.0 and _carregando <= 0.0)
 	_peso_mira = move_toward(_peso_mira, 1.0 if acordado and _tonto <= 0.0 else 0.0, delta * 4.0)
 	boneco.mira.alvo = _mira
@@ -428,7 +428,7 @@ func _na_faca() -> Vector3:
 		return _seguir_caminho() * 1.3
 	if _cadencia <= 0.0:
 		_cadencia = randf_range(0.9, 1.3)
-		var t := boneco.golpear("corte", false)
+		var t := boneco.golpear(["corte", "corte_b"].pick_random(), false)
 		Som.em("vento", global_position + Vector3.UP * 1.3, -4.0, 0.9)
 		get_tree().create_timer(t[0], false).timeout.connect(func() -> void:
 			if estado != Estado.MORTO and _tonto <= 0.0 and jogador.global_position.distance_to(global_position) < 1.9:
