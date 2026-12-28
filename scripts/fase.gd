@@ -160,7 +160,10 @@ func ir_para_fase(cena: String) -> void:
 	jogador.ativo = false
 	await tela.escurecer(1.2)
 	Tempo.zerar()
-	get_tree().change_scene_to_file(cena)
+	if cena.begins_with("quadrinho:"):
+		Quadrinho.abrir(get_tree(), cena.trim_prefix("quadrinho:"))
+	else:
+		get_tree().change_scene_to_file(cena)
 
 ## Faz alguma coisa uma vez so, quando o jogador entra na caixa. Com numero, vira ponto de volta.
 func gatilho(centro: Vector3, tam: Vector3, faz: Callable, numero := 0) -> void:

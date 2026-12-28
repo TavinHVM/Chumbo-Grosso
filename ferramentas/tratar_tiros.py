@@ -28,12 +28,39 @@ def soco(x, ganho, corpo=.5, corta=11000):
     x = f_(x, 42, "high"); x = x / np.abs(x).max(); e = np.abs(x).max(1); a = np.exp(-1 / (.045 * SR)); env = np.empty_like(e); v = 0.
     for i, q in enumerate(e): v = q if q > v else v * a + q * (1 - a); env[i] = v
     g = (env + .02) ** -.45; x = x * (g / g.max())[:, None] * 1.0; x = x / np.abs(x).max(); x = np.tanh(x * ganho); x += corpo * f_(x, 170, "low"); return f_(x, corta, "low", 1)
-T = [("Prepared SFX/1911/A_42P.wav", 0), ("Prepared SFX/1911/A_42P.wav", 1), ("Master Tracks/1911/A_41.wav", 0), ("Prepared SFX/1911/A_34P.wav", 0)]
-for i, (p, n) in enumerate(T): salva(f"tiro_{i + 1}", soco(pega(p, n, 1.7), 3.2, .7), .95, fim=.6)
-E_ = [("Prepared SFX/Bersa/F_47P.wav", 0), ("Prepared SFX/Bersa/F_41P.wav", 0), ("Prepared SFX/Smith & Wesson 642/V_27P.wav", 0), ("Prepared SFX/Walther PPQ/X_39P.wav", 0)]
-for i, (p, n) in enumerate(E_): salva(f"tiro_inimigo_{i + 1}", soco(pega(p, n, 1.4), 2.4, .4, 8000), .8, fim=.5)
+rng = np.random.default_rng(8)
+def filme(x, dur, tau, corpo_f, corpo_g, chiado, corta=11000, cauda=.05):
+    """A gravacao no campo tem o estalo, um buraco de silencio e so depois o eco no morro. No jogo isso parecia tiro atrasado.
+    Aqui a energia so desce: estalo no zero, corpo grave colado nele e cauda curta, usando a propria gravacao como textura."""
+    n = int(dur * SR); t = np.arange(n) / SR; x = f_(x[:n], 45, "high").mean(1); k = int(np.argmax(np.abs(x[:int(.03 * SR)]) > .2 * np.abs(x[:int(.03 * SR)]).max())); x = np.concatenate([x[max(k - 20, 0):], np.zeros(max(k - 20, 0))])
+    alvo = .75 * np.exp(-t / .012) + .55 * np.exp(-t / tau) + cauda * np.exp(-t / (tau * 4.5)); w = int(.006 * SR); env = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, "same")) + 1e-5; g = np.minimum(alvo / env, 26 * (np.abs(x[:w * 4]).max())); rec = x * g
+    ph = 2 * np.pi * np.cumsum(corpo_f * (1 + 2.4 * np.exp(-t / .018))) / SR; soco_ = np.sin(ph) * np.exp(-t / (tau * 1.25)) * corpo_g
+    r = rng.normal(size=n); ch = (f_(r, [260, 2600], "band") * np.exp(-t / tau) * .9 + f_(r, 3200, "high") * np.exp(-t / (tau * .35)) * .5) * chiado
+    y = np.tanh((rec * 1.0 + soco_ + ch) * 1.9); y[:24] *= np.linspace(0, 1, 24); y = f_(y, corta, "low", 1); e = np.ones(n); m_ = int(.12 * SR); e[-m_:] = np.linspace(1, 0, m_) ** 1.5; return (y * e)[:, None]
+def lado(p, n=0, d=1.5): return pega(p, n, d)
+A = "Prepared SFX/"
+for i, (p, n) in enumerate([(A + "1911/A_42P.wav", 0), (A + "1911/A_42P.wav", 1), ("Master Tracks/1911/A_41.wav", 0), (A + "1911/A_34P.wav", 0)]): salva(f"tiro_{i + 1}", filme(lado(p, n), .85, .075 + .005 * i, 62 + 3 * i, .95, .5), .95, fim=.1)
+for i, (p, n) in enumerate([(A + "Bersa/F_47P.wav", 0), (A + "Bersa/F_41P.wav", 0), (A + "Walther PPQ/X_39P.wav", 0), (A + "Walther PPQ/X_31P.wav", 0)]): salva(f"tiro_inimigo_{i + 1}", filme(lado(p, n), .7, .055 + .004 * i, 78 + 4 * i, .6, .45, 8500), .8, fim=.1)
+for i, (p, n) in enumerate([(A + "Smith & Wesson 642/V_27P.wav", 0), (A + "Smith & Wesson 642/V_22P.wav", 0), (A + "Smith & Wesson 642/V_27P.wav", 1)]): salva(f"tiro_revolver_{i + 1}", filme(lado(p, n), .95, .095, 56 + 3 * i, 1.0, .6, 9500, .07), .95, fim=.1)
+for i, (p, n) in enumerate([(A + "Mossberg/N_30P.wav", 0), (A + "Mossberg/N_26P.wav", 0), (A + "Mossberg/N_30P.wav", 1)]): salva(f"tiro_12_{i + 1}", filme(lado(p, n), 1.3, .15, 44 + 2 * i, 1.35, .85, 8000, .1), .97, fim=.2)
+for i, (p, n) in enumerate([(A + "Walther PPQ/X_39P.wav", 0), (A + "Bersa/F_47P.wav", 0), (A + "Walther PPQ/X_31P.wav", 0), (A + "Bersa/F_41P.wav", 0)]): salva(f"tiro_metralha_{i + 1}", filme(lado(p, n), .42, .042, 92 + 5 * i, .55, .55, 10000, .03), .85, fim=.08)
 M = "Master Tracks/1911/A_%d.wav"
 x = np.zeros((int(1.15 * SR), 2))
 for n, k, em, g, d in ((5, 0, .0, .8, .3), (4, 0, .40, 1., .4), (9, 0, .76, 1.1, .38)):
     y = f_(pega(M % n, k, d, .02), 120, "high"); y = y / np.abs(y).max() * g; y[-2000:] *= np.linspace(1, 0, 2000)[:, None]; i = int(em * SR); y = y[:len(x) - i]; x[i:i + len(y)] += y
 salva("recarga", np.tanh(x * 1.6), .8, fim=.05); salva("vazio", pega(M % 19, 0, .25, .01), .6, fim=.1)
+# bomba da 12 (ferrolho da 1911 mais grave), tambor do revolver, cartucho entrando, soco e coronhada
+def grave(x, k): n = int(len(x) * k); return np.stack([np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x[:, c]) for c in (0, 1)], 1)
+def monta(nome, dur, partes, pico=.8):
+    x = np.zeros((int(dur * SR), 2))
+    for n, k, em, g, d, lento in partes: y = grave(f_(pega(M % n, k, d, .02), 90, "high"), lento); y = y / np.abs(y).max() * g; y[-1500:] *= np.linspace(1, 0, 1500)[:, None]; i = int(em * SR); y = y[:len(x) - i]; x[i:i + len(y)] += y
+    salva(nome, np.tanh(x * 1.6), pico, fim=.05)
+monta("bomba", .62, ((5, 0, .0, 1., .22, 1.45), (9, 0, .22, 1.1, .3, 1.3)))
+monta("cartucho", .3, ((4, 0, .0, 1., .2, 1.2),), .6)
+monta("tambor", 1.5, ((5, 0, .0, .7, .2, .9), (4, 0, .35, .5, .12, .75), (4, 0, .5, .5, .12, .8), (4, 0, .64, .5, .12, .72), (4, 0, .8, .5, .12, .78), (9, 0, 1.15, 1., .3, .85)))
+monta("pegar_arma", .5, ((4, 0, .0, .7, .25, 1.0), (9, 0, .12, .8, .3, 1.05)), .7)
+def pancada(nome, f0, seco, osso):
+    n = int(.4 * SR); t = np.arange(n) / SR; y = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 1.6 * np.exp(-t / .012))) / SR) * np.exp(-t / .05) + f_(rng.normal(size=n), [180, 1500], "band") * np.exp(-t / .022) * seco + f_(rng.normal(size=n), [1800, 5200], "band") * np.exp(-t / .006) * osso; y = np.tanh(y * 1.8); y[:16] *= np.linspace(0, 1, 16); salva(nome, y[:, None], .9, fim=.1)
+for i in range(3): pancada(f"soco_{i + 1}", 70 + 9 * i, 1.1, .5 + .3 * i)
+for i in range(2):
+    n = int(.3 * SR); t = np.arange(n) / SR; c = np.exp(-((t - .1) / .045) ** 2); y = f_(rng.normal(size=n), [380 + 90 * i, 1500 + 300 * i], "band") * c; salva(f"vento_{i + 1}", y[:, None], .5, fim=.05)

@@ -68,7 +68,7 @@ func _sair_do_bar() -> void:
 		var farol := halo_no(Vector3(4.6, 0.75, 14.55), Color(1.0, 0.85, 0.6, 0.5))
 		gatilho(Vector3(4.6, 1, 13.4), Vector3(6.4, 3, 3.4), func() -> void:
 			farol.queue_free()
-			ir_para_fase("res://cenas/estacao.tscn")))
+			ir_para_fase("quadrinho:lacre")))
 
 func halo_no(p: Vector3, cor: Color) -> Node3D:
 	var n := Node3D.new()

@@ -47,17 +47,19 @@ def junta(lista):
         for f in o.data.polygons: F.append([q + n for q in f.vertices]); M.append(i)
         n += len(a) // 3
     me = bpy.data.meshes.new("junto"); me.from_pydata(np.vstack(V), [], F); [me.materials.append(x) for x in mats]; me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True] * len(F)); o = bpy.data.objects.new("junto", me); sc.collection.objects.link(o); return o
-junto = junta(fixos)
+junto = junta(fixos) if fixos else None
 for o in obs: o.hide_render = True
 A1, A2, A3 = (24, 32, 16) if RAPIDO else (64, 110, 40) if MEDIO else (160, 256, 64)
 for l in assadas: l.hide_render = True
-forca_emissao(0); fundo.inputs[1].default_value = 0; assa([junto], 'DIFFUSE', "ind", A1, pass_filter={'INDIRECT'})
+forca_emissao(0); fundo.inputs[1].default_value = 0
+if fixos: assa([junto], 'DIFFUSE', "ind", A1, pass_filter={'INDIRECT'})
 forca_emissao(1); fundo.inputs[0].default_value = (*linear("56657e"), 1); fundo.inputs[1].default_value = .12
 for l in vivas: l.hide_render = True
 for l in assadas: l.hide_render = False
-assa([junto], 'DIFFUSE', "ceu", A2, pass_filter={'DIRECT', 'INDIRECT'})
-sc.world.light_settings.distance = .9; assa([junto], 'AO', "ao", A3)
-for o in [junto] + extra: o.hide_render = True
+if fixos: assa([junto], 'DIFFUSE', "ceu", A2, pass_filter={'DIRECT', 'INDIRECT'})
+sc.world.light_settings.distance = .9
+if fixos: assa([junto], 'AO', "ao", A3)
+for o in ([junto] if fixos else []) + extra: o.hide_render = True
 nomes = sorted({o.name.split("|")[0] for o in soltos})
 for g_ in nomes:
     gr = [o for o in soltos if o.name.startswith(g_ + "|")]
@@ -70,7 +72,8 @@ def alisa(o, C, voltas=2):
     for _ in range(voltas):
         S = np.stack([np.bincount(E_[:, 0], C[E_[:, 1], k], n) + np.bincount(E_[:, 1], C[E_[:, 0], k], n) for k in range(3)], 1); C = np.where(gr > 0, .5 * C + .5 * S / np.maximum(gr, 1), C)
     return C
-cor_j = {n: pega(junto, n) for n in ("ind", "ceu", "ao")}; cor_j = {"ind": alisa(junto, cor_j["ind"], 3), "ceu": alisa(junto, cor_j["ceu"], 3), "ao": alisa(junto, cor_j["ao"], 1)}
+if fixos: cor_j = {n: pega(junto, n) for n in ("ind", "ceu", "ao")}
+if fixos: cor_j = {"ind": alisa(junto, cor_j["ind"], 3), "ceu": alisa(junto, cor_j["ceu"], 3), "ao": alisa(junto, cor_j["ao"], 1)}
 tot, pos = [], 0
 for o in obs:
     if o in fixos:
@@ -80,7 +83,7 @@ for o in obs:
     for n in ("ind", "ceu", "ao"):
         if n in o.data.color_attributes: o.data.color_attributes.remove(o.data.color_attributes[n])
     a = o.data.color_attributes.new("Col", 'FLOAT_COLOR', 'POINT'); a.data.foreach_set("color", C.ravel()); o.data.color_attributes.active_color = a
-tot = np.concatenate(tot); print("luz assada: media %.3f p50 %.3f p90 %.3f p99 %.3f" % (tot.mean(), *np.percentile(tot, [50, 90, 99])))
+if fixos: tot = np.concatenate(tot); print("luz assada: media %.3f p50 %.3f p90 %.3f p99 %.3f" % (tot.mean(), *np.percentile(tot, [50, 90, 99])))
 def exporta(alvo, arq):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in alvo]
     bpy.ops.export_scene.gltf(filepath=arq, export_format='GLB', use_selection=True, export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_materials='EXPORT', export_image_format='NONE', export_animations=False, export_tangents=False)
@@ -103,9 +106,9 @@ def remonta(lista):
     return out
 for o in obs: o.hide_render = False
 ef, es = remonta(fixos), remonta(soltos); print("malhas no jogo:", len(ef), "+", len(es))
-exporta(ef, f"{SAI}/{FASE}.glb")
+if fixos: exporta(ef, f"{SAI}/{FASE}.glb")
 if es: exporta(es, f"{SAI}/{SOLTOS}.glb")
-json.dump({"solidos": SOL, "cilindros": CIL, "luzes": [l for l in LAMP if l["viva"] or l["gente"]]}, open(f"{SAI}/{FASE}.json", "w"))
+if fixos: json.dump({"solidos": SOL, "cilindros": CIL, "luzes": [l for l in LAMP if l["viva"] or l["gente"]]}, open(f"{SAI}/{FASE}.json", "w"))
 from PIL import Image
 pc, pr = Image.new("RGB", (64, 4)), Image.new("RGB", (64, 4))
 for i, k in enumerate(LISOS):

@@ -21,3 +21,7 @@ y = np.zeros(int(.9 * SR)); bota(y, clique(.5), 0); bota(y, pancada(.9), .02); r
 n = int(1.9 * SR); y = np.zeros(n); t = np.arange(n) / SR; env = np.clip(t / .25, 0, 1) * np.clip((1.36 - t) / .12, 0, 1); rola = faixa(rng.normal(size=n), 60, 420) * 1.4 + faixa(rng.normal(size=n), 700, 2600) * .3; y += rola * env * (.75 + .25 * np.sin(2 * np.pi * 9.5 * t))
 for k in np.arange(.1, 1.3, .118): bota(y, modos(5000, (310, 742, 1180, 1930), (.05, .035, .02, .012), (.5, .4, .3, .2)), k + rng.random() * .02, .5 + .4 * rng.random())
 bota(y, modos(26000, (92, 187, 331, 618, 1042, 1690), (.32, .26, .2, .13, .08, .05), (1.2, 1, .8, .5, .35, .2)), 1.34, 1.5); bota(y, pancada(1.2), 1.34); bota(y, clique(.5), 0); salva("portao", y)
+# folha de papel virando
+n = int(.42 * SR); t = np.arange(n) / SR; y = np.zeros(n)
+for k in np.concatenate([rng.normal(.10, .035, 40), rng.normal(.24, .05, 60)]).clip(.005, .38): bota(y, faixa(rng.normal(size=400), 1800, 9000) * np.exp(-np.arange(400) / 60), k, .2 + .8 * rng.random())
+y += faixa(rng.normal(size=n), 900, 6000) * np.exp(-((t - .2) / .09) ** 2) * .35; salva("papel", y)

@@ -83,7 +83,10 @@ func _montar_menu() -> void:
 		_img[n] = load(FOTO + n + ".png")
 	_menu = Menu.new()
 	add_child(_menu)
-	_menu.jogar.connect(_apertou)
+	_menu.jogar.connect(func() -> void:
+		Fase.sem_fim = false
+		await escurecer(0.6)
+		Quadrinho.abrir(get_tree(), "abertura"))
 	_menu.voltar_ao_jogo.connect(_apertou)
 	_menu.outra_rodada.connect(func() -> void:
 		get_tree().paused = false
@@ -101,7 +104,10 @@ func _montar_menu() -> void:
 		Fase.marco = 0
 		Fase.sem_fim = sem_fim
 		Fase.pular_menu = true
-		get_tree().change_scene_to_file(cena))
+		if sem_fim:
+			get_tree().change_scene_to_file(cena)
+		else:
+			Quadrinho.abrir(get_tree(), "abertura" if cena.contains("boteco") else "lacre"))
 	_menu.ir("inicio")
 	_fps = Estilo.rotulo("", 17)
 	_fps.position = Vector2(14, 10)

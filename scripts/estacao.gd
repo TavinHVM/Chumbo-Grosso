@@ -197,5 +197,4 @@ func _fim_da_fase() -> void:
 		jogador.ativo = false
 		tela.narrar("Debaixo do gelo tinha Caroço pra travar o Centro inteiro.\nCada saco com um lacre de chumbo. Dos meus.", 5.0)
 		await get_tree().create_timer(8.6, false, false, true).timeout
-		await tela.escurecer(1.6)
-		tela.fechar_historia("A ESTAÇÃO", "Continua. A próxima parada é o Eixão."))
+		ir_para_fase("quadrinho:finado"))
