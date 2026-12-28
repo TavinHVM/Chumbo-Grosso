@@ -94,7 +94,7 @@ var _vitima: Node3D
 func _ready() -> void:
 	add_to_group("abre_porta")
 	collision_layer = 1 << 1
-	collision_mask = 1 | (1 << 3) | (1 << 7)
+	collision_mask = 1 | (1 << 3) | (1 << 7) | (1 << 8)
 	floor_snap_length = 0.25
 	_capsula = CapsuleShape3D.new()
 	_capsula.radius = 0.3

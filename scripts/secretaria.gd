@@ -119,11 +119,12 @@ func _monta_portao() -> void:
 		_peca("portao_e" if s < 0 else "portao_d", n, Transform3D(Basis.IDENTITY, Vector3(-s * 1.95, 0, 0)))
 		_portao.append(n)
 	_corpo_portao = solido(Vector3(4.0, 2.6, 0.14), Vector3(0, 1.3, -5.0))
+	_corpo_portao.collision_layer = 1 << 8        # a bala passa na grade
 	if marco >= 2:
 		_abre_portao(true)
 
 func _abre_portao(ja := false) -> void:
-	_corpo_portao.queue_free()
+	_corpo_portao.free()
 	for i in 2:
 		var g := deg_to_rad(96.0 if i == 0 else -96.0)
 		if ja:
@@ -183,7 +184,7 @@ func _monta_estantes() -> void:
 		_estantes.append(b)
 		_volantes.append(v)
 		if i > 0 and marco < 5:
-			var u := usavel(Vector3.ZERO, "Girar o volante " + LETRAS[i], func() -> void: _girar(i - 1), 1.35, true)
+			var u := usavel(Vector3.ZERO, "Girar o volante " + LETRAS[i], func() -> void: _girar(i - 1), 1.75, true)
 			b.set_meta("uso", u)
 	_arruma_estantes(0.0)
 
@@ -415,7 +416,7 @@ func _roteiro() -> void:
 		jogador.ativo = false
 		tela.narrar("O Cido tinha pulado no escuro, algemado.\nPor mim? Não. De mim.", 3.0)
 		await get_tree().create_timer(4.4, false, false, true).timeout
-		ir_para_fase("quadrinho:galeria"), 1.7)
+		ir_para_fase("quadrinho:galeria"), 2.3)
 	usavel(Vector3(19.3, 1.5, -5.0), "Ler o mural", func() -> void:
 		tela.ler("MURAL", "Quem pegou o grampeador do Protocolo\nfavor devolver.\n\nQuem pegou os 40 freezers também."), 1.6, true)
 	bilhete(Vector3(-14.2, H1 + 0.8, -20.7), "MEMORANDO 31", "Retirar os elementos parados da praça\nantes da cerimônia e acondicionar\nem local adequado.\n\nCumpra-se.", 6)

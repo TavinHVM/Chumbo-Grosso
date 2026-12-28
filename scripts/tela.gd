@@ -248,6 +248,7 @@ func torcer(q: float) -> void:
 ## Frase da narracao, batida a maquina
 func narrar(texto: String, espera := 3.2) -> void:
 	_frase.text = texto
+	Som.voz(texto)
 	_frase.visible_ratio = 0.0
 	_frase.modulate.a = 1.0
 	var t := _frase.create_tween().set_ignore_time_scale(true)
@@ -258,6 +259,7 @@ func narrar(texto: String, espera := 3.2) -> void:
 ## Fala de quem esta em volta, em cima da narracao. Some sozinha
 func fala(texto: String, segundos := 1.7) -> void:
 	_fala.text = "— " + texto
+	Som.voz(texto)
 	_fala.modulate.a = 1.0
 	if _fala_t:
 		_fala_t.kill()

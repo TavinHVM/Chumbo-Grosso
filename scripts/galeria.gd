@@ -52,8 +52,8 @@ func montar() -> void:
 	raio_de_andar = 0.35
 	celula = 0.15
 	armas_da_turma = ["ak", "metralha", "pistola", "ak"]
-	clima(3.0, 0.9, 0.12, 1.2)
-	_ambiente.ambient_light_energy = 0.32
+	clima(7.6, 0.9, 0.3, 1.2)
+	_ambiente.ambient_light_energy = 0.75
 	_ambiente.fog_density = 0.016
 	carregar("galeria")
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "galeria_mapa.json"))
@@ -193,7 +193,7 @@ func _desceu() -> void:
 		_agua_salao.position.y = v, _nivel, FUNDO + 0.08, 9.0).set_trans(Tween.TRANS_SINE)
 	t.parallel().tween_property(_ronco, "volume_db", 4.0, 2.0)
 	t.tween_callback(func() -> void:
-		_tampa_saida.queue_free()
+		_tampa_saida.free()
 		_regiao.bake_navigation_mesh(true)
 		_ronco.volume_db = -14.0
 		conversa([["Um deles tossiu.\nFoi a melhor notícia da semana.", 3.0]]))
@@ -220,7 +220,7 @@ func _gente() -> void:
 	for anel: Array in [[3.2, 5, 0.3], [5.6, 8, 0.0], [8.0, 9, 0.2]]:
 		for i: int in anel[1]:
 			var a: float = TAU * i / anel[1] + anel[2] + r.randf_range(-0.14, 0.14)
-			var p := MEIO + Vector3(cos(a), 0, sin(a)) * (anel[0] + r.randf_range(-0.4, 0.4))
+			var p: Vector3 = MEIO + Vector3(cos(a), 0, sin(a)) * (anel[0] + r.randf_range(-0.4, 0.4))
 			p.y = FUNDO
 			if absf(p.x) < 1.5 and anel[0] > 4.0:
 				p.x = 2.2 if p.x >= 0.0 else -2.2

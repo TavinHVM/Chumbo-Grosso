@@ -130,6 +130,8 @@ for k in range(3):
     sol((55.75, y + AH * .25 + .8, EZ + 1.9), (.06, 1.7, 3.5)); sol((56.25, y + AH * .75 + .8, EZ + 1.9), (.06, 1.7, 3.5)); cx("latao", (57.6, y + AH / 2 + 1.6, AZ1 - .18), (.4, .4, .02), .004); por("preto", texto(f"{k + 1}º", "bebas", .24, .004, 0), (57.6, y + AH / 2 + 1.52, AZ1 - .195), (0, 180, 0)); por("luz_globo", esfera(.12, 12, 8), (56.0, y + AH / 2 + 2.7, AZ1 - .3))
 parz(EX, EZ, AZ1, 0, 3 * AH + 3.0, .16, (), [(1.3, "parede_verde"), (None, "parede")], [(1.3, "parede_verde"), (None, "parede")]); parz(AX1 - .0, EZ, AZ1, 3 * AH, 3 * AH + 3.0, .3, (), [(None, "ocre")], [(None, "parede")])
 parx(EX, AX1, EZ, 3 * AH, 3 * AH + 3.0, .2, [(56.6, 58.2, 3 * AH, 3 * AH + 2.3)], [(None, "parede")], [(None, "ocre")]); laje(EX - .2, AX1 + .2, EZ - .2, AZ1 + .2, 3 * AH + 3.0, "concreto"); sol((54.4, 3 * AH + .6, EZ + .1), (2.9, 1.2, .1))
+for k in range(1, 4):   # forro de reboco por baixo de cada laje
+    for x0, x1, z0, z1 in ((AX0 + .15, AX1 - .15, AZ0 + .15, EZ), (AX0 + .15, EX - .08, EZ, AZ1 - .15)): por("teto", grade(caixa(x1 - x0, .03, z1 - z0, 0), PASSO), ((x0 + x1) / 2, k * AH - .18, (z0 + z1) / 2))
 # corredor x 52.6..55 em todos os andares; escritorios a oeste, porta falsa a leste
 KX0, KX1 = 52.5, 55.2
 def folha_f(x, z, y, ry, t=None): q = loc(x, z, ry, y); por("tinta_porta", caixa(.94, 2.1, .05, .008), q(0, 1.06, 0), (0, ry, 0)); por("latao", esfera(.035, 9, 6), q(.38, 1.0, .05)); (por("latao", caixa(.5, .2, .012, .002), q(0, 1.62, .035), (0, ry, 0)), por("preto", texto(t, "bebas", .075, .003, 0), q(0, 1.59, .045), (0, ry, 0))) if t else None

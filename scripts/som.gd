@@ -15,6 +15,8 @@ var _vozes: Array[AudioStreamPlayer] = []
 var _i3 := 0
 var _i := 0
 var trilha: AudioStreamPlayer
+var tema: AudioStreamPlayer          ## musica de tensao: menu e quadrinhos
+var _no_menu := true
 var _eco: AudioEffectReverb
 var chuva: AudioStreamPlayer
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 		add_child(v)
 		_vozes.append(v)
 	trilha = _laco("trilha", -9.0)
+	tema = _laco("trilha_menu", -60.0)
 	chuva = _laco("chuva", -15.0)
 	aplicar_volume()
 
@@ -72,6 +75,8 @@ func eco(fechado: bool) -> void:
 	_eco.hipass = 0.15
 
 func ambiente() -> void:
+	if not tema.playing:
+		tema.play()
 	if not trilha.playing:
 		trilha.play()
 	if not chuva.playing:
@@ -79,7 +84,9 @@ func ambiente() -> void:
 
 func aplicar_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(Ajustes.volume, 0.0001)))
-	trilha.volume_db = linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
+	var m := linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
+	trilha.volume_db = -70.0 if _no_menu else m
+	tema.volume_db = m + 1.0 if _no_menu else -70.0
 	chuva.volume_db = linear_to_db(maxf(Ajustes.volume_chuva, 0.0001)) - 10.0
 
 func em(nome: String, pos: Vector3, db := 0.0, tom := 1.0, variar := 0.06) -> void:
@@ -105,3 +112,48 @@ func _achar(nome: String) -> Array:
 		var c := "res://assets/sons/%s.wav" % nome
 		_banco[nome] = [load(c)] if ResourceLoader.exists(c) else [load("res://assets/sons/vazio.wav")]
 	return _banco[nome]
+
+## Troca devagar entre a musica do menu e a do jogo
+func musica_do_menu(sim: bool) -> void:
+	ambiente()
+	if _no_menu == sim:
+		return
+	_no_menu = sim
+	var m := linear_to_db(maxf(Ajustes.volume_trilha, 0.0001)) - 5.0
+	if sim:
+		tema.play()
+	var t := create_tween().set_parallel()
+	t.tween_property(tema if sim else trilha, "volume_db", m + (1.0 if sim else 0.0), 1.6).set_trans(Tween.TRANS_SINE)
+	t.tween_property(trilha if sim else tema, "volume_db", -70.0, 3.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+
+# ------------------------------------------------------------------ vozes gravadas
+
+var _numero_da_fala := {}
+var _voz_da_fala: AudioStreamPlayer
+
+## Toca a gravacao da frase, se alguem ja gravou: assets/vozes/<numero>.ogg. A lista de numeros sai de ferramentas/lista_de_falas.py
+func voz(frase: String) -> void:
+	if _numero_da_fala.is_empty():
+		_numero_da_fala = JSON.parse_string(FileAccess.get_file_as_string("res://assets/textos/falas.json"))
+		_voz_da_fala = AudioStreamPlayer.new()
+		add_child(_voz_da_fala)
+	_voz_da_fala.stop()
+	if not _numero_da_fala.has(frase):
+		return
+	var c := "res://assets/vozes/%d.ogg" % int(_numero_da_fala[frase])
+	if ResourceLoader.exists(c):
+		_voz_da_fala.stream = load(c)
+		_voz_da_fala.play()
+
+var _fila_de_voz := 0
+
+## Varias frases, uma depois da outra. Lista nova cala a velha
+func vozes(frases: Array[String]) -> void:
+	_fila_de_voz += 1
+	var eu := _fila_de_voz
+	for f: String in frases:
+		if eu != _fila_de_voz:
+			return
+		voz(f)
+		if _voz_da_fala.playing:
+			await _voz_da_fala.finished

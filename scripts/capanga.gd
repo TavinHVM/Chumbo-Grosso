@@ -71,7 +71,7 @@ func _ready() -> void:
 		elif estado != Estado.FOLGADO and randf() < 0.14 and _sem_ver < 0.3 and jogador._mira_mundo.distance_to(global_position + Vector3.UP * 1.2) < 1.3:
 			_esquivar())
 	collision_layer = 1 << 3
-	collision_mask = 1 | (1 << 1) | (1 << 3) | (1 << 7)
+	collision_mask = 1 | (1 << 1) | (1 << 3) | (1 << 7) | (1 << 8)
 	var c := CapsuleShape3D.new()
 	c.radius = 0.3
 	c.height = 1.7

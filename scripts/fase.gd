@@ -109,6 +109,7 @@ func _aquecer() -> void:
 		_enquadrar_menu()
 
 func _enquadrar_menu() -> void:
+	Som.musica_do_menu(true)
 	var c := camera_do_menu()
 	if c.is_empty():
 		return
@@ -122,6 +123,7 @@ func _comecar() -> void:
 	jogador.set_process(true)
 	jogador.guinada = nascimento()[1]
 	jogador.ativo = true
+	Som.musica_do_menu(false)
 	nova_onda()
 	abertura()
 
@@ -396,7 +398,10 @@ func carregar(nome: String) -> void:
 	Cenario.montar(self, nome)
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + nome + ".json"))
 	for s: Array in d["solidos"]:
-		solido(Vector3(s[3], s[4], s[5]), Vector3(s[0], s[1], s[2]), s[6])
+		var b := solido(Vector3(s[3], s[4], s[5]), Vector3(s[0], s[1], s[2]), s[6])
+		# guarda-corpo vazado: segura gente, mas a bala passa entre as barras
+		if minf(s[3], s[5]) <= 0.081 and s[4] > 0.7 and s[4] <= 1.05:
+			b.collision_layer = 1 << 8
 	for c: Array in d["cilindros"]:
 		solido_redondo(c[3], c[4], Vector3(c[0], c[1] - c[4] * 0.5, c[2]))
 	for l: Dictionary in d["luzes"]:
@@ -722,7 +727,7 @@ func _malha_de_caminho(area: AABB) -> void:
 	n.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	n.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_EXPLICIT
 	n.geometry_source_group_name = "chao_nav"
-	n.geometry_collision_mask = 1
+	n.geometry_collision_mask = 1 | (1 << 8)
 	n.cell_size = celula
 	n.cell_height = 0.1
 	n.agent_radius = raio_de_andar

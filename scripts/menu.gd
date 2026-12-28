@@ -321,7 +321,7 @@ func _creditos() -> void:
 	for l: Array in [["Ideia, direção e Guto Martins", "Gustavo Martins"], ["Rostos", "Gustavo e gente querida, com carinho"],
 		["Código, cenários, texto e quadrinhos", "Claude, da Anthropic, com direção do Gustavo"], ["Motor", "Godot Engine (MIT)"],
 		["Corpos e gestos", "Microsoft Rocketbox, © Microsoft Corporation (MIT)"], ["Esqueleto e movimentos de combate", "Quaternius (CC0)"],
-		["Tiros gravados", "The Free Firearm Sound Library (CC0)"], ["Letras", "Bebas Neue, Bowlby One, Chango, Shrikhand, Yellowtail (OFL), Special Elite (Apache)"]]:
+		["Tiros gravados", "The Free Firearm Sound Library (CC0)"], ["Letras", "Bebas Neue, Bowlby One, Chango, Shrikhand (OFL), Yellowtail e Special Elite (Apache)"]]:
 		v.add_child(Estilo.rotulo(l[0], 15, Color(Estilo.PAPEL, 0.5)))
 		v.add_child(Estilo.rotulo(l[1], 21))
 	v.add_child(_espaco(8))

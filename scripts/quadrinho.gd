@@ -19,10 +19,10 @@ const HISTORIAS := {
 const MOLDES := {
 	"A1": [[0, 0, 0.6, 0.47], [0.61, 0, 0.39, 0.47], [0, 0.49, 0.4, 0.51], [0.41, 0.49, 0.22, 0.51], [0.64, 0.49, 0.36, 0.51]],
 	"A2": [[0, 0, 0.36, 0.44], [0.37, 0, 0.63, 0.44], [0, 0.46, 0.38, 0.54], [0.39, 0.46, 0.27, 0.54], [0.67, 0.46, 0.33, 0.54]],
-	"A3": [[0, 0, 0.44, 0.5], [0.45, 0, 0.55, 0.36], [0, 0.52, 0.34, 0.48], [0.35, 0.38, 0.65, 0.62]],
+	"A3": [[0, 0, 0.44, 0.5], [0.45, 0, 0.55, 0.36], [0, 0.52, 0.44, 0.48], [0.45, 0.38, 0.55, 0.62]],
 	"L": [[0, 0, 0.36, 0.48], [0.37, 0, 0.63, 0.48], [0, 0.5, 0.42, 0.5], [0.43, 0.5, 0.22, 0.5], [0.66, 0.5, 0.34, 0.5]],
 	"F": [[0, 0, 0.6, 0.52], [0.61, 0, 0.39, 0.52], [0, 0.54, 0.4, 0.46], [0.41, 0.54, 0.59, 0.46]],
-	"C": [[0, 0, 0.5, 0.5], [0.51, 0, 0.49, 0.3], [0.51, 0.32, 0.49, 0.26], [0, 0.52, 0.3, 0.48], [0.31, 0.6, 0.42, 0.4], [0.74, 0.6, 0.26, 0.4]],
+	"C": [[0, 0, 0.46, 0.36], [0.47, 0, 0.53, 0.36], [0, 0.38, 0.58, 0.35], [0.59, 0.38, 0.41, 0.35], [0, 0.75, 0.62, 0.25], [0.63, 0.75, 0.37, 0.25]],
 	"O": [[0, 0, 0.42, 0.56], [0.43, 0, 0.57, 0.4], [0.43, 0.42, 0.57, 0.58], [0, 0.58, 0.42, 0.42]],
 	"D": [[0, 0, 0.5, 0.45], [0.51, 0, 0.49, 0.45], [0, 0.47, 0.24, 0.53], [0.25, 0.47, 0.25, 0.53], [0.51, 0.47, 0.28, 0.53], [0.8, 0.47, 0.2, 0.53]],
 	"E": [[0, 0, 0.45, 0.46], [0.46, 0, 0.54, 0.46], [0, 0.48, 0.32, 0.52], [0.33, 0.48, 0.24, 0.52], [0.58, 0.48, 0.42, 0.52]],
@@ -31,6 +31,8 @@ const MOLDES := {
 	"Z1": [[0, 0, 0.42, 0.5], [0.43, 0, 0.57, 0.5], [0, 0.52, 0.28, 0.48], [0.29, 0.52, 0.27, 0.48], [0.57, 0.52, 0.43, 0.48]],
 	"Z2": [[0, 0, 0.34, 0.42], [0.35, 0, 0.65, 0.42], [0, 0.44, 0.38, 0.56], [0.39, 0.44, 0.35, 0.56], [0.75, 0.44, 0.25, 0.56]],
 }
+## quadro em que a tira de cima taparia o rosto ou o papel: a unica legenda desce
+const EMBAIXO := ["c2", "c6", "g3", "l4", "z7", "z6", "z9"]
 const TEXTOS := "res://assets/textos/quadrinhos.json"
 
 static var qual := "abertura"
@@ -51,7 +53,7 @@ static func abrir(arvore: SceneTree, nome: String) -> void:
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Tempo.zerar()
-	Som.ambiente()
+	Som.musica_do_menu(true)
 	var fundo := ColorRect.new()
 	fundo.color = Color(0.016, 0.016, 0.019)
 	add_child(fundo)
@@ -117,7 +119,8 @@ func _quadro(q: Dictionary, r: Array) -> Control:
 		# tira do tamanho do texto: umas trinta letras por linha, sem passar do quadro
 		var larg := minf(0.92, (minf(texto.length(), 31.0) + 3.4) * 0.0116 / float(r[2]))
 		# primeira tira em cima a esquerda, segunda embaixo a direita
-		p.set_meta("lugar", Vector3(0.035 if i == 0 else 0.965 - larg, 0.05 if i == 0 else 1.0, larg))
+		var cima: bool = i == 0 and not (tiras.size() == 1 and q["q"] in EMBAIXO)
+		p.set_meta("lugar", Vector3(0.035 if cima else 0.965 - larg, 0.05 if cima else 1.0, larg))
 		p.rotation = 0.0 if fala else [-0.008, 0.011][i % 2]
 		p.modulate.a = 0.0
 		c.add_child(p)
@@ -160,11 +163,14 @@ func _proximo() -> void:
 		return
 	var c := _quadros[_vez]
 	Som.tocar("papel", -8.0)
+	var ditas: Array[String] = []
 	var t := c.create_tween()
 	t.tween_property(c, "modulate:a", 1.0, 0.45)
 	for p in c.get_children():
 		if p is Panel:
 			t.tween_property(p, "modulate:a", 1.0, 0.35).set_delay(0.25)
+			ditas.append((p.get_child(0) as Label).text)
+	Som.vozes(ditas)
 
 ## Proxima folha da mesma historia
 func _virar() -> void:
