@@ -105,7 +105,9 @@ func _ready() -> void:
 	_mira = boneco.posicao("Chest") + Basis(Vector3.UP, _giro) * Vector3(0, -0.6, 3)
 
 func acordar(atraso := 0.0) -> void:
-	aguarda_entrada = false
+	# O alerta coletivo não atravessa a porta da próxima sala.
+	if aguarda_entrada:
+		return
 	if estado == Estado.FOLGADO:
 		de_paz = false
 		boneco.gesto("", 0.22)

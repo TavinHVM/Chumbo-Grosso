@@ -359,10 +359,14 @@ func _turma(nome: String, lista: Array) -> Array[Capanga]:
 func abertura() -> void:
 	match marco:
 		0:
+			_preparar_protocolo()
 			_tarefa("Achar o arquivo")
 			tela.narrar("Secretaria Extraordinária do Frio.\nTrinta graus à meia-noite.", 3.0)
 		1: _tarefa("Achar a chave da escadaria")
-		2: _tarefa("Falar com o Carimbo")
+		2:
+			_preparar_reparticao()
+			_liberar_turma("reparticao")
+			_tarefa("Falar com o Carimbo")
 		3: _tarefa("Descer pro arquivo morto")
 		4: _tarefa("Descobrir onde ele guardou a pasta")
 		5: _tarefa("Entrar no corredor F")
@@ -379,8 +383,7 @@ func _roteiro() -> void:
 		alca["ligado"] = false
 	gatilho(Vector3(10.6, 1, -4.4), Vector3(2.6, 3, 3.0), func() -> void:
 		_tarefa("Achar a chave da escadaria")
-		var t := _turma("protocolo", [[Vector3(12.0, 0, -15.0), 20, 9, "pistola"], [Vector3(14.4, 0, -17.4), 0, 12, "metralha"], [Vector3(17.6, 0, -8.6), -30, 10, "revolver", "espera3"], [Vector3(11.2, 0, -19.8), 10, 11, "pistola"]])
-		t[2].ronda = [Vector3(18.8, 0, -8.6), Vector3(18.8, 0, -2.6)]
+		_liberar_turma("protocolo")
 		tela.narrar("Protocolo. Quatro guichês, uma cortina de renda,\nnenhum lugar pra reclamar.", 2.8), 1)
 	var c: Array = _mapa["chave"]
 	if marco < 2:
@@ -391,14 +394,13 @@ func _roteiro() -> void:
 			_tarefa("Abrir o portão da escadaria")
 			alca["ligado"] = false
 			usavel(Vector3(0, 1.1, -5.0), "Destrancar o portão", func() -> void:
+				_preparar_reparticao()
 				_abre_portao()
 				_tarefa("Subir pra repartição"), 1.8)
 			_turma("saguao", [[Vector3(-4.6, 0, -10.4), 60, 12, "ak"], [Vector3(4.0, H1, -12.9), 0, 10, "pistola"]]), 1.7)
 	gatilho(Vector3(0, H1 + 0.6, -12.8), Vector3(6.0, 2.6, 2.0), func() -> void:
 		_tarefa("Falar com o Carimbo")
-		_reparticao(), 2)
-	if marco == 2:
-		depois.call_deferred(0.05, _reparticao)
+		_liberar_turma("reparticao"), 2)
 	if marco < 3:
 		usavel(Vector3(16.2, H1 + 1.2, -17.0), "Falar com o Carimbo", _papo_com_o_carimbo, 2.0)
 	else:
@@ -434,10 +436,31 @@ func _roteiro() -> void:
 	cafezinho(Vector3(12.6, HS + 0.8, -19.1))
 	cafezinho(Vector3(-7.8, H1 + 0.8, -30.2))
 
-func _reparticao() -> void:
+# O corredor e a escada deixam ver o próximo combate antes do gatilho.
+var _em_espera: Array[Capanga] = []
+
+func _aguardar(t: Array[Capanga]) -> void:
+	_em_espera = t
+	for c in t:
+		c.aguarda_entrada = true
+
+func _liberar_turma(nome: String) -> void:
+	_etapa = nome
+	for c in _em_espera:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
+	_em_espera.clear()
+
+func _preparar_protocolo() -> void:
+	var t := _turma("protocolo", [[Vector3(12.0, 0, -15.0), 20, 9, "pistola"], [Vector3(14.4, 0, -17.4), 0, 12, "metralha"], [Vector3(17.6, 0, -8.6), -30, 10, "revolver", "espera3"], [Vector3(11.2, 0, -19.8), 10, 11, "pistola"]])
+	t[2].ronda = [Vector3(18.8, 0, -8.6), Vector3(18.8, 0, -2.6)]
+	_aguardar(t)
+
+func _preparar_reparticao() -> void:
 	var t := _turma("reparticao", [[Vector3(-6.2, H1, -18.6), 20, 9, "ak"], [Vector3(-12.6, H1, -22.6), 60, 12, "ak"], [Vector3(2.6, H1, -21.6), -10, 10, "metralha"], [Vector3(-1.2, H1, -29.0), 0, 11, "pistola"], [Vector3(9.6, H1, -30.4), -40, 15, "ak"], [Vector3(-17.6, H1, -31.8), 40, 14, "revolver"]])
 	t[3].ronda = [Vector3(-1.2, H1, -29.0), Vector3(-9.0, H1, -31.8)]
 	t[4].ronda = [Vector3(9.8, H1, -31.0), Vector3(9.8, H1, -16.0)]
+	_aguardar(t)
 
 func _papo_com_o_carimbo() -> void:
 	_carimbo.gesto("fala1")
