@@ -54,8 +54,17 @@ func montar() -> void:
 	armas_da_turma = ["ak", "metralha", "pistola", "ak"]
 	clima(7.6, 0.9, 0.3, 1.2)
 	_ambiente.ambient_light_energy = 0.75
-	_ambiente.fog_density = 0.016
+	_ambiente.fog_density = 0.013
+	_ambiente.fog_light_color = Color("172629")
+	_ambiente.tonemap_exposure = 2.46
+	_ambiente.glow_intensity = 0.64
 	carregar("galeria")
+	DetalhesGaleria.montar(self)
+	luz(Vector3(-0.9, 2.2, -4.6), Color("9cb9cb"), 0.91, 6.8, false)
+	luz(Vector3(-0.7, 2.1, -23.1), Color("7896ab"), 0.63, 6.2, false)
+	luz(Vector3(1.75, 1.9, -34.6), Color("f3ad69"), 1.43, 7.6, false)
+	luz(Vector3(-2.4, 2.28, -51.5), Color("91c4d3"), 1.65, 8.8, false)
+	luz(Vector3(0.9, 1.78, -63.1), Color("e9ac6b"), 1.03, 6.6, false)
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "galeria_mapa.json"))
 	for r: Array in _mapa["rampas"]:
 		var a := Vector3((r[0] + r[1]) * 0.5, r[3], r[2])
@@ -86,6 +95,7 @@ func _lamina(x0: float, x1: float, z0: float, z1: float, y: float, corre := 0.03
 	m.shader = load("res://shaders/agua.gdshader")
 	m.set_shader_parameter("ruido", load("res://assets/texturas/reboco_n.jpg"))
 	m.set_shader_parameter("correnteza", corre)
+	m.set_shader_parameter("espuma", load("res://assets/texturas/mancha.jpg"))
 	p.material = m
 	var mi := MeshInstance3D.new()
 	mi.mesh = p

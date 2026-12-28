@@ -27,7 +27,7 @@ func _por(malha: PrimitiveMesh, pos: Vector3, giro: Vector3, tinta: Color, rugos
 		_cores.append(cor)
 		if figura >= 0:
 			var q := Vector2(figura % 4, floori(figura / 4.0))
-			_uv.append((q + uv[i] * 0.982 + Vector2.ONE * 0.009) * Vector2(0.25, 0.5))
+			_uv.append((q + uv[i] * 0.982 + Vector2.ONE * 0.009) * Vector2(0.25, 0.25))
 		else:
 			_uv.append(Vector2(-1, -1))
 	if indices.is_empty():

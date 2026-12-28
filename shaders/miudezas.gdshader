@@ -28,4 +28,7 @@ void fragment() {
 		IRRADIANCE = vec4(luz * 1.13, 1.0);
 		EMISSION = brilho_assado(luz, n, normalize(CAMERA_POSITION_WORLD - mundo), d, ROUGHNESS, mix(vec3(0.035), cor, METALLIC));
 	}
+	if (COLOR.a < 0.03) {
+		EMISSION += cor * 2.65;
+	}
 }

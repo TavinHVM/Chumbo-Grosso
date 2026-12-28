@@ -82,7 +82,7 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 			m.set_shader_parameter("aspereza_tex", load("res://assets/texturas/%s_r.jpg" % tex))
 		m.set_shader_parameter("tinta", Color(d[2] as String))
 		m.set_shader_parameter("relevo", d[6])
-	if assado and nome in ["ocre", "creme", "parede", "parede_verde", "azulejo", "granilite", "concreto"]:
+	if assado and nome in ["ocre", "creme", "parede", "parede_verde", "azulejo", "granilite", "concreto", "desc_creme", "desc_branco", "desc_verde", "desc_azul", "tijolo", "azulejo_a", "azulejo_b", "azulejo_v", "ocre_h", "teto"]:
 		m.set_shader_parameter("reboco", 1.0)
 	m.set_shader_parameter("metros", d[1])
 	m.set_shader_parameter("aspereza", d[3])

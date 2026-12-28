@@ -65,8 +65,17 @@ class Painel extends StaticBody3D:
 func montar() -> void:
 	raio_de_andar = 0.35
 	armas_da_turma = ["pistola", "revolver", "metralha", "ak"]
-	clima(3.3, 0.5, 0.35, 2.1)
+	clima(3.05, 0.5, 0.31, 2.1)
+	_ambiente.tonemap_exposure = 2.30
+	_ambiente.glow_intensity = 0.6
+	_ambiente.fog_light_color = Color("1e2826")
 	carregar("secretaria")
+	DetalhesSecretaria.montar(self)
+	luz(Vector3(18.7, 2.86, -5.2), Color("ffce82"), 1.93, 5.5, false)
+	luz(Vector3(13.3, 3.07, -8.4), Color("96bcb4"), 1.34, 6.1, false)
+	luz(Vector3(7.6, 2.82, -4.18), Color("e7c38b"), 1.48, 4.1, false)
+	luz(Vector3(-3.4, -2.23, -20.42), Color("e6d7b0"), 0.88, 4.9, false)
+	luz(Vector3(5.25, 6.2, -17.7), Color("ffd9a4"), 1.65, 4.3, false)
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "secretaria_mapa.json"))
 	piso(-20, 20, 5.8, 40, Obra.chao("asfalto_ruim", 4.2, Color(0.95, 0.96, 1.0), 1.0, 0.95, 1.0))
 	_chaos()
