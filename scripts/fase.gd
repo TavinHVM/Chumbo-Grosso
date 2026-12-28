@@ -83,7 +83,7 @@ func _enquadrar_menu() -> void:
 	jogador.camera.fov = c[2]
 
 func _comecar() -> void:
-	jogador.camera.fov = Jogador.CAMERA_FOV
+	jogador.camera.fov = Ajustes.visao
 	jogador.set_process(true)
 	jogador.guinada = nascimento()[1]
 	jogador.ativo = true
@@ -184,7 +184,7 @@ func luz(pos: Vector3, cor: Color, forca: float, alcance: float, so_gente := tru
 	o.light_energy = forca
 	o.omni_range = alcance
 	o.shadow_enabled = sombra
-	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if Grafico.forte else OmniLight3D.SHADOW_CUBE
 	if so_gente:
 		o.light_cull_mask = SO_GENTE
 		o.light_volumetric_fog_energy = 0.0
@@ -292,7 +292,7 @@ func clima(claridade: float, molhada: float, lua_forte := 0.32) -> void:
 	e.volumetric_fog_ambient_inject = 0.04
 	e.volumetric_fog_sky_affect = 0.4
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 1.85
+	e.tonemap_exposure = 2.15
 	e.fog_enabled = true
 	e.fog_light_color = Color("141c2c")
 	e.fog_density = 0.022

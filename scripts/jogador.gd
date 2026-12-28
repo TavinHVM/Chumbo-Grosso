@@ -27,7 +27,6 @@ const FOLEGO_MERGULHO := 9.0    ## % gasta por mergulho
 const CAMERA_DIST := 3.3
 const CAMERA_OMBRO := 0.2
 const CAMERA_ALTURA := 1.86
-const CAMERA_FOV := 62.0
 
 var estado := Estado.NORMAL
 var vida := 100.0
@@ -87,7 +86,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.top_level = true
-	camera.fov = CAMERA_FOV
+	camera.fov = Ajustes.visao
 	camera.near = 0.05
 	camera.far = 90.0
 	add_child(camera)

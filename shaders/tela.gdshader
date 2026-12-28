@@ -7,6 +7,7 @@ uniform float dano : hint_range(0.0, 1.0) = 0.0;
 uniform float morto : hint_range(0.0, 1.0) = 0.0;
 uniform float relogio = 0.0;
 uniform float brilho = 1.0;
+uniform float granulado = 1.0;
 uniform float cor_viva : hint_range(0.0, 1.0) = 0.24;
 
 float ruido(vec2 p) {
@@ -42,6 +43,6 @@ void fragment() {
 	cor = mix(cor, vec3(0.42, 0.02, 0.01), dano * smoothstep(0.06, 0.42, r) * 0.75);
 
 	float g = ruido(floor(FRAGCOORD.xy / 1.5) + floor(relogio * 24.0) * 17.0) - 0.5;
-	cor += g * (0.038 + 0.03 * lento) * (1.0 - 0.5 * l);
+	cor += g * granulado * (0.038 + 0.03 * lento) * (1.0 - 0.5 * l);
 	COLOR = vec4(cor, 1.0);
 }

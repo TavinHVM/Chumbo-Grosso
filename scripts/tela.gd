@@ -208,6 +208,8 @@ func _process(delta: float) -> void:
 	_marca = maxf(0.0, _marca - real * 5.5)
 	_filtro.set_shader_parameter("relogio", _relogio)
 	_filtro.set_shader_parameter("brilho", Ajustes.brilho)
+	_filtro.set_shader_parameter("granulado", Ajustes.granulado)
+	_filtro.set_shader_parameter("cor_viva", Ajustes.cor_viva)
 	_filtro.set_shader_parameter("lento", Tempo.intensidade())
 	_filtro.set_shader_parameter("dano", clampf(_dano + (0.35 - jogador.vida / 100.0) * 0.9, 0.0, 1.0))
 	_filtro.set_shader_parameter("morto", 1.0 if jogador.estado == Jogador.Estado.MORTO else 0.0)

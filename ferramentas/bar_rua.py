@@ -3,7 +3,7 @@ for x in np.arange(-13, 13, 1.0):
     if abs(x - 9) < .6: continue
     cx("concreto", (x + .5, .012, 8.66), (.985, .1, .16), .018, seg=2)
 cx("ferro", (9, .012, 8.72), (.95, .03, .34), .01); [cx("preto", (8.62 + i * .085, .03, 8.72), (.04, .012, .28), 0) for i in range(10)]  # bueiro
-gira("ferro", [(0, .0), (.32, 0), (.32, .012), (.3, .016), (.27, .01), (0, .012)], (-2.5, 0, 11.6), 28)
+gira("preto", [(0, .0), (.32, 0), (.32, .012), (.3, .016), (.27, .01), (0, .012)], (-2.5, 0, 11.6), 28)
 for i in range(5):   # raiz levantando a calcada e lascas soltas
     cx("concreto", (-10.4 + sorte() * 1.5, .02 + sorte() * .03, 7.2 + sorte() * .9), (.5 + sorte() * .4, .05, .4 + sorte() * .3), .012, (sorte() * 9 - 4, sorte() * 50, sorte() * 9 - 4))
 

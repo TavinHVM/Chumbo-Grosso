@@ -29,20 +29,24 @@ func preparar(e: Environment, c: Camera3D, m: Espelho) -> void:
 func aplicar() -> void:
 	nivel = clampi(Ajustes.qualidade, 0, 2) as Nivel
 	var v := get_viewport()
-	reflexo = nivel >= Nivel.MEDIO
-	escala_reflexo = [0.35, 0.4, 0.5][nivel]
+	reflexo = Ajustes.espelho > 0
+	escala_reflexo = [0.25, 0.3, 0.4, 0.5][clampi(Ajustes.espelho, 0, 3)]
+	v.scaling_3d_scale = Ajustes.escala_3d
 	if forte:
-		v.scaling_3d_scale = [0.75, 1.0, 1.0][nivel]
-		v.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
-		v.msaa_3d = Viewport.MSAA_DISABLED
-		RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 3][nivel])
-		RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 3][nivel])
+		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if Ajustes.escala_3d < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+		v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_DISABLED][Ajustes.suavizar]
+		v.use_taa = Ajustes.suavizar == 3
+		v.msaa_3d = Viewport.MSAA_4X if Ajustes.suavizar == 4 else Viewport.MSAA_DISABLED
+		RenderingServer.directional_soft_shadow_filter_set_quality([1, 2, 3][Ajustes.sombra])
+		RenderingServer.positional_soft_shadow_filter_set_quality([1, 2, 3][Ajustes.sombra])
+		RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096][Ajustes.sombra], true)
+		v.positional_shadow_atlas_size = [1024, 2048, 4096][Ajustes.sombra]
 	else:
-		v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][nivel]
+		v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][Ajustes.suavizar]
 	if ambiente:
-		ambiente.volumetric_fog_enabled = forte and nivel >= Nivel.MEDIO
-		ambiente.ssao_enabled = forte and nivel >= Nivel.MEDIO
-		ambiente.glow_enabled = true
+		ambiente.volumetric_fog_enabled = forte and Ajustes.nevoa
+		ambiente.ssao_enabled = forte and Ajustes.oclusao
+		ambiente.glow_enabled = Ajustes.clarao
 	if espelho:
 		espelho.mudar()
 	if camera:

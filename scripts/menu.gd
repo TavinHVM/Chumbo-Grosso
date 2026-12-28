@@ -13,9 +13,15 @@ var _tras := "inicio"
 var _logo: TextureRect
 var _resumo: Label
 var _sombra: TextureRect
+var _veu: ColorRect          ## escurece o fundo quando a pagina tem muita coisa pra ler
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_veu = ColorRect.new()
+	_veu.color = Color(0, 0, 0, 0.55)
+	_veu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_veu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_veu)
 	_sombra = TextureRect.new()
 	var g := Gradient.new()
 	g.colors = PackedColorArray([Color(0, 0, 0, 0.9), Color(0, 0, 0, 0.62), Color(0, 0, 0, 0.0)])
@@ -26,22 +32,24 @@ func _ready() -> void:
 	gt.height = 4
 	_sombra.texture = gt
 	_sombra.stretch_mode = TextureRect.STRETCH_SCALE
-	_sombra.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sombra.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sombra.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sombra)
+	_sombra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_inicio()
 	_pausa()
 	_opcoes()
 	_controles()
 	_fim()
 	var rod := Estilo.rotulo("Goiânia, dezembro de 1994. Lugares inspirados na cidade, história inventada. Feito com IA.", 15, Color(Estilo.PAPEL, 0.42))
+	add_child(rod)
 	rod.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	rod.offset_left = 92
 	rod.offset_top = -52
-	add_child(rod)
 
 func _pagina(nome: String, com_logo := false) -> VBoxContainer:
 	var v := VBoxContainer.new()
+	add_child(v)
 	v.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	v.offset_left = 86
 	v.offset_right = 960
@@ -49,7 +57,6 @@ func _pagina(nome: String, com_logo := false) -> VBoxContainer:
 	v.offset_bottom = -70
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 6)
-	add_child(v)
 	v.hide()
 	_paginas[nome] = v
 	if com_logo:
@@ -104,21 +111,99 @@ func _pausa() -> void:
 func _opcoes() -> void:
 	var v := _pagina("opcoes")
 	_cabeca(v, "OPÇÕES")
+	for p: Array in [["Jogo", "op_jogo"], ["Tela", "op_tela"], ["Gráficos", "op_grafico"], ["Som", "op_som"]]:
+		_item(v, p[0], func() -> void: ir(p[1]))
+	v.add_child(_espaco(14))
+	_item(v, "Voltar", func() -> void: ir(_tras))
+
+	v = _pagina("op_jogo")
+	_cabeca(v, "JOGO")
 	_regua(v, "Sensibilidade do mouse", "sensibilidade", 0.1, 5.0, 0.05, 1.0, 2)
+	_escolha(v, "Inverter mouse na vertical", "inverter", ["Não", "Sim"])
+	_regua(v, "Abertura da câmera", "visao", 50.0, 85.0, 1.0, 1.0)
+	_volta(v)
+
+	v = _pagina("op_som")
+	_cabeca(v, "SOM")
 	_regua(v, "Volume geral", "volume", 0.0, 1.0, 0.05, 100.0)
 	_regua(v, "Volume da música", "volume_trilha", 0.0, 1.0, 0.05, 100.0)
 	_regua(v, "Volume da chuva", "volume_chuva", 0.0, 1.0, 0.05, 100.0)
-	_regua(v, "Brilho da imagem", "brilho", 0.5, 1.6, 0.05, 100.0)
-	v.add_child(_espaco(12))
-	_escolha(v, "Qualidade do gráfico", "qualidade", ["Leve", "Médio", "Bonito"])
-	_escolha(v, "Inverter mouse na vertical", "inverter", ["Não", "Sim"])
-	if Grafico.forte:
-		_escolha(v, "Desfoque de movimento", "desfoque", ["Desligado", "Ligado"])
+	_volta(v)
+
+	v = _pagina("op_tela")
+	_cabeca(v, "TELA")
 	if not OS.has_feature("web"):
+		_seta(v, "Resolução", "resolucao", Ajustes.NOMES_RES)
+		_escolha(v, "Formato", "esticar", ["Com tarja preta", "Esticado"])
 		_escolha(v, "Tela cheia", "tela_cheia", ["Não", "Sim"])
-		_escolha(v, "Mostrar quadros por segundo", "mostrar_fps", ["Não", "Sim"])
+		_escolha(v, "Sincronia vertical", "vsync", ["Desligada", "Ligada"])
+		_seta(v, "Limite de quadros", "limite_fps", Ajustes.NOMES_LIMITE)
+	_escolha(v, "Mostrar quadros por segundo", "mostrar_fps", ["Não", "Sim"])
+	_regua(v, "Brilho da imagem", "brilho", 0.5, 1.8, 0.05, 100.0)
+	_regua(v, "Cor (0 é preto e branco)", "cor_viva", 0.0, 1.0, 0.05, 100.0)
+	_regua(v, "Granulado de filme", "granulado", 0.0, 2.0, 0.1, 100.0)
+	_volta(v)
+
+	v = _pagina("op_grafico")
+	_cabeca(v, "GRÁFICOS")
+	_escolha(v, "Pacote pronto", "qualidade", ["Leve", "Médio", "Bonito"])
+	v.add_child(_espaco(10))
+	_regua(v, "Escala do 3D", "escala_3d", 0.4, 1.5, 0.05, 100.0)
+	if Grafico.forte:
+		_seta(v, "Suavizar serrilhado", "suavizar", ["Nenhum", "FXAA", "SMAA", "TAA", "MSAA 4x"])
+	_escolha(v, "Sombras", "sombra", ["Baixa", "Média", "Alta"])
+	_escolha(v, "Reflexo no chão", "espelho", ["Sem", "Baixo", "Médio", "Alto"])
+	if Grafico.forte:
+		_escolha(v, "Névoa e facho de luz", "nevoa", ["Não", "Sim"])
+		_escolha(v, "Sombra de contato", "oclusao", ["Não", "Sim"])
+		_escolha(v, "Desfoque de movimento", "desfoque", ["Não", "Sim"])
+	_escolha(v, "Clarão das luzes", "clarao", ["Não", "Sim"])
+	_volta(v)
+
+func _volta(v: Container) -> void:
 	v.add_child(_espaco(18))
-	_item(v, "Voltar", func() -> void: ir(_tras))
+	_item(v, "Voltar", func() -> void: ir("opcoes"))
+
+var _pintores: Array[Callable] = []       ## redesenha tudo quando o pacote pronto muda varias opcoes de uma vez
+
+func _mudou(prop: String) -> void:
+	if prop == "qualidade":
+		Ajustes.pacote(Ajustes.qualidade)
+	elif prop in ["escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "desfoque"]:
+		Ajustes.qualidade = 3       # nenhum dos prontos
+	Ajustes.salvar()
+	if prop in ["tela_cheia", "vsync", "limite_fps", "resolucao", "esticar"]:
+		Ajustes.aplicar_janela()
+	Som.aplicar_volume()
+	Grafico.aplicar()
+	for p in _pintores:
+		p.call()
+
+## Lista comprida: seta pra um lado e pro outro
+func _seta(v: Container, nome: String, prop: String, opcoes: Array) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var l := Estilo.rotulo(nome, 22)
+	l.custom_minimum_size.x = 346
+	h.add_child(l)
+	var meio := Estilo.rotulo("", 22, Color.WHITE)
+	meio.custom_minimum_size.x = 250
+	meio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var pinta := func() -> void: meio.text = opcoes[clampi(Ajustes.get(prop), 0, opcoes.size() - 1)]
+	for lado: int in [-1, 1]:
+		var b := Button.new()
+		b.text = "<" if lado < 0 else ">"
+		b.custom_minimum_size = Vector2(36, 34)
+		Estilo.botao(b, 24, true)
+		b.pressed.connect(func() -> void:
+			Ajustes.set(prop, posmod(int(Ajustes.get(prop)) + lado, opcoes.size()))
+			_mudou(prop))
+		if lado > 0:
+			h.add_child(meio)
+		h.add_child(b)
+	_pintores.append(pinta)
+	pinta.call()
+	v.add_child(h)
 
 func _regua(v: Container, nome: String, prop: String, de: float, ate: float, passo: float, mostra: float, casas := 0) -> void:
 	var r := Regulador.new()
@@ -126,8 +211,8 @@ func _regua(v: Container, nome: String, prop: String, de: float, ate: float, pas
 	r.montar(nome, Ajustes.get(prop), de, ate, passo, mostra, casas)
 	r.mudou.connect(func(x: float) -> void:
 		Ajustes.set(prop, x)
-		Som.aplicar_volume()
-		Ajustes.salvar())
+		_mudou(prop))
+	_pintores.append(func() -> void: r.por(Ajustes.get(prop), false))
 
 func _escolha(v: Container, nome: String, prop: String, opcoes: Array) -> void:
 	var h := HBoxContainer.new()
@@ -149,13 +234,11 @@ func _escolha(v: Container, nome: String, prop: String, opcoes: Array) -> void:
 			if Ajustes.get(prop) is bool:
 				x = i == 1
 			Ajustes.set(prop, x)
-			Ajustes.salvar()
-			Ajustes.aplicar_janela()
-			Grafico.aplicar()
-			pinta.call())
+			_mudou(prop))
 		h.add_child(b)
 		botoes.append(b)
 	pinta.call()
+	_pintores.append(pinta)
 	v.add_child(h)
 
 func _controles() -> void:
@@ -188,6 +271,7 @@ func _ir_com_volta(nome: String, tras: String) -> void:
 
 func ir(nome: String) -> void:
 	_atual = nome
+	_veu.visible = nome != "inicio"
 	for n: String in _paginas:
 		(_paginas[n] as Control).visible = n == nome
 	show()
@@ -201,6 +285,9 @@ func resumo(t: String) -> void:
 
 ## Esc dentro do menu: volta uma pagina. Devolve falso se nao tinha pra onde voltar.
 func recuar() -> bool:
+	if _atual.begins_with("op_"):
+		ir("opcoes")
+		return true
 	if _atual in ["opcoes", "controles"]:
 		ir(_tras)
 		return true
