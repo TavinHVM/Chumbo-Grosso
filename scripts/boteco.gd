@@ -22,6 +22,8 @@ func montar() -> void:
 	_moveis()
 	_luzes()
 	_samambaias()
+	travado(Vector3(-0.9, 0, -4.75), 8, 0, Travado.Jeito.NORMAL, "tonho")
+	_pensamentos()
 	chuva(Vector3(0, 0, 12.0), Vector3(16, 0, 3.9))
 	sonda(Vector3(0, 1.7, 0), Vector3(16.4, 3.6, 12.4), true)
 	sonda(Vector3(0, 2.6, 11.0), Vector3(27, 6.0, 9.6), false)
@@ -31,6 +33,15 @@ func camera_do_menu() -> Array:
 
 func abertura() -> void:
 	tela.narrar("Duas e meia da manhã, o telefone tocou.\nEra o Tonho, me chamando pra tomar um café.")
+
+## O que passa na cabeca do Guto enquanto ele anda pelo bar
+func _pensamentos() -> void:
+	gatilho(Vector3(3.7, 1, 7.2), Vector3(5.4, 3, 1.8), func() -> void:
+		if onda == 1 and abates == 0:
+			tela.narrar("Vinte anos de bar e o Tonho nunca me ligou.\nVim armado.", 2.4))
+	gatilho(Vector3(-2.6, 1, -2.4), Vector3(7.6, 3, 1.4), func() -> void:
+		if abates > 0:
+			tela.narrar("Três homens e quatro cafés.\nO Tonho já tinha passado o meu. Achei gentil.", 3.0))
 
 func soltar_onda() -> void:
 	if onda == 1:
@@ -42,8 +53,35 @@ func soltar_onda() -> void:
 	chegando([Vector3(6.0, 0, -8.0), Vector3(-14.6, 0, 10.2), Vector3(5.4, 0, -8.8), Vector3(14.6, 0, 10.2)], mini(2 + onda, 8))
 
 func onda_limpa() -> void:
+	if onda >= ULTIMA_ONDA and not sem_fim:
+		_sair_do_bar()
+		return
 	tela.narrar(FALAS[(onda - 1) % FALAS.size()], 2.0)
 	depois(4.0, nova_onda)
+
+## Acabou o bar: o carro do Guto esta na rua e leva pra fase 2
+func _sair_do_bar() -> void:
+	tela.narrar("No bolso do primeiro que eu derrubei tinha um lacre de chumbo.\nNúmero 4471. Eu mesmo fechei esse lacre, em 1988.", 4.4)
+	depois(8.8, func() -> void:
+		tela.onda("Ir até o carro, na rua")
+		tela.narrar("E um canhoto de carga: ESTAÇÃO, ARMAZÉM 2.\nMeu carro estava do outro lado da rua, na chuva.", 4.0)
+		var farol := halo_no(Vector3(4.6, 0.75, 14.55), Color(1.0, 0.85, 0.6, 0.5))
+		gatilho(Vector3(4.6, 1, 13.4), Vector3(6.4, 3, 3.4), func() -> void:
+			farol.queue_free()
+			ir_para_fase("res://cenas/estacao.tscn")))
+
+func halo_no(p: Vector3, cor: Color) -> Node3D:
+	var n := Node3D.new()
+	n.position = p
+	add_child(n)
+	for z: float in [-0.55, 0.55]:
+		var o := OmniLight3D.new()
+		o.position = Vector3(-2.4, 0, z)
+		o.light_color = cor
+		o.light_energy = 2.2
+		o.omni_range = 5.0
+		n.add_child(o)
+	return n
 
 # ------------------------------------------------------------------ chao e colisao
 

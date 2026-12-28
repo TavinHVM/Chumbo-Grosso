@@ -1,0 +1,147 @@
+"""Modela uma fase, assa a luz indireta nos vertices e exporta.
+Uso: python3.13 gerar_fase.py <bar|estacao> <pasta das fontes ttf> [rapido|medio] [confere] [ver]
+confere: nao assa, so procura face virada do avesso (parede invisivel) a partir dos lugares onde se anda."""
+import sys, os, math, json
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
+import numpy as np, bpy, bmesh
+import malha as m
+from malha import *
+FASE = sys.argv[1]; m.FONTES = sys.argv[2]; RAPIDO = "rapido" in sys.argv; MEDIO = "medio" in sys.argv
+SAI = AQUI + "/../assets/cenario"
+bpy.ops.wm.read_factory_settings(use_empty=True)
+rng = np.random.default_rng(7); sorte = rng.random
+pi = math.pi
+
+# nome: [textura, metros por repeticao, tinta, aspereza, metal, verniz, relevo]
+MAT = {
+ "azulejo": ["azulejo", 1.2, "c9cdbf", .32, 0, 0, 1], "parede": ["reboco", 3.0, "b9b39c", .9, 0, 0, 1], "parede_verde": ["reboco", 3.0, "7f8f7c", .75, 0, 0, 1],
+ "granilite": ["granilite", 1.1, "8f877a", .5, 0, .3, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira", 1.6, "5b4a3a", .8, 0, 0, 1],
+ "madeira": ["madeira", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["madeira", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira", 1.0, "a08863", .9, 0, 0, 1],
+ "ocre": ["ocre", 3.4, "c9b28a", .9, 0, 0, 1.3], "creme": ["reboco", 2.6, "cfc3a2", .85, 0, 0, 1], "concreto": ["concreto", 2.6, "8a867d", .85, 0, 0, 1.2], "tijolo": ["tijolo", 2.4, "8d8880", .85, 0, 0, 1.2],
+ "lata_v": ["lata", .9, "8c1a14", .5, .25, .5, .6], "lata_a": ["lata", .9, "b8893a", .5, .25, .5, .6], "lata_verde": ["lata", .9, "2f4a3d", .5, .25, .3, .6], "lata_cinza": ["lata", 1.1, "6f7475", .5, .5, 0, .6], "lata_branca": ["lata", 1.4, "c9c7bb", .4, .1, .5, .5], "lata_azul": ["lata", 1.2, "3d5568", .45, .3, .5, .5],
+ "aco": ["", 1, "8d9094", .32, .9, 0, 0], "inox": ["", 1, "b9bcbe", .22, .95, 0, 0], "latao": ["", 1, "a9803c", .3, .9, 0, 0], "ferro": ["", 1, "26282a", .6, .5, 0, 0], "cobre": ["", 1, "8a5236", .4, .8, 0, 0],
+ "preto": ["", 1, "0f0f10", .5, 0, 0, 0], "borracha": ["", 1, "171717", .85, 0, 0, 0], "branco": ["", 1, "d6d1c3", .35, 0, .5, 0], "vermelho": ["", 1, "8c1410", .4, 0, .5, 0], "amarelo": ["", 1, "c09030", .45, 0, .3, 0], "verde": ["", 1, "2c5a40", .45, 0, .3, 0], "azul": ["", 1, "27405f", .45, 0, .3, 0],
+ "feltro": ["", 1, "1d4a33", .95, 0, 0, 0], "papel": ["", 1, "cfc6ad", .9, 0, 0, 0], "papelao": ["papelao", .8, "a08460", .95, 0, 0, 1], "couro": ["", 1, "5a1f18", .55, 0, .2, 0], "osso": ["", 1, "c9bc9c", .5, 0, .2, 0], "saco": ["", 1, "141518", .28, 0, .4, 0],
+ "massa": ["", 1, "a86c2c", .75, 0, 0, 0], "cafe": ["", 1, "1a0d07", .1, 0, .5, 0], "planta": ["", 1, "33452c", .8, 0, 0, 0], "folha_a": ["", 1, "7f6a34", .85, 0, 0, 0], "terra": ["", 1, "2c2018", .95, 0, 0, 0],
+ # daqui pra baixo entrou depois do bar: material novo sempre no fim, pra nao trocar a ordem da paleta
+ "desc_creme": ["descascado", 4.6, "c4b48c", .85, 0, 0, 1], "desc_verde": ["descascado", 4.0, "8fa08c", .8, 0, .2, 1], "desc_azul": ["descascado", 3.0, "7f92a0", .8, 0, 0, 1], "desc_branco": ["descascado", 5.2, "c9c6bb", .85, 0, 0, 1], "teto": ["descascado", 5.6, "a9a392", .9, 0, 0, 1],
+ "pastilha": ["pastilha", .72, "6f8f86", .35, 0, .3, 1], "pastilha_v": ["pastilha", .72, "8c4030", .35, 0, .3, 1], "tabua_verde": ["tinta_madeira", 1.9, "4d6a58", .75, 0, 0, 1], "tabua_azul": ["tinta_madeira", 1.5, "4a6175", .75, 0, 0, 1], "tabua_crua": ["madeira", .9, "8d7a5e", .95, 0, 0, 1.2],
+ "brita": ["brita", 1.4, "8c867c", .95, 0, 0, 1.4], "vagao_v": ["lata", 1.3, "6e2a1c", .7, .2, 0, 1], "vagao_a": ["lata", 1.3, "2f4657", .5, .2, .3, 1], "vagao_c": ["lata", 1.3, "b8a878", .5, .2, .3, 1], "aco_velho": ["lata", .8, "5a5048", .7, .5, 0, 1],
+ "lona": ["", 1, "8a7f62", .85, 0, 0, 0], "tabua_branca": ["tinta_madeira", 1.9, "928d7c", .75, 0, 0, 1], "taco_g": ["taco", 1.6, "b09a80", .5, 0, .5, 1], "telha": ["tijolo", .7, "8a5a44", .95, 0, 0, 1.2],
+ "couro_verde": ["", 1, "26382c", .5, 0, .3, 0], "caroco": ["", 1, "d8a022", .35, 0, .6, 0], "plastico": ["", 1, "9aa0a0", .25, 0, .4, 0], "jornal": ["", 1, "a39c88", .95, 0, 0, 0], "gelo": ["", 1, "b9c6cc", .3, 0, .5, 0],
+}
+# figuras com imagem propria: UV de 0 a 1
+for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
+# coisas que acendem: cor, forca no jogo, forca na luz assada
+LUZ = {"luz_lampada": ("ffcf86", 5.0, 9), "luz_neon_v": ("ff2a34", 5.5, 14), "luz_neon_a": ("ffb545", 4.5, 10), "luz_neon_b": ("bfe6ff", 3.4, 8), "luz_letra": ("e8d6ae", .75, 1.2), "luz_fria": ("dcefe4", 2.4, 5), "luz_geladeira": ("cfe4ee", 1.5, 4), "luz_vermelha": ("ff3020", 2.6, 4), "luz_verde": ("5fd08a", 2.0, 2), "luz_quente": ("ffb060", 1.6, 4), "luz_globo": ("ffe2b0", 2.2, 8), "luz_relogio": ("f3dfae", 1.1, 2.5)}
+for n in ("tv", "fliper", "tamandua"): LUZ["tela_" + n] = ("c8d4d8" if n == "tv" else "d8b45a" if n == "tamandua" else "8f7fd0", {"tv": 1.7, "fliper": 1.5, "tamandua": .95}[n], 3)
+def linear(c):
+    v = np.array([int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]); return tuple(np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4))
+def cores(n):
+    if n in LUZ: c = linear(LUZ[n][0]); return (*c, LUZ[n][2], *c)
+    t = MAT[n]; return linear({"fig": "8a7350"}.get(t[0], t[2]))
+
+CONTA = {}
+if "conta" in sys.argv:
+    _por = m.por
+    def por(mat, M, *a, **k):
+        f = sys._getframe(1)
+        while f.f_back and f.f_code.co_name in ("cx", "tubo", "gira", "<listcomp>", "fig", "face", "por"): f = f.f_back
+        n0 = f"{f.f_code.co_name}:{f.f_lineno if f.f_code.co_name == '<module>' else ''}"; CONTA[n0] = CONTA.get(n0, 0) + sum(len(x) for x in M[1]); return _por(mat, M, *a, **k)
+def cx(mat, p, t, ch=.012, r=(0, 0, 0), seg=1, g="fixo", div=0): por(mat, caixa(*t, ch, seg), p, r, grupo=g, divide=div)
+def grade(M, passo):
+    """fatia qualquer malha em quadriculado, pra receber luz assada"""
+    V, F, _ = M; bm = bmesh.new(); vs = [bm.verts.new(v) for v in V]
+    for f in F:
+        try: bm.faces.new([vs[i] for i in f])
+        except ValueError: pass
+    for e in range(3):
+        a, b = V[:, e].min(), V[:, e].max(); n = [0, 0, 0]; n[e] = 1
+        for q in np.arange(math.floor(a / passo) * passo + passo, b, passo):
+            if q - a > .03 and b - q > .03: c = [0, 0, 0]; c[e] = q; bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=c, plane_no=n)
+    bm.verts.index_update(); return m._bm(bm)
+def tubo(mat, pts, r, n=8, g="fixo", suaviza=0, fechado=False): por(mat, cano(suave(pts, suaviza, fechado) if suaviza else pts, r, n, fechado), grupo=g)
+def gira(mat, perfil, p, n=20, r=(0, 0, 0), g="fixo", esc=1.): por(mat, torno(perfil, n), p, r, esc, grupo=g)
+def fig(nome, p, w, h, r=(0, 0, 0), g="fixo", borda=None):
+    por(nome if nome.startswith("tela") else "fig_" + nome, quadro(w, h), p, r, grupo=g)
+    if borda:
+        R = rot(*r); q = lambda x, y, z=0: tuple(np.array(p) + R @ np.array([x, y, z]))
+        for x, y, a, b in [(0, h / 2, w + .05, .035), (0, -h / 2, w + .05, .035), (w / 2, 0, .035, h), (-w / 2, 0, .035, h)]: por(borda, caixa(a, b, .03, .006), q(x, y), r, grupo=g)
+def arco_porta(x0, x1, y0, y1, r, n=10): return [(x0, y0), (x1, y0)] + [(x1 - r + r * math.cos(a), y1 - r + r * math.sin(a)) for a in np.linspace(0, pi / 2, n)] + [(x0 + r - r * math.sin(a), y1 - r + r * math.cos(a)) for a in np.linspace(0, pi / 2, n)]
+def recuo(c, d):
+    """encolhe (d>0) ou cresce um contorno fechado"""
+    P = np.array(c, float); n = len(P); out = []; area = sum(P[i][0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * P[i][1] for i in range(n)); s = 1 if area > 0 else -1
+    for i in range(n):
+        a = P[i] - P[i - 1]; b = P[(i + 1) % n] - P[i]; a, b = a / max(np.linalg.norm(a), 1e-9), b / max(np.linalg.norm(b), 1e-9)
+        q = np.array([-a[1] - b[1], a[0] + b[0]]); q = q / max(np.linalg.norm(q), 1e-6); out.append(P[i] + s * q * d / max(abs(q @ np.array([-b[1], b[0]])), .4))
+    return out
+def moldura(mat, cont, z, perfil, aberto=False):
+    """arrasta um perfil quadrado em volta de um contorno em pe (porta, janela, placa)"""
+    P = [(x, y, z) for x, y in cont]; por(mat, cano(P, perfil, 8, not aberto))
+
+PASSO = .8 if RAPIDO else .55 if MEDIO else .42
+# colisao, luz e objetivos que o modelador combina com o jogo, pra ninguem medir a mesma parede duas vezes
+SOL, CIL, LAMP = [], [], []
+def sol(p, t, giro=0): SOL.append([round(float(v), 3) for v in (*p, *t, giro)])
+def cil(p, r, alt): CIL.append([round(float(v), 3) for v in (*p, r, alt)])
+def lamp(p, cor, forca, alcance, viva=False, gente=.0, **k):
+    """viva = o jogo calcula a luz na hora, com sombra, e so o rebote e assado. Senao vai toda assada; gente = quanto dela acende nos bonecos"""
+    LAMP.append(dict(p=[round(float(v), 3) for v in p], cor=cor, forca=forca, alcance=alcance, viva=viva, gente=gente, **k))
+
+def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste="creme"):
+    """parede com vaos. a, b = (x, z). A = faixas [(ate que altura, material)] da face a direita de quem anda de a pra b; B = a outra.
+    vaos = [(inicio, fim, embaixo, em cima)], medido a partir de a"""
+    a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); d = (b - a) / L; n = np.array([-d[1], d[0]]); vaos = sorted(vaos)
+    colunas = {}
+    for v in vaos: colunas.setdefault((v[0], v[1]), []).append(v[2:4])   # porta embaixo e janela em cima dividem a mesma coluna
+    us = [0.] + [q for v in sorted(colunas) for q in v] + [L]; ret = []
+    for i in range(0, len(us), 2):
+        if us[i + 1] - us[i] > 1e-3: ret.append((us[i], us[i + 1], y0, y1))
+    for (u0, u1), hs in colunas.items():
+        y = y0
+        for h0, h1 in hs + [(y1, y1)]:
+            if h0 > y + 1e-3: ret.append((u0, u1, y, h0))
+            y = h1
+    pt = lambda u, y, k: (a[0] + d[0] * u + n[0] * k, y, a[1] + d[1] * u + n[1] * k)
+    def face(mat, q, uv): por(mat, (np.array(q), [[0, 1, 2, 3]], [uv]), divide=PASSO)
+    for lado, faixas in ((1, A), (-1, B)):
+        if not faixas: continue
+        for u0, u1, q0, q1 in ret:
+            base = y0
+            for alto, mat in faixas:
+                alto = y1 if alto is None else alto; w0, w1 = max(q0, base), min(q1, alto); base = alto
+                if w1 - w0 < 1e-3: continue
+                q = [pt(u0, w0, lado * esp / 2), pt(u1, w0, lado * esp / 2), pt(u1, w1, lado * esp / 2), pt(u0, w1, lado * esp / 2)]; uv = [(u0, -w0), (u1, -w0), (u1, -w1), (u0, -w1)]
+                face(mat, q if lado > 0 else q[::-1], uv if lado > 0 else uv[::-1])
+    e = esp / 2
+    for u0, u1, h0, h1 in vaos:   # miolo dos vaos
+        face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u0, h1, -e), pt(u0, h1, e)], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)]); face(reveste, [pt(u1, h0, e), pt(u1, h0, -e), pt(u1, h1, -e), pt(u1, h1, e)][::-1], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)][::-1])
+        if h1 < y1 - 1e-3: face(reveste, [pt(u0, h1, e), pt(u0, h1, -e), pt(u1, h1, -e), pt(u1, h1, e)], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)])
+        if h0 > y0 + 1e-3: face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u1, h0, -e), pt(u1, h0, e)][::-1], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)][::-1])
+    if topo: face(topo, [pt(0, y1, e), pt(0, y1, -e), pt(L, y1, -e), pt(L, y1, e)][::-1], [(0, 0), (0, esp), (L, esp), (L, 0)][::-1])
+    if colide:
+        for u0, u1, q0, q1 in ret:
+            c = pt((u0 + u1) / 2, (q0 + q1) / 2, 0); w = u1 - u0; sol(c, (abs(d[0]) * w + abs(n[0]) * esp, q1 - q0, abs(d[1]) * w + abs(n[1]) * esp))
+def friso(mat, a, b, perfil, vaos=(), lado=1, esp=0., r=0):
+    """roda-pe, barrado ou sanca numa parede reta, parando nos vaos. perfil = [(pra fora, altura)]"""
+    a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); d = (b - a) / L; ys = [p[1] for p in perfil]; u = 0.; trechos = []
+    for v in sorted(vaos):
+        if v[2] < max(ys) and v[3] > min(ys): trechos.append((u, v[0])); u = v[1]
+    trechos.append((u, L))
+    for u0, u1 in trechos:
+        if u1 - u0 < .02: continue
+        p, q = a + d * u0, a + d * u1
+        if lado < 0: p, q = q, p
+        por(mat, varre(denso([tuple(p), tuple(q)], PASSO), [(x + esp / 2, y) for x, y in perfil]))
+def denso(P, passo):
+    out = [P[0]]
+    for a, b in zip(P, P[1:]):
+        n = max(1, round(math.dist(a, b) / passo)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+    return out
+ALT = 3.5
+PARTES = {"bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"]}
+CHAO, SOLTOS, OLHOS = [], None, []
+for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
+if "conta" in sys.argv:
+    q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()
+exec(open(AQUI + ("/conferir_avesso.py" if "confere" in sys.argv else "/assar.py")).read())

@@ -177,7 +177,12 @@ def soma(*Ms):
         V.append(M[0]); F += [[i + n for i in f] for f in M[1]]; UV += M[2] if M[2] else [None] * len(M[1]); n += len(M[0])
     return np.vstack(V), F, UV
 
+def dois_lados(V, F, UV=None):
+    """folha fina vista dos dois lados: o verso ganha vertices proprios, senao o Blender joga a face repetida fora"""
+    n = len(V); return np.vstack([V, V]), F + [[i + n for i in f[::-1]] for f in F], UV + [u[::-1] for u in UV] if UV else None
+
 def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), esc=1., grupo="fixo", divide=0.):
+    assert isinstance(mat, str), mat
     V, F, UV = aplica(M, pos, r, esc)
     if divide: V, F, UV = fatiar(V, F, UV, divide)
     b = baldes.setdefault((grupo, mat), [[], [], [], 0]); n = b[3]

@@ -57,7 +57,7 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 		"alfa":
 			m.shader = load("res://shaders/cenario_folha.gdshader")
 			m.set_shader_parameter("folha_tex", load(PASTA + "tex/%s.png" % d[2]))
-			m.set_shader_parameter("tinta", Color("b8b8a8"))
+			m.set_shader_parameter("tinta", Color("b8b8a8") if nome == "folhagem" else Color.WHITE)
 			return m
 	m.shader = load("res://shaders/%s.gdshader" % base)
 	var tex: String = d[0]
@@ -84,7 +84,7 @@ static func montar(pai: Node3D, arquivo: String) -> void:
 		var nome := (mi.mesh.surface_get_material(0) as Material).resource_name
 		mi.material_override = material(nome)
 		mi.layers = CAMADA
-		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_"):
+		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_") or nome == "carimbo":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	raiz.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	pai.add_child(raiz)

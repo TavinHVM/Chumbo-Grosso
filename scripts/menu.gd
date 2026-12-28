@@ -6,12 +6,14 @@ signal jogar
 signal voltar_ao_jogo
 signal outra_rodada
 signal ao_inicio
+signal fase(cena: String, sem_fim: bool)
 
 var _paginas := {}
 var _atual := ""
 var _tras := "inicio"
 var _logo: TextureRect
 var _resumo: Label
+var _titulo_fim: Label
 var _sombra: TextureRect
 var _veu: ColorRect          ## escurece o fundo quando a pagina tem muita coisa pra ler
 
@@ -37,6 +39,7 @@ func _ready() -> void:
 	add_child(_sombra)
 	_sombra.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_inicio()
+	_fases()
 	_pausa()
 	_opcoes()
 	_controles()
@@ -92,10 +95,21 @@ func _cabeca(v: Container, t: String) -> void:
 func _inicio() -> void:
 	var v := _pagina("inicio", true)
 	_item(v, "Jogar", func() -> void: jogar.emit())
+	_item(v, "Escolher fase", func() -> void: _ir_com_volta("fases", "inicio"))
 	_item(v, "Opções", func() -> void: _ir_com_volta("opcoes", "inicio"))
 	_item(v, "Controles", func() -> void: _ir_com_volta("controles", "inicio"))
 	if not OS.has_feature("web"):
 		_item(v, "Sair", func() -> void: get_tree().quit())
+
+func _fases() -> void:
+	var v := _pagina("fases")
+	_cabeca(v, "FASES")
+	_item(v, "1. Bar do Tonho", func() -> void: fase.emit("res://cenas/boteco.tscn", false))
+	_item(v, "2. A Estação", func() -> void: fase.emit("res://cenas/estacao.tscn", false))
+	v.add_child(_espaco(14))
+	_item(v, "Bar sem fim", func() -> void: fase.emit("res://cenas/boteco.tscn", true))
+	v.add_child(_espaco(18))
+	_item(v, "Voltar", func() -> void: ir(_tras))
 
 func _pausa() -> void:
 	var v := _pagina("pausa")
@@ -103,7 +117,9 @@ func _pausa() -> void:
 	_item(v, "Voltar pro tiroteio", func() -> void: voltar_ao_jogo.emit())
 	_item(v, "Opções", func() -> void: _ir_com_volta("opcoes", "pausa"))
 	_item(v, "Controles", func() -> void: _ir_com_volta("controles", "pausa"))
-	_item(v, "Recomeçar a fase", func() -> void: outra_rodada.emit())
+	_item(v, "Recomeçar a fase", func() -> void:
+		Fase.marco = 0
+		outra_rodada.emit())
 	_item(v, "Menu inicial", func() -> void: ao_inicio.emit())
 	if not OS.has_feature("web"):
 		_item(v, "Sair do jogo", func() -> void: get_tree().quit())
@@ -258,6 +274,7 @@ func _controles() -> void:
 func _fim() -> void:
 	var v := _pagina("fim")
 	_cabeca(v, "DEITOU")
+	_titulo_fim = v.get_child(0)
 	_resumo = Estilo.rotulo("", 23)
 	_resumo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_resumo)
@@ -280,15 +297,16 @@ func ir(nome: String) -> void:
 			(c as Button).grab_focus()
 			break
 
-func resumo(t: String) -> void:
+func resumo(t: String, titulo := "DEITOU") -> void:
 	_resumo.text = t
+	_titulo_fim.text = titulo
 
 ## Esc dentro do menu: volta uma pagina. Devolve falso se nao tinha pra onde voltar.
 func recuar() -> bool:
 	if _atual.begins_with("op_"):
 		ir("opcoes")
 		return true
-	if _atual in ["opcoes", "controles"]:
+	if _atual in ["opcoes", "controles", "fases"]:
 		ir(_tras)
 		return true
 	return false

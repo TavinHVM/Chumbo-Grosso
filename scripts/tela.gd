@@ -91,14 +91,24 @@ func _montar_menu() -> void:
 	_menu.ao_inicio.connect(func() -> void:
 		get_tree().paused = false
 		Fase.pular_menu = false
+		Fase.marco = 0
+		Fase.sem_fim = false
 		Tempo.zerar()
 		get_tree().change_scene_to_file("res://cenas/boteco.tscn"))
+	_menu.fase.connect(func(cena: String, sem_fim: bool) -> void:
+		get_tree().paused = false
+		Tempo.zerar()
+		Fase.marco = 0
+		Fase.sem_fim = sem_fim
+		Fase.pular_menu = true
+		get_tree().change_scene_to_file(cena))
 	_menu.ir("inicio")
 	_fps = Estilo.rotulo("", 17)
 	_fps.position = Vector2(14, 10)
 	add_child(_fps)
 
 var _pano: ColorRect
+var espera := "O Tonho está abrindo o bar..."
 
 ## Tela preta de carregamento
 func cortina(fechada: bool) -> void:
@@ -108,7 +118,7 @@ func cortina(fechada: bool) -> void:
 		_pano.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(_pano)
 		var l := _rotulo(MAQUINA, 26, PAPEL)
-		l.text = "O Tonho está abrindo o bar..."
+		l.text = espera
 		l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_pano.add_child(l)
@@ -119,6 +129,24 @@ func cortina(fechada: bool) -> void:
 		var t := _pano.create_tween().set_ignore_time_scale(true)
 		t.tween_property(_pano, "modulate:a", 0.0, 0.5)
 		t.tween_callback(_pano.hide)
+
+## Fecha a cena no preto, com o som indo embora junto
+func escurecer(segundos: float) -> void:
+	var c := ColorRect.new()
+	c.color = Color(0.0, 0.0, 0.0, 0.0)
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+	move_child(c, _menu.get_index())
+	var t := c.create_tween().set_ignore_time_scale(true)
+	t.tween_property(c, "color:a", 1.0, segundos)
+	await t.finished
+
+func fechar_historia(titulo: String, texto: String) -> void:
+	Fase.marco = 0
+	_fim = true
+	_menu.resumo(texto, titulo)
+	_menu.ir("fim")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _apertou() -> void:
 	_menu.hide()
@@ -154,7 +182,7 @@ func _input(e: InputEvent) -> void:
 func fim(onda: int, abates: int) -> void:
 	_fim = true
 	await get_tree().create_timer(2.6, true, false, true).timeout
-	_menu.resumo("Chegou na onda %d e mandou %d pro chão." % [onda, abates])
+	_menu.resumo(("Chegou na onda %d e mandou %d pro chão." % [onda, abates]) if onda > 0 else "Mandou %d pro chão antes." % abates)
 	_menu.modulate.a = 0.0
 	_menu.ir("fim")
 	_menu.create_tween().set_ignore_time_scale(true).tween_property(_menu, "modulate:a", 1.0, 0.6)

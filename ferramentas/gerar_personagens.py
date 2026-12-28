@@ -505,7 +505,14 @@ if __name__ == "__main__":
     if quer("capanga6"):   # couro e topete
         pessoa("capanga6", ({"caucasian": .65, "african": .35}, .1, .55, -.1), [("male_casualsuit05", J5)], {0: ("male_casualsuit05.jpg", "couro", dict(base="3a2418", gasto="8a6040", uso=.9)), 1: ("male_casualsuit05.jpg", "pano", dict(tinta=("55524d", .95, .1, 1, .8), sujo=.3)), 2: ("male_casualsuit05.jpg", "calca", dict(tinta=("2e363f", .85, .25), sujo=.6, jeans=True))},
             ("shoes04", "1c1512", .6), ("skin_young_caucasian_male.jpg", "e2c0a6", .55, .88, .72, .5), "short03", None, "eyebrow004")
+    if quer("tonho"):   # dono do bar: 63 anos, barriga, camisa clara encardida
+        pessoa("tonho", ({"caucasian": .7, "african": .3}, .92, .12, .62), [("male_casualsuit03", {0: 0, 1: 1})], {0: ("male_casualsuit03.jpg", "pano", dict(tinta=("a49d8c", .95, .1, 1, .8), sujo=.55)), 1: ("male_casualsuit03.jpg", "calca", dict(tinta=("38342f", .9, .2), sujo=.5))},
+            ("shoes06", "241c16", .8), ("skin_old_caucasian_male.jpg", "d9b096", .35, .9, .75, .7), "short01", None, "eyebrow011")
+    if quer("professor"):   # terno que ja foi bom, barba de muito tempo
+        pessoa("professor", ({"caucasian": .55, "african": .45}, .82, .15, -.35), [("male_elegantsuit01", {0: 1, 1: 0})], {0: ("male_elegantsuit01.jpg", "pano", dict(tinta=("5c5546", .85, .15), sujo=1., asp=.9)), 1: ("male_elegantsuit01.jpg", "calca", dict(tinta=("4a4438", .85, .15), sujo=1.))},
+            ("shoes02", "2a221c", 1.), ("skin_old_caucasian_male.jpg", "b98e74", .9, .8, .65, 1.), "short04", "beard_short", "eyebrow003")
     # cabelo, olho e sobrancelha
+    for c in ("short01", "short04", "beard_short"): i = foto(c + ".webp"); q = i[..., :3].mean(2, keepdims=True); i[..., :3] = np.clip(q / max(float(np.median(q[i[..., 3] > .5])), .05) * np.array([.30, .30, .29]), 0, .55); gravar("grisalho_" + c + ".png", cv2.resize(i, (512, 512), interpolation=cv2.INTER_AREA))
     for c in ("short01", "short02", "short03", "short04", "beard_goatee", "beard_short"): i = foto(c + ".webp"); i[..., :3] *= .5; gravar("cabelo_" + c + ".png", cv2.resize(i, (512, 512), interpolation=cv2.INTER_AREA))
     for c in ("001", "003", "004", "006", "009", "010", "011"): i = foto(f"eyebrow{c}.webp"); i[..., :3] *= .6; gravar(f"eyebrow{c}.png", cv2.resize(i, (256, 256), interpolation=cv2.INTER_AREA))
     gravar("cilio.png", cv2.resize(foto("eyelashes01.webp"), (256, 256), interpolation=cv2.INTER_AREA)); i = cv2.resize(foto("eye_brown.jpg")[..., :3], (512, 512), interpolation=cv2.INTER_AREA); q = i.mean(2, keepdims=True); gravar("olho.jpg", (q + (i - q) * .55) * .9)

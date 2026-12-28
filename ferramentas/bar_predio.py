@@ -1,11 +1,6 @@
 # ---------------------------------------------------------------- casca do predio
 R = .55
 def canto(cx_, cz, a0, r=R, n=7): return [(cx_ + r * math.cos(math.radians(a0 + 90 * i / n)), cz + r * math.sin(math.radians(a0 + 90 * i / n))) for i in range(n + 1)]
-def denso(P, passo):
-    out = [P[0]]
-    for a, b in zip(P, P[1:]):
-        n = max(1, round(math.dist(a, b) / passo)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
-    return out
 # anda com a sala do lado direito: frente (-x), esquerda (-z), fundo (+x), direita (+z)
 VOLTA_B = denso([(-6.6, 6)] + canto(-8 + R, 6 - R, 90) + canto(-8 + R, -6 + R, 180) + [(5.0, -6)], PASSO)
 VOLTA_A = denso([(6.8, -6)] + canto(8 - R, -6 + R, 270) + canto(8 - R, 6 - R, 0) + [(6.2, 6)], PASSO)
@@ -18,7 +13,7 @@ for V_ in (VOLTA_A, VOLTA_B, VOLTA_C):
     if V_ is not VOLTA_C:
         por("parede_verde", varre(V_, sobe(1.55, 2.62))); por("madeira_escura", varre(V_, [(0, 2.6), (.025, 2.61), (.03, 2.66), (.012, 2.69), (0, 2.7)])); por("parede", varre(V_, sobe(2.7, 3.14)))
 # por cima dos vaos, tambem com sanca curva dando a volta inteira
-TUDO = denso([(5.0, -6), (6.8, -6)], PASSO); por("parede", varre(TUDO, sobe(2.7, 3.14)))
+TUDO = denso([(5.0, -6), (6.8, -6)], PASSO); por("madeira_escura", varre(TUDO, [(0, 2.6), (.025, 2.61), (.03, 2.66), (.012, 2.69), (0, 2.7)])); por("parede", varre(TUDO, sobe(2.7, 3.14)))
 FRENTE = denso([(6.2, 6), (-6.6, 6)], PASSO); por("parede", varre(FRENTE, sobe(2.72, 3.14))); por("madeira_escura", varre(FRENTE, [(0, 2.68), (.025, 2.69), (.03, 2.72), (0, 2.76)]))
 ANEL = denso(canto(8 - R, -6 + R, 270) + canto(8 - R, 6 - R, 0) + canto(-8 + R, 6 - R, 90) + canto(-8 + R, -6 + R, 180) + [(8 - R, -6)], PASSO)
 sanca = [(0, 3.12), (.05, 3.125), (.06, 3.16), (.03, 3.18)] + [(.42 - .4 * math.cos(a), 3.1 + .4 * math.sin(a)) for a in np.linspace(.2, pi / 2, 7)] + [(.46, 3.47), (.46, 3.5)]
@@ -39,6 +34,11 @@ for x, l in ((4.35, 1), (7.45, -1)):
     por("azulejo", varre(V_, sobe(0, 1.5))); por("azul", varre(V_, [(0, 1.45), (.02, 1.47), (.03, 1.5), (0, 1.55)])); por("parede_verde", varre(V_, sobe(1.55, 2.6)))
 V_ = denso([(4.35, -10.35), (7.45, -10.35)], PASSO); por("azulejo", varre(V_, sobe(0, 1.5))); por("parede_verde", varre(V_, sobe(1.5, 2.6)))
 por("forro", caixa(3.2, .1, 4.4, 0), (5.9, 2.64, -8.3), divide=PASSO)
+# costas da parede do bar vistas do corredor, e o miolo do vao
+for a, b in (((7.45, -6.3), (6.8, -6.3)), ((5.0, -6.3), (4.35, -6.3))):
+    V_ = denso([a, b], PASSO); por("azulejo", varre(V_, sobe(0, 1.5))); por("azul", varre(V_, [(0, 1.45), (.02, 1.47), (.03, 1.5), (0, 1.55)])); por("parede_verde", varre(V_, sobe(1.55, 2.75)))
+for a, b in (((5.0, -5.99), (5.0, -6.3)), ((6.8, -6.3), (6.8, -5.99))): por("madeira_escura", varre(denso([a, b], PASSO), sobe(0, 1.42)))
+moldura("madeira_escura", arco, -6.31, .055, True)
 
 def porta(x, z, ry, mat, w=.86, h=2.08, placa_t=None):
     q = lambda a, b, c: tuple(np.array((x, 0, z)) + rot(0, ry, 0) @ np.array((a, b, c)))
@@ -117,7 +117,7 @@ def planta(d=0.):
     r = 1.0 - d; x1 = 7.55 - d; z1 = 8.0 - d
     return [(-x1, 6.25), (-x1, z1 - r)] + [(-x1 + r - r * math.cos(a), z1 - r + r * math.sin(a)) for a in np.linspace(0, pi / 2, 10)][1:] + [(x1 - r + r * math.sin(a), z1 - r + r * math.cos(a)) for a in np.linspace(0, pi / 2, 10)] + [(x1, 6.25)]
 MQ = denso(planta(), .6)
-por("creme", varre(MQ[::-1], [(-.3, 3.0), (-.02, 3.0), (0, 3.02), (0, 3.07), (-.03, 3.09), (-.03, 3.12), (0, 3.14), (0, 3.19), (-.03, 3.21), (-.03, 3.24), (.03, 3.26), (.045, 3.3), (.03, 3.34), (-.1, 3.36), (-.4, 3.36)][::1]))
+por("creme", varre(MQ, [(-.3, 3.0), (-.02, 3.0), (0, 3.02), (0, 3.07), (-.03, 3.09), (-.03, 3.12), (0, 3.14), (0, 3.19), (-.03, 3.21), (-.03, 3.24), (.03, 3.26), (.045, 3.3), (.03, 3.34), (-.1, 3.36), (-.4, 3.36)][::1]))
 def chapa_h(P, y, e, mat, passo=.6): por(mat, grade(aplica(placa([(x, -z) for x, z in P], e, ch=0), r=(-90, 0, 0)), passo), (0, y, 0))
 chapa_h(planta(.05), 3.06, .1, "creme"); chapa_h(planta(.1), 3.33, .06, "concreto")
 B = denso(planta(.32), .43)

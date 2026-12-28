@@ -6,6 +6,8 @@ extends Node3D
 const SO_GENTE := 0xFFFFF & ~Cenario.CAMADA
 
 static var pular_menu := false      ## recomeco e troca de fase entram direto no jogo
+static var marco := 0               ## ate onde o jogador ja chegou nesta fase; quem morre volta daqui
+static var sem_fim := false         ## bar em ondas pra sempre, sem historia
 
 var jogador: Jogador
 var tela: Tela
@@ -18,12 +20,15 @@ var _piscantes: Array = []
 var _relogio := 0.0
 var _regiao: NavigationRegion3D
 var _ambiente: Environment
+var _gatilhos: Array = []
+var raio_de_andar := 0.4
 
 # ---- cada fase preenche a sua parte ----
 func montar() -> void: pass
 func nascimento() -> Array: return [Vector3.ZERO, 0.0]
 func area_de_andar() -> AABB: return AABB(Vector3(-17, -0.5, -11), Vector3(34, 2.6, 27.5))
 func abertura() -> void: pass
+func aviso_de_espera() -> String: return "O Tonho está abrindo o bar..."
 ## De onde a camera olha enquanto o menu esta aberto: [lugar, pra onde olha, abertura da lente]
 func camera_do_menu() -> Array: return []
 func soltar_onda() -> void: pass
@@ -45,6 +50,7 @@ func _ready() -> void:
 	Grafico.preparar(_ambiente, jogador.camera, espelho)
 	tela = Tela.new()
 	tela.jogador = jogador
+	tela.espera = aviso_de_espera()
 	add_child(tela)
 	tela.comecar.connect(_comecar)
 	tela.de_novo.connect(_recomecar)
@@ -149,11 +155,108 @@ func depois(segundos: float, faz: Callable) -> void:
 		faz.call()
 
 func ir_para_fase(cena: String) -> void:
-	Tempo.zerar()
+	marco = 0
 	pular_menu = true
+	jogador.ativo = false
+	await tela.escurecer(1.2)
+	Tempo.zerar()
 	get_tree().change_scene_to_file(cena)
 
+## Faz alguma coisa uma vez so, quando o jogador entra na caixa. Com numero, vira ponto de volta.
+func gatilho(centro: Vector3, tam: Vector3, faz: Callable, numero := 0) -> void:
+	if numero > 0 and numero <= marco:
+		return
+	_gatilhos.append([AABB(centro - tam * 0.5, tam), faz, numero])
+
+func _physics_process(_d: float) -> void:
+	if jogador == null or not jogador.ativo or jogador.estado == Jogador.Estado.MORTO:
+		return
+	for g: Array in _gatilhos:
+		if (g[0] as AABB).has_point(jogador.global_position + Vector3.UP * 0.5):
+			_gatilhos.erase(g)
+			if g[2] > 0:
+				marco = maxi(marco, g[2])
+			(g[1] as Callable).call()
+			return
+
 # ------------------------------------------------------------------ pecas prontas
+
+## Colisao e luz que o modelador ja deixou anotadas junto com o cenario
+func carregar(nome: String) -> void:
+	Cenario.montar(self, nome)
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + nome + ".json"))
+	for s: Array in d["solidos"]:
+		solido(Vector3(s[3], s[4], s[5]), Vector3(s[0], s[1], s[2]), s[6])
+	for c: Array in d["cilindros"]:
+		solido_redondo(c[3], c[4], Vector3(c[0], c[1] - c[4] * 0.5, c[2]))
+	for l: Dictionary in d["luzes"]:
+		_luz_anotada(l)
+
+func _luz_anotada(l: Dictionary) -> void:
+	var p := Vector3(l["p"][0], l["p"][1], l["p"][2])
+	var cor := Color(l["cor"] as String)
+	if not l["viva"]:
+		luz(p, cor, l["forca"] * l["gente"], l["alcance"])
+		return
+	if l.has("tubo"):
+		fluorescente(p + Vector3.UP * 0.12, cor, l["forca"], l["alcance"], l.get("falha", 0.0))
+		return
+	var o: Light3D
+	if l.has("alvo"):
+		var s := holofote(p, Vector3.ZERO, cor, l["forca"], l["alcance"], l["angulo"], l.get("nevoa", 1.2))
+		s.spot_attenuation = l.get("atenua", 0.8)
+		var a := Vector3(l["alvo"][0], l["alvo"][1], l["alvo"][2]) - p
+		s.basis = Basis.looking_at(a.normalized(), Vector3.UP if absf(a.normalized().y) < 0.98 else Vector3.FORWARD)
+		o = s
+	else:
+		o = luz(p, cor, l["forca"], l["alcance"], false, true)
+		(o as OmniLight3D).omni_shadow_mode = OmniLight3D.SHADOW_CUBE
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = 26.0
+	o.distance_fade_length = 6.0
+	o.distance_fade_shadow = 20.0
+	if l.has("fogo"):
+		var f := Fogo.new()
+		f.luz = o
+		f.tamanho = 1.0 if p.y > 0.9 else 0.16
+		f.position = p + Vector3.DOWN * (0.42 if p.y > 0.9 else 0.05)
+		add_child(f)
+	elif l.get("falha", 0.0) > 0.0:
+		piscar(o, l["falha"])
+
+func piso(x0: float, x1: float, z0: float, z1: float, mat: Material) -> void:
+	Obra.bloco(self, Vector3(x1 - x0, 0.4, z1 - z0), mat, Vector3((x0 + x1) * 0.5, -0.2, (z0 + z1) * 0.5), 8.0, Espelho.CAMADA_CHAO)
+
+func porta(pos: Vector3, giro: float, trancada := false, peca := "porta_verde") -> Porta:
+	var p := Porta.new()
+	p.peca = peca
+	p.trancada = trancada
+	p.position = pos
+	p.rotation_degrees.y = giro
+	add_child(p)
+	return p
+
+func travado(p: Vector3, giro: float, tipo: int, jeito: Travado.Jeito, corpo := "") -> Travado:
+	var t := Travado.new()
+	t.corpo = corpo
+	t.tipo = tipo
+	t.jeito = jeito
+	t.position = p
+	t.rotation_degrees.y = giro
+	add_child(t)
+	return t
+
+## Garrafa termica: chegou perto, ganhou um cafe
+func cafezinho(p: Vector3) -> void:
+	var no := Node3D.new()
+	no.position = p
+	add_child(no)
+	Cenario.por_peca(no, "termica", Transform3D.IDENTITY, "estacao_pecas")
+	gatilho(Vector3(p.x, 1.0, p.z), Vector3(2.4, 3, 2.4), func() -> void:
+		jogador.cafes = mini(3, jogador.cafes + 1)
+		Som.tocar("cafe", -6.0)
+		tela.bonus("CAFÉ PASSADO AGORA")
+		no.queue_free())
 
 ## Parede ou movel que so existe pra bater e pra bala parar; o desenho vem do Blender
 func solido(tam: Vector3, pos: Vector3, giro := 0.0) -> StaticBody3D:
@@ -383,7 +486,7 @@ func _malha_de_caminho(area: AABB) -> void:
 	n.geometry_collision_mask = 1
 	n.cell_size = 0.1
 	n.cell_height = 0.1
-	n.agent_radius = 0.4
+	n.agent_radius = raio_de_andar
 	n.agent_height = 1.7
 	n.agent_max_climb = 0.2
 	n.filter_baking_aabb = area

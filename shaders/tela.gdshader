@@ -20,7 +20,7 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 c = uv - 0.5;
 	float r = dot(c, c);
-	vec2 desvio = c * r * (0.004 + 0.022 * lento + 0.02 * dano);
+	vec2 desvio = c * r * (0.0014 + 0.022 * lento + 0.02 * dano);
 	vec3 cor;
 	cor.r = texture(tela, uv + desvio).r;
 	cor.g = texture(tela, uv).g;
@@ -30,7 +30,7 @@ void fragment() {
 	float l = dot(cor, vec3(0.3, 0.59, 0.11));
 	// noir: quase preto e branco. So o vermelho de verdade (neon, sangue, gravata) continua vivo
 	float maior = max(cor.r, max(cor.g, cor.b)) + 0.001;
-	float vermelho = smoothstep(0.32, 0.72, (cor.r - max(cor.g, cor.b)) / maior) * (1.0 - smoothstep(0.10, 0.34, (cor.g - cor.b) / maior));
+	float vermelho = smoothstep(0.52, 0.80, (cor.r - max(cor.g, cor.b)) / maior) * (1.0 - smoothstep(0.07, 0.24, (cor.g - cor.b) / maior));
 	vec3 prata = l * mix(vec3(0.90, 0.99, 1.10), vec3(1.03, 1.0, 0.95), smoothstep(0.05, 0.6, l));
 	vec3 filme = mix(prata, cor, mix(cor_viva, 0.92, vermelho));
 	filme = mix(filme, filme * filme * (3.0 - 2.0 * filme), 0.38);

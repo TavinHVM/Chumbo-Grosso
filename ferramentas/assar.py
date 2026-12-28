@@ -1,8 +1,9 @@
 # ---------------------------------------------------------------- Blender: junta, assa e exporta
 import time
-MAT["folhagem"] = ["alfa", 1, "folhagem", .7, 0, 0, 0]; MAT["garrafa"] = ["garrafa", 1, "ffffff", .1, 0, 1, 0]; MAT["rotulo"] = ["", 1, "c9bd98", .7, 0, 0, 0]; MAT["vidro"] = ["vidro", 1, "9fb0b0", .05, 0, 0, 0]; LUZ["tela_predio"] = ("6a7078", .5, 0)
+MAT["folhagem"] = ["alfa", 1, "folhagem", .7, 0, 0, 0]; MAT["carimbo"] = ["alfa", 1, "carimbo", .8, 0, 0, 0]; MAT["garrafa"] = ["garrafa", 1, "ffffff", .1, 0, 1, 0]; MAT["rotulo"] = ["", 1, "c9bd98", .7, 0, 0, 0]; MAT["vidro"] = ["vidro", 1, "9fb0b0", .05, 0, 0, 0]; LUZ["tela_predio"] = ("6a7078", .5, 0)
 _c = cores
 def cores(n):
+    if n == "carimbo": return (.2, .03, .02)
     if n == "folhagem": return (.03, .045, .02)
     if n in ("garrafa", "vidro"): return (.1, .1, .08)
     return _c(n)
@@ -18,16 +19,18 @@ sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True; fundo = sc.world
 # chao so pra rebater luz (o de verdade e feito no jogo por causa do espelho)
 def chao(x0, x1, z0, z1, y, c):
     me = bpy.data.meshes.new("chao"); me.from_pydata([bl((x0, y, z0)), bl((x1, y, z0)), bl((x1, y, z1)), bl((x0, y, z1))], [], [[0, 3, 2, 1]]); mt = bpy.data.materials.new("chao"); mt.use_nodes = True; mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*c, 1); me.materials.append(mt); o = bpy.data.objects.new("chao", me); sc.collection.objects.link(o); return o
-extra = [chao(-8.2, 8.2, -10.6, 6.2, 0, (.16, .07, .05)), chao(-60, 60, 6.2, 60, 0, (.05, .05, .055))]
-lampadas = []
-def luz(tipo, p, w, cor_, **k):
+extra = [chao(*c) for c in CHAO]
+def luz(p, w, cor_, tipo='POINT', **k):
     l = bpy.data.lights.new("l", tipo); l.energy = w; l.color = linear(cor_)
-    for a, b in k.items(): setattr(l, a, b)
-    o = bpy.data.objects.new("l", l); o.location = bl(p); sc.collection.objects.link(o); lampadas.append(o); return o
-for p in ((-4.2, 3.06, .6), (.2, 3.06, -2.2)): luz('POINT', p, 90, "cfe6da", shadow_soft_size=.05)
-o = luz('SPOT', (4.5, 1.98, 2.2), 200, "ffc877", spot_size=math.radians(116), spot_blend=.6, shadow_soft_size=.05)
-luz('SPOT', (-6.4, 5.5, 9.95), 1500, "ffb060", spot_size=math.radians(120), spot_blend=.7, shadow_soft_size=.1)
-luz('POINT', (5.9, 2.4, -8.6), 22, "ffb060", shadow_soft_size=.05)
+    for q, b in k.items(): setattr(l, q, b)
+    o = bpy.data.objects.new("l", l); o.location = bl(p); sc.collection.objects.link(o); return o
+vivas, assadas = [], []
+for d in LAMP:
+    k = dict(shadow_soft_size=.06)
+    if "alvo" in d: k.update(tipo='SPOT', spot_size=math.radians(min(d["angulo"] * 2, 178)), spot_blend=.5)
+    o = luz(d["p"], d.get("w", d["forca"] * 20), d["cor"], **k); (vivas if d["viva"] else assadas).append(o)
+    if "alvo" in d:
+        from mathutils import Vector as Ve; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Ve(bl(d["alvo"])) - Ve(bl(d["p"]))).to_track_quat('-Z', 'Y')
 def forca_emissao(k):
     for mt in bpy.data.materials:
         if mt.use_nodes and mt.name in LUZ: mt.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = LUZ[mt.name][2] * k
@@ -46,10 +49,12 @@ def junta(lista):
     me = bpy.data.meshes.new("junto"); me.from_pydata(np.vstack(V), [], F); [me.materials.append(x) for x in mats]; me.polygons.foreach_set("material_index", M); me.polygons.foreach_set("use_smooth", [True] * len(F)); o = bpy.data.objects.new("junto", me); sc.collection.objects.link(o); return o
 junto = junta(fixos)
 for o in obs: o.hide_render = True
-A1, A2, A3 = (24, 32, 16) if RAPIDO else (160, 256, 64)
+A1, A2, A3 = (24, 32, 16) if RAPIDO else (64, 110, 40) if MEDIO else (160, 256, 64)
+for l in assadas: l.hide_render = True
 forca_emissao(0); fundo.inputs[1].default_value = 0; assa([junto], 'DIFFUSE', "ind", A1, pass_filter={'INDIRECT'})
 forca_emissao(1); fundo.inputs[0].default_value = (*linear("56657e"), 1); fundo.inputs[1].default_value = .12
-for l in lampadas: l.hide_render = True
+for l in vivas: l.hide_render = True
+for l in assadas: l.hide_render = False
 assa([junto], 'DIFFUSE', "ceu", A2, pass_filter={'DIRECT', 'INDIRECT'})
 sc.world.light_settings.distance = .9; assa([junto], 'AO', "ao", A3)
 for o in [junto] + extra: o.hide_render = True
@@ -98,7 +103,9 @@ def remonta(lista):
     return out
 for o in obs: o.hide_render = False
 ef, es = remonta(fixos), remonta(soltos); print("malhas no jogo:", len(ef), "+", len(es))
-exporta(ef, SAI + "/bar.glb"); exporta(es, SAI + "/pecas.glb")
+exporta(ef, f"{SAI}/{FASE}.glb")
+if es: exporta(es, f"{SAI}/{SOLTOS}.glb")
+json.dump({"solidos": SOL, "cilindros": CIL, "luzes": [l for l in LAMP if l["viva"] or l["gente"]]}, open(f"{SAI}/{FASE}.json", "w"))
 from PIL import Image
 pc, pr = Image.new("RGB", (64, 4)), Image.new("RGB", (64, 4))
 for i, k in enumerate(LISOS):
@@ -106,5 +113,5 @@ for i, k in enumerate(LISOS):
     for y in range(4): pc.putpixel((i, y), tuple(int(v[2][j:j + 2], 16) for j in (0, 2, 4))); pr.putpixel((i, y), (int(v[3] * 255), int(v[4] * 255), int(v[5] * 255)))
 pc.save(SAI + "/tex/paleta.png"); pr.save(SAI + "/tex/paleta_r.png"); MAT["paleta"] = ["paleta", 1, "ffffff", 1, 0, 0, 0]
 json.dump({"mat": MAT, "luz": {k: v[:2] for k, v in LUZ.items()}}, open(SAI + "/materiais.json", "w"), indent=0)
-if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath="/home/claude/lab/bar.blend")
+if "ver" in sys.argv: bpy.ops.wm.save_as_mainfile(filepath="/home/claude/lab/" + FASE + ".blend")
 print("pronto", round(time.time() - t0), "s")

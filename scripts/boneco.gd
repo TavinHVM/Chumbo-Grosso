@@ -7,6 +7,7 @@ extends Node3D
 const PELOS := {
 	"heroi": ["cabelo_short02", "eyebrow001"], "capanga1": ["cabelo_short04", "eyebrow006", "cabelo_beard_goatee"], "capanga2": ["", "eyebrow009"],
 	"capanga3": ["cabelo_short01", "eyebrow003", "cabelo_beard_short"], "capanga4": ["", "eyebrow011"],
+	"tonho": ["grisalho_short01", "eyebrow011"], "professor": ["grisalho_short04", "eyebrow003", "grisalho_beard_short"],
 	"capanga5": ["cabelo_short02", "eyebrow010"], "capanga6": ["cabelo_short03", "eyebrow004"],
 }
 ## aspereza, luz por dentro da pele, verniz

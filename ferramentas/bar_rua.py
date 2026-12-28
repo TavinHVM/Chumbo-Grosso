@@ -63,7 +63,7 @@ oc = arred(-.4, .92, .4, 2.12, .36, 9, (.2, .2, 1, 1));
 por("lata_azul", placa(oc, .04, ch=.015, seg=2), (ox, 0, oz + .3), (0, 0, 0)); P = [(x, y) for x, y in oc]
 V, F = [], []
 for dz in (.3, -.12): V += [(x * (1 if dz > 0 else .97), y, dz) for x, y in P]
-n = len(P); F = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]; por("lata_azul", (np.array(V), F + [f[::-1] for f in F], None), (ox, 0, oz)); por("lata_azul", cano([(ox + x * .97, y, oz - .12) for x, y in P], .022, 7, True))
+n = len(P); F = [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]; por("lata_azul", dois_lados(np.array(V), F), (ox, 0, oz)); por("lata_azul", cano([(ox + x * .97, y, oz - .12) for x, y in P], .022, 7, True))
 por("ferro", caixa(.27, .46, .16, .02, 2), (ox, 1.42, oz + .2)); cx("inox", (ox, 1.53, oz + .115), (.2, .16, .01), .004); [cx("ferro", (ox - .05 + (i % 3) * .05, 1.57 - (i // 3) * .037, oz + .108), (.03, .022, .008), .003) for i in range(12)]
 tubo("preto", [(ox - .19, 1.6, oz + .12), (ox - .19, 1.56, oz + .06), (ox - .19, 1.42, oz + .06), (ox - .19, 1.38, oz + .12)], [.028, .02, .02, .028], 9); tubo("inox", [(ox - .19, 1.38, oz + .12), (ox - .2, 1.15, oz + .08), (ox - .08, 1.1, oz + .1), (ox - .04, 1.2, oz + .15)], .009, 6, suaviza=5)
 # ---------------------------------------------------------------- lixo, tambor, caçamba de entulho
@@ -113,7 +113,7 @@ for i in range(13):
     for q, ww in zip(pts, w): V += [q - lat * ww, q + [0, -.01, 0], q + lat * ww]
     F = [];
     for j in range(len(pts) - 1): F += [[j * 3, j * 3 + 1, j * 3 + 4, j * 3 + 3], [j * 3 + 1, j * 3 + 2, j * 3 + 5, j * 3 + 4]]
-    por("planta", (np.array(V), F + [f[::-1] for f in F], None))
+    por("planta", dois_lados(np.array(V), F))
 # ---------------------------------------------------------------- predios altos la no fundo
 for x, z, w, d, h_, t in ((-34, 62, 13, 12, 58, 0), (-17, 74, 11, 11, 78, 1), (-3, 66, 12, 10, 52, 2), (12, 80, 14, 12, 92, 0), (27, 63, 12, 12, 66, 1), (42, 72, 14, 12, 84, 2), (-50, 78, 15, 12, 80, 1), (4, 100, 13, 11, 110, 1), (-28, 105, 12, 12, 105, 2), (58, 88, 13, 12, 100, 0), (-24, -48, 12, 11, 70, 1), (-6, -60, 13, 12, 88, 0), (13, -50, 12, 12, 62, 2), (30, -58, 13, 12, 95, 1), (-42, -56, 13, 12, 92, 2)):
     V, F, _ = caixa(w, h_, d, 0); uv = []

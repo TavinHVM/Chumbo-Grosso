@@ -3,7 +3,7 @@ BZ0, BZ1 = -4.0, -3.4
 def pilula(x0, x1, z0, z1, n=12):
     r = (z1 - z0) / 2; zc = (z0 + z1) / 2
     return [(x0, z0), (x0, z1), (x1 - r, z1)] + [(x1 - r + r * math.sin(a), zc + r * math.cos(a)) for a in np.linspace(0, pi, n)][1:-1] + [(x1 - r, z0)]
-frente = denso([(-6.9, BZ1), (1.2, BZ1)] + [(1.2 + .3 * math.sin(a), -3.7 + .3 * math.cos(a)) for a in np.linspace(0, pi, 14)][1:] + [(-6.9, BZ0)], .4)[::-1]
+frente = denso([(-6.9, BZ1), (1.2, BZ1)] + [(1.2 + .3 * math.sin(a), -3.7 + .3 * math.cos(a)) for a in np.linspace(0, pi, 14)][1:] + [(-6.9, BZ0)], .4)
 por("madeira_escura", varre(frente, [(0, 0), (.02, 0), (.02, .14), (0, .16)] + sobe(.16, .98)))
 por("granilite", varre(frente, [(-.02, .0), (.05, .0), (.05, .1), (.03, .13), (.0, .13)]))
 # ripas roliças na frente
@@ -14,7 +14,7 @@ for d in np.arange(.06, s[-1], .085):
     por("madeira", torno([(.03, .15), (.034, .17), (.034, .9), (.03, .92)], 7, tampa=False), (x, 0, z))
 por("madeira_escura", varre(frente, [(0, .88), (.05, .89), (.055, .93), (.03, .96), (.03, .98), (0, .98)]))
 T_ = pilula(-7.0, 1.62, -4.1, -3.24); chapa_h(T_, 1.045, .07, "madeira", .5)
-por("latao", varre(denso(T_[1:-1] + [T_[-1]], .4)[::-1], [(-.01, 1.0), (.012, 1.005), (.016, 1.045), (.012, 1.085), (-.03, 1.088)]))
+por("latao", varre(denso(T_[1:-1] + [T_[-1]], .4), [(-.01, 1.0), (.012, 1.005), (.016, 1.045), (.012, 1.085), (-.03, 1.088)]))
 corr = denso([(-6.9, -3.2), (1.25, -3.2)] + [(1.25 + .5 * math.sin(a), -3.7 + .5 * math.cos(a)) for a in np.linspace(0, pi * .8, 10)][1:], .8); tubo("latao", [(x, .2, z) for x, z in corr], .022, 8)
 for i in range(0, len(corr), 2): x, z = corr[i]; tubo("latao", [(x, .2, z), (x, .02, z)], .012, 6)
 
@@ -77,11 +77,12 @@ for i in range(16): a = i * 1.35; h_ = 1.2 + i * .032; r_ = .23 - i * .012; por(
 
 # geladeira alta de porta de vidro, quina redonda
 gx, gz = 3.0, -5.55
+por("lata_branca", caixa(.9, 1.98, .72, .06, 3), (gx, 1.0, gz)); cx("ferro", (gx, .06, gz + .3), (.84, .1, .16), .004); por("lata_v", caixa(.86, .28, .02, .008), (gx, 1.82, gz + .365))
 por("ferro", placa(arred(-.41, .16, .41, 1.64, .06), .03, [arred(-.35, .22, .35, 1.58, .05)], ch=.008), (gx, 0, gz + .38)); por("luz_geladeira", placa(arred(-.355, .215, .355, 1.585, .05), .004, ch=0), (gx, 0, gz + .366)); tubo("inox", [(gx + .37, .75, gz + .42), (gx + .37, 1.15, gz + .42)], .012, 8)
 for y in range(4):
     cx("inox", (gx, .26 + y * .34, gz + .374), (.7, .012, .03), .002)
     for i in range(8): gira("vermelho" if (i + y) % 5 == 0 else "preto", [(0, 0), (.034, 0), (.036, .14), (.014, .2), (.013, .25), (0, .25)], (gx - .305 + i * .087, .268 + y * .34, gz + .372), 8, esc=(1, 1, .25))
-por("vermelho", texto("Tamanduá", "shrikhand", .2, .012, .002), (gx, 1.83, gz + .378)); cx("ferro", (gx, .08, gz + .37), (.86, .1, .02), .004)
+por("creme", texto("Tamanduá", "shrikhand", .2, .012, .002), (gx, 1.82, gz + .384))
 # freezer deitado, com caixa em cima
 por("lata_branca", caixa(1.5, .84, .66, .05, 3), (7.55, .46, -4.2), (0, 90, 0)); cx("lata_azul", (7.55, .9, -4.2), (.68, .06, 1.52), .025, seg=2); por("vermelho", texto("Tamanduá", "shrikhand", .24, .006, 0), (7.215, .5, -4.2), (0, -90, 0)); cx("inox", (7.2, .88, -4.2), (.03, .03, .3), .01)
 # baiuca: barris
@@ -103,7 +104,7 @@ cx("madeira_escura", (7.93, 1.65, 2.2), (.06, .07, .9), .015, seg=2); cx("madeir
 for i in range(5): tubo("madeira", [(7.88, .78, 1.84 + i * .18), (7.9, 2.25, 1.84 + i * .18)], [.015, .007], 7)
 cx("preto", (7.95, 2.0, 1.15), (.03, .7, .5), .008); por("branco", texto("Quirino  II\nTião  IIII I", "yellowtail", .1, .002, 0), (7.93, 2.05, 1.15), (0, -90, 0))
 # lustre de lata
-gira("lata_verde", [(.05, .2), (.07, .2), (.1, .16), (.3, .02), (.33, 0), (.32, -.01), (.29, .015), (.09, .15), (.05, .18)], (sx, 1.98, sz), 28); gira("luz_quente", [(.285, .012), (.1, .14), (.05, .15)], (sx, 1.98, sz), 24); tubo("ferro", [(sx, 2.16, sz), (sx, 3.5, sz)], .008, 5)
+gira("lata_verde", [(.05, .2), (.07, .2), (.1, .16), (.3, .02), (.33, 0), (.32, -.01), (.29, .015), (.09, .15), (.05, .18)][::-1], (sx, 1.98, sz), 28); gira("luz_quente", [(.285, .012), (.1, .14), (.05, .15)], (sx, 1.98, sz), 24); tubo("ferro", [(sx, 2.16, sz), (sx, 3.5, sz)], .008, 5)
 gira("latao", [(0, .2), (.05, .2), (.05, .26), (.015, .3), (0, .3)], (sx, 1.98, sz), 12)
 
 # ---------------------------------------------------------------- fliperama, TV, jukebox

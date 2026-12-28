@@ -64,6 +64,7 @@ var _apertou_tiro := 0.0
 var _mira_mundo := Vector3.ZERO
 
 func _ready() -> void:
+	add_to_group("abre_porta")
 	collision_layer = 1 << 1
 	collision_mask = 1 | (1 << 3) | (1 << 7)
 	floor_snap_length = 0.25
