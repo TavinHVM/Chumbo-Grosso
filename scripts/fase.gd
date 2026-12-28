@@ -7,6 +7,9 @@ const SO_GENTE := 0xFFFFF & ~Cenario.CAMADA
 
 static var pular_menu := false      ## recomeco e troca de fase entram direto no jogo
 static var marco := 0               ## ate onde o jogador ja chegou nesta fase; quem morre volta daqui
+## o que cada um carrega de uma fase pra outra, e como estava no ultimo ponto de volta: {"guto": [armas, na mao, cafes]}
+static var mochila := {}
+static var no_marco := {}
 static var sem_fim := false         ## bar em ondas pra sempre, sem historia
 
 var jogador: Jogador
@@ -54,11 +57,18 @@ func _ready() -> void:
 	Tempo.zerar()
 	Balas.limpar()
 	Efeitos.limpar()
+	if marco == 0:
+		no_marco.clear()
+	if scene_file_path == FASES[0][1]:
+		mochila.clear()
 	montar()
 	_malha_de_caminho(area_de_andar())
 	jogador = Jogador.new()
 	jogador.quem = quem_joga()
 	jogador.por_bagagem(bagagem())
+	var traz: Dictionary = no_marco if marco > 0 and no_marco.has(quem_joga()) else mochila
+	if traz.has(quem_joga()) and not sem_fim:
+		jogador.abrir_mochila(traz[quem_joga()])
 	jogador.position = nascimento()[0]
 	jogador.guinada = nascimento()[1]
 	add_child(jogador)
@@ -210,8 +220,18 @@ func depois(segundos: float, faz: Callable) -> void:
 	if is_inside_tree() and jogador.estado != Jogador.Estado.MORTO:
 		faz.call()
 
+## Cena com o jogo rodando (ver Filme)
+func filmar(planos: Array, no_fim := Callable()) -> void:
+	var f := Filme.new()
+	f.fase = self
+	f.planos = planos
+	f.no_fim = no_fim
+	add_child(f)
+
 func ir_para_fase(cena: String) -> void:
 	marco = 0
+	no_marco.clear()
+	mochila[jogador.quem] = jogador.fechar_mochila()
 	pular_menu = true
 	jogador.ativo = false
 	await tela.escurecer(1.2)
@@ -236,6 +256,7 @@ func _physics_process(_d: float) -> void:
 			_gatilhos.erase(g)
 			if g[2] > 0:
 				marco = maxi(marco, g[2])
+				no_marco[jogador.quem] = jogador.fechar_mochila()
 			(g[1] as Callable).call()
 			return
 
@@ -306,14 +327,25 @@ func papo(quem: Array, falas: Array, alcance := 11.0) -> void:
 	var p := (quem[0] as Node3D).global_position
 	while is_inside_tree() and (not jogador.ativo or jogador.global_position.distance_to(p) > alcance):
 		await get_tree().create_timer(0.3, false).timeout
+	var nomes: Array = []      # quem fala primeiro e o primeiro da lista, e assim por diante
 	for f: Array in falas:
 		for c: Variant in quem:
 			if not is_inside_tree() or not is_instance_valid(c) or (c as Capanga).estado != Capanga.Estado.FOLGADO:
 				return
-		if jogador.global_position.distance_to(p) > alcance * 1.6:
+		if jogador.global_position.distance_to(p) > alcance * 1.6 or jogador.filmando:
 			return
+		var tempo: float = f[1] + (f[0] as String).length() * 0.035
+		var nome := (f[0] as String).get_slice(":", 0)
+		if not nomes.has(nome):
+			nomes.append(nome)
+		var i: int = nomes.find(nome) % quem.size()
+		var outro: Capanga = quem[(i + 1) % quem.size()]
+		(quem[i] as Capanga).falar(tempo, outro if quem.size() > 1 else null)
+		for k in quem.size():
+			if k != i:
+				(quem[k] as Capanga).escutar(tempo, quem[i])
 		tela.narrar(f[0], f[1])
-		await get_tree().create_timer(f[1] + (f[0] as String).length() * 0.035 + 0.3, false, false, true).timeout
+		await get_tree().create_timer(tempo + 0.3, false, false, true).timeout
 
 ## Fechadura de numero. faz roda quando acerta; errou roda a cada erro, com a conta de erros
 func segredo(pos: Vector3, texto: String, codigo: String, faz: Callable, errou := Callable()) -> void:

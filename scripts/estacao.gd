@@ -14,6 +14,9 @@ const VERDE := "porta_verde"
 var _portao: Node3D
 var _corpo_portao: StaticBody3D
 var _etapa := ""
+var _tem_chave := false
+var _visitas_prof := 0
+const T := [9, 10, 11, 12]
 
 func nascimento() -> Array:
 	return VOLTA[mini(marco, VOLTA.size() - 1)]
@@ -26,6 +29,7 @@ func aviso_de_espera() -> String:
 
 func montar() -> void:
 	raio_de_andar = 0.3
+	armas_da_turma = ["pistola", "pistola", "revolver", "pistola"]
 	clima(3.2, 0.45, 0.22)
 	carregar("estacao")
 	_pisos()
@@ -109,36 +113,64 @@ func camera_do_menu() -> Array:
 
 # ------------------------------------------------------------------ o que acontece, em ordem de caminho
 
-func _turma(nome: String, lista: Array) -> void:
+## cada um: [lugar, giro, tipo, arma, gesto]. de_paz = ainda nao sabem de nada
+func _turma(nome: String, lista: Array, de_paz := false) -> Array[Capanga]:
 	_etapa = nome
+	var l: Array[Capanga] = []
 	for c: Array in lista:
-		por_capanga(c[0], deg_to_rad(c[1]), c[2])
+		var k := por_capanga(c[0], deg_to_rad(c[1]), c[2], de_paz, c[3] if c.size() > 3 else "")
+		if c.size() > 4:
+			k.gesto_fixo = c[4]
+		l.append(k)
+	return l
+
+func bagagem() -> Dictionary:
+	return {"pistola": 1, "revolver": 1}
 
 func _roteiro() -> void:
 	gatilho(Vector3(1.9, 1, 6.4), Vector3(4.4, 3, 4.4), func() -> void:
 		if marco == 0:
-			tela.narrar("Caroço. Pedra amarela, preço de pingado.\nO sujeito trava onde estiver, e o corpo fica esperando ele voltar.", 3.6))
+			tela.narrar("Quinze pessoas na chuva e nenhum guarda-chuva.\nNinguém reclamava.", 3.2))
 	gatilho(Vector3(0, 1, 1.4), Vector3(6, 3, 1.8), func() -> void:
 		_tarefa("Achar um jeito de chegar no armazém")
 		tela.narrar("O canhoto dizia armazém 2. Do outro lado da plataforma.\nPor dentro, a Estação ainda era bonita.", 3.0)
-		_turma("saguao", [
-			[Vector3(-1.2, 0, -7.4), 150, 3], [Vector3(1.6, 0, -8.8), -120, 5], [Vector3(5.4, 0, -4.4), -60, 6],
-			[Vector3(-4.0, 3.6, -9.6), 10, 7], [Vector3(4.2, 3.6, -9.9), -15, 8]]), 1)
+		var t := _turma("saguao", [
+			[Vector3(-1.2, 0, -7.4), 90, 9, "pistola"], [Vector3(0.4, 0, -7.2), -90, 11, "revolver"], [Vector3(5.4, 0, -4.4), -60, 10, "pistola", "bebe"],
+			[Vector3(-4.0, 3.6, -9.6), 10, 12, "pistola"], [Vector3(4.2, 3.6, -9.9), -15, 9, "pistola"]])
+		t[3].ronda = [Vector3(-4.0, 3.6, -9.6), Vector3(1.0, 3.6, -9.8)]
+		papo([t[0], t[1]], [["GARAPA: O homem do casaco passou no Tonho.", 0.8], ["BOLETO: E o pessoal?", 0.6], ["GARAPA: Ficou lá.", 0.8], ["BOLETO: Ficou bebendo?", 0.7], ["GARAPA: Ficou no chão, Boleto.", 1.4]], 13.0), 1)
 	gatilho(Vector3(-9.0, 1, -8.6), Vector3(2.6, 3, 4.0), func() -> void:
-		_tarefa("Sair pela plataforma")
-		_turma("chefia", [[Vector3(-12.6, 0, -7.6), 80, 3], [Vector3(-11.4, 0, -2.9), 20, 8], [Vector3(-9.4, 0, -1.2), 160, 4]]), 2)
+		_tarefa("Achar a chave da plataforma")
+		_turma("chefia", [[Vector3(-12.6, 0, -7.6), 80, 11, "pistola"], [Vector3(-9.4, 0, -1.2), 160, 10, "revolver"]])
+		# o Portao estava atras da porta da bilheteria com uma 12
+		var p := por_capanga(Vector3(-10.4, 0, -3.4), PI, 13, false, "doze", 230.0)
+		p.acordar(0.6)
+		Som.em("porta", Vector3(-10.2, 1.2, -5.1), 3.0, 0.6)
+		p.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Abriu a porta com uma 12. Eu tinha batido.", 2.4]])), 2)
+	if marco < 3:
+		_armario()
 	gatilho(Vector3(-12.3, 1, -12.6), Vector3(3.4, 3, 2.2), func() -> void:
 		_tarefa("Atravessar o vagão")
 		tela.narrar("Fecharam a plataforma com caixote. Restava o trem.\nSegunda classe. Passei a vida nela, só nunca entrei atirando.", 3.4)
-		_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 7], [Vector3(-3.0, 0, -18.4), -90, 5], [Vector3(1.4, 0, -18.6), -90, 3]]), 3)
+		_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 10, "pistola"], [Vector3(-3.0, 0, -18.4), -90, 9, "revolver"], [Vector3(1.4, 0, -18.6), -90, 12, "metralha", "espera3"]])
+		if not jogador.armas.has("metralha"):
+			arma_no_chao("metralha", Vector3(1.9, 0.55, -17.8), 20), 3)
+	gatilho(Vector3(1.4, 1, -18.2), Vector3(1.6, 3, 2.4), func() -> void:
+		conversa([["Metralhadora em engradado de guaraná.\nVasilhame retornável.", 2.8]]))
 	gatilho(Vector3(2.8, 1, -16.0), Vector3(2.6, 3, 1.8), func() -> void:
 		_tarefa("Chegar no armazém 2")
-		_turma("plataforma", [
-			[Vector3(9.8, 0, -13.2), -90, 3], [Vector3(14.2, 0, -15.8), -80, 5], [Vector3(16.4, 0, -12.4), -100, 8],
-			[Vector3(21.8, 0, -14.4), -90, 4], [Vector3(25.6, 0, -13.0), -90, 3]]), 4)
+		var t := _turma("plataforma", [
+			[Vector3(13.6, 0, -13.6), 60, 9, "pistola"], [Vector3(14.6, 0, -13.0), -120, 11, "pistola"], [Vector3(16.4, 0, -15.6), -100, 12, "revolver", "olha2"],
+			[Vector3(21.8, 0, -14.4), -90, 10, "metralha"], [Vector3(25.6, 0, -13.0), -90, 9, "pistola"]])
+		t[3].ronda = [Vector3(21.8, 0, -14.4), Vector3(26.4, 0, -14.8)]
+		papo([t[0], t[1]], [["CRACHÁ: E esse povo aí, não incomoda?", 0.8], ["BONÉ: Travado? Melhor plateia que tem.\nContei a do papagaio três vezes.", 1.2], ["CRACHÁ: Riram?", 0.7], ["BONÉ: Um piscou.", 1.4]], 13.0), 4)
 	gatilho(Vector3(21.75, 1, -13.0), Vector3(4.6, 3, 2.4), _chegar_no_armazem, 5)
 	if marco >= 5:
 		depois.call_deferred(0.1, _dentro_do_armazem)
+	bilhete(Vector3(-9.1, 0.83, -7.34), "CARGAS", "14/12.  Arm. 2.  24 vol.\nBoi Sereno.  Conferido.\n\n                         Finado", 12, func() -> void:
+		conversa([["O caderno do chefe parou em 88. O do Caroço estava em dia.\nQuem assinava embaixo era o Finado.", 3.4]]))
+	usavel(Vector3(6.6, 2.2, -2.0), "Ler o quadro de partidas", func() -> void:
+		tela.narrar("VIANÓPOLIS, 07:15. SUPRIMIDO.\nFaz cinco anos que ele está dez minutos atrasado.", 3.2), 2.2, true)
 	# conversa opcional com o Professor
 	var falas := [
 		["PROFESSOR: Moço. O das sete e quinze já passou?", 2.6],
@@ -147,12 +179,14 @@ func _roteiro() -> void:
 		["PROFESSOR: As geladeiras saem do armazém 2, de madrugada.\nTudo lacrado, direitinho. Gente séria.", 4.0],
 		["GUTO: Lacre de quê?", 1.6],
 		["PROFESSOR: De chumbo, uai.", 3.0]]
-	gatilho(Vector3(9.9, 1, -3.6), Vector3(3.4, 3, 3.2), func() -> void:
-		for f: Array in falas:
-			if not is_inside_tree() or jogador.estado == Jogador.Estado.MORTO:
-				return
-			tela.narrar(f[0], f[1])
-			await get_tree().create_timer(f[1] + (f[0] as String).length() * 0.035 + 0.5, false, false, true).timeout)
+	usavel(Vector3(9.3, 0.9, -3.8), "Falar com o Professor", func() -> void:
+		_visitas_prof += 1
+		match _visitas_prof:
+			1: conversa(falas)
+			2: conversa([["PROFESSOR: O chefe da estação marcava tudo por ele. Até o cofre.", 1.4], ["GUTO: Por quem?", 0.7], ["PROFESSOR: Pelo das sete e quinze.", 2.0]])
+			3: conversa([["PROFESSOR: Tem uma moça na caixa-d'água. Eu falo, mas ninguém confere.", 2.4]])
+			_: conversa([["PROFESSOR: Moço. O das sete e quinze já passou?", 2.0]])
+		, 2.0, true)
 	cafezinho(Vector3(-9.75, 0.8, -7.35))
 	cafezinho(Vector3(12.3, 0.02, -7.4))
 	cafezinho(Vector3(-13.2, 0.47, -7.1))
@@ -160,12 +194,10 @@ func _roteiro() -> void:
 func onda_limpa() -> void:
 	match _etapa:
 		"saguao":
-			tela.narrar("As portas da plataforma estavam na corrente.\nSobrava a sala do chefe, à esquerda.", 3.0)
+			tela.narrar("As portas da plataforma estavam na corrente.\nChave de estação fica com o chefe.", 3.0)
 		"chefia":
-			tela.narrar("O caderno do chefe parou em 88. O do Caroço estava em dia.\nMesma letra redonda. Quem assinava embaixo era um tal de Finado.", 4.2)
-			for p: Node in get_children():
-				if p is Porta:
-					(p as Porta).trancada = false
+			if not _tem_chave:
+				tela.narrar("A porta da plataforma estava na chave.\nChave de estação fica com o chefe.", 2.8)
 		"trem":
 			tela.narrar("O trem não andou um metro.\nMesmo assim, teve gente que desceu.", 3.0)
 		"plataforma":
@@ -182,20 +214,57 @@ func _chegar_no_armazem() -> void:
 func _dentro_do_armazem() -> void:
 	_tarefa("Armazém 2")
 	_turma("armazem", [
-		[Vector3(23.6, 0, -2.4), 180, 6], [Vector3(18.6, 0, -2.6), 170, 5], [Vector3(27.6, 0, -5.6), 190, 3],
-		[Vector3(20.8, 0, 0.6), 180, 4]])
+		[Vector3(23.6, 0, -2.4), 180, 10, "pistola"], [Vector3(18.6, 0, -2.6), 170, 12, "metralha", "anota"], [Vector3(27.6, 0, -5.6), 190, 9, "pistola"],
+		[Vector3(20.8, 0, 0.6), 180, 11, "doze"]])
 
 func _segunda_leva() -> void:
 	tela.narrar("Um caminhão parou lá fora.\nNinguém desliga o motor quando a visita é curta.", 2.6)
 	_etapa = "final"
 	depois(3.2, func() -> void:
 		_etapa = "final"
-		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, [3, 5, 4, 6, 7, 8]))
+		armas_da_turma = ["pistola", "metralha", "pistola", "doze"]
+		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, T)
+		depois(6.0, _tiro_de_longe))
+
+## Um deles aparece nas costas do Guto e cai antes de atirar. O tiro nao foi nosso
+func _tiro_de_longe() -> void:
+	var frente := jogador._dir_mundo(Vector2(0, 1))
+	var p := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, jogador.global_position - frente * 5.0)
+	if a_vista(p) or p.distance_to(jogador.global_position) < 2.5:
+		p = Vector3(28.4, 0, 1.6)
+	var c := por_capanga(p, 0.0, 11, true, "pistola", 40.0)
+	c.gesto_fixo = "espera1"
+	c.look_at(Vector3(jogador.global_position.x, c.global_position.y, jogador.global_position.z))
+	depois(0.7, func() -> void:
+		if not is_instance_valid(c) or c.estado == Capanga.Estado.MORTO:
+			return
+		Som.em("tiro_awm", Vector3(6.5, 9.0, -30.0), 6.0, 0.9)
+		var dir := (c.global_position - Vector3(6.5, 9.0, -30.0)).normalized()
+		Balas.disparar(c.global_position + Vector3.UP * 1.6 - dir * 9.0, c.global_position + Vector3.UP * 1.6 - dir * 9.0, dir, 300.0, 0.0, false)
+		c.levar_tiro(999.0, "cabeca", "Head", c.global_position + Vector3.UP * 1.65, dir)
+		jogador.folego = 100.0
+		jogador._lento_ate = jogador._relogio + 1.8
+		conversa([["Esse eu não atirei.", 2.6], ["Tinha alguém na caixa-d'água.\nNo relâmpago seguinte, não tinha.", 3.0]]))
+
+## Gaveta com segredo no arquivo de aco da chefia: quatro numeros. O chefe usou alguma coisa que nao esquecia
+func _armario() -> void:
+	segredo(Vector3(-7.9, 1.1, -9.42), "Abrir a gaveta das chaves", "0715", func() -> void:
+		_tem_chave = true
+		tela.bonus("CHAVE DA PLATAFORMA")
+		_tarefa("Sair pela plataforma")
+		for p: Node in get_children():
+			if p is Porta:
+				(p as Porta).trancada = false,
+		func(erros: int) -> void:
+			if erros == 1:
+				tela.narrar("Quatro números.\nO chefe usou alguma coisa que não esquecia.", 2.8)
+			elif erros >= 3:
+				tela.narrar("Sete e quinze. O velho só fala nisso.", 2.6))
 
 func _fim_da_fase() -> void:
 	_tarefa("Abrir o freezer")
 	gatilho(Vector3(22.7, 1, 1.2), Vector3(2.8, 3, 1.8), func() -> void:
 		jogador.ativo = false
-		tela.narrar("Debaixo do gelo tinha Caroço pra travar o Centro inteiro.\nCada saco com um lacre de chumbo. Dos meus.", 5.0)
+		tela.narrar("Caroço pra travar o Centro inteiro.\nE em cada saco um lacre dos meus.", 5.0)
 		await get_tree().create_timer(8.6, false, false, true).timeout
-		ir_para_fase("quadrinho:finado"))
+		ir_para_fase("quadrinho:hotel"))

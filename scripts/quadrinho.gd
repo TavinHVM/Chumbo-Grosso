@@ -4,24 +4,34 @@ extends Control
 
 const PASTA := "res://assets/quadrinhos/"
 const FALAS := "res://assets/vozes/"
-## nome: [cena que vem depois, [ [imagem, x, y, largura, altura, [ [texto, x, y, largura da tira] ... ] ] ... ]]; medidas em fracao da pagina 16:9
+## nome: [cena que vem depois, paginas]. Os quadros e as tiras de cada pagina vem de assets/textos/quadrinhos.json
 const HISTORIAS := {
-	"abertura": ["res://cenas/boteco.tscn", [
-		["a1", 0.0, 0.0, 0.42, 0.55, [["Duas e meia da manhã,\no telefone tocou.", 0.04, 0.06, 0.62]]],
-		["a2", 0.43, 0.0, 0.57, 0.36, [["Era o Tonho.", 0.03, 0.08, 0.27], ["Vinte anos de bar e ele nunca me ligou.", 0.52, 0.74, 0.45]]],
-		["a3", 0.43, 0.38, 0.57, 0.62, [["Me chamou pra tomar um café.\nDesligou antes de eu perguntar o que era.", 0.03, 0.05, 0.52]]],
-		["a4", 0.0, 0.57, 0.42, 0.43, [["Vesti o casaco do meu irmão\ne fui armado.", 0.05, 0.72, 0.72]]]]],
-	"lacre": ["res://cenas/estacao.tscn", [
-		["l1", 0.0, 0.0, 0.36, 0.5, [["Lacre de chumbo.\nNúmero 4471.", 0.05, 0.05, 0.52]]],
-		["l2", 0.37, 0.0, 0.63, 0.5, [["Dezessete anos de posto fiscal, fechando baú de caminhão.", 0.02, 0.05, 0.39], ["Nunca perguntei o que ia dentro.", 0.6, 0.8, 0.38]]],
-		["l3", 0.0, 0.52, 0.55, 0.48, [["Esse aqui eu fechei em dezembro de 88. O motorista era o Cido, meu irmão caçula.", 0.03, 0.06, 0.62], ["Acharam o caminhão no fundo de uma pedreira.", 0.44, 0.8, 0.53]]],
-		["l4", 0.56, 0.52, 0.44, 0.48, [["Junto do lacre tinha um canhoto.\nESTAÇÃO, ARMAZÉM 2.", 0.04, 0.80, 0.80]]]]],
-	"finado": ["", [
-		["f1", 0.0, 0.0, 0.6, 0.52, [["Caroço em saco de quilo, com lacre de chumbo na boca.", 0.03, 0.06, 0.5], ["Cada um com um número meu.", 0.62, 0.82, 0.35]]],
-		["f2", 0.61, 0.0, 0.39, 0.52, [["Eu fechava porta sem olhar dentro.\nAlguém reparou.", 0.05, 0.80, 0.9]]],
-		["f3", 0.0, 0.54, 0.4, 0.46, [["No caderno, o Finado assinava com um F de perna comprida.", 0.05, 0.06, 0.82]]],
-		["f4", 0.41, 0.54, 0.59, 0.46, [["Eu conhecia aquela perna.", 0.03, 0.07, 0.42], ["Ela assinava os bilhetes que o meu irmão me deixava na geladeira.", 0.42, 0.76, 0.55]]]]],
+	"abertura": ["res://cenas/boteco.tscn", ["A1", "A2", "A3"]],
+	"lacre": ["res://cenas/estacao.tscn", ["L"]],
+	"hotel": ["res://cenas/hotel.tscn", ["F", "C"]],
+	"frigorifico": ["res://cenas/frigorifico.tscn", ["O", "D"]],
+	"praca": ["res://cenas/praca.tscn", ["E"]],
+	"secretaria": ["res://cenas/secretaria.tscn", ["G"]],
+	"galeria": ["res://cenas/galeria.tscn", ["H"]],
+	"fim": ["", ["Z1", "Z2"]],
 }
+## como cada pagina divide a folha: [x, y, largura, altura] em fracao
+const MOLDES := {
+	"A1": [[0, 0, 0.6, 0.47], [0.61, 0, 0.39, 0.47], [0, 0.49, 0.4, 0.51], [0.41, 0.49, 0.22, 0.51], [0.64, 0.49, 0.36, 0.51]],
+	"A2": [[0, 0, 0.36, 0.44], [0.37, 0, 0.63, 0.44], [0, 0.46, 0.38, 0.54], [0.39, 0.46, 0.27, 0.54], [0.67, 0.46, 0.33, 0.54]],
+	"A3": [[0, 0, 0.44, 0.5], [0.45, 0, 0.55, 0.36], [0, 0.52, 0.34, 0.48], [0.35, 0.38, 0.65, 0.62]],
+	"L": [[0, 0, 0.36, 0.48], [0.37, 0, 0.63, 0.48], [0, 0.5, 0.42, 0.5], [0.43, 0.5, 0.22, 0.5], [0.66, 0.5, 0.34, 0.5]],
+	"F": [[0, 0, 0.6, 0.52], [0.61, 0, 0.39, 0.52], [0, 0.54, 0.4, 0.46], [0.41, 0.54, 0.59, 0.46]],
+	"C": [[0, 0, 0.5, 0.5], [0.51, 0, 0.49, 0.3], [0.51, 0.32, 0.49, 0.26], [0, 0.52, 0.3, 0.48], [0.31, 0.6, 0.42, 0.4], [0.74, 0.6, 0.26, 0.4]],
+	"O": [[0, 0, 0.42, 0.56], [0.43, 0, 0.57, 0.4], [0.43, 0.42, 0.57, 0.58], [0, 0.58, 0.42, 0.42]],
+	"D": [[0, 0, 0.5, 0.45], [0.51, 0, 0.49, 0.45], [0, 0.47, 0.24, 0.53], [0.25, 0.47, 0.25, 0.53], [0.51, 0.47, 0.28, 0.53], [0.8, 0.47, 0.2, 0.53]],
+	"E": [[0, 0, 0.45, 0.46], [0.46, 0, 0.54, 0.46], [0, 0.48, 0.32, 0.52], [0.33, 0.48, 0.24, 0.52], [0.58, 0.48, 0.42, 0.52]],
+	"G": [[0, 0, 0.36, 0.5], [0.37, 0, 0.27, 0.5], [0.65, 0, 0.35, 0.5], [0, 0.52, 0.42, 0.48], [0.43, 0.52, 0.57, 0.48]],
+	"H": [[0, 0, 0.45, 0.5], [0.46, 0, 0.54, 0.5], [0, 0.52, 0.56, 0.48], [0.57, 0.52, 0.43, 0.48]],
+	"Z1": [[0, 0, 0.42, 0.5], [0.43, 0, 0.57, 0.5], [0, 0.52, 0.28, 0.48], [0.29, 0.52, 0.27, 0.48], [0.57, 0.52, 0.43, 0.48]],
+	"Z2": [[0, 0, 0.34, 0.42], [0.35, 0, 0.65, 0.42], [0, 0.44, 0.38, 0.56], [0.39, 0.44, 0.35, 0.56], [0.75, 0.44, 0.25, 0.56]],
+}
+const TEXTOS := "res://assets/textos/quadrinhos.json"
 
 static var qual := "abertura"
 
@@ -29,6 +39,9 @@ var _pagina: Control
 var _quadros: Array[Control] = []
 var _vez := -1
 var _saindo := false
+var _folha := 0
+var _textos: Dictionary
+var _virando := false
 var _relogio := 0.0
 
 static func abrir(arvore: SceneTree, nome: String) -> void:
@@ -45,8 +58,8 @@ func _ready() -> void:
 	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_pagina = Control.new()
 	add_child(_pagina)
-	for q: Array in HISTORIAS[qual][1]:
-		_quadros.append(_quadro(q))
+	_textos = JSON.parse_string(FileAccess.get_file_as_string(TEXTOS))
+	_montar_folha()
 	var dica := Estilo.rotulo("clique pra continuar     Esc pula", 16, Color(Estilo.PAPEL, 0.4))
 	add_child(dica)
 	dica.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -56,40 +69,57 @@ func _ready() -> void:
 	_arrumar()
 	_proximo.call_deferred()
 
-func _quadro(q: Array) -> Control:
+func _montar_folha() -> void:
+	for q in _quadros:
+		q.queue_free()
+	_quadros.clear()
+	_vez = -1
+	var nome: String = HISTORIAS[qual][1][_folha]
+	var quadros: Array = _textos[nome]
+	for i in mini(quadros.size(), (MOLDES[nome] as Array).size()):
+		_quadros.append(_quadro(quadros[i], MOLDES[nome][i]))
+
+func _quadro(q: Dictionary, r: Array) -> Control:
 	var c := Control.new()
 	c.clip_contents = true
-	c.set_meta("lugar", Rect2(q[1], q[2], q[3], q[4]))
+	c.set_meta("lugar", Rect2(r[0], r[1], r[2], r[3]))
 	c.modulate.a = 0.0
 	var t := TextureRect.new()
-	t.texture = load(PASTA + q[0] + ".jpg")
+	if ResourceLoader.exists(PASTA + q["q"] + ".jpg"):
+		t.texture = load(PASTA + q["q"] + ".jpg")
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	c.add_child(t)
 	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var giro := 0
-	for f: Array in q[5]:
-		var p := Panel.new()
+	var tiras: Array = q["t"]
+	for i in tiras.size():
+		var texto: String = tiras[i]
+		# quem fala em voz alta ganha balao claro; pensamento vai no papel, creme do Guto e azul da Celine
+		var nome := texto.get_slice(":", 0)
+		var fala := texto.contains(": ") and nome == nome.to_upper() and nome.length() < 12
 		var e := StyleBoxFlat.new()
-		e.bg_color = Color("e4dac0")
+		e.bg_color = Color("f4f0e6") if fala else Color("a9c0cf") if q["azul"] else Color("e4dac0")
 		e.border_color = Color("16130f")
 		e.set_border_width_all(2)
-		e.content_margin_left = 13; e.content_margin_right = 13
-		e.content_margin_top = 7; e.content_margin_bottom = 8
+		if fala:
+			e.set_corner_radius_all(14)
 		e.shadow_color = Color(0, 0, 0, 0.45)
 		e.shadow_size = 5
+		var p := Panel.new()
 		p.add_theme_stylebox_override("panel", e)
 		var l := Label.new()
-		l.text = f[0]
+		l.text = texto
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.add_theme_font_override("font", Estilo.MAQUINA)
 		l.add_theme_color_override("font_color", Color("1a1612"))
 		p.add_child(l)
 		l.position = Vector2(13, 7)
-		p.set_meta("lugar", Vector3(f[1], f[2], f[3]))
-		p.rotation = [-0.008, 0.011, -0.013][giro % 3]
+		# tira do tamanho do texto: umas trinta letras por linha, sem passar do quadro
+		var larg := minf(0.92, (minf(texto.length(), 31.0) + 3.4) * 0.0116 / float(r[2]))
+		# primeira tira em cima a esquerda, segunda embaixo a direita
+		p.set_meta("lugar", Vector3(0.035 if i == 0 else 0.965 - larg, 0.05 if i == 0 else 1.0, larg))
+		p.rotation = 0.0 if fala else [-0.008, 0.011][i % 2]
 		p.modulate.a = 0.0
-		giro += 1
 		c.add_child(p)
 	_pagina.add_child(c)
 	return c
@@ -119,11 +149,14 @@ func _arrumar() -> void:
 				(p as Panel).position = Vector2(l.x * c.size.x, minf(l.y * c.size.y, c.size.y - h - 28))
 
 func _proximo() -> void:
-	if _saindo:
+	if _saindo or _virando:
 		return
 	_vez += 1
 	if _vez >= _quadros.size():
-		_sair()
+		if _folha + 1 < (HISTORIAS[qual][1] as Array).size():
+			_virar()
+		else:
+			_sair()
 		return
 	var c := _quadros[_vez]
 	Som.tocar("papel", -8.0)
@@ -132,6 +165,19 @@ func _proximo() -> void:
 	for p in c.get_children():
 		if p is Panel:
 			t.tween_property(p, "modulate:a", 1.0, 0.35).set_delay(0.25)
+
+## Proxima folha da mesma historia
+func _virar() -> void:
+	_virando = true
+	var t := create_tween()
+	t.tween_property(_pagina, "modulate:a", 0.0, 0.35)
+	await t.finished
+	_folha += 1
+	_montar_folha()
+	_pagina.modulate.a = 1.0
+	_arrumar()
+	_virando = false
+	_proximo()
 
 func _process(delta: float) -> void:
 	_relogio += delta
@@ -155,6 +201,8 @@ func _sair() -> void:
 	t.tween_property(self, "modulate", Color.BLACK, 0.7)
 	await t.finished
 	var cena: String = HISTORIAS[qual][0]
+	if cena != "" and not ResourceLoader.exists(cena):
+		cena = ""
 	Fase.marco = 0
 	Fase.pular_menu = cena != ""
 	get_tree().change_scene_to_file(cena if cena != "" else "res://cenas/boteco.tscn")

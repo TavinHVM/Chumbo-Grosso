@@ -17,8 +17,8 @@ lamp((-9.85, HB - .28, -7.4), F_, 3.0, 8, True, tubo=1); lamp((-9.85, 2.6, -2.4)
 lamp((-3.4, HC - .64, -5.4), F_, 3.6, 10.5, True, tubo=1); lamp((1.6, HC - .7, -5.6), F_, 2.4, 8, gente=.8); lamp((7.6, 3.0, -6.2), "ffd296", 1.6, 7, gente=.8)
 lamp((-17.8, 2.9, -3.2), F_, 1.6, 7, gente=.5); lamp((-17.6, 2.9, -7.6), F_, 1.2, 6, gente=.5)
 # desossa: clinica, branca, com um canto roxo
-for x, z in ((-21.4, -15.0), (-10.6, -15.0), (-15.4, -21.3)): lamp((x, 3.36, z), F_, 2.2, 13, True, tubo=1, falha=.0 if x < -12 else .18)
-lamp((-16.4, 3.3, -14.4), F_, 3.0, 9, gente=.8); lamp((-10.0, 3.3, -21.4), F_, 3.0, 9, gente=.8); lamp((-22.4, 3.2, -24.4), F_, 1.6, 8, gente=.8); lamp((-15.9, 3.2, -27.2), "8fa8ff", 1.3, 5, gente=.7)
+for x, z in ((-21.4, -15.0), (-10.6, -15.0), (-15.4, -21.3)): lamp((x, 3.36, z), F_, 1.9, 13, True, tubo=1, falha=.0 if x < -12 else .18)
+lamp((-16.4, 2.7, -14.4), F_, 2.0, 9, gente=.9); lamp((-10.0, 2.7, -21.4), F_, 2.2, 9, gente=.9); lamp((-22.4, 3.2, -24.4), F_, 1.6, 8, gente=.8); lamp((-15.9, 3.2, -27.2), "8fa8ff", 1.3, 5, gente=.7)
 # galpao: luar pela telha, escritorio aceso la em cima, lampada baixa em cada curva do trilho
 lamp((3.4, 7.3, -15.5), "9fb8dc", 6.5, 13, True, w=900, alvo=(1.8, 0, -18.8), angulo=30, atenua=.3, nevoa=2.4); lamp((3.4, 6.9, -24.0), "9fb8dc", 4.5, 11, True, w=600, alvo=(4.4, 0, -22.8), angulo=30, atenua=.3, nevoa=2.4)
 for x, z in ((-3.4, -14.2), (9.8, -25.6)): lamp((x, 4.2, z), "ffca82", 5.5, 10, True, w=170, alvo=(x, 0, z), angulo=62)

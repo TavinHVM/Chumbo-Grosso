@@ -6,6 +6,8 @@ uniform float lento : hint_range(0.0, 1.0) = 0.0;
 uniform float dano : hint_range(0.0, 1.0) = 0.0;
 uniform float morto : hint_range(0.0, 1.0) = 0.0;
 uniform float relogio = 0.0;
+uniform float lente = 0.0;     // > 0 incha o meio, < 0 afunda
+uniform float faixa = 0.0;     // tarja preta de cinema
 uniform float brilho = 1.0;
 uniform float granulado = 1.0;
 uniform float cor_viva : hint_range(0.0, 1.0) = 0.24;
@@ -20,7 +22,12 @@ void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 c = uv - 0.5;
 	float r = dot(c, c);
-	vec2 desvio = c * r * (0.0014 + 0.022 * lento + 0.02 * dano);
+	if (abs(lente) > 0.001) {
+		c *= 1.0 - lente * (0.42 - r * 0.9);
+		uv = c + 0.5;
+		r = dot(c, c);
+	}
+	vec2 desvio = c * r * (0.0014 + 0.022 * lento + 0.02 * dano + 0.02 * abs(lente));
 	vec3 cor;
 	cor.r = texture(tela, uv + desvio).r;
 	cor.g = texture(tela, uv).g;
@@ -44,5 +51,6 @@ void fragment() {
 
 	float g = ruido(floor(FRAGCOORD.xy / 1.5) + floor(relogio * 24.0) * 17.0) - 0.5;
 	cor += g * granulado * (0.038 + 0.03 * lento) * (1.0 - 0.5 * l);
+	cor *= smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, SCREEN_UV.y) * smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, 1.0 - SCREEN_UV.y);
 	COLOR = vec4(cor, 1.0);
 }

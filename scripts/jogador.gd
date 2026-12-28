@@ -72,6 +72,12 @@ var quem := "guto"
 var _ultima := ["pistola", false]
 var _mao_da_vez := false
 var _da_vez := {}               ## ultima arma usada de cada familia
+var filmando := false           ## uma cena esta mandando na camera
+var _filmado: Capanga              ## camera que vai ate quem caiu
+var _vitima_t := 0.0
+var _vitima_lado := 1.0
+var _vitima_dir := Vector3.FORWARD
+var _proxima_vitima := 25.0      ## so depois disto pode ter outra (raro de proposito)
 var luneta := 0.0               ## 1 = olho na luneta
 var _quer_luneta := false
 var _giro_recarga := false
@@ -426,6 +432,25 @@ func por_bagagem(b: Dictionary) -> void:
 		armas[t] = {"balas": Armas.T[t]["pente"], "reserva": Armas.T[t]["reserva"], "tem": b[t]}
 	na_mao = "pistola" if armas.has("pistola") else ("" if armas.is_empty() else String(armas.keys()[0]))
 
+## Tudo que ele carrega, pra passar de fase ou voltar do ultimo ponto
+func fechar_mochila() -> Array:
+	return [armas.duplicate(true), na_mao, cafes]
+
+## Junta o que veio da fase passada com o que esta fase garante. Nunca volta seco
+func abrir_mochila(m: Array) -> void:
+	for t: String in m[0]:
+		var a: Dictionary = (m[0][t] as Dictionary).duplicate()
+		var f: Dictionary = Armas.T[t]
+		if armas.has(t):
+			a["tem"] = maxi(a["tem"], armas[t]["tem"])
+		a["balas"] = f["pente"]
+		if a["reserva"] >= 0:
+			a["reserva"] = maxi(a["reserva"], f["pente"])
+		armas[t] = a
+	if armas.has(m[1]):
+		na_mao = m[1]
+	cafes = maxi(cafes, m[2])
+
 func tem_dupla(t: String) -> bool:
 	return armas.has(t) and armas[t]["tem"] >= 2 and Armas.T[t]["dupla"]
 
@@ -730,6 +755,11 @@ func _tremer(q: float) -> void:
 	_tremor = minf(_tremor + q, 1.0)
 
 func _mover_camera(real: float) -> void:
+	if filmando:
+		return
+	if _vitima_t > 0.0:
+		_filmar_vitima(real)
+		return
 	var pos := get_global_transform_interpolated().origin
 	# no mergulho e no chao a camera quase nao desce: quem se mexe e o boneco, nao a tela
 	var altura := lerpf(CAMERA_ALTURA, 1.35, smoothstep(0.0, 1.0, _tombo))
@@ -765,6 +795,46 @@ func _mover_camera(real: float) -> void:
 	# some com o boneco se a camera entrar nele
 	boneco.visible = luneta < 0.55 and ( estado == Estado.MORTO or camera.global_position.distance_to(_foco) > 0.7)
 
+const VITIMA_TEMPO := 1.15
+
+## Abate bonito de longe: a camera vai ate ele por um segundo e volta. Rara, e nunca com alguem atirando na sua cara
+func talvez_filmar(c: Capanga, cabeca: bool, ultimo: bool) -> void:
+	var d := c.global_position.distance_to(global_position)
+	if _relogio < _proxima_vitima or _vitima_t > 0.0 or filmando or d < 6.5 or estado == Estado.MORTO or luneta > 0.3 and not cabeca:
+		return
+	if not (cabeca and (ultimo or estado == Estado.MERGULHO or na_mao == "awm" or d > 14.0)) and not (ultimo and estado == Estado.MERGULHO):
+		return
+	var pra_ca := (global_position - c.global_position).slide(Vector3.UP).normalized()
+	var espaco := get_world_3d().direct_space_state
+	for lado: float in [1.0, -1.0]:
+		var o := c.global_position + Vector3.UP * 1.45
+		var dir := pra_ca.rotated(Vector3.UP, 0.75 * lado)
+		if espaco.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + dir * 2.3, 1)).is_empty():
+			_filmado = c
+			_vitima_lado = lado
+			_vitima_dir = dir
+			_vitima_t = VITIMA_TEMPO
+			_proxima_vitima = _relogio + randf_range(40.0, 60.0)
+			Som.tocar("lento_entra", -6.0, 0.8)
+			return
+
+func _filmar_vitima(real: float) -> void:
+	_vitima_t -= real
+	if _vitima_t <= 0.0 or not is_instance_valid(_filmado) or _filmado.boneco.queda == null or _filmado.boneco.queda.corpos.is_empty():
+		_vitima_t = 0.0
+		Tempo.drama = 1.0
+		get_tree().call_group("tela", "torcer", 0.0)
+		return
+	var k := 1.0 - _vitima_t / VITIMA_TEMPO
+	Tempo.drama = 0.30
+	boneco.visible = true
+	var cabeca: Vector3 = (_filmado.boneco.queda.corpos.get("cabeca", _filmado.boneco.queda.corpos["peito"]) as Node3D).global_position
+	var o := _filmado.global_position + Vector3.UP * 1.25 + _vitima_dir.rotated(Vector3.UP, 0.35 * k * _vitima_lado) * lerpf(2.1, 1.65, k)
+	camera.global_transform = Transform3D(Basis.looking_at(cabeca + Vector3.DOWN * 0.08 - o), o)
+	camera.rotate_object_local(Vector3.BACK, 0.10 * _vitima_lado * (1.0 - k))
+	camera.fov = lerpf(62.0, 44.0, smoothstep(0.0, 1.0, k))
+	get_tree().call_group("tela", "torcer", 0.30 * (1.0 - k))
+
 func _parar_na_parede(espaco: PhysicsDirectSpaceState3D, de: Vector3, ate: Vector3) -> Vector3:
 	var e := SphereShape3D.new()
 	e.radius = 0.16
@@ -779,7 +849,7 @@ func _parar_na_parede(espaco: PhysicsDirectSpaceState3D, de: Vector3, ate: Vecto
 # ------------------------------------------------------------------ dano e abates
 
 func levar_tiro(dano: float, _parte: String, osso: String, pos: Vector3, dir: Vector3) -> void:
-	if estado == Estado.MORTO or not ativo:
+	if estado == Estado.MORTO or not ativo or _vitima_t > 0.0:
 		return
 	if estado == Estado.ROLANDO:
 		dano *= 0.25

@@ -52,7 +52,7 @@ arvore(4.5, 13.7, 6.4, 41, 2.8, 620); arvore(-20.5, 13.8, 6.0, 42, 2.6, 560); ar
 def banco_c(x, z, ry): q = loc(x, z, ry); por("concreto", caixa(1.7, .08, .45, .02), q(0, .44, 0), (0, ry, 0)); [por("concreto", caixa(.14, .42, .4, .02), q(a, .21, 0), (0, ry, 0)) for a in (-.6, .6)]; sol((x, .24, z), (1.7, .48, .45), ry)
 banco_c(0.8, 13.7, 180); banco_c(-24.5, 13.6, 180)
 # carros
-carro(12.6, 4.6, 180, "lata_verde"); sol((12.6, .6, 4.6), (4.3, 1.3, 1.75)); carro(20.5, 4.5, 178, "lata_v"); sol((20.5, .6, 4.5), (4.3, 1.3, 1.75)); carro(-22.5, 4.7, 2, "lata_a"); sol((-22.5, .6, 4.7), (4.3, 1.3, 1.75)); carro(23.5, 11.4, 1, "lata_cinza"); sol((23.5, .6, 11.4), (4.3, 1.3, 1.75))
+carro(12.6, 4.6, 180, "lata_verde"); sol((12.6, .6, 4.6), (4.3, 1.3, 1.75)); carro(20.5, 4.5, 178, "lata_v"); sol((20.5, .6, 4.5), (4.3, 1.3, 1.75)); carro(-22.5, 4.7, 2, "lata_a"); sol((-22.5, .6, 4.7), (4.3, 1.3, 1.75))
 onibus(29.6, 8.0, 84, "SETOR NORTE", "vagao_c", "vagao_a")
 # ponta oeste: obra da rua com tapume e cavalete
 for i in range(15): x = -32.6 + sorte() * .06; cx("tabua_crua" if i % 4 else "tabua_azul", (x, 1.15, .8 + i * .92), (.04, 2.3 + sorte() * .1, .88), .006, (0, 0, sorte() * 3 - 1.5))
@@ -82,7 +82,7 @@ vagao_h(-30, -19, 19.0, "vagao_v", "GO-131"); vagao_h(-18, -7.4, 19.0, "vagao_a"
 def caixa_dagua(x, z): [tubo("ferro", [(x + a * 1.5, 0, z + b * 1.5), (x + a * 1.1, 8, z + b * 1.1)], .09, 7) for a in (-1, 1) for b in (-1, 1)]; [tubo("ferro", [(x - 1.4 * a, y, z + b * 1.35), (x + 1.4 * a, y + 2.6, z + b * 1.35)], .035, 5) for y in (.4, 3.2) for a in (-1, 1) for b in (-1, 1)]; gira("aco_velho", [(0, 7.6), (1.0, 7.8), (1.9, 8.3), (1.95, 11), (2.0, 11.05), (0, 12.2)], (x, 0, z), 26); por("branco", texto("RFFSA", "bebas", .9, .02, 0), (x, 9.7, z - 1.96), (0, 180, 0)); por("luz_vermelha", esfera(.08, 8, 6), (x, 12.3, z))
 caixa_dagua(-2.5, 30.5) if False else caixa_dagua(6.5, 30.0)
 tubo("ferro", [(-5.6, 0, 16.6), (-5.6, 5.2, 16.6)], .06, 8); cx("preto", (-5.6, 5.0, 16.5), (.4, 1.0, .16), .04, seg=2); por("luz_vermelha", esfera(.09, 12, 8), (-5.6, 5.25, 16.4)); por("preto", esfera(.09, 12, 8), (-5.6, 4.8, 16.42))
-arvore(-24, 32, 8, 51, 3.2, 500); arvore(-12, 31, 7, 52, 3.0, 460); arvore(18, 32, 8, 53, 3.2, 500); arvore(29, 30, 7.4, 54, 3.0, 460)
+arvore(-20, 31, 8, 51, 3.2, 420); arvore(18, 32, 8, 53, 3.2, 500)
 predios(((-44, 62, 13, 12, 44, 0), (-24, 78, 12, 11, 60, 1), (4, 88, 13, 12, 52, 2), (30, 74, 12, 11, 66, 0), (52, 64, 13, 12, 50, 1)))
 for i in range(16): jornal(-28 + sorte() * 54, 1.0 + sorte() * 12.6, sorte() * 360)
 for i in range(16): lata_bebida(-28 + sorte() * 54, .8 + sorte() * 12.6, deitada=sorte() < .7)

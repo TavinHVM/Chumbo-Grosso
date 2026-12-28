@@ -87,20 +87,20 @@ for y, p_, h_ in ((4.4, .16, .16), (7.86, .08, .1), (11.36, .08, .1), (15.2, .2,
 for x in (-16.0, -9.6, -.5, 5.3, 10.7, 16.0): cx("creme", (x, 9.9, .22), (.34, 10.7, .16), .05, seg=2, div=PASSO)
 for x in (-9.45, -9.2, -.65, -.35): cx("creme", (x, 9.9, .26), (.07, 10.6, .12), .02)
 cx("concreto", (0, 15.95, -.1), (32.6, .12, .7), .02, div=1.)
-def janela_fora(x, y, k):
+def janela_fora(x, y, k, aberta=False):
     """veneziana, caixilho, peitoril e ar condicionado: k escolhe o estado"""
     cx("creme", (x, y - .06, .22), (1.75, .1, .26), .02, seg=2); cx("creme", (x, y + 1.68, .19), (1.75, .12, .16), .02, seg=2)
     for l in (-1, 1):
         cx("creme", (x + l * .81, y + .8, .18), (.11, 1.66, .1), .015); ab = (k * 7 + (l > 0) * 3) % 5
         if ab == 4: continue
-        ang = l * (174 if ab else 150); q = loc(x + l * .76, .2, -ang + 180 if l < 0 else -ang, y); w = .74
+        ry_ = (0 if l < 0 else 180) + (4 if ab else -20) * l if not aberta else (180 + (6, 14)[k % 2] if l < 0 else -(6, 14)[k % 2]); q = loc(x + l * .76, .2, ry_, y); w = .74
         d = 1 if l < 0 else 1
-        for a, b, ww, hh in ((.03, .8, .06, 1.58), (w - .03, .8, .06, 1.58), (w / 2, .04, w, .08), (w / 2, 1.56, w, .08), (w / 2, .8, w, .06)): por("tabua_verde", caixa(ww, hh, .035, 0), q(a * d, b, 0), (0, -ang + 180 if l < 0 else -ang, 0))
-        for i in range(11): por("tabua_verde", caixa(w - .1, .1, .008, 0), q(w / 2, .14 + i * .135, 0), (28, -ang + 180 if l < 0 else -ang, 0))
+        for a, b, ww, hh in ((.03, .8, .06, 1.58), (w - .03, .8, .06, 1.58), (w / 2, .04, w, .08), (w / 2, 1.56, w, .08), (w / 2, .8, w, .06)): por("tabua_verde", caixa(ww, hh, .035, 0), q(a * d, b, 0), (0, ry_, 0))
+        for i in range(11): por("tabua_verde", caixa(w - .1, .1, .008, 0), q(w / 2, .14 + i * .135, 0), (28, ry_, 0))
 for a_ in "123":
     for i, c in enumerate(JC):
         if a_ == "3" and c == SACADA: continue
-        y = NV[a_][0] + .9; k = i * 3 + int(a_) * 5; janela_fora(c, y, k); viva_ = c in ABERTAS[a_]
+        y = NV[a_][0] + .9; k = i * 3 + int(a_) * 5; viva_ = c in ABERTAS[a_]; janela_fora(c, y, k, viva_)
         caixilho(c - .75, c + .75, y, y + 1.6, .08 if viva_ else .165, 2, 3, "tabua_branca", vid=viva_ and not (a_ == "2" and c in (6.9, 12.2)))
         if not viva_:
             por("preto", quadro(1.5, 1.6), (c, y + .8, .154)); w = (.3, .55, .74)[k % 3]
@@ -111,7 +111,7 @@ y = NV["3"][0]; cx("creme", (SACADA, y - .12, .75), (2.7, .24, 1.3), .03, seg=2,
 for a, b in (((SACADA - 1.3, .2), (SACADA - 1.3, 1.36)), ((SACADA - 1.3, 1.36), (SACADA + 1.3, 1.36)), ((SACADA + 1.3, 1.36), (SACADA + 1.3, .2))):
     n = round(math.dist(a, b) / .13); [tubo("ferro", [(a[0] + (b[0] - a[0]) * i / n, y, a[1] + (b[1] - a[1]) * i / n), (a[0] + (b[0] - a[0]) * i / n, y + .95, a[1] + (b[1] - a[1]) * i / n)], .009, 4) for i in range(n + 1)]; [tubo("ferro", [(a[0], y + h_, a[1]), (b[0], y + h_, b[1])], .02, 6) for h_ in (.06, .95)]
 for l in (-1, 1):
-    cx("creme", (SACADA + l * .81, y + 1.27, .18), (.11, 2.6, .1), .015); q = loc(SACADA + l * .76, .2, -l * 168 + 180 if l < 0 else -l * 168, y); r_ = (0, -l * 168 + 180 if l < 0 else -l * 168, 0)
+    cx("creme", (SACADA + l * .81, y + 1.27, .18), (.11, 2.6, .1), .015); r_ = (0, 192 if l < 0 else -12, 0); q = loc(SACADA + l * .76, .2, r_[1], y)
     for a, b, ww, hh in ((.03, 1.24, .06, 2.48), (.71, 1.24, .06, 2.48), (.37, .06, .74, .12), (.37, 2.44, .74, .08), (.37, 1.2, .74, .06)): por("tabua_verde", caixa(ww, hh, .035, 0), q(a, b, 0), r_)
     for i in range(16): por("tabua_verde", caixa(.64, .1, .008, 0), q(.37, .2 + i * .145, 0), (28, r_[1], 0))
 cx("creme", (SACADA, y + 2.6, .19), (1.75, .12, .16), .02, seg=2)

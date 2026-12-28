@@ -15,6 +15,8 @@ var jogador: Jogador
 var _painel: Control
 var _filtro: ShaderMaterial
 var _frase: Label
+var _fala: Label
+var _fala_t: Tween
 var _bonus: Label
 var _menu: Menu
 var _fps: Label
@@ -39,6 +41,7 @@ var _fim := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("tela")
 	layer = 2
 	var camada := CanvasLayer.new()
 	camada.layer = 1
@@ -62,6 +65,11 @@ func _ready() -> void:
 	_frase.offset_left = -520; _frase.offset_right = 520
 	_frase.offset_top = -190; _frase.offset_bottom = -100
 	add_child(_frase)
+	_fala = _rotulo(MAQUINA, 21, Color(PAPEL, 0.8))
+	_fala.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_fala.offset_left = -520; _fala.offset_right = 520
+	_fala.offset_top = -238; _fala.offset_bottom = -200
+	add_child(_fala)
 	_bonus = _rotulo(MAQUINA, 32, PAPEL)
 	_bonus.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_bonus.offset_left = -500; _bonus.offset_right = 500
@@ -228,6 +236,15 @@ func fim(onda: int, abates: int) -> void:
 	_menu.create_tween().set_ignore_time_scale(true).tween_property(_menu, "modulate:a", 1.0, 0.6)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
+## Tarja preta e nada de interface enquanto passa uma cena
+func cinema(sim: bool) -> void:
+	_painel.visible = not sim
+	var t := create_tween().set_ignore_time_scale(true)
+	t.tween_method(func(v: float) -> void: _filtro.set_shader_parameter("faixa", v), 0.0 if sim else 1.0, 1.0 if sim else 0.0, 0.35)
+
+func torcer(q: float) -> void:
+	_filtro.set_shader_parameter("lente", q)
+
 ## Frase da narracao, batida a maquina
 func narrar(texto: String, espera := 3.2) -> void:
 	_frase.text = texto
@@ -237,6 +254,16 @@ func narrar(texto: String, espera := 3.2) -> void:
 	t.tween_property(_frase, "visible_ratio", 1.0, texto.length() * 0.035)
 	t.tween_interval(espera)
 	t.tween_property(_frase, "modulate:a", 0.0, 0.7)
+
+## Fala de quem esta em volta, em cima da narracao. Some sozinha
+func fala(texto: String, segundos := 1.7) -> void:
+	_fala.text = "— " + texto
+	_fala.modulate.a = 1.0
+	if _fala_t:
+		_fala_t.kill()
+	_fala_t = _fala.create_tween().set_ignore_time_scale(true)
+	_fala_t.tween_interval(segundos)
+	_fala_t.tween_property(_fala, "modulate:a", 0.0, 0.4)
 
 ## Linha de "aperte E" embaixo da mira
 func dica(t: String) -> void:

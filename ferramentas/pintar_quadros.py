@@ -4,7 +4,11 @@ import sys, os, glob
 import numpy as np, cv2
 P = sys.argv[1]; S = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "quadrinhos"); os.makedirs(S, exist_ok=True)
 # recorte pedido pela pagina: largura/altura de cada quadro
-FORMA = {"a1": (.42, .55), "a2": (.57, .36), "a3": (.57, .62), "a4": (.42, .43), "l1": (.36, .5), "l2": (.63, .5), "l3": (.55, .48), "l4": (.44, .48), "f1": (.6, .52), "f2": (.39, .52), "f3": (.4, .46), "f4": (.59, .46)}
+import re, json
+_g = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "quadrinho.gd")).read(); _t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "textos", "quadrinhos.json")))
+FORMA = {}
+for pg, m_ in re.findall(r'"([A-Z]\d?)": (\[\[.*?\]\]),', _g):
+    for qd, r_ in zip(_t[pg], json.loads(m_)): FORMA[qd["q"]] = (r_[2], r_[3])
 def nuvem(w, h, f, o=5, s=0):
     r = np.random.default_rng(s); a = np.zeros((h, w), np.float32); g = 1.
     for _ in range(o): a += g * cv2.resize(r.random((max(2, f * h // max(w, h) + 1), f + 1)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); g *= .55; f *= 2

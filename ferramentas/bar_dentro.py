@@ -171,7 +171,7 @@ def engradado(x, y, z, mat, ry=0, g="fixo"):
     for i in range(6):
         for j in range(4):
             if sorte() < .8: por("preto" if sorte() < .7 else "couro", torno([(0, .03), (.034, .03), (.034, .17), (.014, .24), (.013, .3), (0, .305)], 7), q(-.2 + i * .08, 0, -.12 + j * .08), grupo=g)
-for x, z, n_, ry in ((-7.4, 4.9, 3, 4), (-7.4, 4.42, 2, -6), (6.1, -5.55, 4, 2), (5.35, -9.7, 3, 8), (1.6, 7.0, 2, 12), (-6.95, 3.95, 1, 30)):
+for x, z, n_, ry in ((-7.4, 4.9, 3, 4), (-7.4, 4.42, 2, -6), (3.92, -5.55, 4, 2), (7.05, -9.95, 3, 8), (1.6, 7.0, 2, 12), (-6.95, 3.95, 1, 30)):
     for i in range(n_): engradado(x + (sorte() - .5) * .03, i * .302, z + (sorte() - .5) * .02, "lata_v" if (i + int(x)) % 2 == 0 else "lata_a", ry + (sorte() - .5) * 5)
 for p, t, ry in (((7.05, .17, -8.9), (.4, .34, .3), 6), ((7.0, .48, -8.95), (.34, .26, .28), -9), ((7.1, .15, -9.5), (.34, .3, .4), 3)): cx("papelao", p, t, .006, (0, ry, 0)); cx("papel", (p[0], p[1] + t[1] / 2 + .001, p[2]), (.05, .003, t[2]), 0, (0, ry, 0))
 # calha das fluorescentes, ventilador fica em peca separada

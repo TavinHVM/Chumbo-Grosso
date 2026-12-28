@@ -16,8 +16,8 @@ for l, mt in ((-1, "creme"), (1, "concreto")):
     moldura("creme" if l > 0 else "ocre", recuo(arco_porta(-1.75, 1.75, 0, 2.7, .25), -.06)[1:] and [(c + x, max(y, 0)) for x, y in recuo(arco_porta(-1.75, 1.75, 0, 2.7, .25), -.06)][1:], 6.31, .06, True)
     for a in (-1.35, 1.35):
         q = [(c + x, y) for x, y in arred(a - .55, 3.7, a + .55, 5.1, .2 if l > 0 else .5, 6, (0, 0, 1, 1))]; moldura("ocre" if l < 0 else "creme", recuo(q, -.05), 6.31, .055)
-        cx("madeira_escura" if l < 0 else "lata_cinza", (c + a, 4.4, 6.08), (1.2, 1.5, .04), .005)
-        for k in range(11 if l < 0 else 0): cx("madeira_escura", (c + a, 3.82 + k * .115, 6.13), (1.0, .02, .07), .004, (35, 0, 0))
+        if l > 0 or a < 0: cx("madeira_escura" if l < 0 else "lata_cinza", (c + a, 4.4, 6.08), (1.2, 1.5, .04), .005)
+        for k in range(11 if l < 0 and a < 0 else 0): cx("madeira_escura", (c + a, 3.82 + k * .115, 6.13), (1.0, .02, .07), .004, (35, 0, 0))
         cx("creme", (c + a, 3.62, 6.38), (1.35, .08, .24), .025, seg=2)
     if l > 0:
         por("luz_quente", quadro(1.0, 1.3), (c - 1.35, 4.4, 6.105)); [cx("ferro", (c - 1.35 + d, 4.4, 6.14), (.03, 1.4, .03), .004) for d in (-.35, 0, .35)]
@@ -26,8 +26,8 @@ for l, mt in ((-1, "creme"), (1, "concreto")):
     # ar-condicionado de janela, cano de chuva, padrao de luz
     cx("lata_branca", (c + l * .1, 4.0, 6.45), (.62, .42, .5), .03, seg=2); [cx("ferro", (c + l * .1, 3.86 + k * .045, 6.705), (.52, .015, .01), 0) for k in range(7)]; tubo("lata_cinza", [(c - l * 2.55, 6.0, 6.42), (c - l * 2.55, .3, 6.42), (c - l * 2.55, .12, 6.55)], .045, 8)
     por("lata_cinza", caixa(.36, .5, .16, .025, 2), (c + l * 2.2, 1.6, 6.4)); gira("preto", [(0, 0), (.09, 0), (.09, .03), (0, .04)], (c + l * 2.2, 1.68, 6.48), 18, (90, 0, 0)); tubo("lata_cinza", [(c + l * 2.2, 1.85, 6.4), (c + l * 2.2, 6.3, 6.4), (c + l * 2.2, 6.9, 6.4)], .022, 7)
-# muros dos becos
-for l in (-1, 1):
+# muros do beco leste
+for l in (1,):
     for (px, pz, w, d) in ((13.2, 7.7, .36, 2.8), (13.2, 13.6, .36, 4.4), (16.4, 10.2, .36, 4.0), (14.8, 8.4, 3.4, .36), (14.8, 12.2, 3.4, .36)):
         cx("tijolo", (l * px, 2.3, pz), (w, 4.6, d), .02, div=PASSO); cx("concreto", (l * px, 4.65, pz), (w + .16, .12, d + .1), .04, seg=2)
     por("luz_quente", esfera(.06, 10, 7), (l * 15.9, 3.1, 10.2)); gira("ferro", [(.02, .1), (.05, .08), (.16, .0), (.15, 0), (.04, .07)], (l * 15.9, 3.12, 10.2), 16); tubo("ferro", [(l * 16.2, 3.4, 10.2), (l * 16.0, 3.45, 10.2), (l * 15.9, 3.2, 10.2)], .012, 6)
@@ -42,7 +42,7 @@ for i in range(17):
     x = 1.0 + i * .52 + sorte() * .15; n_ = ("cartaz_baile", "cartaz_ouro", "cartaz_circo", "cartaz_baile")[i % 4]
     if 6.7 < x < 7.3: continue
     fig(n_, (x, 1.75 + sorte() * .35, 15.708 - i * .0012), .56, .82, (0, 180, sorte() * 7 - 3.5))
-por("branco", texto("O CERRADO COBRA", "yellowtail", .8, .004, 0), (-4.4, 1.75, 15.715), (0, 180, 3)); por("preto", texto("caroço mata", "yellowtail", .7, .004, 0), (-10.6, 1.4, 15.715), (0, 180, -5))
+por("branco", texto("fiado só pra defunto", "yellowtail", .62, .004, 0), (-4.4, 1.75, 15.715), (0, 180, 3)); por("preto", texto("caroço mata", "yellowtail", .7, .004, 0), (-10.6, 1.4, 15.715), (0, 180, -5))
 # ---------------------------------------------------------------- poste, fios e transformador
 px, pz = -6.4, 8.3
 gira("concreto", [(.17, 0), (.165, 2.0), (.14, 5.0), (.12, 8.2), (0, 8.22)], (px, 0, pz), 14)
@@ -95,7 +95,7 @@ def carro(px, pz, ry, mat, g="fixo"):
         pp("branco", caixa(.06, .15, .3, .02, 2), (2.09, .69, l * .52)); pp("amarelo", caixa(.05, .13, .1, .015), (2.07, .69, l * .72)); pp("vermelho", caixa(.05, .17, .36, .02, 2), (-2.1, .68, l * .5)); 
     pp("preto", caixa(.05, .13, .72, .01), (2.1, .69, 0)); [pp("inox", caixa(.02, .008, .72, 0), (2.128, .64 + i * .025, 0)) for i in range(5)]; pp("inox", caixa(.12, .11, 1.62, .035, 2), (2.16, .43, 0)); pp("inox", caixa(.12, .11, 1.62, .035, 2), (-2.16, .43, 0)); pp("branco", caixa(.012, .11, .36, .004), (2.225, .43, 0)); pp("preto", texto("KDA 1994", "bebas", .085, .003, 0), (2.233, .43, 0), (0, 90, 0))
     pp("preto", cano([(.98, .975, -.1), (.6, 1.24, -.42)], .008, 4)); pp("preto", cano([(.98, .975, .5), (.62, 1.23, .15)], .008, 4))
-carro(-9.4, 14.45, 2, "lata_azul"); carro(4.6, 14.55, 180, "lata_a")
+carro(-9.4, 14.45, 2, "lata_azul"); carro(4.6, 14.55, 180, "pint_v" if "pint_v" in MAT else "lata_a")
 # ---------------------------------------------------------------- arvore de calçada
 def arvore(x, z, alt, seed, copa=2.2, folhas=520, g="fixo"):
     r = np.random.default_rng(seed); tr = suave([(x, -.1, z), (x + .1, alt * .3, z + .05), (x - .08, alt * .55, z - .1), (x + .15, alt * .8, z)], 6); por("caixote", cano(tr, np.linspace(.2, .09, len(tr)), 9), grupo=g); pontas = []

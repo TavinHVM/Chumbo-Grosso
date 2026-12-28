@@ -1,0 +1,92 @@
+class_name Filme
+extends Node
+## Cena de cinema com o jogo rodando: planos com zoom, lente torta e tremor, um atras do outro.
+## Cada plano: {de, ate, pra, lente: [abre, fecha], torce: [a, b], rola: [a, b], dur, fala, folga, faz, tremor, tempo}
+## pra pode ser um ponto ou um Boneco (ai a camera olha pro rosto). E ou espaco pula; o que estiver em "faz" acontece do mesmo jeito.
+
+var fase: Fase
+var planos: Array = []
+var no_fim := Callable()
+var _i := -1
+var _t := 0.0
+var _semente := FastNoiseLite.new()
+var _antes_ativo := true
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 50
+	_semente.frequency = 1.0
+	_antes_ativo = fase.jogador.ativo
+	fase.jogador.ativo = false
+	fase.jogador.velocity = Vector3.ZERO
+	fase.jogador.filmando = true
+	fase.jogador.boneco.visible = true
+	fase.tela.cinema(true)
+	_proximo()
+
+func _proximo() -> void:
+	_i += 1
+	_t = 0.0
+	if _i >= planos.size():
+		_acabar()
+		return
+	var p: Dictionary = planos[_i]
+	Tempo.drama = p.get("tempo", 1.0)
+	if p.has("faz"):
+		(p["faz"] as Callable).call()
+	if p.has("fala"):
+		fase.tela.narrar(p["fala"], p.get("folga", 1.2))
+
+func _acabar() -> void:
+	set_process(false)
+	Tempo.drama = 1.0
+	fase.tela.cinema(false)
+	fase.tela.torcer(0.0)
+	fase.jogador.filmando = false
+	fase.jogador.ativo = _antes_ativo
+	if no_fim.is_valid():
+		no_fim.call()
+	queue_free()
+
+static func _ponto(v: Variant) -> Vector3:
+	if v is Boneco:
+		return (v as Boneco).posicao("Head") + Vector3.UP * 0.07
+	if v is Node3D:
+		return (v as Node3D).global_position
+	return v
+
+func _process(delta: float) -> void:
+	if _i >= planos.size() or not is_instance_valid(fase.jogador):
+		return
+	_t += minf(delta / maxf(Engine.time_scale, 0.001), 0.05)
+	if Input.is_action_just_pressed("bater") or Input.is_action_just_pressed("ui_accept"):
+		while _i < planos.size() - 1:      # pula tudo, mas o que tinha que acontecer acontece
+			_i += 1
+			if planos[_i].has("faz"):
+				(planos[_i]["faz"] as Callable).call()
+		_i = planos.size()
+		_acabar()
+		return
+	var p: Dictionary = planos[_i]
+	var k := clampf(_t / p["dur"], 0.0, 1.0)
+	var m := smoothstep(0.0, 1.0, k)
+	var de := _ponto(p["de"])
+	var onde := de.lerp(_ponto(p.get("ate", de)), m)
+	var pra := _ponto(p["pra"])
+	if p.has("pra2"):
+		pra = pra.lerp(_ponto(p["pra2"]), m)
+	var c := fase.jogador.camera
+	var q: float = p.get("tremor", 0.15)
+	var bal := Vector3(_semente.get_noise_2d(_t * 0.9, 3), _semente.get_noise_2d(_t * 0.9, 60), 0) * 0.02 * q
+	if onde.distance_to(pra) > 0.02:
+		c.global_transform = Transform3D(Basis.looking_at(pra - onde), onde)
+	var r: Array = p.get("rola", [0.0, 0.0])
+	c.rotate_object_local(Vector3.BACK, deg_to_rad(lerpf(r[0], r[1], m)))
+	c.rotate_object_local(Vector3.RIGHT, bal.x)
+	c.rotate_object_local(Vector3.UP, bal.y)
+	var l: Array = p.get("lente", [50.0, 50.0])
+	c.fov = lerpf(l[0], l[1], m)
+	var o: Array = p.get("torce", [0.0, 0.0])
+	fase.tela.torcer(lerpf(o[0], o[1], m))
+	if _t >= p["dur"]:
+		_proximo()

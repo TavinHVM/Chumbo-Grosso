@@ -194,7 +194,7 @@ def pessoa_real(nome, dir_, px=1024, cabeca=1024, corpo_k={}, rosto_k={}, casaco
     if rosto_k.get("sujo"): d = np.clip((nuvem2(cabeca, 7, 6, s + 9) - .5) * 5, 0, 1)[..., None] * rosto_k["sujo"]; h = h * (1 - .55 * d) + cor("2e251d") * .3 * d
     asp = np.clip(.66 - .9 * hs.mean(2) + .10 * (n2 - .5), .3, .8); e = cabeca; asp[int(.87 * e):, int(.2 * e):int(.34 * e)] = .08; salva_real(nome, "cabeca", h * (.55 + .45 * aoh[..., None]), hn, asp, aoh, cabeca, cabeca // 2)
     for i, k in enumerate([k for k in ms if k not in ("Corpo", "Cabeca", "Fio", "Armacao", "Lente")]):      # capacete, cinto de ferramenta, coldre
-        m = ms.pop(k); x = textura(dir_, cod, k.split("_", 1)[1], "color", 512); L_ = x.mean(2, keepdims=True); gravar(f"peca{i + 1}_{nome}.jpg", np.clip((L_ + (x - L_) * .7) * .62, 0, 1)); ms[f"Peca{i + 1}"] = m
+        m = ms.pop(k); x = textura(dir_, cod, {"equpiment": "equipment"}.get(k.split("_", 1)[1], k.split("_", 1)[1]), "color", 512); L_ = x.mean(2, keepdims=True); gravar(f"peca{i + 1}_{nome}.jpg", np.clip((L_ + (x - L_) * .7) * .62, 0, 1)); ms[f"Peca{i + 1}"] = m
     if KM[0] is not None:
         # emenda do pescoco: a pele do corpo ganha o tom que a cabeca tem na beirada de baixo, no mesmo lugar
         km, _ = KM[0]; KM[0] = None; mc_, mb = ms["Cabeca"], ms["Corpo"]; hf = np.clip(h * (.55 + .45 * aoh[..., None]), 0, 1); cf = c * (.5 + .5 * aoc[..., None])

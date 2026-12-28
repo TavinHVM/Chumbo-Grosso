@@ -28,11 +28,12 @@ for z in (-3.0, .4, 3.8):
     cx("viga", (0, 3.4, z), (15.6, .24, .2), .025, seg=2, div=PASSO)
     for l in (-1, 1): por("viga", placa([(0, 0), (.62, 0)] + [(.62 - .56 * math.sin(a), -.6 + .54 * math.cos(a)) for a in np.linspace(0, pi / 2, 8)] + [(0, -.6)], .13, ch=.015), (l * 7.95, 3.3, z), (0, 0 if l < 0 else 180, 0))
 # corredor do banheiro
-for x, l in ((4.35, 1), (7.45, -1)):
+for x, l in ((7.45, -1),):
     P = denso([(x, -6.3), (x, -10.35)], PASSO)
     V_ = [(x, -10.35), (x, -6.3)] if l < 0 else [(x, -6.3), (x, -10.35)]; V_ = denso(V_, PASSO)
     por("azulejo", varre(V_, sobe(0, 1.5))); por("azul", varre(V_, [(0, 1.45), (.02, 1.47), (.03, 1.5), (0, 1.55)])); por("parede_verde", varre(V_, sobe(1.55, 2.6)))
-V_ = denso([(4.35, -10.35), (7.45, -10.35)], PASSO); por("azulejo", varre(V_, sobe(0, 1.5))); por("parede_verde", varre(V_, sobe(1.5, 2.6)))
+for V_ in (denso([(4.35, -10.35), (5.3, -10.35)], PASSO), denso([(6.5, -10.35), (7.45, -10.35)], PASSO)): por("azulejo", varre(V_, sobe(0, 1.5))); por("parede_verde", varre(V_, sobe(1.5, 2.6)))
+por("parede_verde", varre(denso([(5.3, -10.35), (6.5, -10.35)], PASSO), sobe(2.3, 2.6)))
 por("forro", caixa(3.2, .1, 4.4, 0), (5.9, 2.64, -8.3), divide=PASSO)
 # costas da parede do bar vistas do corredor, e o miolo do vao
 for a, b in (((7.45, -6.3), (6.8, -6.3)), ((5.0, -6.3), (4.35, -6.3))):
@@ -48,8 +49,8 @@ def porta(x, z, ry, mat, w=.86, h=2.08, placa_t=None):
     moldura_ = [q(a, b, .03) for a, b in [(-w / 2 - .05, 0), (-w / 2 - .05, h + .05), (w / 2 + .05, h + .05), (w / 2 + .05, 0)]]; por("madeira_escura", cano(moldura_, .05, 6))
     por("latao", torno([(0, 0), (.012, 0), (.012, .04), (.03, .05), (.032, .07), (.018, .085), (0, .088)], 12), q(w * .4, 1.02, .045), (90, ry, 0))
     if placa_t: por("branco", caixa(.34, .13, .012, .004), q(0, 1.98, .055), (0, ry, 0)); por("vermelho", texto(placa_t, "bebas", .1, .004, 0), q(0, 1.98, .064), (0, ry, 0))
-porta(5.1, -10.33, 0, "lata_verde", placa_t="ELES"); porta(6.7, -10.33, 0, "lata_verde", placa_t="ELAS")
-porta(7.43, -7.6, -90, "madeira_escura")
+
+porta(7.43, -8.6, -90, "lata_verde", placa_t="ELAS")
 
 # colunas redondas de pastilha, com capitel aberto em cogumelo
 for x, z in ((-2.4, 1.9), (1.9, -.9)):

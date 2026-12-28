@@ -9,6 +9,7 @@ const VANTAGEM := 1.55
 
 var lento := false
 var fator := 1.0
+var drama := 1.0          ## a cena de cinema e a camera da vitima mandam aqui
 var _congelado := 0.0
 
 func _ready() -> void:
@@ -23,10 +24,10 @@ func _process(delta: float) -> void:
 	if absf(fator - alvo) < 0.004:
 		fator = alvo
 	_congelado = maxf(0.0, _congelado - real)
-	var escala := fator * (0.12 if _congelado > 0.0 else 1.0)
+	var escala := fator * drama * (0.12 if _congelado > 0.0 else 1.0)
 	Engine.time_scale = escala
 	# sem isto a fisica roda a 16 passos por segundo na camera lenta e tudo engasga
-	Engine.physics_ticks_per_second = roundi(TICKS / maxf(fator, 0.05))
+	Engine.physics_ticks_per_second = mini(roundi(TICKS / maxf(fator * drama, 0.05)), 480)
 	AudioServer.playback_speed_scale = lerpf(0.5, 1.0, intensidade_inversa())
 
 ## 0 na camera lenta total, 1 na velocidade normal
@@ -48,6 +49,7 @@ func zerar() -> void:
 	lento = false
 	fator = 1.0
 	_congelado = 0.0
+	drama = 1.0
 	Engine.time_scale = 1.0
 	Engine.physics_ticks_per_second = TICKS
 	AudioServer.playback_speed_scale = 1.0
