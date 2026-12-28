@@ -759,6 +759,12 @@ func _atirar(d: float) -> void:
 	var arma := boneco.pistola_e if _mao_da_vez else boneco.pistola
 	var boca := boneco.boca_da_arma(_mao_da_vez)
 	var peito := boneco.posicao("Chest")
+	if f.has("luneta") and luneta > 0.0:
+		# Ao encostar o olho na luneta, o cano segue o visor por baixo.
+		# Balas.disparar ainda testa o trecho do peito até a ponta da arma.
+		var eixo := _frente_camera()
+		var ponta := camera.global_position + eixo * 0.83 - camera.global_basis.y * 0.07
+		boca = boca.lerp(ponta, smoothstep(0.75, 1.0, luneta))
 	var dir := (_mira_mundo - boca).normalized()
 	if boca.distance_to(_mira_mundo) < 0.6:
 		dir = _frente_camera()

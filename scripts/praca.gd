@@ -113,6 +113,9 @@ func montar() -> void:
 				c.linha = null
 
 func _pisos() -> void:
+	# A mureta mede 1,07 m. Só o corpo precisa de uma proteção mais alta na borda.
+	for lado: Array in [[45.0, 3.0, 0.3, 24.0], [52.0, -9.0, 14.0, 0.3], [59.0, 0.0, 0.3, 18.0]]:
+		solido(Vector3(lado[2], 0.48, lado[3]), Vector3(lado[0], SOB + 1.31, lado[1])).collision_layer = 1 << 8
 	var asf := Obra.chao("asfalto_ruim", 4.2, Color(0.95, 0.96, 1.0), 1.0, 0.95, 1.0)
 	var cal := Obra.chao("concreto", 2.4, Color("807c74"), 0.7, 0.85, 1.0)
 	# calcadao da praca em faixas, asfalto em volta. O chao de verdade e um so
@@ -251,6 +254,7 @@ func _virar_chave(nome: String) -> void:
 		marco = 3
 		no_marco[jogador.quem] = jogador.fechar_mochila()
 		_tarefa("Subir no Alencastro")
+		_preparar_portaria()
 		conversa([["GUTO: Moça, tá me ouvindo?", 0.8], ["CELINE: Senhora.", 0.8], ["GUTO: Senhora, tá me ouvindo?", 0.9], ["CELINE: Agora estou.", 1.0],
 			["GUTO: Apagaram os postes.", 0.9], ["CELINE: Apaguei. Vá quando a água subir.", 2.0]])
 		Som.tocar("pra_radio", -8.0)
@@ -410,7 +414,10 @@ func _o_da_brasa() -> void:
 	c.caiu.connect(func(_c: Capanga, _t: String) -> void:
 		t.kill()
 		h.queue_free()
-		_brasa.visible = false)
+		_brasa.visible = false
+		# A cena depende do atirador. Os homens do palanque podem continuar vivos.
+		_etapa = ""
+		depois(3.0, _ve_o_cido))
 	conversa([["Atirador que fuma avisa onde está.", 2.6]])
 	_etapa = "brasa"
 	depois(9.0, func() -> void:
@@ -458,6 +465,13 @@ func _ve_o_cido() -> void:
 		u["pos"] = jogador.global_position + jogador._dir_mundo(Vector2(0, 1)) * 0.2 + Vector3.UP * 1.2)
 
 func _hora_de_descer() -> void:
+	if _etapa == "descida":
+		return
+	# A calçada também é cruzada na ida. Arma o ponto de volta só na descida.
+	_preparar_travessia()
+	gatilho(Vector3(43.0, 1, 4.0), Vector3(3.0, 3, 8.0), func() -> void:
+		_tarefa("Chegar no gabinete")
+		_travessia(), 7)
 	_etapa = "descida"
 	_tarefa("Descer e atravessar a praça")
 	armas_da_turma = ["ak", "pistola", "metralha", "ak"]
@@ -532,13 +546,14 @@ func nova_onda() -> void:
 
 func onda_limpa() -> void:
 	match _etapa:
-		"brasa":
-			_etapa = ""
-			depois(1.4, _ve_o_cido)
 		"praca":
 			tela.narrar("Aqui embaixo ninguém mais ia aplaudir de pé.", 2.4)
 
 func abertura() -> void:
+	if marco < 2:
+		_guardas_da_praca()
+		for c in _rondas:
+			c.aguarda_entrada = true
 	match marco:
 		0:
 			_tarefa("Olhar o que tem na parede")
@@ -568,6 +583,9 @@ func _roteiro() -> void:
 	gatilho(Vector3(0, 1, 46.0), Vector3(30, 3, 5), func() -> void:
 		_tarefa("Achar o quadro de luz dos postes")
 		_guardas_da_praca()
+		for c in _rondas:
+			if is_instance_valid(c):
+				c.aguarda_entrada = false
 		tela.narrar("De noite a praça é uma pergunta com lanterna.\nO quadro de luz fica na casinha da fonte.", 3.0), 2)
 	if marco == 2 or marco == 3:
 		depois.call_deferred(0.05, _guardas_da_praca)
@@ -585,12 +603,6 @@ func _roteiro() -> void:
 			por_capanga(Vector3(47.4, 6.85, -4.6), 0.4, 11, false, "pistola").gesto_fixo = "bebe"
 			por_capanga(Vector3(50.4, 6.85, -3.4), 0.2, 9, false, "metralha"))
 	gatilho(Vector3(57.4, SOB + 1, 7.4), Vector3(3.4, 2.6, 2.8), _no_terraco, 5)
-	gatilho(Vector3(43.0, 1, 4.0), Vector3(3.0, 3, 8.0), func() -> void:
-		if marco == 6:
-			marco = 7
-			no_marco[jogador.quem] = jogador.fechar_mochila()
-			_tarefa("Chegar no gabinete")
-			_travessia())
 	gatilho(Vector3(56.0, 8.8, 13.6), Vector3(6.0, 3, 2.6), func() -> void:
 		if _etapa == "cido":
 			conversa([["GUTO: Moça?", 0.6], ["CELINE: Nada ainda.", 1.8]], _hora_de_descer))
@@ -684,7 +696,19 @@ func _plateia() -> void:
 	for q: Array in [[Vector3(-3.4, 1.22, -27.0), 0.3, 14, "fala1"], [Vector3(-2.0, 1.22, -26.6), -1.4, 15, "ouve"], [Vector3(4.6, 1.22, -27.4), 0.0, 10, "espera2"], [Vector3(2.6, 0, -23.4), 0.2, 9, "olha"], [Vector3(-5.2, 0, -23.0), -0.3, 12, "espera1"]]:
 		var c := por_capanga(q[0], q[1], q[2], true, "metralha" if q[2] == 10 else "")
 		c.gesto_fixo = q[3]
+		c.aguarda_entrada = true
 		_palanque.append(c)
+
+var _portaria: Array[Capanga] = []
+
+func _preparar_portaria() -> void:
+	if not _portaria.is_empty():
+		return
+	_portaria.append(por_capanga(Vector3(49.4, 0.05, 1.0), -1.2, 9, false, "pistola"))
+	_portaria.append(por_capanga(Vector3(52.0, 0.05, 11.6), -2.4, 12, false, "revolver"))
+	_portaria[0].gesto_fixo = "fala1"
+	for c in _portaria:
+		c.aguarda_entrada = true
 
 func _entra_no_alencastro() -> void:
 	_tarefa("Chegar no terraço")
@@ -696,8 +720,10 @@ func _entra_no_alencastro() -> void:
 	_rondas.clear()
 	if _palanque.is_empty():
 		_plateia()
-	por_capanga(Vector3(49.4, 0.05, 1.0), -1.2, 9, false, "pistola").gesto_fixo = "fala1"
-	por_capanga(Vector3(52.0, 0.05, 11.6), -2.4, 12, false, "revolver")
+	_preparar_portaria()
+	for c in _portaria:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
 	tela.narrar("Edifício Alencastro. Dentista, contador, cartomante.\nTrês jeitos de receber notícia ruim.", 3.0)
 
 func _no_terraco() -> void:
@@ -717,6 +743,18 @@ func _pediu_o_bicho() -> void:
 	conversa([["GUTO: Tem um bicho de oito metros na minha frente.", 1.2], ["CELINE: Vai deixar de ter.", 1.6], ["Dez homens no palanque. Quatro cabos. Prefiro cabo.", 2.6]],
 		func() -> void: tela.narrar("5 pega o rifle. C olha pela luneta.", 3.0))
 
+var _da_travessia: Array[Capanga] = []
+
+func _preparar_travessia() -> void:
+	if not _da_travessia.is_empty():
+		return
+	for q: Array in [[Vector3(20.0, 0, -2.4), 1.5, 14, "ak"], [Vector3(24.0, 0, -9.6), 1.2, 9, "pistola"], [Vector3(6.4, 0, -11.0), 1.0, 12, "metralha"], [Vector3(-8.4, 0, -12.8), 1.2, 15, "revolver"], [Vector3(-16.4, 0.92, 15.6), 2.4, 10, "ak"], [Vector3(-14.6, 0, -22.4), 0.9, 13, "spas"]]:
+		var c := por_capanga(q[0], q[1], q[2], false, q[3], 230.0 if q[2] == 13 else 100.0)
+		c.vista = 13.0
+		_lanterna(c)
+		c.aguarda_entrada = true
+		_da_travessia.append(c)
+
 func _travessia() -> void:
 	if _etapa == "praca":
 		return
@@ -724,12 +762,13 @@ func _travessia() -> void:
 	armas_da_turma = ["ak", "pistola", "metralha", "revolver"]
 	for c: Capanga in _palanque:
 		if is_instance_valid(c) and c.estado != Capanga.Estado.MORTO:
+			c.aguarda_entrada = false
 			c.de_paz = false
 			c.vista = 7.0
-	for q: Array in [[Vector3(20.0, 0, -2.4), 1.5, 14, "ak"], [Vector3(24.0, 0, -9.6), 1.2, 9, "pistola"], [Vector3(6.4, 0, -11.0), 1.0, 12, "metralha"], [Vector3(-8.4, 0, -12.8), 1.2, 15, "revolver"], [Vector3(-16.4, 0.92, 15.6), 2.4, 10, "ak"], [Vector3(-14.6, 0, -22.4), 0.9, 13, "spas"]]:
-		var c := por_capanga(q[0], q[1], q[2], false, q[3], 230.0 if q[2] == 13 else 100.0)
-		c.vista = 13.0
-		_lanterna(c)
+	_preparar_travessia()
+	for c in _da_travessia:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
 	conversa([["Embaixo da lona as lanternas andavam\nfeito vaga-lume em saco de pão.", 3.0]])
 
 func _gaveta() -> void:

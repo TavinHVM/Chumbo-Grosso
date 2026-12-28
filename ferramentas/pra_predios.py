@@ -168,7 +168,7 @@ acima(2 * AH, copa)
 # terraco
 TY = 3 * AH
 for a, b, l in (((AX0, AZ0), (AX0, AZ1), 0), ((AX0, AZ0), (AX1, AZ0), 1), ((AX1, AZ0), (AX1, EZ), 2)):
-    x, z = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; t = (.3, 1.0, b[1] - a[1]) if l != 1 else (b[0] - a[0], 1.0, .3); por("ocre", grade(caixa(*t, .01), PASSO), (x, TY + .5, z)); por("concreto", grade(caixa(t[0] + .14, .08, t[2] + .14, .02), PASSO), (x, TY + 1.03, z)); sol((x, TY + .75, z), (t[0], 1.6, t[2]))
+    x, z = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; t = (.3, 1.0, b[1] - a[1]) if l != 1 else (b[0] - a[0], 1.0, .3); por("ocre", grade(caixa(*t, .01), PASSO), (x, TY + .5, z)); por("concreto", grade(caixa(t[0] + .14, .08, t[2] + .14, .02), PASSO), (x, TY + 1.03, z)); sol((x, TY + .535, z), (t[0], 1.07, t[2]))  # até a tampa de concreto, sem bloquear a luneta
 sol((EX - .1, TY + 1.5, 12), (.2, 3, 6)); sol((49, TY + .75, AZ1), (8, 1.6, .3))
 DGX, DGZ = 56.4, -5.8   # casa da caixa-d'agua
 for c, t in (((0, 1.35, -2.0), (4.0, 2.7, .16)), ((1.95, 1.35, 0), (.16, 2.7, 4.0)), ((-1.95, 1.35, -1.2), (.16, 2.7, 1.6)), ((-1.95, 1.35, 1.6), (.16, 2.7, .8)), ((0, 1.35, 2.0), (4.0, 2.7, .16)), ((-1.95, 2.45, .4), (.16, .5, 1.7))): por("desc_branco", grade(caixa(*t, .01), PASSO), (DGX + c[0], TY + c[1], DGZ + c[2])); sol((DGX + c[0], TY + c[1], DGZ + c[2]), t)
