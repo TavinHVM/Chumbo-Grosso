@@ -1,10 +1,8 @@
 extends SceneTree
 # Fotos das armas novas. ARMAS="ak,m4" VISTAS="lado,frente34,tras34,perto,esq,avesso"  sai na pasta SAIDA
-var lista := []; var i := 0; var q := 0; var v: SubViewport; var Cen; var no: Node3D; var cam: Camera3D
+var lista := []; var i := 0; var q := 0; var v: SubViewport; var no: Node3D; var cam: Camera3D
 func pega(nome, d): var s := OS.get_environment(nome); return Array((s if s != "" else d).split(","))
 func _initialize():
-	pass
-	Cen = load("res://scripts/cenario.gd")
 	for a in pega("ARMAS", "aguia,ak,spas,thompson,m4,awm,scar,machete"):
 		for t in pega("VISTAS", "lado,frente34,tras34"): lista.append([a, t])
 	v = SubViewport.new(); v.size = Vector2i(1400, 620); v.own_world_3d = true; v.msaa_3d = Viewport.MSAA_4X; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(v)
@@ -15,26 +13,30 @@ func _initialize():
 	for l in [[Vector3(-42, 28, 0), 1.7], [Vector3(-25, -150, 0), 1.0], [Vector3(25, 60, 0), .5]]:
 		var d := DirectionalLight3D.new(); d.rotation_degrees = l[0]; d.light_energy = l[1]; v.add_child(d)
 	cam = Camera3D.new(); cam.near = .01; v.add_child(cam); cam.make_current(); no = Node3D.new(); v.add_child(no)
-func monta(a, avesso):
-	for c in no.get_children(): c.free()
-	var x := Transform3D(Basis.from_scale(Vector3.ONE * 0.1), Vector3.ZERO)
-	for p in ["arma_" + a, "arma_" + a + "_move", "arma_" + a + "_ferrolho", "arma_" + a + "_cao", "arma_" + a + "_tambor", "arma_" + a + "_bomba", "arma_" + a + "_pente"]:
-		if Cen.peca(p, "objetos").is_empty(): continue
-		if a == "machete" and p.ends_with("_move"): continue
-		# A .45 ja tem o fundo do cabo. O pente avulso so aparece na recarga.
-		if p == "arma_pistola_pente": continue
-		var t := x
-		if p == "arma_pistola_cao": t.origin = Vector3(-0.026, 0.036, 0)
-		Cen.por_peca(no, p, t, "objetos")
-	if a == "pistola": load("res://scripts/pistola.gd")._acabamento(no)
-	var cx := AABB(); var pri := true; var tri := 0
-	for mi in no.get_children():
-		var b: AABB = mi.transform * mi.mesh.get_aabb(); cx = b if pri else cx.merge(b); pri = false
-		for s in mi.mesh.get_surface_count(): tri += mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX].size() / 3
+func monta(a: String, avesso: bool) -> Array:
+	for c in no.get_children():
+		c.free()
+	# A própria cena da arma põe cada peça móvel no encaixe de repouso.
+	var arma: Node3D = load("res://scripts/arma.gd").nova(a)
+	no.add_child(arma)
+	arma.set_process(false)
+	var cx := AABB()
+	var pri := true
+	var tri := 0
+	for mi: MeshInstance3D in arma.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = no.global_transform.affine_inverse() * mi.global_transform * mi.mesh.get_aabb()
+		cx = b if pri else cx.merge(b)
+		pri = false
+		for superficie in mi.mesh.get_surface_count():
+			tri += int(mi.mesh.surface_get_arrays(superficie)[Mesh.ARRAY_INDEX].size() / 3.0)
 		if avesso:
-			var sh := Shader.new(); sh.code = "shader_type spatial; render_mode unshaded, cull_disabled; void fragment(){ ALBEDO = FRONT_FACING ? vec3(.25+.5*abs(NORMAL.z)) : vec3(1.,0.,0.); }"; var m := ShaderMaterial.new(); m.shader = sh; mi.material_override = m
+			var sh := Shader.new()
+			sh.code = "shader_type spatial; render_mode unshaded, cull_disabled; void fragment(){ ALBEDO = FRONT_FACING ? vec3(.25+.5*abs(NORMAL.z)) : vec3(1.,0.,0.); }"
+			var m := ShaderMaterial.new()
+			m.shader = sh
+			mi.material_override = m
 	return [cx, tri]
-const CURSO := {"aguia": -.045, "ak": -.065, "spas": -.075, "thompson": -.06, "m4": -.055, "awm": -.075, "scar": -.042}
+
 func _process(_d) -> bool:
 	if i >= lista.size(): return true
 	var a: String = lista[i][0]; var t: String = lista[i][1]
@@ -51,9 +53,12 @@ func _process(_d) -> bool:
 			"esq34": de = Vector3(.55, .3, -1).normalized() * L * 1.3
 			"move":
 				cam.projection = Camera3D.PROJECTION_PERSPECTIVE
-				for p in Cen.peca("arma_" + a + "_move", "objetos"):
-					for mi in no.get_children():
-						if mi.mesh == p[0]: mi.position.x = CURSO[a]
+				var arma: Node = no.get_child(0)
+				arma.set("puxado", 1.0)
+				arma.set("aberto", 1.0)
+				arma.call("_process", 0.0)
+				if a == "pistola":
+					arma.get("_pistola").call("_process", 0.0)
 				alvo = Vector3(.33 if a == "spas" else -.03 if a == "awm" else .06, .035, 0); de = Vector3(.1, .16, .4) * (1.4 if a in ["awm", "spas"] else 1.)
 			"icone": cam.size = {"aguia": 0.47, "ak": 0.94, "spas": 1.08, "thompson": 0.86, "m4": 0.89, "awm": 1.24, "scar": 0.94, "machete": 0.64}[a]
 			"boca": alvo = Vector3(cx.end.x - .04, .055, 0); de = Vector3(.24, .07, .1)

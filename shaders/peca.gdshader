@@ -9,6 +9,13 @@ void fragment() {
 	acabar(texture(cor_tex, uv).rgb * tinta, aspereza * mix(0.7, 1.25, texture(aspereza_tex, uv).r), metal, verniz, COLOR.a, a, r, m);
 	vec3 t = texture(normal_tex, uv).rgb * 2.0 - 1.0;
 	t.xy *= relevo;
+	if (COLOR.g > 0.5) {
+		// Óleo, veio fino e desgaste das quinas nas coronhas.
+		float veio_fino = texture(mancha_tex, uv * vec2(0.37, 5.3)).r;
+		a *= vec3(0.79, 0.83, 0.82) * mix(0.62, 1.48, veio_fino);
+		a = mix(a, vec3(0.44,0.246,0.109), COLOR.r * 0.28);
+		r = clamp(r * 0.65 + 0.17 + 0.19 * veio_fino, 0.31, 0.79);
+	}
 	if (COLOR.g > 0.5 && metros < 0.0 && abs(local_n.z) > 0.68) {
 		// Xadrez entalhado no miolo de madeira. A borda do punho fica lisa.
 		vec2 p = vec2(local.x - 0.27 * local.y + 0.044, local.y + 0.306);

@@ -7,7 +7,21 @@ const CAMADA := 1 << 3             ## camada visual do que ja vem com luz assada
 static var _mats := {}
 static var _dados := {}
 static var _pecas := {}
-static var _ferrolho: ShaderMaterial
+# Canto superior esquerdo, largura e altura no espaço local da peça.
+const CUNHOS := {
+	"arma_revolver": [0, Vector4(0.927, 0.413, 0.40, 0.141)],
+	"arma_doze": [1, Vector4(-0.323, 0.503, 0.584, 0.254)],
+	"arma_metralha": [2, Vector4(0.27, 0.592, 0.54, 0.246)],
+	"arma_aguia": [3, Vector4(0.801, 0.54, 0.59, 0.13)],
+	"arma_ak": [4, Vector4(-0.594, 0.511, 0.413, 0.161)],
+	"arma_spas": [5, Vector4(-0.299, 0.73, 0.634, 0.234)],
+	"arma_thompson": [6, Vector4(-0.38, 0.571, 0.752, 0.201)],
+	"arma_m4": [7, Vector4(-0.337, 0.695, 0.586, 0.194)],
+	"arma_awm": [8, Vector4(-2.615, 0.254, 0.518, 0.462)],
+	"arma_scar": [9, Vector4(-0.43, 0.722, 0.675, 0.215)],
+	"arma_machete": [10, Vector4(0.91, 0.127, 0.621, 0.225)]
+}
+static var _cunhados := {}
 static var _sonda: ImageTexture3D
 static var _mapas := {}
 
@@ -174,11 +188,17 @@ static func por_peca(pai: Node3D, nome: String, xf := Transform3D.IDENTITY, arqu
 		var mi := MeshInstance3D.new()
 		mi.mesh = p[0]
 		mi.material_override = material(p[1], false)
-		if nome == "arma_pistola_ferrolho" and p[1] == "paleta":
-			if not _ferrolho:
-				_ferrolho = mi.material_override.duplicate() as ShaderMaterial
-				_ferrolho.set_shader_parameter("gravar", true)
-			mi.material_override = _ferrolho
+		if p[1] == "paleta" and (nome == "arma_pistola_ferrolho" or CUNHOS.has(nome)):
+			if not _cunhados.has(nome):
+				var mat := mi.material_override.duplicate() as ShaderMaterial
+				if nome == "arma_pistola_ferrolho":
+					mat.set_shader_parameter("gravar", true)
+				else:
+					mat.set_shader_parameter("cunhos", load("res://assets/texturas/cunhos.png"))
+					mat.set_shader_parameter("selo", CUNHOS[nome][0])
+					mat.set_shader_parameter("quadro", CUNHOS[nome][1])
+				_cunhados[nome] = mat
+			mi.material_override = _cunhados[nome]
 		mi.transform = xf
 		if (p[1] as String).begins_with("luz_") or p[1] == "vidro":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
