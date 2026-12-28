@@ -11,6 +11,7 @@ var _i := -1
 var _t := 0.0
 var _semente := FastNoiseLite.new()
 var _antes_ativo := true
+var _rebatedor: OmniLight3D
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -22,6 +23,15 @@ func _ready() -> void:
 	fase.jogador.filmando = true
 	fase.jogador.boneco.visible = true
 	fase.tela.cinema(true)
+	# Luz curta de rosto. Sai da cena junto com a câmera de cinema.
+	_rebatedor = OmniLight3D.new()
+	_rebatedor.light_cull_mask = Fase.SO_GENTE
+	_rebatedor.light_volumetric_fog_energy = 0.0
+	_rebatedor.light_color = Color("ffdfb8")
+	_rebatedor.omni_range = 1.85
+	_rebatedor.light_specular = 0.35
+	_rebatedor.visible = false
+	add_child(_rebatedor)
 	_proximo()
 
 func _proximo() -> void:
@@ -82,6 +92,11 @@ func _process(delta: float) -> void:
 	var bal := Vector3(_semente.get_noise_2d(_t * 0.9, 3), _semente.get_noise_2d(_t * 0.9, 60), 0) * 0.02 * q
 	if onde.distance_to(pra) > 0.02:
 		c.global_transform = Transform3D(Basis.looking_at(pra - onde), onde)
+	_rebatedor.visible = p["pra"] is Boneco and onde.distance_squared_to(pra) < 16.0
+	if _rebatedor.visible:
+		var lado := c.global_basis.x * 0.48
+		_rebatedor.global_position = pra + c.global_basis.z * 0.84 - lado + Vector3.UP * 0.28
+		_rebatedor.light_energy = 0.64
 	var r: Array = _par(p, "rola", [0.0, 0.0])
 	c.rotate_object_local(Vector3.BACK, deg_to_rad(lerpf(r[0], r[1], m)))
 	c.rotate_object_local(Vector3.RIGHT, bal.x)

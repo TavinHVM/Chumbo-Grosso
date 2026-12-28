@@ -16,6 +16,7 @@ uniform vec3 cor_contorno : source_color = vec3(0.45, 0.6, 0.85);
 uniform float contorno = 0.14;
 uniform bool sobretudo = false;
 uniform bool rosto = false;
+uniform bool franja = false;
 uniform bool tecido = false;
 uniform int uniforme = 0;
 uniform sampler2D emblemas : source_color, hint_default_white, repeat_disable, filter_linear_mipmap_anisotropic;
@@ -115,6 +116,20 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 	SSS_STRENGTH = pele;
 #endif
+	// Sombra curta da raiz entre as mechas. Evita reflexo na testa sob o cabelo.
+	if (franja) {
+		float largura = abs(UV.x - 0.5);
+		float alto = 0.196 + 0.044 * smoothstep(0.08, 0.22, largura);
+		float raiz = (1.0 - smoothstep(alto - 0.022, alto + 0.015, UV.y))
+			* (1.0 - smoothstep(0.15, 0.25, largura));
+		ALBEDO = mix(ALBEDO, vec3(0.008, 0.006, 0.005), raiz);
+		SPECULAR *= 1.0 - raiz * 0.94;
+		ROUGHNESS = mix(ROUGHNESS, 0.94, raiz);
+		float olho = 1.0 - smoothstep(0.5, 1.0, length((vec2(largura, UV.y) - vec2(0.069, 0.282)) / vec2(0.026, 0.012)));
+		float iris = 1.0 - smoothstep(0.007, 0.013, distance(vec2(largura, UV.y), vec2(0.069, 0.282)));
+		ALBEDO *= 1.0 + olho * (1.8 - 2.35 * iris);
+		ROUGHNESS = mix(ROUGHNESS, 0.36, olho);
+	}
 	float borda = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
 	vec3 t = NORMAL_MAP * 2.0 - 1.0;
 	t.xy *= relevo;

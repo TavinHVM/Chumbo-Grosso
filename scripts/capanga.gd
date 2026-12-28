@@ -474,6 +474,15 @@ func _de_boa(delta: float) -> Vector3:
 		_troca_gesto = clampf(boneco.duracao_do_gesto(g), 3.0, 9.0)
 	return Vector3.ZERO
 
+## A cena assume o olhar e as mãos até acabar ou ser pulada.
+func interromper_conversa() -> void:
+	_olha_pra = null
+	_falando = 0.0
+	_troca_gesto = 5.0
+	gesto_fixo = ""
+	boneco.expressao.falar(0.0)
+	boneco.gesto("")
+
 ## Fala com alguem: gesticula enquanto dura o texto
 func falar(segundos: float, pra: Node3D = null) -> void:
 	boneco.expressao.falar(segundos)

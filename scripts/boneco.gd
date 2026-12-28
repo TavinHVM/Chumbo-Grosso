@@ -185,6 +185,7 @@ func _vestir(nome: String, tom: Color) -> void:
 		if not pelo:
 			mat.set_shader_parameter("sobretudo", nome == "heroi" and parte == "Corpo")
 			mat.set_shader_parameter("rosto", parte == "Cabeca")
+			mat.set_shader_parameter("franja", nome == "heroi" and parte == "Cabeca")
 			if parte == "Corpo":
 				Figurino.vestir(m, nome, mat)
 			elif parte == "Cabeca":
@@ -198,12 +199,15 @@ func _vestir(nome: String, tom: Color) -> void:
 static func _oculos(vidro: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.metallic = 0.0 if vidro else 0.9
-	m.roughness = 0.04 if vidro else 0.28
-	m.albedo_color = Color(0.75, 0.82, 0.9, 0.07) if vidro else Color(0.72, 0.72, 0.74)
+	m.metallic = 0.0 if vidro else 0.68
+	m.roughness = 0.11 if vidro else 0.32
+	m.albedo_color = Color(0.12, 0.18, 0.22, 0.022) if vidro else Color("584f44")
 	if vidro:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.metallic_specular = 0.9
+		m.metallic_specular = 0.22
+	else:
+		m.grow = true
+		m.grow_amount = 0.00042
 	return m
 
 func _animar() -> void:

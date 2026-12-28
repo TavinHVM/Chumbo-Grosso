@@ -27,13 +27,17 @@ void fragment() {
 		int b = (q.x ^ q.y) * 2 % 4 * 4 + q.y % 2 * 2 + (q.x ^ q.y) / 2 % 2 * 4 + q.x / 2;
 		if (float(b % 16) / 16.0 < sumico) { discard; }
 	}
-	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
+	// As duas faces dos fios dividem a iluminação. Uma placa de perfil
+	// não deve devolver a luz inteira como uma lâmina polida.
+	NORMAL = dot(NORMAL, VIEW) < 0.0 ? -NORMAL : NORMAL;
 	if (!(dot(NORMAL, NORMAL) > 0.001)) { NORMAL = VIEW; }   // ponta de malha sem normal
 	vec4 f = texture(foto, UV);
 	float g = texture(grao, UV * 5.0).r;
 	ALBEDO = f.rgb * tom;
 	ROUGHNESS = clamp(aspereza + 0.2 + (g - 0.5) * 0.35, 0.05, 1.0);
-	SPECULAR = 0.22;
+	float angulo = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	NORMAL = normalize(NORMAL + VIEW * (0.32 * (1.0 - angulo)));
+	SPECULAR = 0.12;
 	NORMAL_MAP = texture(relevo_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = relevo;
 	CLEARCOAT = verniz;
@@ -43,13 +47,13 @@ void fragment() {
 	if (fio > 0.5) {
 		// brilho de cabelo: uma faixa que corre atravessada na mecha, quebrada fio a fio
 		float faixa = pow(clamp(1.0 - abs(dot(normalize(NORMAL + vec3(0.0, 0.35, 0.0)), VIEW) - 0.72) * 3.2, 0.0, 1.0), 2.0);
-		ALBEDO *= 1.0 + faixa * (0.4 + 1.6 * g);
-		ROUGHNESS = 0.78;
+		ALBEDO *= 0.90 + faixa * (0.14 + 0.52 * g);
+		ROUGHNESS = 0.84;
 	}
 	float borda = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
 	if (sonda_n.x > 0.5) {
 		vec3 d, np = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		IRRADIANCE = vec4(luz_da_sonda(mundo, np, np, d), 1.0);
 	}
-	EMISSION = (sonda_n.x > 0.5 ? 0.3 : 1.0) * cor_contorno * borda * contorno * (0.35 + 0.65 * clamp(NORMAL.y + 0.4, 0.0, 1.0)) + vec3(0.9, 0.12, 0.05) * dor * 0.025;
+	EMISSION = (sonda_n.x > 0.5 ? 0.3 : 1.0) * cor_contorno * borda * contorno * 0.72 * (0.35 + 0.65 * clamp(NORMAL.y + 0.4, 0.0, 1.0)) + vec3(0.9, 0.12, 0.05) * dor * 0.025;
 }

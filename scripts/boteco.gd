@@ -148,21 +148,21 @@ func _estouro() -> void:
 		_acorda_o_trio()
 		return
 	for c in _trio:
-		c.gesto_fixo = ""
-		c.boneco.gesto("")
+		c.interromper_conversa()
 	var tiao := _trio[1]
 	var quirino := _trio[0]
 	var g: Boneco = jogador.boneco
 	var ate: Vector3 = (g.global_position - tiao.global_position).normalized()
 	tiao._giro = atan2(ate.x, ate.z)
+	var lado := Vector3(ate.z, 0.0, -ate.x)
 	var ate_q: Vector3 = (g.global_position - quirino.global_position).normalized()
 	quirino._giro = atan2(ate_q.x, ate_q.z)
 	tiao.boneco.gesto("fala_animada", 0.2)
 	filmar([
-		{"de": tiao.global_position + ate * 2.6 + Vector3(0.5, 1.5, 0), "ate": tiao.global_position + ate * 1.05 + Vector3(0.1, 1.62, 0), "pra": tiao.boneco, "lente": [52, 44], "torce": [0.0, 0.35], "rola": [0, 5], "dur": 1.7, "fala": "TIÃO: Ó ele aí! É o do casaco!", "folga": 0.5},
-		{"de": tiao.global_position + ate * 0.95 + Vector3(0, 1.12, 0), "ate": tiao.global_position + ate * 0.7 + Vector3(0, 1.2, 0), "pra": tiao.global_position + Vector3(0, 1.22, 0), "lente": [50, 38], "torce": [0.2, 0.5], "dur": 0.75, "tempo": 0.55, "faz": func() -> void: tiao.boneco.gesto("fala_nervosa", 0.15)},
-		{"de": g.global_position - ate * 1.5 + Vector3(0, 1.62, 0), "ate": g.global_position - ate * 0.62 + Vector3(0, 1.68, 0), "pra": g, "lente": [46, 58], "torce": [0.0, 0.7], "rola": [0, -8], "dur": 1.5, "tempo": 0.5, "fala": "Mão no paletó às três da manhã.\nO resto eu já sabia.", "folga": 1.4},
-		{"de": quirino.global_position + ate_q * 1.7 + Vector3(0.2, 1.45, 0), "ate": quirino.global_position + ate_q * 1.0 + Vector3(0, 1.6, 0), "pra": quirino.boneco, "lente": [50, 62], "torce": [0.0, 0.5], "rola": [-6, 6], "dur": 0.8, "fala": "QUIRINO: Ele tá armado, Tião!", "folga": 0.8},
+		{"de": tiao.global_position + ate * 2.22 + lado * 0.78 + Vector3.UP * 1.51, "ate": tiao.global_position + ate * 0.85 + lado * 0.30 + Vector3.UP * 1.63, "pra": tiao.boneco, "lente": [52, 44], "torce": [0.0, 0.35], "rola": [0, 5], "dur": 1.7, "fala": "TIÃO: Ó ele aí! É o do casaco!", "folga": 0.5},
+		{"de": tiao.global_position + ate * 0.90 - lado * 0.48 + Vector3.UP * 1.12, "ate": tiao.global_position + ate * 0.68 - lado * 0.38 + Vector3.UP * 1.18, "pra": tiao.global_position + Vector3(0, 1.22, 0), "lente": [50, 38], "torce": [0.2, 0.5], "dur": 0.75, "tempo": 0.55, "faz": func() -> void: tiao.boneco.gesto("fala_nervosa", 0.15)},
+		{"de": g.global_position - ate * 1.5 + lado * 0.56 + Vector3.UP * 1.62, "ate": g.global_position - ate * 0.68 + lado * 0.24 + Vector3.UP * 1.68, "pra": g, "lente": [46, 42], "torce": [0.0, 0.24], "rola": [0, -8], "dur": 1.5, "tempo": 0.5, "fala": "Mão no paletó às três da manhã.\nO resto eu já sabia.", "folga": 1.4},
+		{"de": quirino.global_position + ate_q * 1.7 + Vector3(0.2, 1.45, 0), "ate": quirino.global_position + ate_q * 0.86 + Vector3(0, 1.6, 0), "pra": quirino.boneco, "lente": [44, 42], "torce": [0.0, 0.22], "rola": [-6, 6], "dur": 0.8, "fala": "QUIRINO: Ele tá armado, Tião!", "folga": 0.8},
 	], _acorda_o_trio)
 
 func _acorda_o_trio() -> void:
