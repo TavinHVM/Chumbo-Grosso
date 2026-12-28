@@ -10,26 +10,38 @@ var _barra: ColorRect
 
 func _ready() -> void:
 	var fundo := ColorRect.new()
-	fundo.color = Color(0.012, 0.012, 0.016)
+	var noite := ShaderMaterial.new()
+	noite.shader = preload("res://shaders/madrugada.gdshader")
+	fundo.material = noite
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fundo)
-	var l := Label.new()
-	l.text = "O Tonho está abrindo o bar..."
-	l.add_theme_font_override("font", load("res://assets/fontes/maquina.woff2"))
-	l.add_theme_font_size_override("font_size", 26)
-	l.add_theme_color_override("font_color", Color("e9dfc7"))
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(l)
+	var titulo := TextureRect.new()
+	titulo.texture = preload("res://assets/interface/titulo.png")
+	titulo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	titulo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(titulo)
+	titulo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	titulo.anchor_top = 0.2
+	titulo.anchor_bottom = 0.54
+	var frase := Estilo.rotulo("O Tonho está abrindo o bar...", 26, Estilo.PAPEL)
+	add_child(frase)
+	frase.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	frase.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	frase.anchor_top = 0.57
+	frase.anchor_bottom = 0.66
+	var trilho := ColorRect.new()
+	trilho.color = Color("4c3c34")
+	add_child(trilho)
+	trilho.anchor_top = 0.685
+	trilho.anchor_bottom = 0.685
+	trilho.anchor_left = 0.38
+	trilho.anchor_right = 0.62
+	trilho.offset_bottom = 4
 	_barra = ColorRect.new()
-	_barra.color = Color("c4261d")
-	_barra.anchor_top = 0.56
-	_barra.anchor_bottom = 0.56
-	_barra.anchor_left = 0.4
-	_barra.anchor_right = 0.4
-	_barra.offset_bottom = 3
-	add_child(_barra)
+	_barra.color = Color("c93821")
+	trilho.add_child(_barra)
+	_barra.anchor_bottom = 1.0
 	for p: String in PASTAS:
 		for a in ResourceLoader.list_directory(p):
 			if not a.ends_with("/") and not a.ends_with(".import"):
@@ -47,7 +59,7 @@ func _process(_delta: float) -> void:
 			_guarda.append(ResourceLoader.load_threaded_get(_fila[0]))
 		_fila.remove_at(0)
 	var total := float(_guarda.size() + _fila.size())
-	_barra.anchor_right = 0.4 + 0.2 * _guarda.size() / maxf(total, 1.0)
+	_barra.anchor_right = _guarda.size() / maxf(total, 1.0)
 	if _fila.is_empty():
 		set_process(false)
 		Grafico.set_meta("recursos", _guarda)
