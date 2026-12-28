@@ -128,6 +128,9 @@ var _erros := 0
 var _sirene_ate := 0.0
 var _frio := 0.0
 var _friorentos: Array[Capanga] = []
+var _do_trilho: Array[Capanga] = []
+var _da_maquina: Array[Capanga] = []
+var _entrou_no_trilho := false
 var _bafo := 0.0
 var _valdivio: Capanga
 var _vulto: Travado
@@ -389,6 +392,12 @@ func abertura() -> void:
 		_encher_desossa()
 	elif marco == 3:
 		_entrar_no_trilho()
+	if marco == 4:
+		_ocupar_maquinas()
+	elif marco == 5:
+		_ocupar_camara()
+	elif marco == 6:
+		_preparar_gerente()
 	if marco >= 4 and not _trilho_ligado:
 		_ligar_trilho(false)
 
@@ -424,10 +433,10 @@ func _roteiro() -> void:
 	gatilho(Vector3(10.1, 1, -29.4), Vector3(2.4, 2.4, 1.6), _antecamara, 4)
 	if marco < 5:
 		gatilho(Vector3(-8.2, 1, -31.4), Vector3(4.2, 2.4, 5.6), _nas_maquinas)
-	gatilho(Vector3(6.2, 1, -34.0), Vector3(3.0, 2.4, 2.0), _camara_tres)
+	gatilho(Vector3(6.2, 1, -33.3), Vector3(3.0, 2.4, 2.0), _camara_tres)
 	gatilho(Vector3(22.4, 1, -42.5), Vector3(3.4, 2.4, 4.0), func() -> void:
 		if marco < 6:
-			_turma("escada", [[Vector3(22.2, 4.0, -30.4), 180, 14, "metralha"], [Vector3(24.6, 0, -47.0), 0, 14, "pistola"]]))
+			_preparar_gerente())
 	gatilho(Vector3(23.4, 5, -30.8), Vector3(5.4, 2.0, 4.6), func() -> void:
 		_tarefa("Falar com a gerência"), 6)
 	gatilho(Vector3(23.6, 5, -26.0), Vector3(4.6, 2.0, 3.0), _gerencia)
@@ -447,7 +456,7 @@ func _pesar() -> void:
 		depois(1.1, func() -> void:
 			_sirene(3.4, Vector3(-3.3, 5, 12.6))
 			get_tree().call_group("capangas", "acordar", 0.3)
-			_reforco("patio", [Vector3(-18.6, 0, 2.6), Vector3(10.4, 0, 12.0), Vector3(-9.6, 0, 3.2)], 3, 1.4))
+			_reforco("patio", [Vector3(-18.6, 0, -1.8), Vector3(-19.55, 0, -3.3), Vector3(-20.8, 0, -1.3)], 3, 1.4))
 
 func _sirene(segundos: float, onde: Vector3) -> void:
 	if _som_sirene == null:
@@ -497,6 +506,7 @@ func _limpou(nome: String) -> void:
 func _encher_desossa() -> void:
 	if _conta_de.has("desossa"):
 		return
+	_ocupar_trilho()
 	_turma("desossa", [
 		[Vector3(-11.4, 0, -14.4), 180, 11, "machete", "trabalha"], [Vector3(-18.4, 0, -17.5), 60, 5, "metralha"], [Vector3(-13.0, 0, -21.0), 0, 12, "revolver", "trabalha"],
 		[Vector3(-22.4, 0, -20.6), -90, 9, "spas", "trabalha"], [Vector3(-9.2, 0, -24.6), 10, 14, "pistola"], [Vector3(-20.8, 0, -13.2), 80, 10, "pistola", "anota"]])
@@ -569,22 +579,37 @@ func _ligar_trilho(fala := true) -> void:
 	if fala:
 		conversa([["A carne começou a andar.\nFui atrás dela.", 2.4]])
 
-func _entrar_no_trilho() -> void:
+func _ocupar_trilho() -> void:
 	if _conta_de.has("trilho"):
 		return
 	var l := _turma("trilho", [
 		[Vector3(6.6, 0, -14.6), -80, 10, "metralha"], [Vector3(9.8, 0, -18.4), -90, 5, "pistola"], [Vector3(0.6, 0, -26.2), -60, 13, "spas"],
 		[Vector3(10.6, 0, -23.4), -80, 12, "machete"], [Vector3(5.6, 0, -22.6), -90, 9, "metralha"],
 		[Vector3(1.6, 3.36, -12.1), -70, 14, "pistola"], [Vector3(10.6, 3.36, -12.1), -80, 14, "metralha"]])
-	# quem cai na botoeira liga a corrente. Se ele demorar a cair, alguem esbarra
-	(l[0] as Capanga).caiu.connect(func(_c: Capanga, _t: String) -> void: _ligar_trilho())
+	_do_trilho.assign(l)
+	for c in _do_trilho:
+		c.aguarda_entrada = true
+
+func _entrar_no_trilho() -> void:
+	if _entrou_no_trilho:
+		return
+	_entrou_no_trilho = true
+	_ocupar_trilho()
+	for c in _do_trilho:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
+	# Quem cai na botoeira liga a corrente. Se demorar, alguém esbarra.
+	if is_instance_valid(_do_trilho[0]) and _do_trilho[0].estado != Capanga.Estado.MORTO:
+		_do_trilho[0].caiu.connect(func(_c: Capanga, _t: String) -> void: _ligar_trilho())
+	else:
+		_ligar_trilho()
 	depois(9.0, _ligar_trilho)
 
 # ------------------------------------------------------------------ degelo
 
 func _antecamara() -> void:
 	if marco < 5 and not _conta_de.has("maquinas"):
-		_conta_de["maquinas"] = 0
+		_ocupar_maquinas()
 		_tarefa("Fazer o degelo")
 		conversa([["A trava da câmara 3 era um bloco de gelo.\nDo lado, uma placa apontava a casa de máquinas.", 3.0]])
 
@@ -629,7 +654,17 @@ func _ponteiro(pos: Vector3, giro: float, tam: float) -> Node3D:
 
 func _nas_maquinas() -> void:
 	conversa([["Azul, espera, vermelho.\nPrimeira ordem da noite que veio por escrito.", 3.0]])
-	_turma("maquinas", [[Vector3(-16.4, 0, -36.8), 40, 11, "pistola", "bebe"], [Vector3(-12.2, 0, -39.6), 20, 9, "revolver"]])
+	_ocupar_maquinas()
+	for c in _da_maquina:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
+
+func _ocupar_maquinas() -> void:
+	if _conta_de.has("maquinas"):
+		return
+	_da_maquina.assign(_turma("maquinas", [[Vector3(-16.4, 0, -36.8), 40, 11, "pistola", "bebe"], [Vector3(-12.2, 0, -39.6), 20, 9, "revolver"]]))
+	for c in _da_maquina:
+		c.aguarda_entrada = true
 
 func _girar(cor: String) -> void:
 	if _gas or _degelou:
@@ -674,6 +709,7 @@ func _abrir_camara() -> void:
 		return
 	_degelou = true
 	marco = maxi(marco, 5)
+	_ocupar_camara()
 	_tarefa("Entrar na câmara 3")
 	_voz("fri_gelo", _gelo.position, 6.0).play()
 	Efeitos.vidro(_gelo.position, Vector3.BACK, Color(0.8, 0.9, 1.0))
@@ -685,12 +721,23 @@ func _abrir_camara() -> void:
 # ------------------------------------------------------------------ camara 3
 
 func _camara_tres() -> void:
-	if marco >= 6:
+	if marco >= 6 or not _degelou:
 		return
 	conversa([["Vinte e cinco abaixo de zero.\nFalaram que ia esfriar.", 3.4], ["CAPANGA: Tá frio pra caralho, sô!", 1.4], ["CAPANGA: Por isso que o desgraçado veio de casaco!", 2.0]])
+	_ocupar_camara()
+	for c in _friorentos:
+		if is_instance_valid(c):
+			c.aguarda_entrada = false
+
+# Já estão atrás da porta quando o gelo solta. A conversa espera o Guto entrar.
+func _ocupar_camara() -> void:
+	if _conta_de.has("frio"):
+		return
 	_friorentos.assign(_turma("frio", [
 		[Vector3(5.0, 0, -45.6), 160, 9, "pistola"], [Vector3(-1.4, 0, -42.0), 120, 12, "metralha"], [Vector3(11.0, 0, -44.8), -150, 10, "pistola"],
 		[Vector3(12.8, 0, -38.2), -110, 11, "revolver"], [Vector3(17.0, 0, -42.4), -120, 5, "spas"], [Vector3(7.4, 0, -38.6), 170, 9, "pistola"]]))
+	for c in _friorentos:
+		c.aguarda_entrada = true
 
 func _montar_mesa_do_caroco() -> void:
 	var a := Node3D.new()
@@ -723,6 +770,7 @@ func _porta_lacrada() -> void:
 			return
 		_lacre["ligado"] = false
 		Som.em("recarga", Vector3(19.9, 1.1, -44.9), 0.0, 1.5)
+		_turma("escada", [[Vector3(22.2, 4.0, -30.4), 180, 14, "metralha"], [Vector3(24.6, 0, -47.0), 0, 14, "pistola"]])
 		_porta_escada.trancada = false
 		_tarefa("Subir pra gerência")
 		conversa([["Dezessete anos fechando.\nFoi o primeiro que eu cortei.", 3.0]]), 1.9, true)
@@ -858,13 +906,22 @@ func _geada_no_chao() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
-func _gerencia() -> void:
-	if marco >= 7:
+func _preparar_gerente() -> void:
+	if marco >= 7 or _conta_de.has("valdivio"):
 		return
 	if is_instance_valid(_vulto):
 		_vulto.queue_free()
 	_valdivio = _mais_um("valdivio", Vector3(23.4, 4.02, -18.6), -60, 4, _canhao() if Capanga.JEITOS.has(_canhao()) else "revolver", true, 330.0)
 	_valdivio.boneco.empunhar(_canhao())
+	_valdivio.aguarda_entrada = true
+
+func _gerencia() -> void:
+	if marco >= 7:
+		return
+	_preparar_gerente()
+	if not is_instance_valid(_valdivio) or _valdivio.estado == Capanga.Estado.MORTO:
+		return
+	_valdivio.aguarda_entrada = false
 	conversa([["VALDÍVIO: Doutor Valdívio, prazer.\nO senhor marcou hora?", 2.2], ["VALDÍVIO: Seu irmão é educado.\nSó não colabora.", 2.2],
 		["GUTO: Doutor de quê?", 1.3], ["VALDÍVIO: Aqui dentro, de tudo.", 1.4]], func() -> void:
 			if is_instance_valid(_valdivio) and _valdivio.de_paz:

@@ -265,6 +265,14 @@ func _canto_escondido(perto: Vector3) -> Vector3:
 		var p := NavigationServer3D.map_get_closest_point(mapa, jogador.global_position + Vector3(cos(a), 0, sin(a)) * randf_range(9.0, 30.0 if i < 50 else 48.0))
 		if absf(p.y - jogador.global_position.y) > 4.5 or not escondido(p, 9.0):
 			continue
+		# A malha de navegação atravessa até portas trancadas. Não troque
+		# o guarda de andar nem o ponha do outro lado de uma parede.
+		if absf(p.y - perto.y) > 0.85:
+			continue
+		var alto := Vector3.UP * 1.28
+		var divisoria := PhysicsRayQueryParameters3D.create(perto + alto, p + alto, 1)
+		if not get_world_3d().direct_space_state.intersect_ray(divisoria).is_empty():
+			continue
 		var c := NavigationServer3D.map_get_path(mapa, p, jogador.global_position, true)
 		if c.is_empty() or c[c.size() - 1].distance_to(jogador.global_position) > 1.5:
 			continue

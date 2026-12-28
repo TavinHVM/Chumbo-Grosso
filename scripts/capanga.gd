@@ -29,6 +29,7 @@ var tipo := 0
 var arma := ""               ## vazio = sorteia
 var vista := 9.0               ## a que distancia um folgado repara em quem chega pela frente
 var ouvido := 3.0              ## e por tras
+var aguarda_entrada := false  ## Já ocupa a sala, mas espera a entrada do jogador.
 var de_paz := false          ## nao procura briga: so reage depois do primeiro tiro
 var _nav: NavigationAgent3D
 var _espera := 0.0
@@ -65,6 +66,8 @@ const DE_BOA := ["espera1", "espera2", "olha", "espera3", "coca", "olha2", "espe
 func _ready() -> void:
 	add_to_group("capangas")
 	Balas.tiro_dado.connect(func() -> void:
+		if aguarda_entrada:
+			return
 		if de_paz and estado == Estado.FOLGADO:
 			de_paz = false
 			acordar(randf_range(0.35, 0.9))
@@ -102,6 +105,7 @@ func _ready() -> void:
 	_mira = boneco.posicao("Chest") + Basis(Vector3.UP, _giro) * Vector3(0, -0.6, 3)
 
 func acordar(atraso := 0.0) -> void:
+	aguarda_entrada = false
 	if estado == Estado.FOLGADO:
 		de_paz = false
 		boneco.gesto("", 0.22)
@@ -121,7 +125,7 @@ func _enxerga() -> bool:
 	return r.is_empty()
 
 func _physics_process(delta: float) -> void:
-	if estado == Estado.MORTO:
+	if estado == Estado.MORTO or aguarda_entrada:
 		return
 	_espera -= delta
 	_cadencia -= delta
@@ -539,6 +543,7 @@ func _disparar() -> void:
 	boneco.mira.recuo = 1.0
 
 func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vector3) -> void:
+	aguarda_entrada = false
 	if estado == Estado.MORTO:
 		return
 	var mult: float = {"cabeca": 4.0, "tronco": 1.25, "membro": 0.75}[parte]
@@ -563,6 +568,7 @@ func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vec
 
 ## Coronhada, soco ou pontape
 func levar_golpe(dano: float, dir: Vector3) -> void:
+	aguarda_entrada = false
 	if estado == Estado.MORTO:
 		return
 	vida -= dano

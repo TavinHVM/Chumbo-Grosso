@@ -1,5 +1,6 @@
 extends SceneTree
 # robo do Frigorifico: ROTA="x,z[,y][,E]". Com E, aperta a tecla de usar quando chega
+var demora := 0
 var F; var q=0; var j; var cena; var rota=[]; var usa=[]; var k=0; var preso=0; var ult=Vector3.ZERO; var cap=0; var espera=0; var pagos=0; var apertou=0; var dorme=0; var pausa=0
 func _initialize(): 
 	node_added.connect(vigia_nasce); process_frame.connect(vigia_olha)
@@ -23,19 +24,35 @@ func _process(_d)->bool:
 		cena.tela._fechar_papel() if cena.tela._lendo else null; return false
 	if apertou>0:
 		apertou-=1
-		if apertou==8: Input.action_release("bater")
+		if apertou == 11:
+			if cena._perto.is_empty():
+				# O ofício só entra em cena no fim da fala do doutor.
+				if demora < 180:
+					_olhar_para_uso(k-1)
+					demora += 1
+					apertou = 12
+					return false
+				print("FALHA sem interação no ponto ", k-1, " ", j.global_position)
+				return true
+			demora = 0
+			print("USOU ", cena._perto.texto, " no ponto ", k-1)
+			Input.action_press("usar")
+		if apertou == 8:
+			Input.action_release("usar")
 		return false
 	var m=null; var dm=60.0
 	for c in get_nodes_in_group("capangas"):
 		var d=c.global_position.distance_to(j.global_position)
-		if d<dm and c._enxerga() and not c.de_paz: dm=d; m=c
+		if c.visible and not c.aguarda_entrada and d<dm and c._enxerga() and not c.de_paz: dm=d; m=c
 	if m:
-		var p=m.boneco.posicao("Chest"); var d=(p-j.camera.global_position).normalized()
+		var p=m.boneco.posicao("Chest" if espera%180<90 else "Head"); var d=(p-j.camera.global_position).normalized()
 		j.guinada=lerp_angle(j.guinada,atan2(-d.x,-d.z),0.5); j.inclinacao=lerpf(j.inclinacao,asin(d.y),0.5); Input.action_release("frente")
 		if q%7<3: Input.action_press("atirar")
 		else: Input.action_release("atirar")
 		espera+=1
-		if espera>1500: print("tiroteio sem fim com ",m.global_position," eu ",j.global_position," parte vida ",m.vida); m.levar_golpe(500.0,Vector3.UP); espera=0
+		if espera % 180 > 130:
+			Input.action_press("frente")
+		if espera>1500: print("FALHA no tiroteio com ",m.global_position," eu ",j.global_position," parte vida ",m.vida," balas ",j.balas); return true
 		preso=0
 	else:
 		Input.action_release("atirar"); espera=0
@@ -45,9 +62,15 @@ func _process(_d)->bool:
 			if dorme>2400: return true
 			Input.action_release("frente"); return false
 		if pausa>0: pausa-=1; Input.action_release("frente"); return false
-		var vivos=get_nodes_in_group("capangas").filter(func(c): return not c.de_paz and c.global_position.distance_to(j.global_position)<26 and absf(c.global_position.y-j.global_position.y)<1.5)
+		var vivos=get_nodes_in_group("capangas").filter(func(c): return not c.de_paz and not c.aguarda_entrada and c.global_position.distance_to(j.global_position)<26 and absf(c.global_position.y-j.global_position.y)<1.5)
 		var fim=rota[k]
-		if vivos.size()>0 and cap<3: fim=vivos[0].global_position
+		if cap == 0:
+			var menor := 15.0
+			for c in vivos:
+				var dist: float = c.global_position.distance_to(j.global_position)
+				if c.visible and dist < menor:
+					menor = dist
+					fim = c.global_position
 		var cam=NavigationServer3D.map_get_path(cena.get_world_3d().navigation_map,j.global_position,fim,true)
 		if cam.size()>1:
 			var alvo=cam[1]
@@ -55,19 +78,35 @@ func _process(_d)->bool:
 			var d=alvo-j.global_position; j.guinada=atan2(-d.x,-d.z); j.inclinacao=0; Input.action_press("frente")
 		else: Input.action_release("frente")
 		var o=rota[k]-j.global_position
-		if Vector2(o.x,o.z).length()<0.8 and absf(o.y)<1.6:
+		if Vector2(o.x,o.z).length() < (0.27 if usa[k] == 1 else 0.8) and absf(o.y)<1.6:
 			print("ponto ",k," ",rota[k]," s ",q/60," contas ",cena._conta_de," marco ",F.marco," vida paga ",pagos); 
 			if usa[k]>1: pausa=usa[k]
-			elif usa[k]==1: Input.action_release("frente"); j.guinada=atan2(-o.x,-o.z); Input.action_press("bater"); apertou=16
+			elif usa[k] == 1:
+				Input.action_release("frente")
+				_olhar_para_uso(k)
+				apertou = 16
 			k+=1; preso=0; cap=0
 		if j.global_position.distance_to(ult)<0.02: preso+=1
 		if preso>200:
-			preso=0; cap+=1; print("preso em ",j.global_position," indo pra ",fim," caminho ",cam.size()," fim do caminho ",cam[-1] if cam.size() else null); j.global_position+=Vector3(randf()-.5,0,randf()-.5)
-		if cap>7: print("desistiu do ponto ",k," ",rota[k]); k+=1; cap=0
+			preso=0; cap+=1; print("preso em ",j.global_position," indo pra ",fim," caminho ",cam.size()," fim do caminho ",cam[-1] if cam.size() else null); Input.action_release("frente"); pausa=15
+		if cap>3: print("FALHA no ponto ",k," ",rota[k]); return true
 	ult=j.global_position
 	if j.global_position.y<-1.5: print("CAIU ",j.global_position); return true
 	if q>60*600: print("tempo esgotado ",j.global_position," k ",k); return true
 	return false
+
+func _olhar_para_uso(indice: int) -> void:
+	# A posição da rota é o lugar para ficar. Olha para o objeto antes de usar.
+	var distancia := 2.5
+	var alvo: Vector3 = rota[indice]
+	for u: Dictionary in cena._usaveis:
+		var p: Vector3 = u.pos
+		var d := p.distance_to(rota[indice] + Vector3.UP * 1.2)
+		if u.ligado and d < distancia:
+			alvo = p
+			distancia = d
+	var ate: Vector3 = alvo - j.global_position
+	j.guinada = atan2(-ate.x, -ate.z)
 
 # --- vigia: reclama de inimigo que aparece na vista do jogador
 var _novos := []
