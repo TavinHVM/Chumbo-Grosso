@@ -85,8 +85,16 @@ func montar() -> void:
 	raio_de_andar = 0.3
 	armas_da_turma = ["pistola", "pistola", "revolver", "metralha"]
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "hotel_mapa.json"))
-	clima(3.2, 0.3, 0.2, 0.62)
+	clima(1.77, 5.7, 0.21, 0.62)
+	_ambiente.tonemap_exposure = 2.01
+	_ambiente.glow_intensity = 0.53
+	_ambiente.fog_density = 0.015
 	carregar("hotel")
+	Bagagem.hotel(self)
+	luz(Vector3(-7.36, 2.27, -7.01), Color("ffc083"), 1.04, 3.9, false)
+	luz(Vector3(0.35, 2.3, -1.65), Color("80a7cb"), 2.6, 6.3, false)
+	luz(Vector3(-8.04, 13.5, -8.86), Color("8caebb"), 0.96, 4.2, false)
+	luz(Vector3(0.42, 12.86, -8.9), Color("c79b69"), 0.51, 4.1, false)
 	_separar_andares()
 	_pisos()
 	_montar_portas()

@@ -30,8 +30,16 @@ func aviso_de_espera() -> String:
 func montar() -> void:
 	raio_de_andar = 0.3
 	armas_da_turma = ["pistola", "pistola", "revolver", "pistola"]
-	clima(3.2, 0.45, 0.22)
+	clima(2.13, 5.3, 0.20)
+	_ambiente.tonemap_exposure = 1.98
+	_ambiente.glow_intensity = 0.52
+	_ambiente.fog_density = 0.015
 	carregar("estacao")
+	Bagagem.estacao(self)
+	luz(Vector3(-1.72, 2.25, 1.86), Color("efcc92"), 1.1, 4.3, false)
+	luz(Vector3(-1.85, 2.56, -9.4), Color("efd097"), 0.82, 4.8, false)
+	luz(Vector3(0.45, 3.1, -2.1), Color("8fb3da"), 1.55, 6.3, false)
+	luz(Vector3(-12.09, 2.55, -14.56), Color("ddbe90"), 1.06, 4.7, false)
 	_pisos()
 	_portas()
 	_gente()
