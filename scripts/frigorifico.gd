@@ -366,9 +366,15 @@ func _mais_um(nome: String, pos: Vector3, giro: float, tipo: int, arma := "", de
 func _reforco(nome: String, lugares: Array, n: int, espera := 0.0) -> void:
 	_conta_de[nome] = int(_conta_de.get(nome, 0)) + n
 	for i in n:
-		get_tree().create_timer(espera + 0.2 + i * 0.75).timeout.connect(func() -> void:
-			_conta_de[nome] -= 1
-			_mais_um(nome, (lugares[i % lugares.size()] as Vector3) + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), 0.0, [3, 5, 9, 10, 11, 12, 14].pick_random()).acordar())
+		_trazer_reforco(nome, lugares, i, espera + 0.2 + i * 0.75)
+
+func _trazer_reforco(nome: String, lugares: Array, i: int, espera: float) -> void:
+	await get_tree().create_timer(espera, false).timeout
+	var lugar := await _esperar_abrigo(lugares, i, 0.30)
+	if not is_inside_tree() or lugar == Vector3.INF:
+		return
+	_conta_de[nome] -= 1
+	_mais_um(nome, lugar, 0.0, [3, 5, 9, 10, 11, 12, 14].pick_random()).acordar()
 
 func nova_onda() -> void:
 	pass

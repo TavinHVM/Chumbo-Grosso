@@ -213,13 +213,24 @@ func chegando(portas: Array, n: int, tipos := [3, 4, 5, 6, 7, 8, 4], ao_cair := 
 
 func _entrar(portas: Array, i: int, tipos: Array, ao_cair: Callable) -> void:
 	await get_tree().create_timer(0.3 + i * 0.7).timeout
+	var lugar := await _esperar_abrigo(portas, i)
+	if not is_inside_tree() or lugar == Vector3.INF:
+		return
+	_vivos -= 1
+	var cara := por_capanga(lugar, 0.0, tipos.pick_random())
+	if ao_cair.is_valid():
+		cara.caiu.connect(ao_cair)
+	cara.acordar()
+
+## O Frigorífico também conta os reforços que ainda estão por chegar.
+func _esperar_abrigo(portas: Array, i: int, folga := 0.32) -> Vector3:
 	var esperou := 0.0
 	var lugar := Vector3.INF
 	while is_inside_tree():
 		for k in portas.size():
 			# Teste a posicao final, ja com a folga que separa quem vem da mesma porta.
 			var p: Vector3 = portas[(i + k) % portas.size()]
-			p += Vector3(randf_range(-0.32, 0.32), 0, randf_range(-0.32, 0.32))
+			p += Vector3(randf_range(-folga, folga), 0, randf_range(-folga, folga))
 			if escondido(p, 9.0) and (_tapado(p) or p.distance_to(jogador.global_position) > 46.0):
 				lugar = p
 				break
@@ -229,13 +240,7 @@ func _entrar(portas: Array, i: int, tipos: Array, ao_cair: Callable) -> void:
 			break
 		esperou += 0.35
 		await get_tree().create_timer(0.35, false).timeout
-	if not is_inside_tree():
-		return
-	_vivos -= 1
-	var cara := por_capanga(lugar, 0.0, tipos.pick_random())
-	if ao_cair.is_valid():
-		cara.caiu.connect(ao_cair)
-	cara.acordar()
+	return lugar
 
 ## Da pra alguem aparecer aqui sem o jogador perceber? Longe, e nem na tela nem a um giro de cabeca dela
 func escondido(p: Vector3, longe := 9.0) -> bool:
