@@ -16,11 +16,6 @@ const MERGULHO_VEL := 7.6
 const MERGULHO_PULO := 4.1
 const ROLAR_VEL := 7.4
 const ROLAR_TEMPO := 0.68
-const CADENCIA := 0.155
-const PENTE := 15
-const RECARGA := 1.05
-const BALA_VEL := 95.0
-const DANO := 34.0
 const FOLEGO_LIVRE := 15.0      ## % de camera lenta gasta por segundo real
 const FOLEGO_MERGULHO := 9.0    ## % gasta por mergulho
 ## Camera: longe, acima da cabeca e presa no boneco, que fica quase centrado e sempre no mesmo ponto da tela.
@@ -31,7 +26,12 @@ const CAMERA_ALTURA := 1.86
 var estado := Estado.NORMAL
 var vida := 100.0
 var folego := 70.0              ## o cigarro: 0 a 100
-var balas := PENTE
+var armas := {"pistola": {"balas": 15, "reserva": -1, "tem": 1}}      ## tem = quantas dela (2 deixa usar dupla)
+var na_mao := "pistola"         ## vazio = arma guardada
+var dupla := false
+var balas: int:
+	get: return armas[na_mao]["balas"] if na_mao != "" else 0
+	set(v): armas[na_mao]["balas"] = v
 var cafes := 2
 var ativo := false              ## falso enquanto esta no menu
 
@@ -62,6 +62,12 @@ var _semente := FastNoiseLite.new()
 var _relogio := 0.0
 var _apertou_tiro := 0.0
 var _mira_mundo := Vector3.ZERO
+var _ultima := ["pistola", false]
+var _mao_da_vez := false
+var escolhendo := false         ## rodela de armas aberta: o mouse escolhe em vez de mirar
+var dedo := Vector2.ZERO        ## pra onde o mouse foi desde que a rodela abriu
+var _espera_golpe := 0.0
+var _golpe_vale := 0.0
 
 func _ready() -> void:
 	add_to_group("abre_porta")
@@ -80,9 +86,6 @@ func _ready() -> void:
 	add_child(boneco)
 	boneco.montar("heroi", self, 1 << 5)
 	boneco.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
-	var casaco := Sobretudo.new()
-	boneco.add_child(casaco)
-	casaco.vestir(boneco)
 
 	camera = Camera3D.new()
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -96,6 +99,9 @@ func _ready() -> void:
 	_semente.frequency = 9.0
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and escolhendo:
+		dedo = (dedo + e.relative * 0.9).limit_length(120.0)
+		return
 	if e is InputEventMouseMotion and ativo and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var s := 0.0021 * Ajustes.sensibilidade
 		guinada -= e.relative.x * s
@@ -144,6 +150,17 @@ func _mover(vel: Vector3, v: float) -> void:
 			rb.apply_impulse(-c.get_normal() * vel.length() * 0.9, c.get_position() - rb.global_position)
 
 func _ler_acoes(quer: Vector2) -> void:
+	if Input.is_action_just_pressed("rodela"):
+		escolhendo = true
+		dedo = Vector2.ZERO
+	elif escolhendo and not Input.is_action_pressed("rodela"):
+		escolhendo = false
+		var i := fatia()
+		if i >= 0:
+			var o: Array = opcoes_de_arma()[i]
+			trocar_arma(o[0], o[1])
+	if escolhendo:
+		return
 	if Input.is_action_just_pressed("mergulhar") and estado in [Estado.NORMAL, Estado.ROLANDO] and (is_on_floor() or _tempo_estado < 0.1):
 		_comecar_mergulho(quer)
 	elif Input.is_action_just_pressed("rolar") and estado in [Estado.NORMAL, Estado.CHAO]:
@@ -152,6 +169,20 @@ func _ler_acoes(quer: Vector2) -> void:
 		_lento_livre = not _lento_livre and folego > 4.0
 	if Input.is_action_just_pressed("recarregar"):
 		_recarregar()
+	if Input.is_action_just_pressed("guardar"):
+		trocar_arma("" if na_mao != "" else _ultima[0], _ultima[1] if na_mao == "" else false)
+	if Input.is_action_just_pressed("bater"):
+		_bater()
+	for i in range(1, Armas.ORDEM.size()):
+		if Input.is_action_just_pressed("arma_%d" % i) and armas.has(Armas.ORDEM[i]):
+			var t: String = Armas.ORDEM[i]
+			# apertar de novo o mesmo numero alterna entre uma e duas
+			trocar_arma(t, tem_dupla(t) and not (na_mao == t and dupla))
+	if Input.is_action_just_pressed("proxima_arma") or Input.is_action_just_pressed("arma_anterior"):
+		var l := opcoes_de_arma().filter(func(o: Array) -> bool: return o[0] != "")
+		var k := l.find([na_mao, dupla])
+		var o: Array = l[posmod(k + (1 if Input.is_action_just_pressed("proxima_arma") else -1), l.size())]
+		trocar_arma(o[0], o[1])
 	if Input.is_action_just_pressed("trocar_ombro"):
 		_ombro = -_ombro
 	if Input.is_action_just_pressed("cafe") and cafes > 0 and vida < 100.0:
@@ -276,11 +307,13 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	var braco := 1.0
 	if estado == Estado.ROLANDO:
 		braco = 0.0
+	elif na_mao == "" and m.golpe <= 0.0:
+		braco = 0.0
 	elif _recarregando > 0.0:
 		braco = 0.45
-	m.peso_braco = move_toward(m.peso_braco, braco, d * 9.0)
+	m.peso_braco = move_toward(m.peso_braco, braco, d * (9.0 if m.golpe <= 0.0 else 30.0))
 	m.peso_tronco = move_toward(m.peso_tronco, 0.0 if estado == Estado.ROLANDO else 1.0, d * 8.0)
-	m.peso_apoio = move_toward(m.peso_apoio, 0.0 if estado == Estado.ROLANDO or quer.length() > 0.1 and _tombo < 0.1 else 1.0, d * 6.0)
+	m.peso_apoio = move_toward(m.peso_apoio, 0.0 if estado == Estado.ROLANDO or na_mao == "" or quer.length() > 0.1 and _tombo < 0.1 else 1.0, d * 6.0)
 
 func _mirar() -> void:
 	var olho := camera.global_position
@@ -296,51 +329,194 @@ func _mirar() -> void:
 func _frente_camera() -> Vector3:
 	return Basis.from_euler(Vector3(inclinacao, guinada, 0)) * Vector3.FORWARD
 
+# ------------------------------------------------------------------ armas
+
+func tem_dupla(t: String) -> bool:
+	return armas.has(t) and armas[t]["tem"] >= 2 and Armas.T[t]["dupla"]
+
+## Qual fatia da rodela o mouse esta apontando; -1 = nenhuma
+func fatia() -> int:
+	if dedo.length() < 26.0:
+		return -1
+	var n := opcoes_de_arma().size()
+	return posmod(roundi((dedo.angle() + PI * 0.5) / TAU * n), n)
+
+## O que cabe na rodela, em ordem: [tipo, dupla]
+func opcoes_de_arma() -> Array:
+	var l := [["", false]]
+	for t: String in Armas.ORDEM:
+		if armas.has(t):
+			l.append([t, false])
+			if tem_dupla(t):
+				l.append([t, true])
+	return l
+
+func pente() -> int:
+	return 0 if na_mao == "" else int(Armas.T[na_mao]["pente"]) * (2 if dupla else 1)
+
+func trocar_arma(t: String, duas := false) -> void:
+	if t == na_mao and duas == dupla or estado == Estado.MORTO:
+		return
+	if na_mao != "":
+		_ultima = [na_mao, dupla]
+	_recarregando = 0.0
+	_espera_tiro = 0.3
+	# guardou a segunda pistola: a municao que passa do pente volta pro bolso
+	na_mao = t
+	dupla = duas
+	if t != "":
+		var sobra := balas - pente()
+		if sobra > 0:
+			balas -= sobra
+			if armas[t]["reserva"] >= 0:
+				armas[t]["reserva"] += sobra
+	boneco.empunhar(t, duas)
+	boneco.mira.peso_braco = minf(boneco.mira.peso_braco, 0.25)
+	Som.em("pegar_arma", global_position + Vector3.UP, -8.0)
+
+## Passou por cima de uma arma no chao. Devolve o que escrever na tela.
+func pegar_arma(t: String, balas_dela: int) -> String:
+	var f: Dictionary = Armas.T[t]
+	Som.em("pegar_arma", global_position + Vector3.UP, -3.0)
+	if not armas.has(t):
+		armas[t] = {"balas": f["pente"], "reserva": f["reserva"], "tem": 1}
+		trocar_arma(t)
+		return (f["nome"] as String).to_upper()
+	var a: Dictionary = armas[t]
+	if f["dupla"] and a["tem"] < 2:
+		a["tem"] = 2
+		a["balas"] += f["pente"]
+		trocar_arma(t, true)
+		return "DUAS DE UMA VEZ"
+	if a["reserva"] >= 0:
+		a["reserva"] = mini(a["reserva"] + maxi(balas_dela, int(f["pente"])), int(f["pente"]) * 8)
+	return "MUNIÇÃO"
+
+func _bater() -> void:
+	if estado != Estado.NORMAL or _espera_golpe > 0.0:
+		return
+	_espera_golpe = 0.52
+	_golpe_vale = 0.17
+	_recarregando = 0.0
+	boneco.mira.golpe = 1.0
+	Som.em("vento", global_position + Vector3.UP * 1.3, -4.0)
+
+## A mao chega: acerta quem estiver na frente, a um passo
+func _golpear() -> void:
+	var frente := _dir_mundo(Vector2(0, 1))
+	var onde := global_position + Vector3.UP * 1.15 + frente * 0.85
+	var forte: float = 48.0 if na_mao == "" else (110.0 if Armas.T[na_mao]["longa"] else 74.0)
+	var bateu := false
+	for c: Capanga in get_tree().get_nodes_in_group("capangas"):
+		var ate := c.global_position + Vector3.UP * 1.15 - onde
+		if Vector2(ate.x, ate.z).length() < 0.95 and absf(ate.y) < 1.2:
+			# de costas ou distraido, uma basta
+			var d: float = 200.0 if c.estado == Capanga.Estado.FOLGADO else forte
+			c.levar_golpe(d, frente)
+			bateu = true
+	if not bateu:
+		var e := SphereShape3D.new()
+		e.radius = 0.55
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = e
+		q.transform = Transform3D(Basis.IDENTITY, onde)
+		q.collision_mask = 1 | (1 << 4) | (1 << 7)
+		q.exclude = [get_rid()]
+		for r: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 8):
+			var o: Object = r["collider"]
+			if o.has_method("estourar"):
+				o.call("estourar", onde, frente)
+				bateu = true
+			elif o is RigidBody3D:
+				(o as RigidBody3D).apply_impulse(frente * 16.0 + Vector3.UP * 4.0, Vector3.UP * 0.2)
+				bateu = true
+	if bateu:
+		Som.em("soco", onde, 1.0)
+		_tremer(0.3)
+		Tempo.congelar(0.05)
+
 func _atirar(d: float) -> void:
+	_espera_golpe -= d
+	if _golpe_vale > 0.0:
+		_golpe_vale -= d
+		if _golpe_vale <= 0.0:
+			_golpear()
 	_apertou_tiro -= d
 	if Input.is_action_just_pressed("atirar"):
 		_apertou_tiro = 0.16      # guarda o clique um tiquinho pra nenhum tiro se perder
+	if escolhendo:
+		_apertou_tiro = 0.0
+		return
+	if na_mao == "":
+		if _apertou_tiro > 0.0:   # sem arma, o botao de atirar bate
+			_apertou_tiro = 0.0
+			_bater()
+		return
+	var f: Dictionary = Armas.T[na_mao]
 	if _recarregando > 0.0:
 		_recarregando -= d
 		if _recarregando <= 0.0:
-			balas = PENTE
+			var falta := pente() - balas
+			if armas[na_mao]["reserva"] >= 0:
+				falta = mini(falta, armas[na_mao]["reserva"])
+				armas[na_mao]["reserva"] -= falta
+			balas += falta
 			boneco.pistola.recarregou()
+			if boneco.pistola_e:
+				boneco.pistola_e.recarregou()
 		return
 	var quer := Input.is_action_pressed("atirar") or _apertou_tiro > 0.0
-	if not quer or _espera_tiro > 0.0 or estado == Estado.ROLANDO or boneco.mira.peso_braco < 0.6:
+	if not quer or _espera_tiro > 0.0 or _espera_golpe > 0.0 or estado == Estado.ROLANDO or boneco.mira.peso_braco < 0.6:
 		return
 	if balas <= 0:
+		_apertou_tiro = 0.0
+		_espera_tiro = 0.25
 		Som.tocar("vazio", -6.0)
 		_recarregar()
 		return
 	balas -= 1
 	_apertou_tiro = 0.0
-	_espera_tiro = CADENCIA
-	var boca := boneco.boca_da_arma()
+	_espera_tiro = f["cadencia"] * (0.58 if dupla else 1.0)
+	_mao_da_vez = dupla and not _mao_da_vez
+	var arma := boneco.pistola_e if _mao_da_vez else boneco.pistola
+	var boca := boneco.boca_da_arma(_mao_da_vez)
 	var peito := boneco.posicao("Chest")
 	var dir := (_mira_mundo - boca).normalized()
 	if boca.distance_to(_mira_mundo) < 0.6:
 		dir = _frente_camera()
-	var erro := 0.003 if estado == Estado.MERGULHO else 0.006 + 0.012 * minf(velocity.length() / CORRIDA, 1.0)
-	dir = (dir + Vector3(randf_range(-erro, erro), randf_range(-erro, erro), randf_range(-erro, erro))).normalized()
-	Balas.disparar(peito, boca, dir, BALA_VEL, DANO, true)
-	Efeitos.clarao(boca, dir)
-	boneco.pistola.atirou(balas == 0)
-	Efeitos.capsula(boneco.janela_da_arma(), dir.cross(Vector3.UP).normalized())
-	Som.em("tiro", boca, 0.0)
-	boneco.mira.recuo = minf(boneco.mira.recuo + 1.0, 1.5)
-	_coice += Vector2(randf_range(-0.0015, 0.0015), 0.005)
-	_tremer(0.12)
+	var erro: float = f["erro"] * (0.5 if estado == Estado.MERGULHO else 1.0) + (0.0 if estado == Estado.MERGULHO else 0.010 * minf(velocity.length() / CORRIDA, 1.0)) + (0.006 if dupla else 0.0)
+	for i in int(f["chumbos"]):
+		var x := (dir + Vector3(randf_range(-erro, erro), randf_range(-erro, erro), randf_range(-erro, erro))).normalized()
+		Balas.disparar(peito, boca, x, f["vel"] * randf_range(0.92, 1.0) if f["chumbos"] > 1 else f["vel"], f["dano"], true)
+	Efeitos.clarao(boca, dir, 1.0 if f["chumbos"] == 1 else 1.7)
+	arma.atirou(balas == 0)
+	if na_mao != "revolver":
+		Efeitos.capsula(boneco.janela_da_arma(_mao_da_vez), dir.cross(Vector3.UP).normalized())
+	Som.em(f["som"], boca, 0.0)
+	if na_mao == "doze":
+		get_tree().create_timer(0.3).timeout.connect(func() -> void: Som.em("bomba", global_position + Vector3.UP * 1.2, -3.0))
+	if _mao_da_vez:
+		boneco.mira.recuo_e = minf(boneco.mira.recuo_e + 1.0, 1.5)
+	else:
+		boneco.mira.recuo = minf(boneco.mira.recuo + 1.0, 1.5)
+	_coice += Vector2(randf_range(-0.3, 0.3) * f["coice"], f["coice"])
+	_tremer(f["tremor"])
 	if balas == 0:
 		_recarregar()
 
 func _recarregar() -> void:
-	if _recarregando <= 0.0 and balas < PENTE:
-		_recarregando = RECARGA
-		Som.em("recarga", global_position + Vector3.UP, -3.0)
+	if na_mao == "" or _recarregando > 0.0 or balas >= pente():
+		return
+	if armas[na_mao]["reserva"] == 0:
+		# acabou de vez: volta pra pistola
+		if balas == 0 and na_mao != "pistola":
+			trocar_arma("pistola", tem_dupla("pistola"))
+		return
+	_recarregando = Armas.T[na_mao]["recarga"] * (1.35 if dupla else 1.0)
+	Som.em(Armas.T[na_mao]["som_recarga"], global_position + Vector3.UP, -3.0)
 
 func recarga_feita() -> float:
-	return 1.0 - clampf(_recarregando / RECARGA, 0.0, 1.0)
+	return 1.0 if na_mao == "" else 1.0 - clampf(_recarregando / (Armas.T[na_mao]["recarga"] * (1.35 if dupla else 1.0)), 0.0, 1.0)
 
 # ------------------------------------------------------------------ camera e camera lenta
 
@@ -364,7 +540,7 @@ func _cuidar_da_lentidao(real: float) -> void:
 			_lento_livre = false
 	elif folego < 30.0 and estado == Estado.NORMAL:
 		folego = minf(30.0, folego + 2.5 * real)
-	var lento := _lento_livre or _relogio < _lento_ate
+	var lento := _lento_livre or _relogio < _lento_ate or escolhendo
 	if lento != Tempo.lento:
 		Tempo.lento = lento
 		if lento:

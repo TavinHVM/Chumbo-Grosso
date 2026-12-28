@@ -10,14 +10,20 @@ var peso_braco := 0.0
 var peso_tronco := 0.0
 var peso_apoio := 0.0
 var recuo := 0.0
+var recuo_e := 0.0               ## coice da mao esquerda, na pistola dupla
+var dupla := 0.0                 ## 1 = as duas maos apontam
+var longa := 0.0                 ## 1 = segura arma comprida com as duas maos, perto do peito
+var golpe := 0.0                 ## 1 no comeco da pancada, 0 quando termina
 
 ## poses finais (o Godot desfaz o ajuste depois de desenhar, entao guardamos aqui)
 var poses := {}
 var osso_arma := -1
+var _mao_e := -1
 var _ref := {}
 var _cano_ref := FRENTE
 var _tronco: Array[int] = []
 var _braco: Array[int] = []
+var _braco_e: Array[int] = []
 var _cabeca := -1
 var _sup_e := -1
 var _ant_e := -1
@@ -32,8 +38,15 @@ func guardar_referencia(sk: Skeleton3D) -> void:
 		var b := sk.find_bone(n)
 		_braco.append(b)
 		_ref[b] = sk.get_bone_global_pose(b).basis.orthonormalized()
+	# o braco esquerdo usa a mesma referencia, espelhada
+	var m := Basis.from_scale(Vector3(-1, 1, 1))
+	for i in 3:
+		var b := sk.find_bone(["UpperArm.L", "LowerArm.L", "Wrist.L"][i])
+		_braco_e.append(b)
+		_ref[b] = m * (_ref[_braco[i]] as Basis) * m
 	osso_arma = sk.find_bone("Middle1.R")
 	_cano_ref = sk.get_bone_global_pose(osso_arma).basis.y.normalized()
+	_mao_e = sk.find_bone("Middle1.L")
 	_cabeca = sk.find_bone("Head")
 	_sup_e = sk.find_bone("UpperArm.L")
 	_ant_e = sk.find_bone("LowerArm.L")
@@ -70,24 +83,74 @@ func _process_modification_with_delta(_delta: float) -> void:
 
 	if peso_braco > 0.001:
 		dir = (a - sk.get_bone_global_pose(_braco[0]).origin).normalized()
+		if golpe > 0.0:
+			# pancada: o braco vem de fora e de cima, cruza na frente e para embaixo do outro lado
+			var u := 1.0 - golpe
+			var lado_g := dir.cross(Vector3.UP).normalized()
+			var gira := lerpf(-1.15, 0.95, smoothstep(0.18, 0.62, u)) * (1.0 - smoothstep(0.7, 1.0, u))
+			dir = Quaternion(Vector3.UP, gira) * (Quaternion(lado_g, lerpf(0.75, -0.35, smoothstep(0.18, 0.62, u)) * (1.0 - smoothstep(0.7, 1.0, u))) * dir)
+			for b in _tronco:
+				_girar(sk, b, Quaternion(Vector3.UP, gira * 0.22))
 		var q := arco(_cano_ref, dir)
 		var lado := dir.cross(Vector3.UP)
 		lado = lado.normalized() if lado.length() > 0.05 else Vector3.RIGHT
-		for i in 3:
-			var g := sk.get_bone_global_pose(_braco[i])
-			var coice := Quaternion(lado, recuo * [0.10, 0.16, 0.42][i])
-			var quer := (coice * q) * Quaternion(_ref[_braco[i]] as Basis)
-			g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(quer.normalized(), peso_braco))
-			sk.set_bone_global_pose(_braco[i], g)
-		if peso_apoio > 0.001:
+		_estender(sk, _braco, q, lado, recuo, peso_braco)
+		if longa > 0.001 and golpe <= 0.0:
+			_segurar_longa(sk, q, dir, lado)
+		elif dupla > 0.001:
+			var o := sk.get_bone_global_pose(_braco_e[0]).origin
+			var d2 := (a - o).normalized()
+			var m := Vector3(-_cano_ref.x, _cano_ref.y, _cano_ref.z)
+			var l2 := d2.cross(Vector3.UP)
+			_estender(sk, _braco_e, arco(m, d2), l2.normalized() if l2.length() > 0.05 else Vector3.RIGHT, recuo_e, peso_braco * dupla)
+		elif peso_apoio > 0.001:
 			_apoiar_mao(sk, q)
-	for b: int in [_tronco[0], _tronco[1], _tronco[2], _cabeca, _sup_e, _ant_e, _braco[0], _braco[1], _braco[2], osso_arma]:
+	for b: int in [_tronco[0], _tronco[1], _tronco[2], _cabeca, _sup_e, _ant_e, _braco[0], _braco[1], _braco[2], osso_arma, _braco_e[2], _mao_e]:
 		poses[b] = sk.get_bone_global_pose(b)
 
 func _girar(sk: Skeleton3D, b: int, q: Quaternion) -> void:
 	var g := sk.get_bone_global_pose(b)
 	g.basis = Basis(q) * g.basis
 	sk.set_bone_global_pose(b, g)
+
+func _estender(sk: Skeleton3D, ossos: Array[int], q: Quaternion, lado: Vector3, coice_: float, peso: float) -> void:
+	for i in 3:
+		var g := sk.get_bone_global_pose(ossos[i])
+		var coice := Quaternion(lado, coice_ * [0.10, 0.16, 0.42][i])
+		var quer := (coice * q) * Quaternion(_ref[ossos[i]] as Basis)
+		g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(quer.normalized(), peso))
+		sk.set_bone_global_pose(ossos[i], g)
+
+## Arma comprida: mao direita perto do peito, esquerda la na frente
+func _segurar_longa(sk: Skeleton3D, q: Quaternion, dir: Vector3, lado: Vector3) -> void:
+	var ombro := sk.get_bone_global_pose(_braco[0]).origin
+	var cima := lado.cross(dir).normalized()
+	var punho := ombro + dir * (0.30 - 0.05 * recuo) - cima * 0.13 - lado * 0.045
+	var pulso := sk.get_bone_global_pose(_braco[2]).basis
+	_dois_ossos(sk, _braco[0], _braco[1], _braco[2], punho, -cima * 0.8 + lado * 0.75, longa)
+	var g := sk.get_bone_global_pose(_braco[2])
+	g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp(Quaternion(pulso.orthonormalized()), longa))
+	sk.set_bone_global_pose(_braco[2], g)
+	var frente := sk.get_bone_global_pose(_braco[2]).origin + dir * 0.33 + cima * 0.0 - lado * 0.075
+	_dois_ossos(sk, _sup_e, _ant_e, _pulso_e, frente, -cima * 0.9 - lado * 0.5, longa)
+
+func _dois_ossos(sk: Skeleton3D, sup: int, ant: int, pul: int, quer: Vector3, polo: Vector3, peso: float) -> void:
+	var o := sk.get_bone_global_pose(sup).origin
+	var cot := sk.get_bone_global_pose(ant).origin
+	var mao := sk.get_bone_global_pose(pul).origin
+	var l1 := o.distance_to(cot)
+	var l2 := cot.distance_to(mao)
+	quer = mao.lerp(quer, peso)
+	var d := clampf(o.distance_to(quer), 0.08, l1 + l2 - 0.004)
+	var n := (quer - o).normalized()
+	quer = o + n * d
+	polo = (polo - n * polo.dot(n)).normalized()
+	var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var novo := o + n * x + polo * sqrt(maxf(0.0, l1 * l1 - x * x))
+	_girar(sk, sup, arco((cot - o).normalized(), (novo - o).normalized()))
+	cot = sk.get_bone_global_pose(ant).origin
+	mao = sk.get_bone_global_pose(pul).origin
+	_girar(sk, ant, arco((mao - cot).normalized(), (quer - cot).normalized()))
 
 ## Leva a mao esquerda ate a arma (dois ossos, lei dos cossenos)
 func _apoiar_mao(sk: Skeleton3D, q: Quaternion) -> void:

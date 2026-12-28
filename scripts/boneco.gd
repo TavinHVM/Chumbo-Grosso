@@ -1,20 +1,11 @@
 class_name Boneco
 extends Node3D
 ## O corpo visivel de jogador e capangas: modelo, materiais, animacao, areas de acerto e queda.
-## Os modelos saem de ferramentas/gerar_personagens.py (MakeHuman + animacoes do Quaternius) e olham pra +Z.
+## Os modelos saem de ferramentas/gente_real.py (Microsoft Rocketbox + animacoes do Quaternius) e olham pra +Z.
 
-## cabelo e sobrancelha de cada um; pele, roupa e sapato usam o nome do personagem
-const PELOS := {
-	"heroi": ["cabelo_short02", "eyebrow001"], "capanga1": ["cabelo_short04", "eyebrow006", "cabelo_beard_goatee"], "capanga2": ["", "eyebrow009"],
-	"capanga3": ["cabelo_short01", "eyebrow003", "cabelo_beard_short"], "capanga4": ["", "eyebrow011"],
-	"tonho": ["grisalho_short01", "eyebrow011"], "professor": ["grisalho_short04", "eyebrow003", "grisalho_beard_short"],
-	"capanga5": ["cabelo_short02", "eyebrow010"], "capanga6": ["cabelo_short03", "eyebrow004"],
-}
 ## aspereza, luz por dentro da pele, verniz
 const JEITO := {
-	"Pele": [0.5, 0.4, 0.0], "Roupa": [0.72, 0.0, 0.0], "Sapato": [0.38, 0.0, 0.5], "Cabelo": [0.55, 0.0, 0.0],
-	"Barba": [0.7, 0.0, 0.0], "Chapeu": [0.7, 0.0, 0.0],
-	"Olho": [0.12, 0.0, 1.0], "Sobrancelha": [0.8, 0.0, 0.0], "Cilio": [0.8, 0.0, 0.0],
+	"Corpo": [0.75, 0.0, 0.0], "Cabeca": [0.5, 0.35, 0.0], "Fio": [0.55, 0.0, 0.0],
 }
 
 const PASTA := "res://assets/gente/"
@@ -38,8 +29,13 @@ var modelo: Node3D
 var esqueleto: Skeleton3D
 var arvore: AnimationTree
 var mira: ModMira
-var pistola: Pistola
+var pistola: Arma              ## o que esta na mao direita
+var pistola_e: Arma            ## o que esta na esquerda, na dupla
+var arma_tipo := "pistola"
+var arma_dupla := false
+var _suporte: Array[BoneAttachment3D] = []
 var queda: Queda
+var aba: ModAba
 var _materiais: Array[ShaderMaterial] = []
 var _areas: Array[Area3D] = []
 var _osso_arma := -1
@@ -55,20 +51,35 @@ func montar(nome: String, dono: Node, camada: int, tom := Color.WHITE) -> void:
 	_animar()
 	_criar_areas(dono, camada)
 
-## Tira a pistola simples que veio no modelo e prende a nossa no osso da mao
+## Um suporte em cada mao; empunhar() troca o que esta preso neles
 func _por_pistola() -> void:
-	var velha := esqueleto.get_node_or_null("Pistol")
-	if velha:
-		velha.free()
 	_osso_arma = esqueleto.find_bone("Middle1.R")
-	var preso := BoneAttachment3D.new()
-	preso.bone_name = "Middle1.R"
-	esqueleto.add_child(preso)
-	pistola = Pistola.new()
-	# no osso da mao o cano aponta pra +Y e o topo da arma pra -X
-	pistola.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)), Vector3(-0.036, 0.1, -0.022))
-	preso.add_child(pistola)
-	_boca_arma = pistola.transform * Pistola.BOCA
+	for n in ["Middle1.R", "Middle1.L"]:
+		var preso := BoneAttachment3D.new()
+		preso.bone_name = n
+		esqueleto.add_child(preso)
+		_suporte.append(preso)
+	empunhar("pistola")
+
+## tipo vazio = mao livre
+func empunhar(tipo: String, dupla := false) -> void:
+	arma_tipo = tipo
+	arma_dupla = dupla
+	for a: Arma in [pistola, pistola_e]:
+		if is_instance_valid(a):
+			a.queue_free()
+	pistola = null
+	pistola_e = null
+	if tipo != "":
+		pistola = Arma.nova(tipo)
+		# no osso da mao o cano aponta pra +Y e o topo da arma pra -X; na esquerda o topo vai pra +X
+		pistola.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1)), Vector3(-0.036, 0.1, -0.022))
+		_suporte[0].add_child(pistola)
+		_boca_arma = pistola.transform * pistola.boca()
+		if dupla:
+			pistola_e = Arma.nova(tipo)
+			pistola_e.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)), Vector3(0.036, 0.1, -0.022))
+			_suporte[1].add_child(pistola_e)
 
 func _vestir(nome: String, tom: Color) -> void:
 	for m: MeshInstance3D in esqueleto.find_children("*", "MeshInstance3D", true, false):
@@ -77,10 +88,9 @@ func _vestir(nome: String, tom: Color) -> void:
 		m.extra_cull_margin = 1.5
 		var parte := String(m.name)
 		var arq: String = {
-			"Pele": "pele_" + nome, "Roupa": "roupa_" + nome, "Sapato": "sapato_" + nome, "Olho": "olho", "Cilio": "cilio",
-			"Cabelo": PELOS[nome][0], "Sobrancelha": PELOS[nome][1], "Barba": PELOS[nome][-1], "Chapeu": "chapeu_" + nome,
+						"Corpo": "corpo_" + nome, "Cabeca": "cabeca_" + nome, "Fio": "fio_" + nome,
 		}[parte]
-		var pelo := parte in ["Cabelo", "Sobrancelha", "Cilio", "Barba"]
+		var pelo := parte == "Fio"
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER_PELO if pelo else SHADER
 		mat.set_shader_parameter("foto", load(PASTA + "tex/" + arq + (".png" if pelo else ".jpg")))
@@ -91,13 +101,11 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("orm", load(PASTA + "tex/" + arq + "_r.jpg"))
 			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
-		mat.set_shader_parameter("tom", tom if parte == "Roupa" else Color.WHITE)
+		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", JEITO[parte][0])
 		mat.set_shader_parameter("pele", JEITO[parte][1])
 		mat.set_shader_parameter("verniz", JEITO[parte][2])
 		m.set_surface_override_material(0, mat)
-		if parte == "Cilio":
-			m.hide()       # de perto virava uma mancha preta tapando o olho
 		_materiais.append(mat)
 
 func _animar() -> void:
@@ -153,6 +161,10 @@ func _animar() -> void:
 	arvore.anim_player = arvore.get_path_to(ap)
 	arvore.active = true
 	esqueleto.add_child(mira)
+	if esqueleto.find_bone("Aba0_0") >= 0:
+		aba = ModAba.new()
+		aba.preparar(esqueleto)
+		esqueleto.add_child(aba)
 
 func _no(nome: String) -> AnimationNodeAnimation:
 	var n := AnimationNodeAnimation.new()
@@ -207,6 +219,11 @@ func _criar_areas(dono: Node, camada: int) -> void:
 
 func _process(delta: float) -> void:
 	mira.recuo = move_toward(mira.recuo, 0.0, delta * (3.0 + mira.recuo * 9.0))
+	mira.recuo_e = move_toward(mira.recuo_e, 0.0, delta * (3.0 + mira.recuo_e * 9.0))
+	mira.golpe = move_toward(mira.golpe, 0.0, delta * 2.3)
+	var ficha: Dictionary = Armas.T.get(arma_tipo, {})
+	mira.longa = move_toward(mira.longa, 1.0 if ficha.get("longa", false) else 0.0, delta * 6.0)
+	mira.dupla = move_toward(mira.dupla, 1.0 if arma_dupla else 0.0, delta * 6.0)
 	if _dor > 0.0:
 		_dor = maxf(0.0, _dor - delta * 5.0)
 		for m in _materiais:
@@ -231,12 +248,16 @@ func sentir() -> void:
 	_dor = 1.0
 	arvore.set("parameters/dor/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
-func boca_da_arma() -> Vector3:
+func boca_da_arma(esquerda := false) -> Vector3:
+	if esquerda and pistola_e:
+		return esqueleto.global_transform * (_pose(mira._mao_e) * (pistola_e.transform * pistola_e.boca()))
 	return esqueleto.global_transform * (_pose(_osso_arma) * _boca_arma)
 
 ## Janela de onde a capsula pula
-func janela_da_arma() -> Vector3:
-	return esqueleto.global_transform * (_pose(_osso_arma) * (pistola.transform * Pistola.JANELA))
+func janela_da_arma(esquerda := false) -> Vector3:
+	if esquerda and pistola_e:
+		return esqueleto.global_transform * (_pose(mira._mao_e) * (pistola_e.transform * pistola_e.janela()))
+	return esqueleto.global_transform * (_pose(_osso_arma) * (pistola.transform * pistola.janela()))
 
 func _pose(osso: int) -> Transform3D:
 	return mira.poses.get(osso, esqueleto.get_bone_global_pose(osso))

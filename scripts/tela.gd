@@ -24,6 +24,8 @@ var _vida_vista := 100.0
 var _folego_visto := 70.0
 var _dano := 0.0
 var _marca := 0.0
+var _recado := ""
+var _recado_vale := 0.0
 var _marca_cor := Color.WHITE
 var _relogio := 0.0
 var _onda := ""
@@ -79,6 +81,9 @@ func _rotulo(fonte: Font, tam: int, cor: Color) -> Label:
 func _montar_menu() -> void:
 	for i in 17:
 		_copos.append(load(FOTO + "copo_%02d.png" % i))
+	for t: String in Armas.ORDEM:
+		if t != "":
+			_img["arma_" + t] = load(FOTO + "arma_%s.png" % t)
 	for n: String in ["xicara", "cartucho", "cigarro", "cinza", "brasa"]:
 		_img[n] = load(FOTO + n + ".png")
 	_menu = Menu.new()
@@ -240,6 +245,7 @@ func _process(delta: float) -> void:
 	_dano = maxf(0.0, _dano - real * 1.3)
 	_balanco = maxf(0.0, _balanco - real * 1.4)
 	_marca = maxf(0.0, _marca - real * 5.5)
+	_recado_vale = maxf(0.0, _recado_vale - real)
 	_filtro.set_shader_parameter("relogio", _relogio)
 	_filtro.set_shader_parameter("brilho", Ajustes.brilho)
 	_filtro.set_shader_parameter("granulado", Ajustes.granulado)
@@ -257,6 +263,10 @@ func _desenhar() -> void:
 	_desenhar_copo(Vector2(40, t.y - 176))
 	_desenhar_cigarro(Vector2(158, t.y - 82))
 	_desenhar_balas(Vector2(t.x - 48, t.y - 44))
+	if jogador.escolhendo:
+		_desenhar_rodela(t * 0.5)
+	if _recado_vale > 0.0:
+		_escrever(Vector2(0, t.y * 0.5 + 118), _recado, 22, t.x, Color(PAPEL, minf(_recado_vale, 1.0)), HORIZONTAL_ALIGNMENT_CENTER)
 	_escrever(Vector2(0, 54), _onda, 21, t.x - 48, Color(PAPEL, 0.7))
 
 func _desenhar_mira(c: Vector2) -> void:
@@ -314,17 +324,64 @@ func _desenhar_cigarro(p: Vector2) -> void:
 				tons.append(Color(0.82, 0.83, 0.86, (0.26 + 0.2 * acesa) * (1.0 - i / 17.0)))
 			_painel.draw_polyline_colors(pts, tons, 2.2 + k * 1.6, true)
 
+func recado(t: String) -> void:
+	_recado = t
+	_recado_vale = 1.8
+
+## Rodela de armas: segura, empurra o mouse pro lado da arma e solta
+func _desenhar_rodela(c: Vector2) -> void:
+	var l := jogador.opcoes_de_arma()
+	var n := l.size()
+	var qual := jogador.fatia()
+	var meia := PI / n
+	_painel.draw_rect(Rect2(Vector2.ZERO, _painel.size), Color(0, 0, 0, 0.42))
+	for i in n:
+		var o: Array = l[i]
+		var ang := TAU * i / n - PI * 0.5
+		var usa: bool = o[0] == jogador.na_mao and o[1] == jogador.dupla
+		var aceso := i == qual
+		var pts := PackedVector2Array()
+		var folga := 0.022
+		for k in 19:
+			pts.append(c + Vector2.from_angle(ang - meia + folga + (2.0 * meia - 2.0 * folga) * k / 18.0) * (262.0 if aceso else 254.0))
+		for k in range(18, -1, -1):
+			pts.append(c + Vector2.from_angle(ang - meia + folga * 2.4 + (2.0 * meia - 4.8 * folga) * k / 18.0) * 108.0)
+		_painel.draw_colored_polygon(pts, Color(0.36, 0.05, 0.04, 0.86) if aceso else Color(0.05, 0.05, 0.055, 0.84))
+		pts.append(pts[0])
+		_painel.draw_polyline(pts, Color(VERMELHO.lightened(0.2), 0.95) if aceso else Color(PAPEL, 0.85 if usa else 0.22), 2.0, true)
+		var m := c + Vector2.from_angle(ang) * 184.0
+		if o[0] == "":
+			_escrever(m + Vector2(-70, 6), "de mão limpa", 17, 140, PAPEL, HORIZONTAL_ALIGNMENT_CENTER)
+			continue
+		var im: Texture2D = _img["arma_" + o[0]]
+		var larg := minf(118.0, 330.0 * sin(meia))
+		var tam := Vector2(larg, larg * im.get_height() / im.get_width())
+		if o[1]:
+			_painel.draw_texture_rect(im, Rect2(m - tam * 0.5 + Vector2(-9, -20), tam), false, Color(0.72, 0.72, 0.72))
+			_painel.draw_texture_rect(im, Rect2(m - tam * 0.5 + Vector2(9, 2), tam), false)
+		else:
+			_painel.draw_texture_rect(im, Rect2(m - tam * 0.5 + Vector2(0, -10), tam), false)
+		var a: Dictionary = jogador.armas[o[0]]
+		_escrever(m + Vector2(-80, 46), "%d / %s" % [a["balas"], "sobra" if a["reserva"] < 0 else str(a["reserva"])], 15, 160, Color(PAPEL, 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+	_painel.draw_circle(c + jogador.dedo * 0.7, 5.0, PAPEL)
+	var nome := "" if qual < 0 else ("de mão limpa" if l[qual][0] == "" else (("dupla: " if l[qual][1] else "") + (Armas.T[l[qual][0]]["nome"] as String)))
+	_escrever(c + Vector2(-100, 7), nome, 17, 200, PAPEL, HORIZONTAL_ALIGNMENT_CENTER)
+
 ## Municao: a bala e o numero, do jeito que da pra ler no meio do tiroteio
 func _desenhar_balas(p: Vector2) -> void:
+	if jogador.na_mao == "":
+		_escrever(p + Vector2(-190, 27), "de mão limpa", 17, 190, Color(PAPEL, 0.5))
+		return
 	var n := jogador.balas
 	var cor := PAPEL
-	if n <= 4:
+	if n <= jogador.pente() / 4:
 		cor = VERMELHO.lightened(0.25)
 		if n == 0:
 			cor.a = 0.55 + 0.45 * sin(_relogio * 10.0)
 	var t := str(n)
+	var reserva: int = jogador.armas[jogador.na_mao]["reserva"]
 	_painel.draw_string_outline(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, 9, Color(0, 0, 0, 0.75))
 	_painel.draw_string(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, cor)
-	_escrever(p + Vector2(-60, 0), "/ %d" % Jogador.PENTE, 25, 60, Color(PAPEL, 0.65), HORIZONTAL_ALIGNMENT_LEFT)
+	_escrever(p + Vector2(-60, 0), "/ %s" % (str(jogador.pente()) if reserva < 0 else str(reserva)), 25, 60, Color(PAPEL, 0.65), HORIZONTAL_ALIGNMENT_LEFT)
 	_painel.draw_texture_rect(_img["cartucho"], Rect2(p + Vector2(-176 + (0 if n > 9 else 38), -59), Vector2(25.6, 64)), false)
-	_escrever(p + Vector2(-190, 27), "pistola .45", 17, 190, Color(PAPEL, 0.5))
+	_escrever(p + Vector2(-240, 27), ("duas: " if jogador.dupla else "") + (Armas.T[jogador.na_mao]["nome"] as String), 17, 240, Color(PAPEL, 0.5))

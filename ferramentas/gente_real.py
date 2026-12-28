@@ -65,7 +65,7 @@ if "olha" in sys.argv:
     sys.exit()
 
 # ---------------------------------------------------------------- casaco comprido: ossos proprios, em leque, que o jogo balanca
-COL, LIN = 13, 4; ALT_L = [.99, .84, .68, .50]
+COL, LIN = 13, 4; ALT_L = [.99, .83, .65, .46]
 class Aba:
     """leque de ossos em volta do quadril. A abertura do casaco fica na frente (a coluna 0 e a ultima sao as duas beiradas)"""
     def __init__(s, m, casaco, J):
@@ -130,7 +130,9 @@ def pessoa_real(nome, dir_, px=1024, cabeca=1024, corpo_k={}, rosto_k={}, casaco
     ms, nova, cod, J = abre(dir_); o, r = juntas_reais(nova); s = sum(map(ord, nome)); c, nm, sp = (textura(dir_, cod, "body", k, px) for k in ("color", "normal", "specular")); aba = None; esp = sp.mean(2)
     if casaco: c, nm, esp, aba = casaco(ms, c, nm, esp, J | nova, px); suj = np.zeros((px, px), np.float32)
     else: c, suj = corpo_padrao(c, corpo_k, s)
-    for m in ms.values(): m.nor = normais_soldadas(m)
+    for k, m in ms.items():
+        m.nor = normais_soldadas(m)
+        if k == "Fio": q = m.pos - (J["Head"] + [0, .09, .02]); m.nor = q / np.linalg.norm(q, axis=1, keepdims=True)     # mecha solta pega a luz da cabeca, senao vira remendo
     if aba:
         for k, m in ms.items(): m.peso = np.hstack([m.peso, np.zeros((len(m.pos), len(aba.nomes)), np.float32)])
         m = ms["Corpo"]; i = aba.quais; W = aba.pesos(m.pos[i]); q = np.clip((.985 - m.pos[i, 1]) / .10, 0, 1)[:, None]; m.peso[i, :len(JN)] *= 1 - q; m.peso[i, len(JN):] = W * q
@@ -148,20 +150,21 @@ def pessoa_real(nome, dir_, px=1024, cabeca=1024, corpo_k={}, rosto_k={}, casaco
 def sobretudo(ms, c, nm, esp, J, px):
     """jaleco vira sobretudo de couro: barra mais comprida, gola levantada de leve, couro gasto na quina"""
     m = ms["Corpo"]; w = m.uv.mean(1); fora = (w[:, 0] > .415) & (w[:, 0] < .60) & (w[:, 1] > .875) & (w[:, 1] < .955); m = ms["Corpo"] = m.so(~fora); w = m.uv.mean(1); x, y = w[:, 0], w[:, 1]; xs = np.minimum(x, 1 - x)
-    calca = (xs < .287) & (y < .45); mao = (xs < .245) & (y > .826); bota_ = ((xs > .20) & (xs < .41) & (y > .855)) | ((xs > .225) & (xs < .315) & (y > .69) & (y < .87)); camisa = (np.abs(x - .5) < .062) & (y > .44) & (y < .815) & (m.pos[m.tri].mean(1)[:, 1] > 1.0); outro = calca | mao | bota_ | camisa; pano_ = ~outro
+    pc = m.pos[m.tri].mean(1); calca = (xs < .287) & (y < .45) | (xs > .17) & (xs < .285) & (y < .09); mao = (np.abs(pc[:, 0]) > .5) & (y > .80); bota_ = (pc[:, 1] < .13) & ~calca; outro = calca | mao | bota_; pano_ = ~outro
     vc = np.zeros(len(m.pos), bool); vc[m.tri[pano_].ravel()] = True; vo = np.zeros(len(m.pos), bool); vo[m.tri[outro].ravel()] = True; cas = vc & ~vo & (m.pos[:, 1] < 1.06) & (np.abs(m.pos[:, 0]) < .34)
     # estica a barra e abre um pouco pra fora: pano pesado nao cola na perna
-    P = m.pos; q = np.clip((.98 - P[:, 1]) / .45, 0, 1) * cas; cz = J["Hips"][2]; P[:, 1] -= q * .15; d = np.stack([P[:, 0], np.zeros(len(P)), P[:, 2] - cz], 1); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); P += d * (q * .035)[:, None]
-    tronco = vc & ~vo & ~cas; P[tronco] += normais_soldadas(m)[tronco] * .007
-    aba = Aba(m, cas, J); aba.quais = np.nonzero(cas)[0]; print("casaco: vertices soltos", cas.sum(), "barra", P[cas, 1].min().round(2))
-    K = {n: pinta_mascara(m, t, px) for n, t in (("calca", calca), ("mao", mao), ("bota", bota_), ("camisa", camisa), ("couro", pano_))}
+    P = m.pos; N_ = normais_soldadas(m); gr = np.where(np.abs(P[:, 0]) > .22, .011, .017) * (vc & ~vo) * np.clip((1.47 - P[:, 1]) / .07, 0, 1); P += N_ * gr[:, None]     # couro grosso: a peca inteira afasta do corpo
+    q = np.clip((.98 - P[:, 1]) / .45, 0, 1) * cas; cz = J["Hips"][2]; P[:, 1] -= q * .25; d = np.stack([P[:, 0], np.zeros(len(P)), P[:, 2] - cz], 1); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6); P += d * (q * .068)[:, None]
+    tronco = vc & ~vo & ~cas; 
+    aba = Aba(m, cas, J); aba.quais = np.nonzero(cas)[0]; b_ = P[cas]; print("barra por lado", [round(float(b_[(np.abs(np.arctan2(b_[:, 0], -(b_[:, 2] - cz)) - q_) < .3), 1].min()), 2) if (np.abs(np.arctan2(b_[:, 0], -(b_[:, 2] - cz)) - q_) < .3).any() else None for q_ in np.linspace(-3, 3, 13)]); print("casaco: vertices soltos", cas.sum(), "barra", P[cas, 1].min().round(2))
+    K = {n: pinta_mascara(m, t, px) for n, t in (("calca", calca), ("mao", mao), ("bota", bota_), ("couro", pano_))}; v_ = np.zeros((px, px), np.uint8); cv2.fillPoly(v_, [np.int32(np.array([(.462, .497), (.538, .497), (.553, .53), (.548, .60), (.527, .645), (.525, .80), (.475, .80), (.473, .645), (.452, .60), (.447, .53)]) * px)], 255); K["mao"] = K["mao"] * np.clip((c[..., 0] - c[..., 2] - .07) * 14, 0, 1); K["camisa"] = cv2.GaussianBlur(v_, (0, 0), 1.5).astype(np.float32) / 255
     L = c.mean(2); fundo_ = cv2.GaussianBlur(L, (0, 0), px / 40); det = np.clip(L / np.maximum(fundo_, .05), .5, 1.5); n1, n2, n3 = nuvem2(px, 6, 6, 1), nuvem2(px, 34, 5, 2), nuvem2(px, 200, 3, 3)
-    dx, dy = nm[..., 0] - .5, nm[..., 1] - .5; quina = cv2.GaussianBlur(np.hypot(dx, dy), (0, 0), 2.2); poro = nuvem2(px, 340, 2, 7); vinco = np.abs(nuvem2(px, 90, 4, 8) - .5) < .012
+    dx, dy = nm[..., 0] - .5, nm[..., 1] - .5; quina = cv2.GaussianBlur(np.hypot(dx, dy), (0, 0), 2.2); poro = nuvem2(px, 340, 2, 7); vinco = np.abs(nuvem2(px, 120, 4, 8) - .5) < .004
     gasto = np.clip((quina * 2.6 + n2 * .55 - .74) * 3.2, 0, 1) * .75; couro_ = cor("1c1815") * (.75 + .6 * n1[..., None]) * det[..., None] ** 1.6; couro_ = couro_ * (1 - gasto[..., None]) + cor("6a5442") * (.6 + .5 * n3[..., None]) * gasto[..., None] * .75; couro_ = couro_ * (1 + .35 * vinco[..., None] * n2[..., None])
-    out = c * .5; base_ = {"calca": cor("24252a") * (.8 + .3 * n2[..., None]) * det[..., None] ** 1.5, "bota": cor("1a1410") * (.7 + .8 * n2[..., None]) * det[..., None], "camisa": cor("b9b5a8") * det[..., None] * (.75 + .25 * n1[..., None]), "mao": c * .82, "couro": couro_}
+    out = c * .5; base_ = {"calca": cor("24252a") * (.8 + .3 * n2[..., None]) * det[..., None] ** 1.5, "bota": cor("1a1410") * (.7 + .8 * n2[..., None]) * det[..., None], "camisa": cor("7f7c74") * det[..., None] * (.75 + .25 * n1[..., None]), "mao": c * .82, "couro": couro_}
     for n in ("couro", "camisa", "calca", "bota", "mao"): out = out * (1 - K[n][..., None]) + base_[n] * K[n][..., None]
     e = np.full((px, px), .04, np.float32); e = np.where(K["couro"] > 0, .27 - .16 * gasto + .05 * (n3 - .5), e); e = np.where(K["bota"] > 0, .30, e); e = np.where(K["mao"] > 0, .16, e)
-    gx, gy = relevo_de(poro * .5 + (~vinco) * .5, .10); n = nm.copy(); n[..., 0] -= gx * K["couro"] * .5; n[..., 1] += gy * K["couro"] * .5; return out, np.clip(n, 0, 1), e, aba
+    gx, gy = relevo_de((poro * .6 + (~vinco) * .12).astype(np.float32), .10); n = nm.copy(); n[..., 0] -= gx * K["couro"] * .5; n[..., 1] += gy * K["couro"] * .5; return out, np.clip(n, 0, 1), e, aba
 
 if __name__ == "__main__":
     so = sys.argv[4:]; quer = lambda n: not so or n in so; A, P_ = "Adults/Male_Adult_", "Professions/"

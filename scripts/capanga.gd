@@ -6,19 +6,24 @@ signal caiu(capanga: Capanga, texto: String)
 
 enum Estado { FOLGADO, ALERTA, CACANDO, ATIRANDO, MORTO }
 
-const TIPOS := ["capanga1", "capanga2", "capanga3", "capanga4", "capanga5", "capanga6"]
+const TIPOS := ["capanga1", "capanga2", "capanga3", "capanga4", "capanga5", "capanga6", "capanga7", "capanga8", "capanga9"]
 ## um tom por cima da roupa, pra dois iguais nao parecerem gemeos
-const TONS := [Color.WHITE, Color("c9b9a4"), Color("9fb0b8"), Color("b8a3a0"), Color("8f9488")]
+const TONS := [Color.WHITE, Color("e4d8c8"), Color("ccd6da"), Color("d8c8c4"), Color("bdc0b6")]
 
 const VEL := 3.7
 const BALA_VEL := 44.0
-const DANO := 9.0
+## como cada um atira: tiros por rajada, espera entre eles, dano, chumbos, abertura
+const JEITOS := {
+	"pistola": [2, 4, 0.17, 0.26, 9.0, 1, 0.0], "revolver": [1, 2, 0.42, 0.6, 17.0, 1, -0.008],
+	"doze": [1, 1, 0.9, 1.1, 6.0, 6, 0.045], "metralha": [5, 9, 0.085, 0.1, 5.5, 1, 0.02],
+}
 
 var estado := Estado.FOLGADO
 var vida := 100.0
 var boneco: Boneco
 var jogador: Jogador
 var tipo := 0
+var arma := ""               ## vazio = sorteia
 var de_paz := false          ## nao procura briga: so reage depois do primeiro tiro
 var _nav: NavigationAgent3D
 var _espera := 0.0
@@ -50,6 +55,11 @@ func _ready() -> void:
 	boneco = Boneco.new()
 	add_child(boneco)
 	boneco.montar(TIPOS[tipo % TIPOS.size()], self, 1 << 2, TONS.pick_random())
+	if arma == "":
+		var r := randf()
+		arma = "pistola" if de_paz or r < 0.5 else "revolver" if r < 0.7 else "metralha" if r < 0.87 else "doze"
+	if arma != "pistola":
+		boneco.empunhar(arma)
 	_nav = NavigationAgent3D.new()
 	_nav.path_desired_distance = 0.5
 	_nav.target_desired_distance = 0.6
@@ -182,23 +192,25 @@ func _escolher(ve: bool) -> void:
 
 func _comecar_rajada() -> void:
 	estado = Estado.ATIRANDO
-	_rajada = randi_range(2, 4)
+	_rajada = randi_range(JEITOS[arma][0], JEITOS[arma][1])
 	_espera = randf_range(0.22, 0.45)     # tempinho pro jogador reagir
 
 func _disparar() -> void:
 	_rajada -= 1
-	_cadencia = randf_range(0.17, 0.26)
+	var j: Array = JEITOS[arma]
+	_cadencia = randf_range(j[2], j[3])
 	if _rajada == 0:
 		_cadencia = 0.45
 	var boca := boneco.boca_da_arma()
-	var erro := 0.035 + 0.02 * minf(jogador.velocity.length() / 6.0, 1.4)
+	var erro: float = j[6] + 0.035 + 0.02 * minf(jogador.velocity.length() / 6.0, 1.4)
 	var dir := (_mira - boca).normalized()
-	dir = (dir + Vector3(randf_range(-erro, erro), randf_range(-erro, erro) * 0.7, randf_range(-erro, erro))).normalized()
-	Balas.disparar(boneco.posicao("Chest"), boca, dir, BALA_VEL, DANO, false)
+	for i in int(j[5]):
+		var x := (dir + Vector3(randf_range(-erro, erro), randf_range(-erro, erro) * 0.7, randf_range(-erro, erro))).normalized()
+		Balas.disparar(boneco.posicao("Chest"), boca, x, BALA_VEL * randf_range(0.9, 1.0) if j[5] > 1 else BALA_VEL, j[4], false)
 	Efeitos.clarao(boca, dir, 0.85)
 	boneco.pistola.atirou(false)
 	Efeitos.capsula(boneco.janela_da_arma(), dir.cross(Vector3.UP).normalized())
-	Som.em("tiro_inimigo", boca, -3.0)
+	Som.em("tiro_inimigo" if arma == "pistola" else Armas.T[arma]["som"], boca, -4.0)
 	boneco.mira.recuo = 1.0
 
 func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vector3) -> void:
@@ -221,12 +233,36 @@ func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vec
 		acordar()
 		get_tree().call_group("capangas", "acordar", 0.2)
 
+## Coronhada, soco ou pontape
+func levar_golpe(dano: float, dir: Vector3) -> void:
+	if estado == Estado.MORTO:
+		return
+	vida -= dano
+	Som.em("dor", global_position + Vector3.UP * 1.5, -5.0)
+	if vida <= 0.0:
+		_morrer(false, "Head", dir)
+		return
+	boneco.sentir()
+	_tonto = 0.75
+	velocity += dir * 4.5
+	jogador.acertou.emit(false, false)
+	if estado == Estado.FOLGADO:
+		acordar()
+
 func _morrer(cabeca: bool, osso: String, dir: Vector3) -> void:
 	estado = Estado.MORTO
 	remove_from_group("capangas")
 	collision_layer = 0
 	collision_mask = 0
 	var perto := clampf(1.5 - global_position.distance_to(jogador.global_position) / 10.0, 0.7, 1.3)
+	# a arma escapa da mao e fica no chao pra quem quiser
+	var solta := ArmaSolta.new()
+	solta.tipo = arma
+	get_tree().current_scene.add_child(solta)
+	solta.global_transform = Transform3D(Basis(Vector3.UP, _giro + randf_range(-0.6, 0.6)), boneco.janela_da_arma())
+	solta.linear_velocity = velocity * 0.4 + dir * randf_range(0.8, 1.8) + Vector3.UP * 1.6
+	solta.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-6, 6), randf_range(-5, 5))
+	boneco.empunhar("")
 	boneco.derrubar(velocity * 0.8, osso, (dir + Vector3.UP * 0.22) * 125.0 * perto)
 	var texto := jogador.registrar_abate(cabeca, global_position.distance_to(jogador.global_position))
 	jogador.acertou.emit(cabeca, true)

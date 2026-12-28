@@ -13,7 +13,7 @@ func _ready() -> void:
 	boneco = Boneco.new()
 	add_child(boneco)
 	boneco.montar(corpo if corpo != "" else Capanga.TIPOS[tipo % Capanga.TIPOS.size()], self, 0, Color.WHITE if corpo != "" else [Color("8f8a80"), Color("a39a8c"), Color("77706a")].pick_random())
-	boneco.pistola.hide()
+	boneco.empunhar("")
 	boneco.arvore.active = false
 	boneco.mira.active = false
 	var ap := boneco.modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer

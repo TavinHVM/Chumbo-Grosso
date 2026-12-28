@@ -63,6 +63,13 @@ func _enter_tree() -> void:
 	_acao("recarregar", [KEY_R])
 	_acao("cafe", [KEY_F])
 	_acao("trocar_ombro", [KEY_V])
+	_acao("bater", [KEY_E])
+	_acao("guardar", [KEY_H])
+	_acao("rodela", [KEY_Q, KEY_TAB])
+	_acao("proxima_arma", [], [MOUSE_BUTTON_WHEEL_DOWN])
+	_acao("arma_anterior", [], [MOUSE_BUTTON_WHEEL_UP])
+	for i in 4:
+		_acao("arma_%d" % (i + 1), [KEY_1 + i])
 	_acao("pausar", [KEY_ESCAPE, KEY_P])
 	_carregar()
 

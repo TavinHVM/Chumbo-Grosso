@@ -14,11 +14,12 @@ uniform float contorno = 0.14;
 uniform float dor = 0.0;
 
 void fragment() {
+	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	vec4 f = texture(foto, UV);
 	float g = texture(grao, UV * 5.0).r;
 	ALBEDO = f.rgb * tom;
-	ROUGHNESS = clamp(aspereza + (g - 0.5) * 0.35, 0.05, 1.0);
-	SPECULAR = 0.45;
+	ROUGHNESS = clamp(aspereza + 0.2 + (g - 0.5) * 0.35, 0.05, 1.0);
+	SPECULAR = 0.22;
 	NORMAL_MAP = texture(relevo_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = relevo;
 	CLEARCOAT = verniz;

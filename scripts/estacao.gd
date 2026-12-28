@@ -77,17 +77,17 @@ func _abrir_portao() -> void:
 ## Os travados e o Professor
 func _gente() -> void:
 	var j := Travado.Jeito
-	travado(Vector3(1.9, 0, 6.6), 200, 1, j.EM_PE)
-	travado(Vector3(-6.3, 0, 7.6), 60, 2, j.EM_PE)
+	travado(Vector3(1.9, 0, 6.6), 200, 1, j.EM_PE, "trava1")
+	travado(Vector3(-6.3, 0, 7.6), 60, 2, j.EM_PE, "trava2")
 	travado(Vector3(9.4, 0, 1.0), 0, 0, j.SENTADO)
 	travado(Vector3(-9.7, 0, 2.2), 130, 5, j.CAIDO)
-	travado(Vector3(-6.62, 0, -9.5), 90, 3, j.SENTADO)
-	travado(Vector3(4.6, 0, -2.6), 215, 0, j.EM_PE)
-	travado(Vector3(-4.6, 0.12, -1.0), 88, 1, j.CAIDO)
-	travado(Vector3(9.0, 0, -7.6), 0, 4, j.SENTADO)
-	travado(Vector3(12.1, 0, -1.9), 250, 2, j.EM_PE)
+	travado(Vector3(-6.62, 0, -9.5), 90, 3, j.SENTADO, "trava1")
+	travado(Vector3(4.6, 0, -2.6), 215, 0, j.EM_PE, "trava2")
+	travado(Vector3(-4.6, 0.12, -1.0), 88, 1, j.CAIDO, "trava1")
+	travado(Vector3(9.0, 0, -7.6), 0, 4, j.SENTADO, "trava2")
+	travado(Vector3(12.1, 0, -1.9), 250, 2, j.EM_PE, "trava1")
 	travado(Vector3(9.4, 0, -3.8), 90, 5, j.SENTADO, "professor")
-	travado(Vector3(-13.9, 0, -14.6), 90, 1, j.SENTADO)
+	travado(Vector3(-13.9, 0, -14.6), 90, 1, j.SENTADO, "trava2")
 	travado(Vector3(10.0, 0, -11.75), 180, 2, j.SENTADO)
 
 func abertura() -> void:
@@ -121,19 +121,19 @@ func _roteiro() -> void:
 		_tarefa("Achar um jeito de chegar no armazém")
 		tela.narrar("O canhoto dizia armazém 2. Do outro lado da plataforma.\nPor dentro, a Estação ainda era bonita.", 3.0)
 		_turma("saguao", [
-			[Vector3(-1.2, 0, -7.4), 150, 3], [Vector3(1.6, 0, -8.8), -120, 5], [Vector3(5.4, 0, -4.4), -60, 4],
-			[Vector3(-4.0, 3.6, -9.6), 10, 2], [Vector3(4.2, 3.6, -9.9), -15, 1]]), 1)
+			[Vector3(-1.2, 0, -7.4), 150, 3], [Vector3(1.6, 0, -8.8), -120, 5], [Vector3(5.4, 0, -4.4), -60, 6],
+			[Vector3(-4.0, 3.6, -9.6), 10, 7], [Vector3(4.2, 3.6, -9.9), -15, 8]]), 1)
 	gatilho(Vector3(-9.0, 1, -8.6), Vector3(2.6, 3, 4.0), func() -> void:
 		_tarefa("Sair pela plataforma")
-		_turma("chefia", [[Vector3(-12.6, 0, -7.6), 80, 3], [Vector3(-11.4, 0, -2.9), 20, 1], [Vector3(-9.4, 0, -1.2), 160, 5]]), 2)
+		_turma("chefia", [[Vector3(-12.6, 0, -7.6), 80, 3], [Vector3(-11.4, 0, -2.9), 20, 8], [Vector3(-9.4, 0, -1.2), 160, 4]]), 2)
 	gatilho(Vector3(-12.3, 1, -12.6), Vector3(3.4, 3, 2.2), func() -> void:
 		_tarefa("Atravessar o vagão")
 		tela.narrar("Fecharam a plataforma com caixote. Restava o trem.\nSegunda classe. Passei a vida nela, só nunca entrei atirando.", 3.4)
-		_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 1], [Vector3(-3.0, 0, -18.4), -90, 4], [Vector3(1.4, 0, -18.6), -90, 2]]), 3)
+		_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 7], [Vector3(-3.0, 0, -18.4), -90, 5], [Vector3(1.4, 0, -18.6), -90, 3]]), 3)
 	gatilho(Vector3(2.8, 1, -16.0), Vector3(2.6, 3, 1.8), func() -> void:
 		_tarefa("Chegar no armazém 2")
 		_turma("plataforma", [
-			[Vector3(9.8, 0, -13.2), -90, 3], [Vector3(14.2, 0, -15.8), -80, 5], [Vector3(16.4, 0, -12.4), -100, 0],
+			[Vector3(9.8, 0, -13.2), -90, 3], [Vector3(14.2, 0, -15.8), -80, 5], [Vector3(16.4, 0, -12.4), -100, 8],
 			[Vector3(21.8, 0, -14.4), -90, 4], [Vector3(25.6, 0, -13.0), -90, 3]]), 4)
 	gatilho(Vector3(21.75, 1, -13.0), Vector3(4.6, 3, 2.4), _chegar_no_armazem, 5)
 	if marco >= 5:
@@ -181,7 +181,7 @@ func _chegar_no_armazem() -> void:
 func _dentro_do_armazem() -> void:
 	_tarefa("Armazém 2")
 	_turma("armazem", [
-		[Vector3(23.6, 0, -2.4), 180, 2], [Vector3(18.6, 0, -2.6), 170, 5], [Vector3(27.6, 0, -5.6), 190, 3],
+		[Vector3(23.6, 0, -2.4), 180, 6], [Vector3(18.6, 0, -2.6), 170, 5], [Vector3(27.6, 0, -5.6), 190, 3],
 		[Vector3(20.8, 0, 0.6), 180, 4]])
 
 func _segunda_leva() -> void:
@@ -189,7 +189,7 @@ func _segunda_leva() -> void:
 	_etapa = "final"
 	depois(3.2, func() -> void:
 		_etapa = "final"
-		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, [3, 5, 4, 1, 0, 2]))
+		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, [3, 5, 4, 6, 7, 8]))
 
 func _fim_da_fase() -> void:
 	_tarefa("Abrir o freezer")
