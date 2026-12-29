@@ -111,7 +111,7 @@ void fragment() {
 		ALBEDO *= mix(0.87, 1.09, g);
 		ROUGHNESS = clamp(ROUGHNESS + (g - 0.5) * 0.23, 0.42, 0.78);
 		SPECULAR = 0.32 * mix(1.0, smoothstep(0.10, 0.60, o.r), usa_orm);      // entre os labios, dentro da boca e debaixo do bigode nao brilha
-		AO_LIGHT_AFFECT = mix(1.0, 0.35, smoothstep(0.15, 0.5, o.r));
+		AO_LIGHT_AFFECT = mix(1.0, 0.35, smoothstep(0.04, 0.10, o.r));
 	}
 	CLEARCOAT = verniz_ok(verniz, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.12;
