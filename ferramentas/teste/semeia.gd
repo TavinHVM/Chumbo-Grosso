@@ -132,7 +132,7 @@ func _process(_d) -> bool:
 	while feitos.size() < quer and tent < quer * 260:
 		tent += 1
 		tenta(NavigationServer3D.map_get_random_point(mapa, 1, true))
-	print("cenas ", feitos.size(), " objetos ", sai.size(), " em ", tent, " tentativas ", conta)
+	print("cenas ", feitos.size(), " objetos ", sai.size(), " em ", tent, " tentativas ", conta, " | recusas ", rj)
 	var l := []
 	for o in sai: l.append(JSON.stringify(o))
 	var a := FileAccess.open(OS.get_environment("ALVO"), FileAccess.WRITE)
@@ -166,19 +166,25 @@ func parede(p: Vector3) -> Array:
 	var a0 := r.randf() * TAU
 	for i in 16:
 		var d := Vector3(cos(a0 + i * TAU / 16.0), 0, sin(a0 + i * TAU / 16.0))
-		var h := raio(p + Vector3.UP * 0.4, p + Vector3.UP * 0.4 + d * 1.9)
+		var h := raio(p + Vector3.UP * 0.4, p + Vector3.UP * 0.4 + d * 2.8)
 		if h.is_empty() or absf(h.normal.y) > 0.08 or not h.collider is StaticBody3D: continue
 		var n: Vector3 = h.normal.slide(Vector3.UP).normalized()
-		var z := raio(p + Vector3.UP * 0.4, p + Vector3.UP * 0.4 - n * 2.2)
+		var z := raio(p + Vector3.UP * 0.4, p + Vector3.UP * 0.4 - n * 3.0)
 		if z.is_empty() or z.normal.dot(n) < 0.99: continue
-		var s := raio(p + Vector3.UP * 1.45, p + Vector3.UP * 1.45 - n * 2.2)
+		var s := raio(p + Vector3.UP * 1.45, p + Vector3.UP * 1.45 - n * 3.0)
 		if s.is_empty() or absf(s.position.distance_to(p + Vector3.UP * 1.45) - z.position.distance_to(p + Vector3.UP * 0.4)) > 0.05: continue
 		if melhor.is_empty() or z.position.distance_to(p) < melhor[0].distance_to(p): melhor = [z.position, n]
 	return melhor
 
+var rj := {}
+func rej(i: int) -> void: rj[i] = rj.get(i, 0) + 1
+
 func tenta(p: Vector3) -> void:
+	var piso := raio(p + Vector3.UP * 0.7, p + Vector3.DOWN * 0.7)
+	if piso.is_empty() or piso.normal.y < 0.98: rej(0); return
+	p.y = piso.position.y
 	var w := parede(p)
-	if w.is_empty(): return
+	if w.is_empty(): rej(1); return
 	var n: Vector3 = w[1]
 	var t := Vector3.UP.cross(n)           # ao longo da parede
 	var pe: Vector3 = w[0]
@@ -187,7 +193,7 @@ func tenta(p: Vector3) -> void:
 	var tm := tema(p, dentro)
 	var esc = f.get("rua")
 	for c in feitos:
-		if absf(c.y - pe.y) < 1.5 and c.distance_to(pe) < (2.7 if dentro else 3.4): return
+		if absf(c.y - pe.y) < 1.5 and c.distance_to(pe) < (2.7 if dentro else 3.4): rej(2); return
 	# sorteia a cena pelo peso, com desconto pra que ja saiu muito
 	var total := 0.0
 	for k in T[tm]: total += T[tm][k] / (1.0 + 1.6 * usados.get(k, 0))
@@ -204,20 +210,20 @@ func tenta(p: Vector3) -> void:
 		for y in [0.35, 1.2]:
 			var o: Vector3 = pe + t * u + n * 0.9 + Vector3.UP * y
 			var h := raio(o, o - n * 1.1)
-			if h.is_empty() or absf(h.position.distance_to(o) - 0.9) > 0.035: return
+			if h.is_empty() or absf(h.position.distance_to(o) - 0.9) > 0.035: rej(3); return
 	# tem que sobrar passagem na frente, e dar pra chegar la andando
 	for u in [-0.35, 0.35]:
-		if not raio(pe + t * u + n * 0.95 + Vector3.UP * 0.45, pe + t * u + n * 2.25 + Vector3.UP * 0.45).is_empty(): return
+		if not raio(pe + t * u + n * 0.95 + Vector3.UP * 0.45, pe + t * u + n * 2.25 + Vector3.UP * 0.45).is_empty(): rej(4); return
 	var perto = null
 	var dp := 16.0
 	for pr in rota:
 		if absf(pr.y - p.y) < 1.6 and pr.distance_to(p) < dp:
 			dp = pr.distance_to(p)
 			perto = pr
-	if perto == null: return
+	if perto == null: rej(5); return
 	var ida := NavigationServer3D.map_get_path(root.world_3d.navigation_map, perto, p, true)
-	if ida.is_empty() or Vector2(ida[ida.size() - 1].x - p.x, ida[ida.size() - 1].z - p.z).length() > 0.6: return
-	if not longe_da_rota(pe + n * 0.4, 0.95) or not livre(pe + n * 0.35): return
+	if ida.is_empty() or Vector2(ida[ida.size() - 1].x - p.x, ida[ida.size() - 1].z - p.z).length() > 0.6: rej(6); return
+	if not longe_da_rota(pe + n * 0.4, 0.95) or not livre(pe + n * 0.35): rej(7); return
 	var novo := []
 	var alt := {}
 	var esp_y := {}
@@ -241,7 +247,7 @@ func tenta(p: Vector3) -> void:
 		else: y = it[4]
 		var chao := raio(pos + Vector3.UP * 0.9, pos + Vector3.DOWN * 0.5)
 		if chao.is_empty() or chao.normal.y < 0.98 or absf(chao.position.y - pe.y) > 0.16:
-			if i == 0: return
+			if i == 0: rej(8); return
 			continue
 		pos.y = chao.position.y + y
 		var ry := rad_to_deg(atan2(n.x, n.z)) + giro
@@ -255,20 +261,20 @@ func tenta(p: Vector3) -> void:
 		qq.transform = Transform3D(b, pos + b * Vector3(0, tam.y * 0.5, 0) + Vector3.UP * 0.045)
 		qq.collision_mask = 1 | (1 << 2) | (1 << 3) | (1 << 7)
 		if not esp.intersect_shape(qq, 1).is_empty():
-			if i == 0: return
+			if i == 0: rej(9); return
 			continue
 		var bate := false
 		for o in sai + novo:
 			if o[0] == ob and absf(o[2] - pos.y) < 0.08 and Vector2(o[1] - pos.x, o[3] - pos.z).length() < 0.25: bate = true
 		if bate: continue
 		if not livre(pos) or not longe_da_rota(pos, 0.62):
-			if i == 0: return
+			if i == 0: rej(10); return
 			continue
 		if not it[4] is String: alt[ob] = y + tam.y
 		else: alt[ob] = alt.get(ob, 0.0) + tam.y
 		for alias in String(it[0]).split("|"): alt[alias] = alt[ob]
 		novo.append([ob, snappedf(pos.x, 0.001), snappedf(pos.y + 0.002, 0.001), snappedf(pos.z, 0.001), snappedf(tx, 0.1), snappedf(ry, 0.1), snappedf(tz, 0.1), it[7] if it.size() > 7 else 0])
-	if novo.is_empty(): return
+	if novo.is_empty(): rej(11); return
 	sai.append_array(novo)
 	feitos.append(pe)
 	conta[nome] = conta.get(nome, 0) + 1
