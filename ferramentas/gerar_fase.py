@@ -3,7 +3,10 @@ Uso: python3.13 gerar_fase.py <bar|estacao> <pasta das fontes ttf> [rapido|medio
 confere: nao assa, so procura face virada do avesso (parede invisivel) a partir dos lugares onde se anda."""
 import sys, os, math, json
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
-import numpy as np, bpy, bmesh
+import numpy as np
+try: import pyoidn; pyoidn.Device(1).commit()      # antes do bpy: o Blender traz um OIDN sem o filtro de mapa de luz, e no Windows vale o primeiro que carregar
+except ImportError: pass
+import bpy, bmesh
 import malha as m
 from malha import *
 FASE = sys.argv[1]; m.FONTES = os.path.abspath(sys.argv[2]); RAPIDO = "rapido" in sys.argv; MEDIO = "medio" in sys.argv

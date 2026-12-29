@@ -116,7 +116,8 @@ def limpa(a, hdr=True):
     for y in range(0, h, passo):
         y0, y1 = max(0, y - sobra), min(h, y + passo + sobra); f = np.ascontiguousarray(a[y0:y1]); r = np.zeros_like(f)
         fl = pyoidn.Filter(dev, pyoidn.OIDN_FILTER_TYPE_RT_LIGHTMAP if hdr else pyoidn.OIDN_FILTER_TYPE_RT)
-        fl.set_image(pyoidn.OIDN_IMAGE_COLOR, f, pyoidn.OIDN_FORMAT_FLOAT3, w, y1 - y0); fl.set_image(pyoidn.OIDN_IMAGE_OUTPUT, r, pyoidn.OIDN_FORMAT_FLOAT3, w, y1 - y0); fl.commit(); fl.execute()
+        fl.set_image(pyoidn.OIDN_IMAGE_COLOR, f, pyoidn.OIDN_FORMAT_FLOAT3, w, y1 - y0); fl.set_image(pyoidn.OIDN_IMAGE_OUTPUT, r, pyoidn.OIDN_FORMAT_FLOAT3, w, y1 - y0); fl.commit(); fl.execute(); er = dev.get_error()
+        if er: raise RuntimeError(f"OIDN: {er}")
         out[y:min(h, y + passo)] = r[y - y0:y - y0 + passo]
     return np.maximum(out, 0)
 
