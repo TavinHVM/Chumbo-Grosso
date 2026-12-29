@@ -161,6 +161,7 @@ def denso(P, passo):
     return out
 ALT = 3.5
 PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_quarteirao", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "fri_luz"]}
+PARTES["armas"] = ["obj_pecas", "obj_armas", "obj_armas_2", "obj_armas_3"]
 PARTES["hotel"] = ["comum_rua", "hot_predio", "hot_terreo", "hot_andares", "hot_porao", "hot_rua", "hot_pecas", "hot_luz"]
 PARTES["praca"] = ["comum_rua", "pra_praca", "pra_predios", "pra_pecas", "pra_luz"]
 PARTES["galeria"] = ["comum_rua", "gal_tunel", "gal_luz"]
@@ -171,4 +172,5 @@ AREA_CHAO = {"bar": (-48, 18, -20.2, 15.8), "estacao": (-16, 31.2, -17.02, 17.2)
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
 if "conta" in sys.argv:
     q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()
+if FASE == "armas": exec(open(AQUI + "/forja.py").read()); sys.exit()
 exec(open(AQUI + ("/conferir_avesso.py" if "confere" in sys.argv else "/conferir_frestas.py" if "frestas" in sys.argv else "/assar.py")).read())
