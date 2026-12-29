@@ -49,9 +49,26 @@ def coberto(lado=1.75, n=58):
     sc.frame_start = 1; sc.frame_end = 100; c.point_cache.frame_end = 100
     for f in range(1, 101): sc.frame_set(f)
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); a = np.array([v.co[:] for v in e.vertices]); return np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1), F, [((i / n) * lado, (j / n) * lado) for j in range(n + 1) for i in range(n + 1)]
+def tela_obra(sem=0, larg=7.4, alt=2.7, passo=.07):
+    """tela de fachada amarrada no andaime: presa em cima de vao em vao, com sobra pra fazer barriga, solta e rasgada embaixo, com vento"""
+    r = np.random.default_rng(50 + sem); n, m = int(larg / passo), int(alt / passo); sobra = 1.10; fio = r.normal(0, 1, (n + 1, m + 1)); barra = np.convolve(r.normal(0, .10, n + 9), np.ones(5) / 5, "same")[4:n + 5] + r.normal(0, .03, n + 1)
+    V, U = [], []
+    for j in range(m + 1):
+        for i in range(n + 1): x = larg * sobra * i / n; y = -(alt + (barra[i] if j == m else 0)) * j / m; V.append((x, y, 0.)); U.append((x, -y))
+    corte = [(int(i), int(m * r.uniform(.25, .7))) for i in r.choice(np.arange(6, n - 6), 6, replace=False)]; dup = {}
+    for ci, j0 in corte:   # rasgo: a linha se abre, cada lado com o seu ponto, e a beirada fica desfiada
+        for j in range(j0 + 1, m + 1): a = j * (n + 1) + ci; x, y, z = V[a]; q = .018 * fio[ci, j]; V[a] = (x + q - .006, y, z); U[a] = (x + q, -y); dup[(ci, j)] = len(V); V.append((x + q + .006, y, z)); U.append((x + q, -y))
+    idx = lambda i, j, dir_: dup.get((i, j), j * (n + 1) + i) if dir_ else j * (n + 1) + i
+    F = [[idx(i, j, 1), idx(i, j + 1, 1), idx(i + 1, j + 1, 0), idx(i + 1, j, 0)] for j in range(m) for i in range(n)]; V = np.array(V); V[:, 0] = V[:, 0] / sobra - larg / 2; esq = V[:, 0].copy(); V[:, 2] = .10 * np.abs(np.sin((esq + larg / 2) / .92 * pi)) + .012 * np.sin(V[:, 1] * 9 + esq * 3)
+    pr = {i: 1. for i in range(n + 1) if abs(((esq[i] + larg / 2) / .92) % 1 - .5) > .5 - .5 * passo / .92 or i in (0, n)}; pr[(m // 2) * (n + 1) + n] = 1.
+    bpy.ops.object.effector_add(type="WIND", location=(1.0, 3, -1), rotation=(math.radians(74), 0, math.radians(24))); w = bpy.context.object.field; w.strength = 210; w.noise = 5; w.seed = 4 + sem; P = simula(V, F, [], pr, 84, parede=-3., semente=sem, rig=.8, massa=.3); u = np.unique(F); q = np.full(len(P), -1); q[u] = np.arange(len(u)); return P[u], q[np.array(F)], np.array(U)[u]
 if __name__ == "__main__":
     D = {}; velho = AQUI + "/materia/panos.npz"
     if "busto" in sys.argv: D = dict(np.load(velho)); limpa(); P, F, U = coberto(); D["busto_v"], D["busto_f"], D["busto_u"] = P.astype(np.float32), np.array(F, np.int32), np.array(U, np.float32); print(P.min(0), P.max(0)); np.savez_compressed(velho, **D); sys.exit()
+    if "tela" in sys.argv:
+        D = dict(np.load(velho))
+        for k in range(2): limpa(); P, F, U = tela_obra(k); D[f"tela{k}_v"], D[f"tela{k}_f"], D[f"tela{k}_u"] = P.astype(np.float32), np.array(F, np.int32), np.array(U, np.float32); print("tela", k, len(P), P.min(0).round(2), P.max(0).round(2), flush=True)
+        np.savez_compressed(velho, **D); sys.exit()
     for nome, f, q in (("jaleco", jaleco, 3), ("avental", avental, 2)):
         for s in range(q): limpa(); P, F, U = f(s); D[f"{nome}{s}_v"], D[f"{nome}{s}_f"], D[f"{nome}{s}_u"] = P.astype(np.float32), np.array(F, np.int32), np.array(U, np.float32); print(nome, s, len(P), P.min(0).round(2), P.max(0).round(2), flush=True)
     np.savez_compressed(AQUI + "/materia/panos.npz", **D)

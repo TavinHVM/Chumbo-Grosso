@@ -20,7 +20,23 @@ varying vec3 frente;
 varying vec3 local;
 varying vec3 local_n;
 
+#ifdef DOBRA
+uniform highp sampler2D passos : repeat_disable, filter_nearest;      // posicao de cada ponto em cada quadro da simulacao
+uniform sampler2D passos_n : repeat_disable, filter_nearest;
+uniform float quando = 0.0;           // quadro, com fracao
+uniform int faixa = 1;                // linhas da folha por quadro
+uniform int quadros = 1;
+#endif
+
 void vertex() {
+#ifdef DOBRA
+	int q0 = clamp(int(floor(quando)), 0, quadros - 1);
+	int q1 = min(q0 + 1, quadros - 1);
+	ivec2 onde = ivec2(VERTEX_ID % 2048, VERTEX_ID / 2048);
+	float meio = clamp(quando - float(q0), 0.0, 1.0);
+	VERTEX = mix(texelFetch(passos, onde + ivec2(0, q0 * faixa), 0).xyz, texelFetch(passos, onde + ivec2(0, q1 * faixa), 0).xyz, meio);
+	NORMAL = normalize(mix(texelFetch(passos_n, onde + ivec2(0, q0 * faixa), 0).xyz, texelFetch(passos_n, onde + ivec2(0, q1 * faixa), 0).xyz, meio) * 2.0 - 1.0);
+#endif
 	local = VERTEX; local_n = NORMAL;
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	frente = normalize(mat3(MODEL_MATRIX) * NORMAL);

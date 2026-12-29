@@ -69,8 +69,9 @@ for x in (-20.2, -18.15, -15.4, -12.65, -10.6, -7.4, -4.2):
 for y, z, a, b in ((3.6, zc, -12.7, -10.6), (6.2, zc, -20.2, -12.7), (6.2, zc, -20.2, -18.1), (8.55, zb, -13.0, -4.2), (8.1, zb, -13.0, -4.2)): tubo("lata_a", [(a, y, z), (b, y, z)], .026, 6)
 tubo("lata_a", [(-12.6, 3.5, zc), (-18.2, 6.1, zc)], .026, 6); tubo("lata_a", [(-20.2, 0, zc), (-15.4, 5, zc)], .022, 6); tubo("lata_a", [(-10.6, 0, zc), (-15.4, 5, zc)], .022, 6)
 for p_, t_ in (((-15.4, 6.2, zc + .02), (5.6, 1.1, .08)), ((-8.6, 8.2, zb + .03), (8.8, 1.2, .08)), ((-20.25, 6.2, (za + zc) / 2), (.08, 1.6, 3.2)), ((-10.55, 3.2, (za + zc) / 2), (.08, 1.2, 3.2)), ((-11.6, 3.2, zc + .02), (2.0, 1.2, .08)), ((-19.2, 5.9, zc + .02), (2.0, 1.4, .08)), ((-4.15, 8.4, (za + zb) / 2), (.08, 1.6, 1.6))): sol(p_, t_)
-V = []; n = 22   # tela verde de obra, rasgada
-por("plastico", dois_lados(np.array([(-20.2 + 7.4 * i / n, y + .05 * math.sin(i * 1.3 + y), zc + .06 + .07 * math.sin(i * .9 + y * 2)) for i in range(n + 1) for y in (3.0, 4.2, 5.3)]), [[3 * i + j, 3 * i + 3 + j, 3 * i + 4 + j, 3 * i + 1 + j] for i in range(n) for j in range(2) if (i * 7 + j) % 6]))
+cx("concreto", (46.2, 7.0, 15.22), (2.4, 14.0, .6), 0, div=PASSO * 2)   # emenda com o vizinho: dava pra ver o ceu na fresta
+_PT = np.load(AQUI + "/materia/panos.npz"); MAT["tela_verde"] = ["tecido", .30, "3c5a48", .8, 0, 0, .5]   # tela de obra com vento e rasgo (pano.py tela)
+for k_, p_, g_ in ((0, (-16.45, 7.32, zc + .07), 0), (1, (-8.8, 4.9, zb + .07), 0)): V, F = _PT[f"tela{k_}_v"].astype(float), _PT[f"tela{k_}_f"].tolist(); U = _PT[f"tela{k_}_u"]; por("tela_verde", dois_lados(V, F, [[tuple(U[a]) for a in f] for f in F]), p_, (0, g_, 0), 1.0 if k_ == 0 else (1.16, 1, 1))
 # gabinete, terceiro andar
 g0, g1, gz0, gz1 = -8.0, 4.4, SZ - 8.2, SZ - .25
 laje(g0, g1, gz0, gz1, GYY - .16, "taco_g"); por("carpete_v", grade(caixa(6.4, .02, 4.6, .005), PASSO), (-1.8, GYY + .01, SZ - 4.4)); PV = [(GYY + .12, "madeira_escura"), (GYY + 1.29, "lambri"), (GYY + 1.37, "madeira_escura"), (None, "trinca_verde")]
