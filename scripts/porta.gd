@@ -19,6 +19,9 @@ var _aberta := false
 var _base := 0.0
 var _lado := {}                  ## de que lado da folha cada um estava
 var _calada := 0.0
+var _entalado := 0.0             ## ha quanto tempo o jogador empurra a folha e nao sai do lugar
+var _cede := 0.0                 ## tempo em que a folha sai da frente, sem colisao
+var _onde := Vector3.ZERO
 
 func _ready() -> void:
 	sync_to_physics = false
@@ -31,9 +34,13 @@ func _physics_process(d: float) -> void:
 	_calada -= d
 	if trancada:
 		return
+	if _cede > 0.0:
+		_cede -= d
+		if _cede <= 0.0:
+			collision_layer = 1
 	var antes := angulo
 	var mexe := false
-	for n: Node3D in get_tree().get_nodes_in_group("abre_porta") + get_tree().get_nodes_in_group("capangas"):
+	for n: Node3D in [] if _cede > 0.0 else get_tree().get_nodes_in_group("abre_porta") + get_tree().get_nodes_in_group("capangas"):
 		if n is Capanga and (n as Capanga).estado == Capanga.Estado.FOLGADO:
 			continue
 		var p := (n.global_position - global_position).rotated(Vector3.UP, -_base)
@@ -55,6 +62,17 @@ func _physics_process(d: float) -> void:
 		if dif * lado < folga and absf(dif) < 1.7:
 			angulo = clampf(dele - lado * folga, -LIMITE, LIMITE)
 			mexe = true
+		# espremido entre a folha e a parede: depois de um instante a porta cede e gira pro outro lado dele
+		if n is Jogador and _cede <= 0.0 and absf(dif) < folga * 1.6:
+			var parado := n.global_position.distance_to(_onde) < 0.35 * d
+			_onde = n.global_position
+			_entalado = _entalado + d if parado and Input.get_vector("esquerda", "direita", "frente", "tras").length() > 0.3 else 0.0
+			if _entalado > 0.45:
+				_entalado = 0.0
+				_cede = 0.6
+				collision_layer = 0
+				_vel = signf(dif) * 6.5
+				mexe = false
 	if mexe:
 		_vel = clampf((angulo - antes) / d, -9.0, 9.0) * 0.55
 	elif absf(_vel) > 0.02:
