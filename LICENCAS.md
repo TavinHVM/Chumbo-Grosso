@@ -9,7 +9,7 @@
 | Fonte Special Elite | Astigmatic | Apache 2.0 |
 | Gravações dos tiros | The Free Firearm Sound Library, cortadas e tratadas | CC0 |
 | Fontes Bowlby One, Chango, Shrikhand e Yellowtail | autores em `assets/fontes/licencas` | SIL OFL 1.1 (Yellowtail: Apache 2.0) |
-| Texturas de parede, piso, madeira, metal e móveis escaneados | [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com) | CC0 |
+| Texturas de parede, piso, madeira, metal, casca de árvore e móveis escaneados | [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com) | CC0 |
 | Agachar, correr, socos e golpes de facão | Universal Animation Library 1 e 2, [Quaternius](https://quaternius.com) | CC0 |
 | Chuva, portas e lâminas | gravações do [OpenGameArt](https://opengameart.org), só as CC0 | CC0 |
 | Impressos, letreiros, distintivos, silhuetas do mural público, desenhos gravados nas armas, miudezas dos cenários e céu da abertura | originais do Chumbo Grosso, com as fontes já listadas acima | do projeto |

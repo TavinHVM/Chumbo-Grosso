@@ -40,7 +40,7 @@ MAT = {
  "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
  "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
  "tinta_porta": ["tinta_porta", 2.2, "a49c86", .5, 0, .35, .5], "tinta_porta_v": ["tinta_porta", 2.2, "6f8274", .5, 0, .35, .5],
- "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
+ "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "casca": ["casca", 1.1, "a89c8c", .92, 0, 0, 1.2], "vidro_carro": ["vidro", 2, "20282a", .05, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]

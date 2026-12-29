@@ -91,7 +91,7 @@ def radiosidade(o, chaos, raios):
         if "alvo" in d: dir_ = np.array(bl(d["alvo"])) - np.array(bl(d["p"])); dir_ /= np.linalg.norm(dir_); an = math.radians(min(d["angulo"] * 2, 178)) / 2; co = math.cos(an); ci = 1 - (1 - co) * .55
         lam.append([*bl(d["p"]), *(np.array(linear(d["cor"])) * d.get("w", d["forca"] * 20) / (4 * pi * pi) * (1. if d["viva"] else .9)), *dir_, .09, ci, co, 1. if d["viva"] else 0.])
     # vidro nao faz sombra
-    fica = ~np.isin(mt, [i for i, n in enumerate(nomes_) if n == "vidro"]); vt, mt, uv = vt[fica], mt[fica], uv[fica]
+    fica = ~np.isin(mt, [i for i, n in enumerate(nomes_) if n in ("vidro", "vidro_carro")]); vt, mt, uv = vt[fica], mt[fica], uv[fica]
     # chao de verdade (o que o jogo desenha com reflexo)
     for q in chaos:
         m_ = q.data; b = len(P); v_ = np.array([v.co[:] for v in m_.vertices], np.float32); P = np.vstack([P, v_]); N = np.vstack([N, np.tile([0, 0, 1.], (len(v_), 1))]); alb.append(np.array(m_.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3])); m_.calc_loop_triangles(); t_ = np.array([t.vertices[:] for t in m_.loop_triangles]) + b; vt = np.vstack([vt, t_]); mt = np.concatenate([mt, np.full(len(t_), len(alb) - 1)]); uv = np.vstack([uv, np.full((len(t_), 6), -2.)])

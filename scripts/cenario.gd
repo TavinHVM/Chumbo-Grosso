@@ -46,6 +46,11 @@ static func _luz(nome: String) -> StandardMaterial3D:
 	return m
 
 static func _comum(nome: String, d: Array, assado: bool) -> Material:
+	if d[0] == "vidro" and int(d[1]) == 2:
+		var v := Obra.vidro(Color(0.045, 0.060, 0.065, 0.46))      # vidro de carro: fume, com o reflexo na frente
+		v.roughness = 0.04
+		v.cull_mode = BaseMaterial3D.CULL_BACK
+		return v
 	if d[0] == "vidro":
 		return Obra.vidro(Color(0.75, 0.82, 0.82, 0.14))
 	var m := ShaderMaterial.new()

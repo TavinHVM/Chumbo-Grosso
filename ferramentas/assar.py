@@ -5,7 +5,7 @@ _c = cores
 def cores(n):
     if n == "carimbo" or n.startswith("pixo_"): return (.2, .03, .02)
     if n == "folhagem": return (.03, .045, .02)
-    if n in ("garrafa", "vidro"): return (.1, .1, .08)
+    if n in ("garrafa", "vidro", "vidro_carro"): return (.1, .1, .08)
     return _c(n)
 t0 = time.time(); sc = bpy.context.scene; obs = objetos(cores, 8.0)
 print("objetos", len(obs), "faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs))
@@ -19,7 +19,7 @@ if fixos:   # as faces grandes e opacas tapam o que esta atras: o jogo nem desen
     tapa = []
     for o in fixos:
         mt_ = o.name.split("|")[1]
-        if mt_ in ("vidro", "folhagem", "carimbo", "garrafa") or mt_.startswith(("pixo_", "luz_", "tela_")): continue
+        if mt_ in ("vidro", "vidro_carro", "folhagem", "carimbo", "garrafa") or mt_.startswith(("pixo_", "luz_", "tela_")): continue
         me = o.data; me.calc_loop_triangles(); co_ = np.array([v.co[:] for v in me.vertices], np.float32); ar_ = np.array([p.area for p in me.polygons]); tr_ = np.array([(t.polygon_index, *t.vertices) for t in me.loop_triangles], np.int32)
         if len(tr_): tr_ = tr_[ar_[tr_[:, 0]] > 2.2]; tapa.append(co_[tr_[:, 1:]].reshape(-1, 3)[:, [0, 2, 1]] * (1, 1, -1))
     tapa = np.vstack(tapa).astype(np.float32); q_ = tapa.reshape(-1, 3, 3); ar_ = np.linalg.norm(np.cross(q_[:, 1] - q_[:, 0], q_[:, 2] - q_[:, 0]), axis=1) / 2; tapa = q_[ar_ > .12].reshape(-1, 3); os.makedirs(SAI + "/luz", exist_ok=True); tapa.astype(np.float32).tofile(f"{SAI}/luz/{FASE}_tapa.bin"); print("tapa a vista:", len(tapa) // 3, "triangulos")

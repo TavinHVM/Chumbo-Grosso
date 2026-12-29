@@ -77,9 +77,9 @@ exec(open(f"{AQUI}/veiculo.py").read())
 carro(-9.4, 14.45, 2, "lata_azul"); carro(4.6, 14.55, 180, "pint_v" if "pint_v" in MAT else "lata_a")
 # ---------------------------------------------------------------- arvore de calçada
 def arvore(x, z, alt, seed, copa=2.2, folhas=520, g="fixo"):
-    r = np.random.default_rng(seed); tr = suave([(x, -.1, z), (x + .1, alt * .3, z + .05), (x - .08, alt * .55, z - .1), (x + .15, alt * .8, z)], 6); por("caixote", cano(tr, np.linspace(.2, .09, len(tr)), 9), grupo=g); pontas = []
+    r = np.random.default_rng(seed); tr = suave([(x, -.1, z), (x + .1, alt * .3, z + .05), (x - .08, alt * .55, z - .1), (x + .15, alt * .8, z)], 6); g = "fixo_v" if g == "fixo" else g; por("casca", cano(tr, np.interp(np.linspace(0, 1, len(tr)), [0, .05, .14, 1], [.36, .27, .215, .09]) * (1 + .06 * np.sin(np.arange(len(tr)) * 2.1)), 14), grupo=g); [por("casca", cano([(x + .16 * math.cos(q), .30, z + .16 * math.sin(q)), (x + .30 * math.cos(q), .09, z + .30 * math.sin(q)), (x + .55 * math.cos(q + .2), -.05, z + .55 * math.sin(q + .2))], [.11, .085, .03], 7), grupo=g) for q in (seed * 1.3 + k * 1.25 for k in range(5))]; pontas = []
     for i in range(11):
-        k = int(len(tr) * (.5 + .45 * i / 11)); a = i * 2.4 + r.random(); L = copa * (.6 + .5 * r.random()); p = tr[min(k, len(tr) - 1)]; e = p + np.array([L * math.cos(a), L * (.35 + .4 * r.random()), L * math.sin(a)]); gm = suave([p, (p + e) / 2 + np.array([0, .25, 0]), e], 5); por("caixote", cano(gm, np.linspace(.06, .014, len(gm)), 6), grupo=g); pontas += [gm[5], gm[8], e]
+        k = int(len(tr) * (.5 + .45 * i / 11)); a = i * 2.4 + r.random(); L = copa * (.6 + .5 * r.random()); p = tr[min(k, len(tr) - 1)]; e = p + np.array([L * math.cos(a), L * (.35 + .4 * r.random()), L * math.sin(a)]); gm = suave([p, (p + e) / 2 + np.array([0, .25, 0]), e], 5); por("casca", cano(gm, np.linspace(.075, .014, len(gm)), 7), grupo=g); pontas += [gm[5], gm[8], e]
     V, F, UV = [], [], []
     for i in range(folhas):
         c = pontas[r.integers(len(pontas))] + r.normal(0, .42, 3) * np.array([1, .7, 1]); s_ = .34 + .3 * r.random(); M = rot(r.random() * 140 - 70, r.random() * 360, r.random() * 60); n = len(V); V += [c + M @ np.array(q) * s_ for q in ((-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0))]; F.append([n, n + 1, n + 2, n + 3]); UV.append([(0, 1), (1, 1), (1, 0), (0, 0)])
