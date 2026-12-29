@@ -125,7 +125,17 @@ def palco():
     for f in range(1, N + 1):
         sc.frame_set(f)
         if f == 1 or f % 7 == 0 or f == N: e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W = np.array([v.co[:] for v in e.vertices]); serie.append(np.stack([W[:, 0], W[:, 2], -W[:, 1]], 1).astype(np.float16)); print("quadro", f, round(time.time() - t0), "s", serie[-1].min(0).round(1), serie[-1].max(0).round(1), flush=True); np.savez_compressed(AQUI + "/materia/inflavel_queda.npz", serie=np.stack(serie))
+def empacota():
+    """a queda em folha de textura: posicao (meia precisao) e normal de cada ponto em cada quadro -> assets/cenario/inflavel_queda.bin (zlib)"""
+    import zlib
+    d = np.load(ARQ); S = np.load(AQUI + "/materia/inflavel_queda.npz")["serie"].astype(np.float32); F = d["f"]; UV = d["uv"].reshape(-1, 2); ct = d["cost"]; canto = np.concatenate([F.reshape(-1, 1), np.round(UV * 8192).astype(np.int64)], 1); un, pri, inv = np.unique(canto, axis=0, return_index=True, return_inverse=True); src = un[:, 0].astype(int); inv = inv.reshape(-1, 4); nv = len(src); tri = np.concatenate([inv[:, [0, 2, 1]], inv[:, [0, 3, 2]]]).astype(np.int32); L = 2048; fx = (nv + L - 1) // L; P, N = [], []
+    for V in S:
+        fn = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); vn = np.zeros_like(V); [np.add.at(vn, F[:, k], fn) for k in range(4)]; vn /= np.linalg.norm(vn, axis=1)[:, None] + 1e-9
+        a = np.zeros((fx * L, 4), np.float16); a[:nv, :3] = V[src]; P.append(a); b = np.zeros((fx * L, 4), np.uint8); b[:nv, :3] = np.round((vn[src] * .5 + .5) * 255); N.append(b)
+    ao = np.round((.62 + .38 * np.clip(np.abs(ct[src]) / .16, 0, 1)) * 255).astype(np.uint8); uv = UV[pri].copy(); uv[:, 1] = 1 - uv[:, 1]; bruto = np.array([nv, len(tri) * 3, len(S), fx], np.int32).tobytes() + uv.astype(np.float32).tobytes() + ao.tobytes() + tri.tobytes() + np.concatenate(P).tobytes() + np.concatenate(N).tobytes()
+    q = zlib.compress(bruto, 9); open(AQUI + "/../assets/cenario/inflavel_queda.bin", "wb").write(np.array([len(bruto)], np.int32).tobytes() + q); print("pontos", nv, "quadros", len(S), "bruto", len(bruto) >> 20, "MB, arquivo", len(q) >> 20, "MB")
 if "malha" in sys.argv: malha()
 if "palco" in sys.argv: palco()
 if "murcho" in sys.argv: murcho()
 if "pinta" in sys.argv: pinta()
+if "empacota" in sys.argv: empacota()

@@ -103,8 +103,8 @@ for a_ in "123":
         y = NV[a_][0] + .9; k = i * 3 + int(a_) * 5; viva_ = c in ABERTAS[a_]; janela_fora(c, y, k, viva_)
         caixilho(c - .75, c + .75, y, y + 1.6, .08 if viva_ else .165, 2, 3, "tabua_branca", vid=viva_ and not (a_ == "2" and c in (6.9, 12.2)))
         if not viva_:
-            por("preto", quadro(1.5, 1.6), (c, y + .8, .154)); w = (.3, .55, .74)[k % 3]
-            for l in (-1, 1): por(("lencol", "colcha", "lencol")[k % 3], caixa(w, 1.56, .006, 0), (c + l * (.75 - w / 2), y + .8, .158))
+            ac_ = k % 7 in (0, 3); por(*_vj(1.5, 1.6, c * 3 + y, 1. if ac_ else 0.), (c, y + .8, .154)); w = .0 if ac_ else (.3, .55, .74)[k % 3]
+            for l in (() if ac_ else (-1, 1)): por(("lencol", "colcha", "lencol")[k % 3], caixa(w, 1.56, .006, 0), (c + l * (.75 - w / 2), y + .8, .158))
         if k % 6 == 2: por("lata_cinza", caixa(.72, .46, .5, .03, 2), (c, y + .24, .42)); [cx("ferro", (c, y + .08 + j * .06, .68), (.6, .02, .02), 0) for j in range(6)]; tubo("lata_cinza", [(c + .3, y, .55), (c + .3, y - .9, .3), (c + .3, y - 3.0, .18)], .014, 5)
 # sacada do 34: porta-janela aberta, grade de ferro, e a unica luz acesa da frente
 y = NV["3"][0]; cx("creme", (SACADA, y - .12, .75), (2.7, .24, 1.3), .03, seg=2, div=PASSO); chapa(SACADA - 1.3, SACADA + 1.3, .1, 1.4, y + .002, "granilite"); sol((SACADA, y - .15, .7), (2.7, .3, 1.5)); [por("creme", placa([(0, 0), (1.1, 0), (0, -.55)], .16, ch=.02), (SACADA + d, y - .24, .15), (0, -90, 0)) for d in (-1.0, 1.0)]

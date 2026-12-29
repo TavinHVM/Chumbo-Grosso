@@ -86,6 +86,9 @@ def vidraca(w, h, acesa, r):
     """(material, malha) de uma janela com alguem morando dentro. O corte da foto acompanha a forma do vao"""
     i = int(r.choice(10, p=[.14, .12, .10, .13, .10, .08, .13, .07, .02, .11])) if acesa else 10 + int(r.integers(6)); k = (w / h) / (1.35 / 1.6); du, dv = (.496, .496 / k) if k > 1 else (.496 * k, .496); cv = .5 + (.496 - dv) * .6; l = -1 if r.random() < .5 else 1; q = quadro(w, h)
     return ("tela_janelas" if acesa else "tela_janelas_a"), (q[0], q[1], [[((i % 4 + .5 + l * s * du) / 4, (i // 4 + cv + t * dv) / 4) for s, t in ((-1, 1), (1, 1), (1, -1), (-1, -1))]])
+def _vj(w, h, chave, acesas=.34):
+    """janela de vizinho: sorteio fixo pela chave, pra fachada nao mudar a cada geracao"""
+    r = np.random.default_rng(abs(int(chave * 97)) + 5); return vidraca(w, h, r.random() < acesas, r)
 def linear(c):
     v = np.array([int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]); return tuple(np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4))
 def cores(n):

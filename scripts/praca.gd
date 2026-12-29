@@ -26,7 +26,7 @@ var _chave := {"POSTES": true, "CORETO": true, "FONTE": false}
 var _luz_dos_postes: Array[Light3D] = []
 var _luz_do_coreto: Array[Light3D] = []
 var _bicho: Node3D
-var _murcho: Node3D
+var _murcho: LonaQueCai
 var _cabos: Array[Cabo] = []
 var _soltos := 0
 var _perua: Node3D
@@ -108,6 +108,7 @@ func montar() -> void:
 	if marco >= 6:
 		_bicho.visible = false
 		_murcho.visible = true
+		_murcho.quando = _murcho.quadros
 		for c: Cabo in _cabos:
 			if c.linha:
 				c.linha.queue_free()
@@ -333,7 +334,8 @@ func _fonte() -> void:
 
 func _tamandua() -> void:
 	_bicho = _peca("bicho_cheio", Vector3(1.0, 0, -35.2))
-	_murcho = _peca("bicho_murcho", Vector3.ZERO)
+	_murcho = LonaQueCai.new()
+	add_child(_murcho)
 	_murcho.visible = false
 	var aco := StandardMaterial3D.new()
 	aco.albedo_color = Color("26282b")
@@ -383,18 +385,19 @@ func _deita() -> void:
 	filmar([
 		{"de": Vector3(-6.0, 1.5, -13.0), "ate": Vector3(-4.6, 1.4, -14.6), "pra": Vector3(0.6, 5.6, -34), "pra2": Vector3(0.4, 3.0, -30), "lente": [58, 66], "dur": 4.2, "faz": func() -> void:
 			_voz("pra_bicho", b.global_position + Vector3.UP * 4, 10.0, false, 24.0).play()
+			# solta o ultimo cabo, bambeia e perde o ar: dali em diante e a queda simulada
 			var t := create_tween()
-			t.tween_property(b, "rotation_degrees", Vector3(7, 0, -4), 1.0).set_trans(Tween.TRANS_SINE)
-			t.tween_property(b, "rotation_degrees", Vector3(46, 0, 5), 2.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			t.parallel().tween_property(b, "scale", Vector3(1.35, 0.42, 1.35), 2.9).set_trans(Tween.TRANS_SINE)
-			t.parallel().tween_property(b, "position", Vector3(1.0, 1.2, -32.0), 2.9)
+			t.tween_property(b, "rotation_degrees", Vector3(2.5, 0, -2.0), 0.25).set_trans(Tween.TRANS_SINE)
+			t.tween_property(b, "rotation_degrees", Vector3.ZERO, 0.35).set_trans(Tween.TRANS_SINE)
 			t.tween_callback(func() -> void:
+				b.scale = Vector3.ONE
 				b.visible = false
-				_murcho.visible = true
-				for k in 9:
-					Efeitos.poeira_chao(Vector3(-10.0 + k * 2.5, 0.1, -17.5))
-				_murcho.scale = Vector3(1, 1.16, 1)
-				create_tween().tween_property(_murcho, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))},
+				_murcho.visible = true)
+			t.tween_property(_murcho, "quando", _murcho.quadros * 0.62, 3.5)
+			t.tween_callback(func() -> void:
+				for k in 7:
+					Efeitos.poeira_chao(Vector3(-6.0 + k * 2.2, 1.25, -24.6)))
+			t.tween_property(_murcho, "quando", float(_murcho.quadros), 3.0)},
 		{"de": Vector3(3.0, 11.6, -14.0), "ate": Vector3(2.0, 12.4, -13.0), "pra": Vector3(0, 1.6, -28), "lente": 52, "dur": 2.6, "fala": "GUARDA: Quem apagou?\nGUARDA: Foi o bicho, uai! O bicho deitou!", "folga": 1.4},
 	], func() -> void:
 		conversa([["Quatro cabos. A seguradora vai pedir foto.", 2.4]], _o_da_brasa))
