@@ -173,7 +173,7 @@ void fragment() {
 	float cheio = max(perto.r, max(perto.g, perto.b)) + 0.001;
 	float rubro = smoothstep(0.55, 0.80, (perto.r - max(perto.g, perto.b)) / cheio) * smoothstep(0.06, 0.20, perto.r) * (1.0 - smoothstep(0.10, 0.26, (perto.g - perto.b) / cheio));
 	alvo.yz = mix(alvo.yz, croma, clamp((length(croma) - 0.030) / 0.07, 0.0, 1.0) * max(cor_viva, rubro));
-	alvo = mix(alvo, vec3(clamp(alvo.x * 1.12 + 0.04, 0.24, 0.66), 0.175, 0.095), rubro * 0.75);
+	alvo = mix(alvo, vec3(clamp(alvo.x * 1.2 + 0.02, 0.15, 0.66), 0.170 * smoothstep(0.02, 0.30, l), 0.092 * smoothstep(0.02, 0.30, l)), rubro * 0.70);
 	alvo *= 1.0 - nanquim * 0.93;
 	alvo = mix(alvo, vec3(l * 0.62, 0.17 * l, 0.09 * l), max(morto * 0.85, dano * smoothstep(0.05, 0.34, r2) * 0.9));
 	float tr = clamp((bayer(casa) - 0.5) * pontilhado + 0.5, 0.0, 1.0);
