@@ -81,10 +81,10 @@ LUZ["luz_neon_h"] = ("ff1822", 2.6, 11); LUZ["luz_janela"] = ("ffb866", 1.5, 5) 
 for n in ("tv", "fliper", "tamandua"): LUZ["tela_" + n] = ("c8d4d8" if n == "tv" else "d8b45a" if n == "tamandua" else "8f7fd0", {"tv": 1.7, "fliper": 1.5, "tamandua": .95}[n], 3)
 LUZ["tela_fri_placa"] = ("d8b890", .8, 1.6)
 # janela e vitrine com comodo dentro (janelas.py). "_a" e a mesma folha com a luz apagada: aparece no jogo, mas nao entra na luz assada
-LUZ["tela_janelas"] = ("ffbe78", 1.25, 5); LUZ["tela_janelas_a"] = ("806040", .75, 0); LUZ["tela_vitrines"] = ("d8d0c0", 1.35, 3); LUZ["tela_vidro_arame"] = ("3a4252", 1.0, .25); LUZ["luz_placa"] = ("f2e2ba", .8, 2.2)
+LUZ["tela_janelas"] = ("ffbe78", 1.25, 5); LUZ["tela_janelas_a"] = ("806040", .42, 0); LUZ["tela_vitrines"] = ("d8d0c0", 1.35, 3); LUZ["tela_vidro_arame"] = ("3a4252", 1.0, .25); LUZ["luz_placa"] = ("f2e2ba", .8, 2.2)
 def vidraca(w, h, acesa, r):
     """(material, malha) de uma janela com alguem morando dentro. O corte da foto acompanha a forma do vao"""
-    i = int(r.integers(10)) if acesa else 10 + int(r.integers(6)); k = (w / h) / (1.35 / 1.6); du, dv = (.496, .496 / k) if k > 1 else (.496 * k, .496); cv = .5 + (.496 - dv) * .6; l = -1 if r.random() < .5 else 1; q = quadro(w, h)
+    i = int(r.choice(10, p=[.14, .12, .10, .13, .10, .08, .13, .07, .02, .11])) if acesa else 10 + int(r.integers(6)); k = (w / h) / (1.35 / 1.6); du, dv = (.496, .496 / k) if k > 1 else (.496 * k, .496); cv = .5 + (.496 - dv) * .6; l = -1 if r.random() < .5 else 1; q = quadro(w, h)
     return ("tela_janelas" if acesa else "tela_janelas_a"), (q[0], q[1], [[((i % 4 + .5 + l * s * du) / 4, (i // 4 + cv + t * dv) / 4) for s, t in ((-1, 1), (1, 1), (1, -1), (-1, -1))]])
 def linear(c):
     v = np.array([int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]); return tuple(np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4))

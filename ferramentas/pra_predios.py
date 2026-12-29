@@ -1,9 +1,9 @@
 # ================================================================ predios em volta, avenida, Alencastro (joga dentro) e Secretaria (so o gabinete)
 # avenida Goias: canteiro no meio, predios dos dois lados
-fachadao((-15, 84), (-15, 72), 3, "desc_creme", 1); fachadao((-15, 72), (-15, 60), 5, "ocre", 2, letreiro=("HOTEL MARAJÁ", "vermelho", "bebas", 1.3)); fachadao((-15, 60), (-15, 46), 2, "desc_azul", 3)
-fachadao((15, 46), (15, 60), 4, "desc_branco", 4, letreiro=("Casa Lisboa", "branco", "yellowtail", 1.6)); fachadao((15, 60), (15, 71.6), 2, "desc_verde", 5)
-fachadao((-15, 46), (-38, 30), 4, "desc_branco", 6, letreiro=("CINE CAPIVARA", "vermelho", "bebas", 1.5)); fachadao((-38, 30), (-46, 8), 3, "ocre", 7)
-fachadao((22, -40), (45, -9.4), 3, "desc_creme", 8, lojas=False); fachadao((45, 15.4), (15, 46), 5, "desc_azul", 9, letreiro=("PREVIDÊNCIA", "branco", "bebas", 1.2))
+fachadao((-15, 84), (-15, 72), 3, "desc_creme", 1, vit={0: 5}); fachadao((-15, 72), (-15, 60), 5, "ocre", 2, vit={1: 2}, letreiro=("HOTEL MARAJÁ", "vermelho", "bebas", 1.3)); fachadao((-15, 60), (-15, 46), 2, "desc_azul", 3)
+fachadao((15, 46), (15, 60), 4, "desc_branco", 4, vit={2: 1}, letreiro=("Casa Lisboa", "branco", "yellowtail", 1.6)); fachadao((15, 60), (15, 71.6), 2, "desc_verde", 5, vit={1: 0})
+fachadao((-15, 46), (-38, 30), 4, "desc_branco", 6, cine=(2, ("CINE CAPIVARA", "A VOLTA DO DEFUNTO 2", "SESSÃO CORRIDA  .  AR REFRIGERADO  .  R$ 3,00")), letreiro=("CAPIVARA", "vermelho", "bebas", 1.5)); fachadao((-38, 30), (-46, 8), 3, "ocre", 7, vit={3: 2})
+fachadao((22, -40), (45, -9.4), 3, "desc_creme", 8, lojas=False); fachadao((45, 15.4), (15, 46), 5, "desc_azul", 9, vit={1: 3, 6: 0}, letreiro=("PREVIDÊNCIA", "branco", "bebas", 1.2))
 predios([(-70, 60, 13, 12, 62, 0), (-62, 96, 12, 11, 84, 1), (-24, 112, 14, 12, 96, 2), (8, 118, 12, 12, 110, 0), (40, 104, 13, 12, 78, 1), (72, 82, 14, 12, 92, 2), (90, 40, 13, 12, 70, 0), (92, -8, 12, 12, 86, 1), (76, -56, 14, 12, 74, 2), (40, -88, 13, 12, 88, 0), (-88, 20, 12, 12, 76, 1), (-84, -24, 13, 12, 58, 2)])
 # fim da avenida: tapume de carro alegorico e onibus
 onibus(-6.4, 85.4, 2, "RECOLHE", "vagao_c", "vagao_v"); onibus(7.0, 86.2, 181, "PRAÇA CÍVICA", "vagao_c", "vagao_a"); sol((0, 2, 84.4), (31, 4, .4))

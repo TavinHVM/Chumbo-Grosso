@@ -1,7 +1,7 @@
 """python3 janelas.py [janelas|vitrines] [numero]: o que se ve de noite pelas janelas e pelas vitrines da cidade.
 Cada quadro e um comodo de verdade, montado com os moveis do jogo e renderizado no Blender com a camera na calcada.
 -> assets/cenario/tex/janelas.jpg (4 x 4, vao de 1,35 x 1,60 m; os 10 primeiros acesos, os 6 ultimos apagados)
--> assets/cenario/tex/vitrines.jpg (2 x 2, vao de 3,2 x 2,7 m)"""
+-> assets/cenario/tex/vitrines.jpg (2 x 3, vao de 3,2 x 2,7 m)"""
 import bpy, math, os, sys, random
 from mathutils import Vector
 R_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); SAI = os.path.join(R_, "build", "janelas"); os.makedirs(SAI, exist_ok=True)
@@ -172,6 +172,22 @@ def v3():   # farmacia de plantao: tubo frio, prateleira cheia, ninguem no balca
         x = -1.76
         while x < 1.72: w = r.uniform(.045, .13); h = r.uniform(.10, .30); z_ = .515 + k * .42; vd = r.random(); C_ = Cs[r.randrange(8)]; vd < .55 and [cubo((x + w / 2, 3.18, z_ + h / 2), (w * .94, .10, h), Cs[1 if vd < .3 else 7], ch=.003), cubo((x + w / 2, 3.1285, z_ + h * r.uniform(.3, .7)), (w * .945, .004, h * r.uniform(.12, .4)), C_, ch=0)]; .55 <= vd < .92 and [_garrafa(x + w / 2 + q * .062, 3.17, z_, .027, h * .8, Cs[r.randrange(8)] if q else C_) for q in range(max(1, int(w / .062)))]; x += w + (.006 if r.random() < .8 else .05)
     cubo((0, 1.9, .5), (2.7, .5, 1.0), mat("balc", "9fa8a0", asp=.4)); cubo((0, 1.9, 1.02), (2.8, .58, .04), mat("tmp", "d8d4c8", asp=.2)); movel("registradora", .8, 1.9, 1.04); movel("caixa_medica", -.6, 1.85, 1.04, 12); movel("cadeira_escola", -1.4, 1.1, 0, 120); movel("relogio_parede", 0, 3.37, 2.5); C = mat("cruz", "d02018", emite=.5); [cubo((1.35, 3.0, 2.52), t, C) for t in ((.34, .04, .11), (.11, .04, .34))]
+def cartaz(arq, x, y, z, w, h):
+    M = bpy.data.materials.new("cz"); M.use_nodes = True; t = M.node_tree; i = t.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(f"{R_}/assets/cenario/tex/{arq}.jpg"); t.links.new(i.outputs[0], t.nodes["Principled BSDF"].inputs["Base Color"]); o = malha([(x - w / 2, y, z - h / 2), (x + w / 2, y, z - h / 2), (x + w / 2, y, z + h / 2), (x - w / 2, y, z + h / 2)], [(0, 1, 2, 3)], M); u = o.data.uv_layers.new(name="u"); u.data.foreach_set("uv", [0, 0, 1, 0, 1, 1, 0, 1]); cubo((x, y + .02, z), (w + .06, .02, h + .06), mat("mz", "8a6a30", asp=.35))
+def v4():   # saguao do cinema: bombonniere acesa, tapete, cartaz
+    comodo(3.8, 5.2, 2.9, PA("8a3a2e"), mat("tap", "6a1c18", "carpete", 1.5)); cubo((-.2, 3.6, .5), (2.4, .5, 1.0), mat("bl", "4a2c1a", "movel", 1., .4)); cubo((-.2, 3.6, 1.03), (2.5, .58, .05), mat("tp", "c9b48c", asp=.2)); lt = mat("lt", "b0a890", asp=.3)
+    [cubo((-.8 + sx * .28, 3.6 + sy * .2, 1.4), (.03, .03, .7), lt) for sx in (-1, 1) for sy in (-1, 1)]; cubo((-.8, 3.6, 1.78), (.66, .5, .12), mat("vm", "a01c16", asp=.35)); r = random.Random(3); P = mat("pp", "e8d49a", asp=.9); [cubo((-.8 + r.uniform(-.24, .24), 3.6 + r.uniform(-.16, .16), 1.08 + r.random() * .16), (.035,) * 3, P, r.random() * 90, .012) for _ in range(150)]; luz((-.8, 3.55, 1.66), 14, "ffdf9a", .05)
+    movel("registradora", .5, 3.6, 1.05); [cartaz(n, x, 5.17, 1.7, .72, 1.05) for n, x in (("cartaz_circo", -1.35), ("cartaz_baile", -.3), ("cartaz_ouro", .75))]; [luz((x, 4.95, 2.6), 13, "ffc070", .06) for x in (-1.35, -.3, .75)]; movel("poltrona", 1.45, 2.0, 0, -60); movel("lata_lixo_b", -1.6, 1.4); bulbo(1.0, 2.6, 2.45, 34, "ffc47a", 2.9, "7a5a28"); L = mat("lat", "b08a3a", asp=.25)
+    [cubo((x, .04, 1.35), (.07, .06, 2.7), L) for x in (-1.57, 0, 1.57)]; [cubo((x, .04, z), (1.5, .05, t), L) for x in (-.8, .8) for z, t in ((.12, .24), (2.62, .14), (1.05, .05))]; [cubo((x, -.03, 1.25), (.03, .05, .5), L) for x in (-.14, .14)]
+def v5():   # discos e fitas: prateleira de capa, toca-discos ligado com luz vermelha
+    comodo(3.8, 3.2, 2.9, PA("4a4a58"), mat("p", "6a6058", "taco", 1.6, .5)); r = random.Random(21); B = mat("mb", "5a4030", "movel", 1., .5); Cs = [mat(f"k{i}", c, asp=.4) for i, c in enumerate(("7a2a22", "c8b890", "2e4a5e", "a8843a", "2c2c30", "5a6a4a", "b8b4a8", "6a3a52"))]
+    for lin in range(3):
+        cubo((0, 3.05 - .03, .78 + lin * .62), (3.5, .2, .025), B)
+        for i in range(9):
+            if r.random() < .12: continue
+            x = -1.55 + i * .388; o = cubo((x, 2.98, .97 + lin * .62), (.31, .006, .31), Cs[r.randrange(8)], ch=0); o.rotation_euler[0] = -.12; k = r.randrange(3); q = cubo((x + (.0, .05, -.04)[k], 2.968, .97 + lin * .62 + (.03, -.05, .06)[k]), ((.16, .22, .12)[k], .004, (.16, .06, .2)[k]), Cs[r.randrange(8)], ch=0); q.rotation_euler[0] = -.12
+    for b in (-1, .55): cubo((b, 1.7, .42), (1.35, .8, .84), B); [cubo((b - .62 + j * .031, 1.7 + r.uniform(-.02, .02), .98), (.004, .31, .31), Cs[r.randrange(8)], r.uniform(-3, 3), 0) for j in range(40)]
+    movel("som", 1.5, 2.6, .9); cubo((1.5, 2.6, .45), (.8, .4, .9), B); [cubo((1.35 + i * .04, 2.49, 1.2), (.02, .01, .02), mat("led", "ff3018", emite=12.), ch=0) for i in range(5)]; luz((1.45, 2.2, 1.3), 5, "ff3a20", .06); luz((-.6, 1.4, 2.6), 26, "ff9a58", .12); cartaz("cartaz_baile", -1.6, 3.16, 1.7, .01, .01) if False else None; grade_loja()
 def foto(f, arq, W, H, zc, cam, px):
     limpa(); f(); s = bpy.context.scene; s.view_settings.exposure = .7; c = bpy.data.cameras.new("c"); o = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(o); s.camera = o; o.location = cam; o.rotation_euler = (pi / 2, 0, 0); c.sensor_fit = "HORIZONTAL"; c.sensor_width = 36; c.lens = 36 * -cam[1] / W; c.shift_x = (0 - cam[0]) / W; c.shift_y = (zc - cam[2]) / W; c.clip_start = .05
     s.render.resolution_x, s.render.resolution_y = px; s.render.filepath = arq; s.render.image_settings.file_format = "PNG"; bpy.ops.render.render(write_still=True); print("feito", arq, flush=True)
@@ -181,12 +197,12 @@ def folha(nomes, nx, saida, px):
     for i, n in enumerate(nomes):
         if os.path.exists(f"{SAI}/{n}.png"): o.paste(Image.open(f"{SAI}/{n}.png").convert("RGB"), (i % nx * px[0], i // nx * px[1]))
     o.save(f"{R_}/assets/cenario/tex/{saida}.jpg", quality=90)
-JAN, VIT = [f"j{i}" for i in range(10)] + [f"a{i}" for i in range(6)], [f"v{i}" for i in range(4)]
+JAN, VIT = [f"j{i}" for i in range(10)] + [f"a{i}" for i in range(6)], [f"v{i}" for i in range(6)]
 if QUAL in ("tudo", "janelas"):
     for i, n in enumerate(JAN):
         if SO is None or i in SO: foto(globals()[n], f"{SAI}/{n}.png", 1.35, 1.6, 1.7, ((-.5, .4, .0, .7)[i % 4], -7., .1), (512, 608))
     folha(JAN, 4, "janelas", (512, 608))
 if QUAL in ("tudo", "vitrines"):
     for i, n in enumerate(VIT):
-        if SO is None or i in SO: foto(globals()[n], f"{SAI}/{n}.png", 3.2, 2.7, 1.35, ((.6, -.5, .3, -.3)[i], -5.5, 1.6), (1024, 864))
+        if SO is None or i in SO: foto(globals()[n], f"{SAI}/{n}.png", 3.2, 2.7, 1.35, ((.6, -.5, .3, -.3, .4, -.4)[i], -5.5, 1.6), (1024, 864))
     folha(VIT, 2, "vitrines", (1024, 864))
