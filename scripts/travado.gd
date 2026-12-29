@@ -35,6 +35,7 @@ func _ready() -> void:
 		_mod = ModTravado.new()
 		_mod.deitado = true
 		boneco.esqueleto.add_child(_mod)
+		boneco.mira.poses = _mod.poses       # quem pergunta onde esta um osso recebe a pose certa
 		return
 	ap.play("Idle_Neutral", -1, 0.35)
 	var m := ModTravado.new()
@@ -42,6 +43,7 @@ func _ready() -> void:
 	m.sentado = jeito == Jeito.SENTADO
 	m.fundura = randf_range(0.82, 1.15)
 	boneco.esqueleto.add_child(m)
+	boneco.mira.poses = m.poses
 	if m.sentado:
 		_ocupar(Vector3(0.5, 0.9, 0.75), Vector3(0, 0.45, 0.12))
 	else:
