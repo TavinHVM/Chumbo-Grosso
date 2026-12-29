@@ -123,7 +123,7 @@ func _ready() -> void:
 	camera.top_level = true
 	camera.fov = Ajustes.visao
 	camera.near = 0.05
-	camera.far = 145.0
+	camera.far = 260.0
 	add_child(camera)
 	camera.make_current()
 	# um fio de luz que so pega em gente: o heroi nao vira uma mancha preta no canto escuro
