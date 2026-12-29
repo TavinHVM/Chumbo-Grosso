@@ -129,7 +129,7 @@ def pinta(nome, de, para, c):
     if c.get('bigode'): orm[..., 0] *= 1 - .92 * cv2.resize(np.clip(cv2.GaussianBlur(cv2.dilate(poli(BIGODE[c['bigode']]), np.ones((23, 23), np.uint8)), (0, 0), 5), 0, 1), (1024, 1024), interpolation=cv2.INTER_AREA)
     if c.get("mullet"): k = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 12) * 1.5, 0, 1)[..., None] * (.55 + .45 * nuvem(r, 90, 2)[..., None]); im = im * (1 - k * .96) + fio * 1.7 * k * .96; bri += k[..., 0] * .3
     # couro cabeludo e cabelo raspado nao brilham feito touca de natacao
-    ca = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 6), 0, 1) * np.clip((.84 - cv2.GaussianBlur(im.mean(2), (0, 0), 7) / lum) * 4, 0, 1) * (vv < .62); ca = np.maximum(ca, k[..., 0]) if c.get("mullet") else ca; orm[..., 0] *= 1 - .84 * cv2.resize(ca.astype(np.float32), (1024, 1024), interpolation=cv2.INTER_AREA)
+    ca = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 6), 0, 1) * np.clip((.84 - cv2.GaussianBlur(im.mean(2), (0, 0), 7) / lum) * 4, 0, 1) * (vv < .62); ca = np.maximum(ca, k[..., 0]) if c.get("mullet") else ca; fios_ = Glb(f'{de}/{nome}.glb').malha('Fio') or c.get('mullet'); bri += ca * .22; orm[..., 0] *= 1 - (.84 if fios_ else .50) * cv2.resize(ca.astype(np.float32), (1024, 1024), interpolation=cv2.INTER_AREA)
     # suor e gordura: testa, nariz e bochecha brilham mais que o resto
     ge = np.clip(verm - .55 * poli([(.484, .28), (.516, .28), (.522, .35), (.478, .35)], .008), 0, 1) * (.05 + .13 * c.get("suor", .2)) * (.5 + nuvem(r, 60, 2)); bri -= ge * pele
     gx, gy = cv2.Sobel(alt, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(alt, cv2.CV_32F, 0, 1, ksize=3) / 8; nn[..., 0] -= gx * .62; nn[..., 1] += gy * .62; nn = nrm(np.dstack([nn[..., :2], np.maximum(nn[..., 2:], .2)]))

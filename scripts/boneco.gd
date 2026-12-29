@@ -5,7 +5,7 @@ extends Node3D
 
 ## aspereza, luz por dentro da pele, verniz
 const JEITO := {
-	"Corpo": [0.75, 0.0, 0.0], "Cabeca": [0.5, 0.35, 0.0], "Fio": [0.55, 0.0, 0.0],
+	"Corpo": [0.75, 0.0, 0.0], "Cabeca": [0.5, 0.35, 0.0], "Fio": [0.55, 0.0, 0.0], "Bigode": [0.62, 0.0, 0.0],
 }
 
 const PASTA := "res://assets/gente/"
