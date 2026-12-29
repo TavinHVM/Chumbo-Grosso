@@ -135,6 +135,36 @@ def lamp(p, cor, forca, alcance, viva=False, gente=.0, **k):
     """viva = o jogo calcula a luz na hora, com sombra, e so o rebote e assado. Senao vai toda assada; gente = quanto dela acende nos bonecos"""
     LAMP.append(dict(p=[round(float(v), 3) for v in p], cor=cor, forca=forca, alcance=alcance, viva=viva, gente=gente, **k))
 
+PARES = set()
+def _instala(a, b, L, y0, y1, esp, vaos, A, B, pt):
+    """eletroduto aparente, interruptor do lado da porta, tomada, caixa de passagem e o friso de cima: reforma barata que todo predio velho tem"""
+    alt = y1 - y0
+    if not 2.3 < alt < 5.2 or L < 1.6: return
+    ch = (round(float(a[0] + b[0]), 1), round(float(a[1] + b[1]), 1), round(y0, 1), round(float(L), 1))
+    if ch in PARES: return
+    PARES.add(ch); r = np.random.default_rng(int(abs(ch[0] * 131 + ch[1] * 977 + ch[2] * 53 + L * 17)) + 5); cheio = lambda u, y, w=.09: all(u + w < v[0] or u - w > v[1] or y > v[3] + .06 or y < v[2] - .06 for v in vaos) and .12 < u < L - .12
+    for lado, faixas in ((1, A), (-1, B)):
+        if not faixas: continue
+        top = faixas[-1][1]
+        if not top.startswith(("desc_", "trinca_", "massa_", "lasca_", "mofo_", "papel", "parede", "creme", "ocre", "tijolo")): continue
+        k = lado * (esp / 2 + .014); P = lambda u, y, d=0.: pt(u, y, k + lado * d); rad = math.degrees(math.atan2(-(b - a)[1], (b - a)[0])) + (0 if lado > 0 else 180); g = "fixo_v"; mt = ("branco", "lata_cinza", "creme")[int(r.integers(3))]; ya = y1 - .13 - .05 * r.random()
+        if top != "tijolo" and FASE != "galeria": por("creme" if not top.startswith("papel") else "madeira_escura", caixa(float(L), .055, .03, .006), pt(L / 2, y1 - .03, lado * (esp / 2 + .015)), (0, rad, 0), divide=.8)
+        portas = [v for v in vaos if v[2] < y0 + .15 and 1.8 < v[3] - v[2] < 3.0]; pontos = []
+        for v in portas[:2]:
+            for u in ((v[1] + .24, v[0] - .24) if r.random() < .5 else (v[0] - .24, v[1] + .24)):
+                if cheio(u, y0 + 1.2) and cheio(u, ya): pontos.append((u, y0 + 1.18, 1)); break
+        for _ in range(int(L // 4.5) + (not portas)):
+            u = float(r.uniform(.5, max(.6, L - .5)))
+            if cheio(u, y0 + .4) and cheio(u, y0 + 1.6) and cheio(u, ya) and all(abs(u - q[0]) > .8 for q in pontos): pontos.append((u, y0 + .36, 0))
+        if not pontos or r.random() > .85: continue
+        for u, y, chave in pontos:
+            por(mt, cano([P(u, y + .05 + (ya - y - .05) * i / 6) for i in range(7)], .0115, 6), grupo=g); por("branco", caixa(.078, .118, .034, .007, 2), P(u, y, .004), (0, rad, r.normal(0, 1.2)), grupo=g)
+            if chave: por("creme", caixa(.02, .038, .012, .004), P(u, y, .024), (14, rad, 0), grupo=g)
+            else: [por("preto", caixa(.007, .016, .004, 0), P(u + d, y, .0215), (0, rad, 0), grupo=g) for d in (-.011, .011)]
+            for t in (.3, .75): por("aco", caixa(.05, .016, .026, .002), P(u, y + (ya - y) * t, .0), (0, rad, 0), grupo=g)
+            por(mt, caixa(.1, .1, .045, .008), P(u, ya, .004), (0, rad, 0), grupo=g)
+        U = sorted(q[0] for q in pontos); fim = U[-1] if r.random() < .4 and len(U) > 1 else (0.02 if r.random() < .5 else L - .02); u0, u1 = min(U[0], fim), max(U[-1], fim)
+        if u1 - u0 > .4 and all(v[3] < ya - .05 or v[0] > u1 or v[1] < u0 for v in vaos): n = max(2, int((u1 - u0) / .6)); por(mt, cano([P(u0 + (u1 - u0) * i / n, ya) for i in range(n + 1)], .0115, 6), grupo=g); [por("aco", caixa(.016, .05, .026, .002), P(u0 + .3 + i * 1.3, ya), (0, rad, 0), grupo=g) for i in range(int((u1 - u0 - .3) / 1.3) + 1)]
 def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste="creme"):
     """parede com vaos. a, b = (x, z). A = faixas [(ate que altura, material)] da face a direita de quem anda de a pra b; B = a outra.
     vaos = [(inicio, fim, embaixo, em cima)], medido a partir de a"""
@@ -165,6 +195,7 @@ def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste
         face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u0, h1, -e), pt(u0, h1, e)], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)]); face(reveste, [pt(u1, h0, e), pt(u1, h0, -e), pt(u1, h1, -e), pt(u1, h1, e)][::-1], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)][::-1])
         if h1 < y1 - 1e-3: face(reveste, [pt(u0, h1, e), pt(u0, h1, -e), pt(u1, h1, -e), pt(u1, h1, e)], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)])
         if h0 > y0 + 1e-3: face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u1, h0, -e), pt(u1, h0, e)][::-1], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)][::-1])
+    _instala(a, b, L, y0, y1, esp, vaos, A, B, pt)
     if topo: face(topo, [pt(0, y1, e), pt(0, y1, -e), pt(L, y1, -e), pt(L, y1, e)][::-1], [(0, 0), (0, esp), (L, esp), (L, 0)][::-1])
     if colide:
         for u0, u1, q0, q1 in ret:
