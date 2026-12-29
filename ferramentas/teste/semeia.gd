@@ -204,6 +204,7 @@ func tenta(p: Vector3) -> void:
 		if x <= 0.0:
 			nome = k
 			break
+	if usados.get(nome, 0) >= {"bola": 1, "tv_morta": 2, "armario_rua": 3, "solda": 1, "compressor": 1, "oficina": 2, "oficina2": 1, "fogo": 2, "escada": 2, "spray": 3, "hospital": 1, "cadeira_caida": 2, "poltrona": 2, "calcada": 2}.get(nome, 99): return
 	var larg: float = C[nome][0]
 	# a parede tem que ser lisa na largura toda
 	for u in [-larg * 0.5, 0.0, larg * 0.5]:
