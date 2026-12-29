@@ -58,8 +58,9 @@ vec3 oklab(vec3 c) {
 vec3 filme(vec3 cor) {
 	cor = pow(max(cor, vec3(0.0)), vec3(1.0 / brilho));
 	float l = dot(cor, LUZ);
-	vec3 f = mix(vec3(l), cor, 0.90);
+	vec3 f = mix(vec3(l), cor, 0.78);
 	f = mix(f, f * f * (3.0 - 2.0 * f), 0.25);
+	f *= 0.88 + 0.10 * smoothstep(0.5, 0.95, l);
 	return f * mix(vec3(0.92, 1.01, 1.07), vec3(1.03, 1.0, 0.94), smoothstep(0.04, 0.62, l));
 }
 
@@ -110,6 +111,9 @@ void fragment() {
 	}
 	vec2 px = 1.0 / grade;
 	float nivel = max(0.0, log2(tamanho.y / grade.y));
+	// passo curto e copia nitida: o pincel alisa a parede mas nao come letra nem rosto
+	const float passo = 0.72;
+	float fundo = max(0.0, nivel - 0.7);
 
 	// pincel: vinte e cinco amostras em volta, e cada quarto da roda disputa quem e o mais liso
 	vec3 soma[4] = vec3[](vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0));
@@ -124,7 +128,7 @@ void fragment() {
 	vec3 meio = vec3(0.0);
 	for (int y = -2; y <= 2; y++) {
 		for (int x = -2; x <= 2; x++) {
-			vec3 q = textureLod(tela, uv + vec2(float(x), float(y)) * px, nivel).rgb;
+			vec3 q = textureLod(tela, uv + vec2(float(x), float(y)) * px * passo, fundo).rgb;
 			if (x == 0 && y == 0) { meio = q; }
 			float d2 = float(x * x + y * y);
 			float w = exp(-d2 * 0.22);
@@ -146,9 +150,11 @@ void fragment() {
 	vec3 pinta = vec3(0.0);
 	for (int k = 0; k < 4; k++) { pinta += soma[k] / sw[k] * voto[k]; }
 	pinta /= voto.x + voto.y + voto.z + voto.w;
-	float nanquim = clamp((largo / pl - fino / pf - 0.012) * risco / 0.032, 0.0, 1.0);
+	float nanquim = clamp((largo / pl - fino / pf - 0.008) * risco / 0.024, 0.0, 1.0);
 
-	vec3 cor = filme(pinta);
+	// devolve o miolo: a pincelada fica no liso, a quina continua viva
+	vec3 perto = pinta + (meio - pinta) * mix(0.35, 0.85, smoothstep(0.02, 0.10, abs(sqrt(dot(meio, LUZ)) - largo / pl)));
+	vec3 cor = filme(max(perto, vec3(0.0)));
 	float v = 1.0 - smoothstep(0.05, 0.65, r2 * 1.25);
 	cor *= mix(0.66, 1.0, v);
 	vec3 lab = oklab(cor);
@@ -158,11 +164,11 @@ void fragment() {
 	vec3 volta = (textureLod(tela, uv + g2, n2).rgb + textureLod(tela, uv - g2, n2).rgb + textureLod(tela, uv + vec2(g2.x, -g2.y), n2).rgb + textureLod(tela, uv + vec2(-g2.x, g2.y), n2).rgb) * 0.25;
 	float lv = oklab(filme(volta) * mix(0.66, 1.0, v)).x;
 	float geral = oklab(filme(textureLod(tela, vec2(0.5), 20.0).rgb)).x;
-	float l = lv + (lab.x - lv) * 1.75;
-	l = pow(clamp((l - 0.09) / 0.84, 0.0, 1.0), 1.0 / (claro * clamp(pow(0.36 / max(geral, 0.05), 0.55), 0.82, 1.28)));
+	float l = lv + (lab.x - lv) * 1.9;
+	l = pow(clamp((l - 0.10) / 0.88, 0.0, 1.0), 1.0 / (claro * clamp(pow(0.36 / max(geral, 0.05), 0.55), 0.82, 1.28)));
 
 	vec3 alvo = na_rampa(l);
-	vec2 croma = lab.yz * 1.8 * clamp(l / max(lab.x, 0.06), 0.0, 2.2);
+	vec2 croma = lab.yz * 1.6 * clamp(l / max(lab.x, 0.06), 0.0, 2.2);
 	alvo.yz = mix(alvo.yz, croma, clamp((length(croma) - 0.030) / 0.07, 0.0, 1.0) * cor_viva);
 	alvo *= 1.0 - nanquim * 0.93;
 	alvo = mix(alvo, vec3(l * 0.62, 0.17 * l, 0.09 * l), max(morto * 0.85, dano * smoothstep(0.05, 0.34, r2) * 0.9));
