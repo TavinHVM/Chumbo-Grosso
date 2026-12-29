@@ -11,7 +11,7 @@ void fragment() {
 	float risco = texture(aspereza_tex, mundo.xy * 1.7 + mundo.zz * 0.9).r;
 	vec3 d; float ao;
 	vec3 luz = luz_assada(UV2, COLOR, d, ao);
-	if (!FRONT_FACING) { luz = luz_da_sonda(mundo, -frente, -frente, d); }
+	if (!FRONT_FACING) { luz = luz_da_sonda(mundo, -frente, -frente, d); ao = max(ao, 0.7); }
 	vec3 a; float r; float m;
 	acabar(texture(paleta, UV).rgb * mix(0.86, 1.08, risco), p.r * mix(0.75, 1.25, risco), p.g, p.b, ao, a, r, m);
 	vec3 vista = normalize(CAMERA_POSITION_WORLD - mundo);

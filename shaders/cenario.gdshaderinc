@@ -24,6 +24,11 @@ void vertex() {
 	local = VERTEX; local_n = NORMAL;
 	mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	frente = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	// Pano, chapa e disco finos tem duas faces no mesmo lugar, uma pra cada lado. A que esta de costas recua um nada
+	// na linha do olho e perde a disputa, senao aparece em manchas pretas serrilhadas.
+	vec4 no_olho = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	if (dot(mat3(VIEW_MATRIX) * frente, no_olho.xyz) > 0.0) { no_olho.xyz *= 1.0006; }
+	POSITION = PROJECTION_MATRIX * no_olho;
 }
 
 // luz, direcao dominante e oclusao deste ponto
