@@ -119,6 +119,7 @@ func _por_trio() -> void:
 	_trio[2].gesto_fixo = "bebe"
 	for c in _trio:
 		c.vida = 80.0
+		c.teimoso = true          # a conversa e a cena mandam na hora deles
 
 func _calcada() -> void:
 	travado(Vector3(-31.4, 0, 7.5), 20, 3, Travado.Jeito.EM_PE)
@@ -230,9 +231,12 @@ func _cai_a_luz() -> void:
 	tela.onda("Religar a luz")
 	conversa([["Cortaram a luz. Ficou o letreiro,\nque o Tonho não paga desde maio.", 2.6], ["TONHO: O quadro é lá no quintal. Levaram o fusível.", 1.4], ["TONHO: Tira o da geladeira. É emprestada mesmo.", 1.2], ["GUTO: E a cerveja?", 0.7], ["TONHO: Já era quente.", 1.4]])
 	# quatro deles ja esperam no quintal, quietos. So o relampago mostra
-	for e: Array in [[Vector3(-9.3, 0, -13.4), 2.6, "pistola"], [Vector3(-11.2, 0, -14.6), 3.0, "revolver"], [Vector3(-7.6, 0, -15.6), 2.2, "revolver"], [Vector3(-13.0, 0, -13.2), -2.9, "pistola"]]:
-		var c := por_capanga(e[0], e[1], TAMANDUA[_no_escuro.size() % 4], true, e[2])
-		c.gesto_fixo = ["nervoso", "espera1", "olha", "espera2"][_no_escuro.size()]
+	# cada um num canto, virado pra porta: e emboscada, nao fila. No breu so enxergam de perto
+	for e: Array in [[Vector3(-4.2, 0, -17.6), 0.4, "pistola"], [Vector3(-13.6, 0, -17.8), 0.9, "revolver"], [Vector3(-8.8, 0, -18.2), 0.6, "revolver"], [Vector3(-13.4, 0, -12.6), 1.6, "pistola"]]:
+		var c := por_capanga(_no_piso(e[0]), e[1], TAMANDUA[_no_escuro.size() % 4], true, e[2])
+		c.vista = 4.6
+		c.ouvido = 2.6
+		c.gesto_fixo = ["agachado", "espera1", "agachado", "espera2"][_no_escuro.size()]
 		_no_escuro.append(c)
 	var quadro := usavel(Vector3(-12.2, 1.4, -10.5), "Quadro de luz", Callable(), 1.6, true)
 	quadro["faz"] = func() -> void:
@@ -263,7 +267,8 @@ func _volta_a_luz() -> void:
 			c.gesto_fixo = ""
 			c.boneco.gesto("")
 			c.de_paz = false
-			c.acordar(0.55)
+			c.vista = 17.0
+			c.acordar(randf_range(0.05, 0.35))
 	tela.fala("Uai.", 1.0)
 	if vivos:
 		chegando([Vector3(5.8, 0, -8.0), Vector3(7.0, 0, -7.2)], 2, TAMANDUA)

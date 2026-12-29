@@ -327,6 +327,10 @@ func _fechar_papel() -> void:
 	_lendo.queue_free()
 	_lendo = null
 	get_tree().paused = false
+	Som.tocar("papel", -10.0, 1.15)
+	var f := get_tree().current_scene as Fase
+	if f:
+		f.sem_usar_ate = Time.get_ticks_msec() + 900
 	get_viewport().set_input_as_handled()
 	if _ao_fechar.is_valid():
 		_ao_fechar.call()
@@ -417,7 +421,10 @@ func _process(delta: float) -> void:
 	_recado_vale = maxf(0.0, _recado_vale - real)
 	_filtro.set_shader_parameter("relogio", _relogio)
 	_filtro.set_shader_parameter("brilho", Ajustes.brilho)
-	_filtro.set_shader_parameter("granulado", Ajustes.granulado)
+	_filtro.set_shader_parameter("granulado", Ajustes.granulado * (0.35 if Ajustes.filtro == 1 or Ajustes.filtro == 3 else 1.0))
+	_filtro.set_shader_parameter("filtro", Ajustes.filtro)
+	_filtro.set_shader_parameter("forca", Ajustes.filtro_forca)
+	_filtro.set_shader_parameter("tamanho", Vector2(get_window().size) if get_window().content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else Vector2(get_window().content_scale_size))
 	_filtro.set_shader_parameter("cor_viva", Ajustes.cor_viva)
 	_filtro.set_shader_parameter("lento", Tempo.intensidade())
 	_filtro.set_shader_parameter("dano", clampf(_dano + (0.35 - jogador.vida / 100.0) * 0.9, 0.0, 1.0))

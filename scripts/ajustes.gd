@@ -6,6 +6,7 @@ const ARQUIVO := "user://ajustes.cfg"
 var sensibilidade := 1.0
 var volume := 0.8
 var volume_trilha := 0.6
+var dificuldade := 1       ## 0 tranquilo, 1 padrao, 2 no osso
 var qualidade := 2          ## 0 leve, 1 medio, 2 bonito
 var desfoque := true
 var volume_chuva := 0.6
@@ -29,6 +30,18 @@ var granulado := 1.0
 var cor_viva := 0.75
 var visao := 62.0
 
+var filtro := 0              ## a cara do jogo: ver Grafico.FILTROS
+var filtro_forca := 1.0
+## Por dificuldade: vida deles, dano deles, erro na mira, pressa pra mirar, quanto adiantam o tiro em quem corre, espera antes da rajada, folga entre tiros andando
+const DUREZA := [
+	{"vida": 1.0, "dano": 0.75, "erro": 1.35, "pressa": 7.5, "adianta": 0.0, "espera": 1.4, "andando": 2.2},
+	{"vida": 1.3, "dano": 1.05, "erro": 0.92, "pressa": 11.0, "adianta": 0.05, "espera": 0.8, "andando": 1.0},
+	{"vida": 1.5, "dano": 1.45, "erro": 0.72, "pressa": 14.0, "adianta": 0.08, "espera": 0.5, "andando": 0.65},
+]
+const NOMES_DUREZA := ["Tranquilo", "Padrão", "No osso"]
+var dureza: Dictionary:
+	get: return DUREZA[clampi(dificuldade, 0, 2)]
+
 const RESOLUCOES := [Vector2i.ZERO, Vector2i(1920, 1080), Vector2i(1600, 900), Vector2i(1280, 720), Vector2i(1440, 1080), Vector2i(1280, 960), Vector2i(1024, 768), Vector2i(800, 600), Vector2i(1280, 1024)]
 const NOMES_RES := ["Do monitor", "1920x1080", "1600x900", "1280x720", "1440x1080 (4:3)", "1280x960 (4:3)", "1024x768 (4:3)", "800x600 (4:3)", "1280x1024 (5:4)"]
 const LIMITES := [0, 30, 60, 75, 120, 144, 165, 240]
@@ -38,7 +51,7 @@ const PACOTES := [[0.75, 1, 0, 1, false, false, true, false], [1.0, 2, 1, 2, tru
 
 const VERSAO := 2
 const REFEITOS := ["brilho", "cor_viva", "granulado"]
-const LISTA := ["sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "granulado", "cor_viva", "visao"]
+const LISTA := ["dificuldade", "filtro", "filtro_forca", "sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "granulado", "cor_viva", "visao"]
 
 func pacote(n: int) -> void:
 	qualidade = n
@@ -144,8 +157,12 @@ func salvar() -> void:
 		c.set_value("teclas", a, teclas[a])
 	c.save(ARQUIVO)
 
+const NOMES_FILTRO := ["Limpo", "Jornal", "Fita", "Porão", "Bruma"]
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if OS.has_environment("FILTRO"):          # so pras fotos de teste
+		filtro = int(OS.get_environment("FILTRO"))
 	get_tree().auto_accept_quit = false
 	aplicar_janela()
 

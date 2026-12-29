@@ -110,9 +110,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		# pro lado o tronco acompanha quase tudo; pra cima e pra baixo quem faz e o braco, senao ele se dobra feito corcunda
 		var giro := clampf(atan2(dir.x, dir.z), -1.75, 1.75) * peso_tronco * smoothstep(0.12, 0.55, Vector2(dir.x, dir.z).length())
 		var sobe := asin(clampf(dir.y, -1.0, 1.0)) * peso_tronco
-		var eixo := Vector3.UP.cross(Vector3(dir.x, 0.0, dir.z)).normalized()
-		if not eixo.is_normalized():
-			eixo = Vector3.RIGHT
+		var eixo := Vector3.UP.cross(Quaternion(Vector3.UP, giro) * FRENTE)      # deitado o alvo passa por cima da cabeca: a frente do corpo e que manda
 		for b in _tronco:
 			_girar(sk, b, Quaternion(Vector3.UP, giro * 0.27) * Quaternion(eixo, -sobe * 0.17))
 		_girar(sk, _cabeca, Quaternion(Vector3.UP, giro * 0.17) * Quaternion(eixo, -sobe * 0.30))

@@ -415,6 +415,7 @@ func _o_da_brasa() -> void:
 	t.tween_property(h, "scale", Vector3.ONE * 1.5, 1.1).set_trans(Tween.TRANS_SINE)
 	t.tween_property(h, "scale", Vector3.ONE * 0.5, 1.7).set_trans(Tween.TRANS_SINE)
 	var c := por_capanga(p, 0.7, 14, true, "awm", 40.0)
+	c.teimoso = true
 	c.caiu.connect(func(_c: Capanga, _t: String) -> void:
 		t.kill()
 		h.queue_free()

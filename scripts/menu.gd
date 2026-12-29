@@ -142,6 +142,7 @@ func _opcoes() -> void:
 
 	v = _pagina("op_jogo")
 	_cabeca(v, "JOGO")
+	_escolha(v, "Dificuldade", "dificuldade", Ajustes.NOMES_DUREZA)
 	_regua(v, "Sensibilidade do mouse", "sensibilidade", 0.1, 5.0, 0.05, 1.0, 2)
 	_escolha(v, "Inverter mouse na vertical", "inverter", ["Não", "Sim"])
 	_regua(v, "Abertura da câmera", "visao", 50.0, 85.0, 1.0, 1.0)
@@ -163,6 +164,8 @@ func _opcoes() -> void:
 		_escolha(v, "Sincronia vertical", "vsync", ["Desligada", "Ligada"])
 		_seta(v, "Limite de quadros", "limite_fps", Ajustes.NOMES_LIMITE)
 	_escolha(v, "Mostrar quadros por segundo", "mostrar_fps", ["Não", "Sim"])
+	_seta(v, "Cara da imagem", "filtro", Ajustes.NOMES_FILTRO)
+	_regua(v, "Força dela", "filtro_forca", 0.0, 1.0, 0.05, 100.0)
 	_regua(v, "Brilho da imagem", "brilho", 0.5, 1.8, 0.05, 100.0)
 	_regua(v, "Cor (0 é preto e branco)", "cor_viva", 0.0, 1.0, 0.05, 100.0)
 	_regua(v, "Granulado de filme", "granulado", 0.0, 2.0, 0.1, 100.0)

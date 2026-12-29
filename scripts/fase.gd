@@ -301,6 +301,11 @@ func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false, arma := ""
 		_so_quando_nao_olhar(c)
 	return c
 
+## O ponto pisavel mais perto deste: posto no olho, o lugar pode cair dentro de um movel
+func _no_piso(p: Vector3) -> Vector3:
+	var q := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, p)
+	return Vector3(q.x, p.y, q.z) if q.distance_to(p) < 3.0 and absf(q.y - p.y) < 0.8 else p
+
 ## Lugar aberto, sem canto pra se esconder: o sujeito so passa a existir quando o jogador olha pra outro lado
 func _so_quando_nao_olhar(c: Capanga) -> void:
 	c.visible = false
@@ -522,8 +527,11 @@ func _procurar_usavel() -> void:
 	tela.dica(("%s   %s" % [Ajustes.nome_da_tecla("usar"), melhor["texto"]]) if not melhor.is_empty() else "")
 
 ## O jogador apertou E. Devolve true se tinha o que usar
+var sem_usar_ate := 0
+
 func usar() -> bool:
-	if _perto.is_empty() or not _perto["ligado"]:
+	# a mesma tecla fecha o papel: sem esta folga ela fechava e abria de novo no mesmo aperto
+	if _perto.is_empty() or not _perto["ligado"] or Time.get_ticks_msec() < sem_usar_ate:
 		return false
 	var u := _perto
 	if not u["repete"]:

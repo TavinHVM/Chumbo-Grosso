@@ -920,6 +920,7 @@ func _preparar_gerente() -> void:
 	_valdivio = _mais_um("valdivio", Vector3(23.4, 4.02, -18.6), -60, 4, _canhao() if Capanga.JEITOS.has(_canhao()) else "revolver", true, 330.0)
 	_valdivio.boneco.empunhar(_canhao())
 	_valdivio.aguarda_entrada = true
+	_valdivio.teimoso = true
 
 func _gerencia() -> void:
 	if marco >= 7:

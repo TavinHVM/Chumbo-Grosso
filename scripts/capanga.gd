@@ -12,7 +12,6 @@ const TIPOS := ["capanga1", "capanga2", "capanga3", "capanga4", "capanga5", "cap
 const TONS := [Color.WHITE, Color("e4d8c8"), Color("ccd6da"), Color("d8c8c4"), Color("bdc0b6")]
 
 const VEL := 3.7
-const BALA_VEL := 44.0
 ## como cada um atira: tiros por rajada, espera entre eles, dano, chumbos, abertura
 const JEITOS := {
 	"pistola": [2, 4, 0.17, 0.26, 9.0, 1, 0.0], "revolver": [1, 2, 0.42, 0.6, 17.0, 1, -0.008],
@@ -27,8 +26,12 @@ var boneco: Boneco
 var jogador: Jogador
 var tipo := 0
 var arma := ""               ## vazio = sorteia
-var vista := 9.0               ## a que distancia um folgado repara em quem chega pela frente
-var ouvido := 3.0              ## e por tras
+var vista := 17.0              ## a que distancia um folgado repara em quem chega pela frente
+var ouvido := 3.6              ## e por tras
+var teimoso := false           ## a cena manda: nem vendo ele reage antes da hora
+var _suspeita := 0.0           ## vai enchendo enquanto ele ve o jogador; perto enche na hora
+var _passada_tiro := randf_range(0.5, 1.2)
+var _empurra := Vector3.ZERO
 var aguarda_entrada := false  ## Já ocupa a sala, mas espera a entrada do jogador.
 var de_paz := false          ## nao procura briga: so reage depois do primeiro tiro
 var _nav: NavigationAgent3D
@@ -90,6 +93,7 @@ func _ready() -> void:
 		arma = "pistola" if de_paz or r < 0.5 else "revolver" if r < 0.7 else "metralha" if r < 0.87 else "spas"
 	if arma != "pistola":
 		boneco.empunhar(arma)
+	vida *= Ajustes.dureza["vida"]
 	bruto = TIPOS[tipo % TIPOS.size()] == "bruto"
 	if bruto:
 		vida = maxf(vida, 260.0)
@@ -110,6 +114,7 @@ func acordar(atraso := 0.0) -> void:
 		return
 	if estado == Estado.FOLGADO:
 		de_paz = false
+		teimoso = false
 		boneco.gesto("", 0.22)
 		estado = Estado.ALERTA
 		_espera = atraso + randf_range(0.25, 0.6)
@@ -144,9 +149,18 @@ func _physics_process(delta: float) -> void:
 		Estado.FOLGADO:
 			var ate := jogador.global_position - global_position
 			var na_frente := ate.normalized().dot(Basis(Vector3.UP, _giro) * Vector3.BACK) > 0.1
-			if ve and jogador.ativo and not de_paz and (ate.length() < vista and na_frente or ate.length() < ouvido):
+			var d := ate.length()
+			if ve and jogador.ativo and not teimoso and (d < vista and na_frente or d < ouvido):
+				# de longe leva um instante pra ter certeza; de perto e na hora. Quem nao sabe de nada estranha antes de sacar
+				_suspeita += delta / (lerpf(0.10, 0.75, clampf(d / 17.0, 0.0, 1.0)) * (2.2 if de_paz else 1.0))
+				_giro = rotate_toward(_giro, atan2(ate.x, ate.z), delta * 3.0)
+			else:
+				_suspeita = maxf(0.0, _suspeita - delta * 0.4)
+			if _suspeita >= 1.0:
 				acordar()
-				get_tree().call_group("capangas", "acordar", 0.25)
+				for c: Capanga in get_tree().get_nodes_in_group("capangas"):
+					if not c.teimoso and c.global_position.distance_to(global_position) < 26.0:
+						c.acordar(0.2)
 				_gritar("viu", 1.0)
 			else:
 				quer = _de_boa(delta)
@@ -164,8 +178,10 @@ func _physics_process(delta: float) -> void:
 			quer = _na_faca()
 			_apontar(delta, 9.0)
 		Estado.CACANDO:
-			_apontar(delta, 5.0)
+			_apontar(delta, Ajustes.dureza["pressa"] * 0.7)
 			quer = _seguir_caminho()
+			if ve:
+				_atirar_andando(delta)
 			var chegou := _nav.is_navigation_finished()
 			if _abrigo != Vector3.INF:
 				# correndo pro abrigo; atira de passagem se der de cara com ele
@@ -179,7 +195,7 @@ func _physics_process(delta: float) -> void:
 				_escolher(false)
 				_espera = 1.0
 		Estado.ATIRANDO:
-			_apontar(delta, 9.0)
+			_apontar(delta, Ajustes.dureza["pressa"])
 			if _tonto <= 0.0 and _espera <= 0.0 and _cadencia <= 0.0:
 				if _pente <= 0:
 					_ir_recarregar()
@@ -197,6 +213,8 @@ func _physics_process(delta: float) -> void:
 			boneco.recarga.parar()
 			_pente = int(Armas.T[arma]["pente"])
 	_folga_esquiva -= delta
+	if estado != Estado.FOLGADO:
+		quer += _afastar()
 	var h := Vector3(velocity.x, 0, velocity.z).move_toward(quer * (0.0 if _tonto > 0.0 else (VEL if not bruto else VEL * 0.72)), 22.0 * delta)
 	var y := -0.5 if is_on_floor() else velocity.y - 13.0 * delta
 	velocity = h + Vector3.UP * y
@@ -208,7 +226,9 @@ func _physics_process(delta: float) -> void:
 	_corpo(delta)
 
 func _apontar(delta: float, pressa: float) -> void:
-	var alvo := _peito_do_jogador() if _sem_ver < 0.6 else _visto + Vector3.UP * 1.2
+	var alvo := _visto + Vector3.UP * 1.2
+	if _sem_ver < 0.6:
+		alvo = _peito_do_jogador() + jogador.velocity * Vector3(1, 0.3, 1) / Tempo.vantagem() * float(Ajustes.dureza["adianta"])
 	_mira = _mira.lerp(alvo, 1.0 - exp(-pressa * delta))
 	var ate := _mira - global_position
 	_giro = rotate_toward(_giro, atan2(ate.x, ate.z), delta * 7.0)
@@ -225,6 +245,35 @@ func _corpo(delta: float) -> void:
 	boneco.mira.peso_braco = 0.0 if Armas.lamina(arma) else _peso_mira
 	boneco.mira.peso_tronco = _peso_mira
 	boneco.mira.peso_apoio = _peso_mira if velocity.length() < 1.0 else 0.0
+
+## Nunca dois no mesmo palmo de chao: quem esta colado em outro abre pro lado
+func _afastar() -> Vector3:
+	if (Engine.get_physics_frames() + get_instance_id()) % 5 == 0:
+		_empurra = Vector3.ZERO
+		for c: Capanga in get_tree().get_nodes_in_group("capangas"):
+			if c == self or c.estado == Estado.MORTO:
+				continue
+			var d := global_position - c.global_position
+			d.y = 0.0
+			var l := d.length()
+			if l < 1.5:
+				if l < 0.05:
+					d = Vector3(randf() - 0.5, 0, randf() - 0.5)
+				_empurra += d.normalized() * (1.5 - l) * 0.7
+	return _empurra.limit_length(0.8)
+
+## Correndo pro proximo canto ele nao para de atirar: menos tiro, menos pontaria
+func _atirar_andando(delta: float) -> void:
+	_passada_tiro -= delta
+	if _passada_tiro > 0.0 or Armas.lamina(arma) or _carregando > 0.0 or _pente <= 0 or _tonto > 0.0 or _peso_mira < 0.8 or _cadencia > 0.0 or arma == "awm" or jogador._vitima_t > 0.0:
+		return
+	if global_position.distance_to(jogador.global_position) > 24.0:
+		return
+	if _rajada <= 0:
+		_rajada = mini(int(JEITOS[arma][0]) + 1, _pente)
+	_disparar(1.7)
+	if _rajada <= 0:
+		_passada_tiro = randf_range(0.5, 1.1) * float(Ajustes.dureza["andando"])
 
 func _ir_para(p: Vector3) -> void:
 	_nav.target_position = p
@@ -534,9 +583,9 @@ func _comecar_rajada() -> void:
 	if _abrigo == Vector3.INF and not bruto and randf() < 0.25 and global_position.distance_to(jogador.global_position) > 6.0:
 		_agacha()          # ajoelha pra atirar melhor
 	_rajada = randi_range(JEITOS[arma][0], JEITOS[arma][1])
-	_espera = randf_range(0.22, 0.45)     # tempinho pro jogador reagir
+	_espera = randf_range(0.22, 0.45) * float(Ajustes.dureza["espera"])     # tempinho pro jogador reagir
 
-func _disparar() -> void:
+func _disparar(solto := 1.0) -> void:
 	_rajada -= 1
 	_pente -= 1
 	var j: Array = JEITOS[arma]
@@ -544,16 +593,21 @@ func _disparar() -> void:
 	if _rajada == 0:
 		_cadencia = 0.45
 	var boca := boneco.boca_da_arma()
-	var erro: float = j[6] + 0.035 + 0.02 * minf(jogador.velocity.length() / 6.0, 1.4)
+	# a bala deles corre igual a do Guto: quem salva e nao ficar parado, porque a mira demora a acompanhar
+	var erro: float = (maxf(j[6] + 0.030, 0.004) + 0.016 * minf(jogador.velocity.length() / 6.0, 1.4)) * float(Ajustes.dureza["erro"]) * solto
+	var corre: float = Armas.T[arma]["vel"]
+	var dano: float = j[4] * float(Ajustes.dureza["dano"])
 	var dir := (_mira - boca).normalized()
 	for i in int(j[5]):
 		var x := (dir + Vector3(randf_range(-erro, erro), randf_range(-erro, erro) * 0.7, randf_range(-erro, erro))).normalized()
-		Balas.disparar(boneco.posicao("Chest"), boca, x, BALA_VEL * randf_range(0.9, 1.0) if j[5] > 1 else BALA_VEL, j[4], false)
+		Balas.disparar(boneco.posicao("Chest"), boca, x, corre * randf_range(0.9, 1.0) if j[5] > 1 else corre, dano, false)
 	Efeitos.clarao(boca, dir, 0.85)
 	boneco.pistola.atirou(false)
 	Efeitos.capsula(boneco.janela_da_arma(), dir.cross(Vector3.UP).normalized())
 	Som.em("tiro_inimigo" if arma == "pistola" else Armas.T[arma]["som"], boca, -4.0)
 	boneco.mira.recuo = 1.0
+
+var _ultimo_susto := -9999
 
 func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vector3) -> void:
 	aguarda_entrada = false
@@ -569,9 +623,11 @@ func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vec
 		return
 	boneco.sentir()
 	Som.em("dor", pos, -5.0)
-	_tonto = 0.28
-	if bruto:
-		_tonto = 0.08
+	# o primeiro tiro tranca; os seguintes nao seguram ele pra sempre no lugar
+	var agora := Time.get_ticks_msec()
+	_tonto = 0.08 if bruto else 0.28 if agora - _ultimo_susto > 900 or parte == "cabeca" else 0.07
+	if _tonto > 0.2:
+		_ultimo_susto = agora
 	velocity += dir * 1.6 * (0.3 if bruto else 1.0)
 	_gritar("ferido", 0.4)
 	jogador.acertou.emit(false, false)
