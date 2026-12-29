@@ -11,7 +11,6 @@ ESTILO = {
  "capanga8": dict(tipo="curto", cor=(.105, .092, .080), luz=1.0, n=1500, comp=(.011, .019), sobe=.0052, frente=.6, limiar=.21, semente=31),
  "olimpio": dict(tipo="curto", cor=(.125, .112, .100), luz=1.0, n=1500, comp=(.012, .020), sobe=.0050, frente=-.8, limiar=.21, semente=32),
  "capanga9": dict(tipo="curto", cor=(.066, .048, .036), luz=1.0, n=1700, comp=(.010, .017), sobe=.0060, frente=.4, limiar=.155, semente=33),
- "capanga4": dict(tipo="curto", cor=(.066, .056, .050), luz=1.0, n=1300, comp=(.007, .011), sobe=.0030, frente=.2, limiar=.15, semente=34),
  "professor": dict(tipo="curto", cor=(.33, .31, .29), luz=1.0, n=700, comp=(.012, .021), sobe=.0046, frente=-.7, cinza=1, semente=35),
  "celine": dict(tipo="liso", cor=(.070, .052, .046), luz=1.0, n=760, semente=2),
 }
