@@ -64,8 +64,8 @@ func montar() -> void:
 	for l: SpotLight3D in find_children("*", "SpotLight3D", true, false):
 		if l.position.distance_to(Vector3(MEIO.x, 7.9, MEIO.z)) < 0.3:
 			l.shadow_caster_mask = 0xFFFFF & ~Cenario.CAMADA
-			l.light_energy = 21.0
-			l.light_volumetric_fog_energy = 3.6
+			l.light_energy = 17.0
+			l.light_volumetric_fog_energy = 1.7
 	# Painéis junto ao guarda-corpo do fundo. Fica livre a passagem atrás deles.
 	for lado: float in [-1.0, 1.0]:
 		solido(Vector3(3.12, 2.4, 0.51), Vector3(6.55 * lado, 1.2, -128.02))
