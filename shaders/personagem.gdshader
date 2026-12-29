@@ -164,8 +164,8 @@ void fragment() {
 	float alvo = perigo * camera_lenta;
 	if (alvo > 0.0) {
 		float cinza = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
-		ALBEDO = mix(ALBEDO, vec3(0.34 + cinza * 0.9, 0.0, 0.0), alvo);
-		EMISSION = mix(EMISSION, vec3(dot(EMISSION, vec3(0.34)) + 0.030 + 0.22 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0), 0.0, 0.0), alvo);
+		ALBEDO = mix(ALBEDO, vec3(0.20 + cinza * 0.85, 0.0, 0.0), alvo);
+		EMISSION = mix(EMISSION, vec3(dot(EMISSION, vec3(0.34)) + 0.016 + 0.20 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0), 0.0, 0.0), alvo);
 		SPECULAR *= 1.0 - alvo;
 		METALLIC *= 1.0 - alvo;
 		CLEARCOAT *= 1.0 - alvo;

@@ -21,6 +21,8 @@ func _process(_d)->bool:
 		current_scene.tela.visible=true
 		if OS.get_environment("SEMHUD")!="": current_scene.tela._painel.hide(); current_scene.tela._frase.hide()
 		if OS.get_environment("MENU")=="": current_scene.tela._apertou()
+		else: current_scene.tela._menu.ir(OS.get_environment("MENU"))
+		if OS.has_environment("MIRA"): root.get_node("Ajustes").mira_tipo=int(OS.get_environment("MIRA")); current_scene.tela._menu.repintar()
 		var j=current_scene.jogador
 		for a in current_scene.get_children():
 			if a is CanvasLayer and OS.get_environment("HUD")=="": pass
