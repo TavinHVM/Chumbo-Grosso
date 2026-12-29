@@ -9,6 +9,7 @@ lamp((12.4, 3.4, -57.6), "ffd296", 3.4, 9, True); lamp((8, 3.6, -50), "ffb868", 
 # salao: um facho so, de cima
 lamp((SX, 7.9, SZ_), "b8cce8", 16, 16, True, w=1900, alvo=(SX, -1, SZ_), angulo=44, atenua=.35, nevoa=2.6); lamp((SX, 3.4, SZ_), "8fa8d8", 4.5, 16, gente=.6); lamp((SX, 2.2, -69.4), "ffd296", 1.6, 6, True)
 for n_, (x, z, ry) in COMP.items(): q = loc(x, z, ry); lamp(q(0, 3.0, 1.0), "ffb868", 1.5, 5, gente=.7)
+tartaruga((1.56, 1.55, -90.5), 270, "ffb868", 1.5, 5); tartaruga((-1.57, 1.2, -97.4), 90, "ff8a50", 1.0, 4)
 lamp((0, 1.9, -95), "ff6a40", 1.4, 6, gente=.8)
 for x in (-6, 6):
     for z in (-105, -115, -125):

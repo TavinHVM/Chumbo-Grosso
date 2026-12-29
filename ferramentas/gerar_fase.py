@@ -143,6 +143,12 @@ def lamp(p, cor, forca, alcance, viva=False, gente=.0, **k):
     """viva = o jogo calcula a luz na hora, com sombra, e so o rebote e assado. Senao vai toda assada; gente = quanto dela acende nos bonecos"""
     LAMP.append(dict(p=[round(float(v), 3) for v in p], cor=cor, forca=forca, alcance=alcance, viva=viva, gente=gente, **k))
 
+def tartaruga(p, ry, cor="ffc078", forca=2.4, alcance=7, gente=.7, mat="ferro", **k):
+    """luminaria de parede de corredor de servico: corpo de ferro fundido, vidro e grade. A luz vai assada"""
+    R = rot(0, ry, 0); q = lambda a, b, c: tuple(np.array(p, float) + R @ np.array((a, b, c), float)); V = lambda M, d, r=(0, 0, 0): por(mat, aplica(M, d, r), p, (0, ry, 0))
+    V(torno([(0, 0), (.15, 0), (.155, .02), (.15, .05), (.125, .06), (.12, .045)], 24), (0, 0, 0), (90, 0, 0)); por("luz_lampada", aplica(esfera(.105, 16, 8, .7), (0, 0, .045)), p, (0, ry, 0)); [por(mat, cano([q(-.14 * c, -.14 * s, .05), q(-.09 * c, -.09 * s, .115), q(0, 0, .135), q(.09 * c, .09 * s, .115), q(.14 * c, .14 * s, .05)], .007, 5)) for c, s in ((1, 0), (0, 1))]
+    por(mat, cano([q(0, .14, .02), q(0, 1.1, .02)], .011, 6)); lamp(q(0, -.04, .28), cor, forca, alcance, gente=gente, **k)
+
 PARES = set()
 FILA, OCUPA, _LIVRE = [], [], [None]   # o eletroduto so entra depois de tudo pronto, desviando do que ja esta na parede
 _por_o = por
