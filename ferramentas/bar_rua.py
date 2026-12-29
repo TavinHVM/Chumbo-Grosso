@@ -32,7 +32,7 @@ for l in (1,):
         cx("tijolo", (l * px, 2.3, pz), (w, 4.6, d), .02, div=PASSO); cx("concreto", (l * px, 4.65, pz), (w + .16, .12, d + .1), .04, seg=2)
     por("luz_quente", esfera(.06, 10, 7), (l * 15.9, 3.1, 10.2)); gira("ferro", [(.02, .1), (.05, .08), (.16, .0), (.15, 0), (.04, .07)], (l * 15.9, 3.12, 10.2), 16); tubo("ferro", [(l * 16.2, 3.4, 10.2), (l * 16.0, 3.45, 10.2), (l * 15.9, 3.2, 10.2)], .012, 6)
 # ---------------------------------------------------------------- muro da frente
-cx("tijolo", (-7.1, 1.55, 15.9), (14.1, 3.1, .36), .02, div=PASSO); cx("concreto", (7.05, 1.9, 15.9), (14.2, 3.8, .36), .02, div=PASSO)
+cx("desc_branco", (-7.1, 1.98, 15.9), (14.1, 2.24, .36), .02, div=PASSO); cx("desc_azul", (-7.1, .43, 15.9), (14.1, .86, .37), .02, div=PASSO); cx("concreto", (7.05, 1.9, 15.9), (14.2, 3.8, .36), .02, div=PASSO)
 for x in np.arange(-14, 14.1, 3.5): h_ = 3.2 if x < 0 else 3.95; cx("concreto", (x, h_ / 2, 15.84), (.34, h_, .5), .04, seg=2, div=PASSO); por("concreto", torno([(0, 0), (.25, 0), (.27, .04), (.2, .1), (0, .2)], 4), (x, h_, 15.84), (0, 45, 0))
 cx("concreto", (-7.05, 3.14, 15.9), (14, .1, .5), .04, seg=2); cx("concreto", (7.05, 3.84, 15.9), (14, .1, .5), .04, seg=2)
 for i in range(150):   # caco de vidro em cima do muro
@@ -42,7 +42,7 @@ for i in range(17):
     x = 1.0 + i * .52 + sorte() * .15; n_ = ("cartaz_baile", "cartaz_ouro", "cartaz_circo", "cartaz_baile")[i % 4]
     if 6.7 < x < 7.3: continue
     fig(n_, (x, 1.75 + sorte() * .35, 15.708 - i * .0012), .56, .82, (0, 180, sorte() * 7 - 3.5))
-pixo("fiado só pra defunto", .44, "branco", (-5.25, 1.8, 15.712), (0, 180, 3)); pixo("caroço mata", .5, "preto", (-8.75, 1.35, 15.715), (0, 180, -5))
+pixo("fiado só pra defunto", .44, "preto", (-5.25, 1.8, 15.712), (0, 180, 3)); pixo("caroço mata", .5, "preto", (-8.75, 1.35, 15.715), (0, 180, -5))
 # ---------------------------------------------------------------- poste, fios e transformador
 px, pz = -6.4, 8.3
 gira("concreto", [(.17, 0), (.165, 2.0), (.14, 5.0), (.12, 8.2), (0, 8.22)], (px, 0, pz), 14)
