@@ -18,6 +18,7 @@ signal caiu(quem: Travado)
 func _ready() -> void:
 	add_to_group("parados")
 	boneco = Boneco.new()
+	boneco.sem_apoio = true
 	add_child(boneco)
 	boneco.montar(corpo if corpo != "" else Capanga.TIPOS[tipo % Capanga.TIPOS.size()], self, 1 << 2, Color.WHITE if corpo != "" else [Color("8f8a80"), Color("a39a8c"), Color("77706a")].pick_random())
 	boneco.empunhar("")

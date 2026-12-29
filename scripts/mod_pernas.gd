@@ -8,11 +8,21 @@ const SEPARA := 0.10          ## distancia minima entre os pes, de lado
 const PRA_FORA := 0.42        ## quanto o pe abre (rad)
 const PRA_DENTRO := 0.14
 
+## Gente parada descansa o peso numa perna so: o quadril vai pro lado e sobe, a outra perna solta o joelho e abre o pe,
+## e o tronco compensa. As poses captadas vem de quem estava com os dois pes plantados, e isso dava cara de manequim.
+var apoio := 0.0              ## 1 = peso na perna esquerda, -1 = na direita
+var peso_apoio := 0.0         ## 0 desliga (andando, mirando, sentado)
+
 var _quadril := -1
+var _tronco: Array[int] = []
+var _altura := 1.0
 var _l: Array = []            ## por perna: [coxa, canela, pe, comprimento da coxa, da canela, lado]
 
 func _guardar(sk: Skeleton3D) -> void:
 	_quadril = sk.find_bone("Hips")
+	for n: String in ["Abdomen", "Chest", "Head"]:
+		_tronco.append(sk.find_bone(n))
+	_altura = sk.get_bone_global_rest(_quadril).origin.y - sk.get_bone_global_rest(sk.find_bone("Foot.L")).origin.y
 	for s: String in ["L", "R"]:
 		var c := sk.find_bone("UpperLeg." + s)
 		var k := sk.find_bone("LowerLeg." + s)
@@ -34,6 +44,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 	frente = frente.normalized()
 	var lado := Vector3.UP.cross(frente)
 	var pe: Array[Transform3D] = [sk.get_bone_global_pose(_l[0][2]), sk.get_bone_global_pose(_l[1][2])]
+	var k := apoio * peso_apoio
+	if absf(k) > 0.01 and h.origin.y - (pe[0].origin.y + pe[1].origin.y) * 0.5 > _altura * 0.86:
+		_descansar(sk, h, pe, frente, lado, k)
 	var vao := (pe[0].origin - pe[1].origin).dot(lado)
 	if vao < SEPARA:
 		pe[0].origin += lado * (SEPARA - vao) * 0.5
@@ -49,6 +62,19 @@ func _process_modification_with_delta(_delta: float) -> void:
 				var certo := clampf(ang, -PRA_DENTRO, PRA_FORA)
 				t.basis = Basis(Vector3.UP, (certo - ang) * float(q[5])) * t.basis
 		_perna(sk, q, t, frente)
+
+func _descansar(sk: Skeleton3D, h: Transform3D, pe: Array[Transform3D], frente: Vector3, lado: Vector3, k: float) -> void:
+	h.origin += lado * k * 0.055 - Vector3.UP * absf(k) * 0.010
+	h.basis = Basis(frente, k * 0.085) * h.basis
+	sk.set_bone_global_pose(_quadril, h)
+	for i in 3:
+		var t := sk.get_bone_global_pose(_tronco[i])
+		t.basis = Basis(frente, k * [-0.105, -0.035, 0.05][i]) * t.basis
+		sk.set_bone_global_pose(_tronco[i], t)
+	var solto := 1 if k > 0.0 else 0
+	var fora := float(_l[solto][5])
+	pe[solto].origin += frente * absf(k) * 0.075 + lado * fora * absf(k) * 0.03
+	pe[solto].basis = Basis(Vector3.UP, fora * absf(k) * 0.20) * pe[solto].basis
 
 func _perna(sk: Skeleton3D, q: Array, t: Transform3D, frente: Vector3) -> void:
 	var a := sk.get_bone_global_pose(q[0]).origin

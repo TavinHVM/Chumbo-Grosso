@@ -369,6 +369,9 @@ const REPOUSO_H := ["espera1", "espera2", "espera3"]
 const REPOUSO_M := ["espera1", "ouve"]
 var _no_repouso: AnimationNodeAnimation
 var _repouso := 0.0
+var sem_apoio := false            ## o travado se dobra do jeito dele
+var _muda_perna := 0.0
+var _perna_de_apoio := 0.0
 
 ## Quanto mais parado e desarmado, mais natural. Cada vez que para, sorteia outra pose
 func _descansar(d: float) -> void:
@@ -377,6 +380,16 @@ func _descansar(d: float) -> void:
 		_no_repouso.animation = "g/" + (REPOUSO_M if MULHERES.has(_nome) else REPOUSO_H).pick_random()
 	_repouso = move_toward(_repouso, quer, d * (2.6 if quer > 0.0 else 6.0))
 	arvore.set("parameters/repouso/blend_amount", smoothstep(0.0, 1.0, _repouso))
+	# troca a perna de apoio de tempo em tempo
+	_muda_perna -= d
+	if _muda_perna <= 0.0:
+		_muda_perna = randf_range(5.0, 13.0)
+		_perna_de_apoio = (-1.0 if _perna_de_apoio > 0.0 or _perna_de_apoio == 0.0 and randf() < 0.5 else 1.0) * randf_range(0.65, 1.0)
+		if pernas.peso_apoio < 0.01:
+			pernas.apoio = _perna_de_apoio
+	pernas.apoio = lerpf(pernas.apoio, _perna_de_apoio, 1.0 - exp(-2.2 * d))
+	var solto := absf(_marcha) < 0.06 and abaixado < 0.3 and golpeando <= 0.0 and (mira.peso_braco < 0.05 or mira.descanso > 0.7) and not sem_apoio and not gesto_agora.begins_with("anda") and gesto_agora not in ["manca", "danca", "estica", "bebado"]
+	pernas.peso_apoio = move_toward(pernas.peso_apoio, 1.0 if solto else 0.0, d * (2.0 if solto else 6.0))
 
 static func _movimento() -> AnimationLibrary:
 	if not _gestos.has("m"):
