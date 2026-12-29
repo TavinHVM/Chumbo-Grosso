@@ -112,7 +112,7 @@ def radiosidade(o, chaos, raios):
 def limpa(a, hdr=True):
     """tira o chuvisco com o filtro de mapa de luz do OIDN, em faixas pra caber na memoria"""
     h, w = a.shape[:2]; out = np.empty_like(a); passo, sobra = 1024, 64
-    dev = pyoidn.Device(); dev.commit()
+    dev = pyoidn.Device(pyoidn.OIDN_DEVICE_TYPE_CPU); dev.commit()
     for y in range(0, h, passo):
         y0, y1 = max(0, y - sobra), min(h, y + passo + sobra); f = np.ascontiguousarray(a[y0:y1]); r = np.zeros_like(f)
         fl = pyoidn.Filter(dev, pyoidn.OIDN_FILTER_TYPE_RT_LIGHTMAP if hdr else pyoidn.OIDN_FILTER_TYPE_RT)
