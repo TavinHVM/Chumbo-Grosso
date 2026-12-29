@@ -1,23 +1,86 @@
 class_name ModTravado
 extends SkeletonModifier3D
 ## Poe o corpo na pose de quem travou: em pe dobrado no meio, ou sentado encostado na parede.
+## Quando leva tiro ou pancada o corpo da um tranco (mola) e a mao vai devagar pra ferida.
 
 var sentado := false
+var deitado := false             ## quem ja esta no chao: so o tranco, a pose vem da animacao
 var fundura := 1.0               ## o quanto dobrou
 var poses := {}                  ## pose final de cada osso, pra queda comecar exatamente dela
 var _t := randf() * 10.0
+
+# ---- tranco
+const MOLA := 95.0
+const FREIO := 9.5
+var _giro := Vector3.ZERO        ## quanto o tronco esta torcido agora (eixo vezes angulo)
+var _vel := Vector3.ZERO
+var _dor := 0.0                  ## 1 logo depois do tiro, some em alguns segundos
+var _curvado := 0.0
+var _lado := 1.0                 ## que mao vai pra ferida
+var _passo := 1.0                ## 0 a 1: o passo em falso
+var _ferida := Vector3(0, 1.05, 0.1)
+
+## dir e onde: no espaco do esqueleto. forca 1 = tiro de pistola
+func tranco(dir: Vector3, onde: Vector3, forca := 1.0) -> void:
+	var braco := onde - Vector3(0, 0.95, 0)
+	var eixo := braco.cross(dir)
+	if eixo.length() < 0.12:                     # bala no meio do corpo: dobra pro lado do tiro
+		eixo = Vector3.UP.cross(dir) * 0.30
+	_vel += (eixo.limit_length(0.42) * 21.0 + Vector3(0, dir.x * braco.z - dir.z * braco.x, 0) * 14.0) * forca
+	_dor = 1.0
+	_lado = 1.0 if onde.x > 0.0 else -1.0
+	_ferida = onde
+	_passo = 0.0
 
 func _process_modification_with_delta(delta: float) -> void:
 	_t += delta
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	_posar(sk)
+	var h := minf(delta, 0.05)
+	for i in 2:
+		_vel += (-_giro * MOLA - _vel * FREIO) * h * 0.5
+		_giro += _vel * h * 0.5
+	_giro = _giro.limit_length(0.62)
+	_passo = minf(1.0, _passo + h / 0.55)
+	_dor = move_toward(_dor, 0.0, h / 7.0)
+	_curvado = lerpf(_curvado, smoothstep(0.0, 0.35, _dor), 1.0 - exp(-4.0 * h))
+	if not deitado:
+		_posar(sk)
+	_sacudir(sk)
 	for i in sk.get_bone_count():
 		poses[i] = sk.get_bone_global_pose(i)
 
+## A torcao se espalha pela coluna e chega na cabeca com atraso
+func _sacudir(sk: Skeleton3D) -> void:
+	var a := _giro.length()
+	if a > 0.002:
+		var e := _giro / a
+		for n: Array in [["Abdomen", 0.30], ["Torso", 0.38], ["Chest", 0.32], ["Neck", -0.18], ["Head", -0.42]]:
+			var b := sk.find_bone(n[0])
+			if b >= 0:
+				_girar(sk, b, Quaternion(e, a * n[1] * (0.7 if deitado else 1.0)))
+		for l: String in ["L", "R"]:
+			_girar(sk, sk.find_bone("UpperArm." + l), Quaternion(e, -a * 0.55))
+			_girar(sk, sk.find_bone("LowerArm." + l), Quaternion(e, -a * 0.5))
+	if deitado or _curvado < 0.02:
+		return
+	# a mao procura a ferida
+	var l := "L" if _lado > 0.0 else "R"
+	var peito := sk.get_bone_global_pose(sk.find_bone("Torso"))
+	var alvo := peito.origin + peito.basis.orthonormalized() * Vector3(_lado * 0.05, clampf(_ferida.y - 1.15, -0.16, 0.12), 0.17)
+	var ombro := sk.get_bone_global_pose(sk.find_bone("UpperArm." + l)).origin
+	var reta := (alvo - ombro).normalized()
+	var fora := Vector3(_lado, -0.35, 0.1)
+	var cot := sk.get_bone_global_pose(sk.find_bone("LowerArm." + l)).origin
+	_apontar(sk, "UpperArm." + l, "LowerArm." + l, (cot - ombro).normalized().slerp((reta * 0.55 + fora * 0.75).normalized(), _curvado))
+	cot = sk.get_bone_global_pose(sk.find_bone("LowerArm." + l)).origin
+	var mao := sk.get_bone_global_pose(sk.find_bone("Wrist." + l)).origin
+	_apontar(sk, "LowerArm." + l, "Wrist." + l, (mao - cot).normalized().slerp((alvo - cot).normalized(), _curvado))
+
 func _posar(sk: Skeleton3D) -> void:
-	var respira := sin(_t * 0.9) * 0.018
+	var respira := sin(_t * (0.9 + 2.6 * _curvado)) * (0.018 + 0.02 * _curvado)
+	var fundura := self.fundura + 0.28 * _curvado
 	var corpo := sk.find_bone("Body")
 	var g := sk.get_bone_global_pose(corpo)
 	if sentado:
@@ -37,8 +100,13 @@ func _posar(sk: Skeleton3D) -> void:
 		sk.set_bone_global_pose(corpo, g)
 		_dobrar(sk, ["Abdomen", "Torso", "Chest"], 0.34 * fundura + respira)
 		_dobrar(sk, ["Neck", "Head"], 0.3 * fundura)
-		_perna(sk, "L", Vector3(0.1, -0.93, 0.3), Vector3(0.03, -1.0, -0.12))
-		_perna(sk, "R", Vector3(-0.1, -0.95, 0.24), Vector3(-0.04, -1.0, -0.06))
+		# passo em falso: um joelho sobe e desce, depois o outro segura
+		var p1 := sin(clampf(_passo * 2.0, 0.0, 1.0) * PI) * 0.55
+		var p2 := sin(clampf(_passo * 2.0 - 0.9, 0.0, 1.0) * PI) * 0.4
+		var pl := p1 if _lado < 0.0 else p2
+		var pr := p2 if _lado < 0.0 else p1
+		_perna(sk, "L", Vector3(0.1, -0.93, 0.3 + pl), Vector3(0.03, -1.0, -0.12 - pl))
+		_perna(sk, "R", Vector3(-0.1, -0.95, 0.24 + pr), Vector3(-0.04, -1.0, -0.06 - pr))
 		_braco(sk, "L", Vector3(0.12 + vai, -1.0, 0.12), Vector3(vai, -1.0, 0.16))
 		_braco(sk, "R", Vector3(-0.1 + vai, -1.0, 0.05), Vector3(vai, -1.0, 0.22))
 

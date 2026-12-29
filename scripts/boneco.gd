@@ -160,9 +160,11 @@ func _vestir(nome: String, tom: Color) -> void:
 		if m.get_parent() != esqueleto:
 			continue
 		m.extra_cull_margin = 1.5
+		m.layers |= CAMADA_GENTE
 		var parte := String(m.name)
 		if parte == "Armacao" or parte == "Lente":
 			m.set_surface_override_material(0, _oculos(parte == "Lente"))
+			_vidros.append(m)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
 		var arq: String = {
@@ -511,7 +513,9 @@ func locomover(v: Vector2, ritmo := 1.0) -> void:
 	arvore.set("parameters/ritmo_baixo/scale", ritmo * clampf(m * 5.2 / 0.85, 1.0, 2.3) * (-1.0 if _marcha < 0.0 else 1.0))
 	arvore.set("parameters/abaixa/blend_amount", smoothstep(0.0, 1.0, abaixado))
 
+const CAMADA_GENTE := 1 << 6         ## so a mancha de sangue da ferida enxerga esta camada visual
 var _sumico := 0.0
+var _vidros: Array[MeshInstance3D] = []      ## armacao e lente do oculos
 ## Fica rendado quando a camera encosta (0 = inteiro, 1 = some)
 func sumico(q: float) -> void:
 	q = clampf(q, 0.0, 0.92)
@@ -520,6 +524,8 @@ func sumico(q: float) -> void:
 	_sumico = q
 	for m in _materiais:
 		m.set_shader_parameter("sumico", q)
+	for o in _vidros:
+		o.visible = q < 0.3
 
 func voar(peso: float) -> void:
 	arvore.set("parameters/voo/blend_amount", peso)

@@ -84,7 +84,7 @@ func abrir(de: Vector3) -> void:
 ## Bala na folha: marca, e a porta balanca
 func levar_bala(onde: Vector3, dir: Vector3) -> bool:
 	var frente := global_basis.z
-	Efeitos.parede(onde, frente * (-1.0 if frente.dot(dir) > 0.0 else 1.0))
+	Efeitos.parede(onde, frente * (-1.0 if frente.dot(dir) > 0.0 else 1.0), false, self)
 	if not trancada and absf(angulo) > 0.05:
 		_vel += -frente.dot(dir) * 0.8 * clampf(global_position.distance_to(onde), 0.2, 1.1)
 	return true

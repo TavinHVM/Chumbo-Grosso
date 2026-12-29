@@ -32,6 +32,9 @@ func _ready() -> void:
 		ap.play("Death")
 		ap.seek(ap.get_animation("Death").length - 0.01, true)
 		ap.pause()
+		_mod = ModTravado.new()
+		_mod.deitado = true
+		boneco.esqueleto.add_child(_mod)
 		return
 	ap.play("Idle_Neutral", -1, 0.35)
 	var m := ModTravado.new()
@@ -115,11 +118,32 @@ func levar_tiro(dano: float, parte: String, osso: String, onde: Vector3, dir: Ve
 		if j:
 			j.acertou.emit(parte == "cabeca", true)
 		return
-	Som.em("dor", onde, -6.0, randf_range(0.8, 0.95))
-	if jeito == Jeito.NORMAL:
-		boneco.sentir()
+	_sofrer(onde, dir, 1.0)
 	if j:
 		j.acertou.emit(false, false)
+
+## Tranco no corpo, gemido, passo em falso e pingo de sangue no chao
+func _sofrer(onde: Vector3, dir: Vector3, forca: float) -> void:
+	Som.em("dor", onde, -3.0, randf_range(0.78, 0.92))
+	if jeito == Jeito.NORMAL:
+		boneco.sentir()
+	if _mod:
+		var inv := boneco.esqueleto.global_transform.affine_inverse()
+		_mod.tranco((inv.basis * dir).normalized(), inv * onde, forca)
+	if jeito == Jeito.EM_PE:
+		var vai := dir.slide(Vector3.UP).normalized() * 0.20 * forca
+		if not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.6, global_position + Vector3.UP * 0.6 + vai * 2.6, 1)):
+			create_tween().tween_property(self, "global_position", global_position + vai, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_pingos = 5
+	_pingar()
+
+var _pingos := 0
+func _pingar() -> void:
+	if _pingos <= 0 or morto or not is_inside_tree():
+		return
+	_pingos -= 1
+	Efeitos.pingo(boneco.posicao("Torso") + Vector3(randf_range(-0.16, 0.16), 0, randf_range(-0.1, 0.2)))
+	get_tree().create_timer(randf_range(0.5, 1.4)).timeout.connect(_pingar)
 
 func levar_golpe(dano: float, dir: Vector3) -> void:
 	if morto:
@@ -130,6 +154,8 @@ func levar_golpe(dano: float, dir: Vector3) -> void:
 		j.acertou.emit(false, vida <= 0.0)
 	if vida <= 0.0:
 		_morrer("Torso", dir)
+	else:
+		_sofrer(global_position + Vector3.UP * (0.6 if jeito == Jeito.CAIDO else 1.25), dir, 1.3)
 
 func _morrer(osso: String, dir: Vector3) -> void:
 	morto = true

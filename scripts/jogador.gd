@@ -501,7 +501,22 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 		braco = 0.12 if dupla else 1.0
 	m.peso_braco = move_toward(m.peso_braco, braco, d * (9.0 if boneco.golpeando <= 0.0 else 26.0))
 	m.peso_tronco = move_toward(m.peso_tronco, 0.0 if estado == Estado.ROLANDO or _giro_recarga and _recarregando > 0.0 else 0.25 if boneco.golpeando > 0.0 else 1.0, d * 8.0)
+	# ninguem por perto e sem atirar faz tempo: a arma desce. Sobe no mesmo instante em que ele aperta o gatilho
+	_calmo += d
+	if Input.is_action_pressed("atirar") or _quer_luneta or estado != Estado.NORMAL or Tempo.lento or _recarregando > 0.0 or boneco.golpeando > 0.0:
+		_calmo = 0.0
+	elif _calmo > 0.6 and Engine.get_physics_frames() % 20 == 0 and _tem_briga():
+		_calmo = 0.6
+	m.descanso = move_toward(m.descanso, 1.0 if _calmo > 3.6 else 0.0, d * (2.2 if _calmo > 3.6 else 15.0))
 	m.peso_apoio = move_toward(m.peso_apoio, 0.0 if estado == Estado.ROLANDO or na_mao == "" or quer.length() > 0.1 and _tombo < 0.1 else 1.0, d * 6.0)
+
+var _calmo := 0.0                 ## ha quanto tempo ele nao atira nem tem ninguem atras dele
+
+func _tem_briga() -> bool:
+	for c: Capanga in get_tree().get_nodes_in_group("capangas"):
+		if c.estado != Capanga.Estado.FOLGADO and c.global_position.distance_to(global_position) < 26.0:
+			return true
+	return false
 
 func _mirar() -> void:
 	var olho := camera.global_position
@@ -744,7 +759,7 @@ func _atirar(d: float) -> void:
 				boneco.pistola_e.recarregou()
 		return
 	var quer := Input.is_action_pressed("atirar") or _apertou_tiro > 0.0
-	if not quer or _espera_tiro > 0.0 or _espera_golpe > 0.0 or estado == Estado.ROLANDO or boneco.mira.peso_braco < 0.6:
+	if not quer or _espera_tiro > 0.0 or _espera_golpe > 0.0 or estado == Estado.ROLANDO or boneco.mira.peso_braco < 0.6 or boneco.mira.descanso > 0.4:
 		return
 	if balas <= 0:
 		_apertou_tiro = 0.0

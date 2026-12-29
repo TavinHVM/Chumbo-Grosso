@@ -151,6 +151,7 @@ def main():
     elif t == "pernas": print("\n".join(l for l in limpo(roda(["--rendering-method", "gl_compatibility", "--audio-driver", "Dummy", "--windowed", "--resolution", "190x190", *s("pernas")], True, a.tempo)).splitlines() if "torto" in l or "ERROR" in l))
     elif t == "som": print("\n".join(l for l in roda(s("som"), tempo=300).splitlines() if re.match(r"menu|depois|dentro|pausa|SCRIPT", l)))
     elif t == "armas": print(limpo(roda(["--rendering-method", "gl_compatibility" if a.leve else "forward_plus", "--audio-driver", "Dummy", "--windowed", "--resolution", "640x480", *s("fotos_armas")], True, a.tempo, ARMAS=r[0] if r else "", VISTAS=r[1] if len(r) > 1 else "")))
+    elif t == "ferida": print(limpo(roda([*modo, *s("ferida")], True, a.tempo, CENA=cena(r[0]), QUEM=r[1] if len(r) > 1 else "0")))
     elif t == "pegada": print(limpo(roda([*modo, *s("pegada")], True, a.tempo, ARMAS=r[0] if r else "", JEITO=r[1] if len(r) > 1 else "")))
     elif t == "exporta":
         exe = RAIZ / "build" / "ChumboGrosso.exe"; exe.unlink(missing_ok=True); saiu = roda(["--export-release", "Windows", str(exe)], tempo=1800)

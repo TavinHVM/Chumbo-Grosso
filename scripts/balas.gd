@@ -114,20 +114,22 @@ func _testar(b: Bala, destino: Vector3) -> bool:
 		var dono: Node = c.get_meta("dono")
 		dono.call("levar_tiro", b.dano, c.get_meta("parte"), c.get_meta("osso"), r.position, dir)
 		Efeitos.sangue(r.position, dir)
+		Efeitos.ferida((c as Node3D).get_parent() as Node3D, r.position, dir)
 		return true
 	if c.has_meta("carne"):
 		(c as RigidBody3D).apply_impulse(dir * 38.0, r.position - (c as RigidBody3D).global_position)
 		Efeitos.sangue(r.position, dir)
+		Efeitos.ferida(c as Node3D, r.position, dir)
 		Som.em("carne", r.position, -4.0)
 		return true
 	if c.has_method("levar_bala"):
 		return c.call("levar_bala", r.position, dir)
 	if c is RigidBody3D:
 		(c as RigidBody3D).apply_impulse(dir * 9.0, r.position - (c as RigidBody3D).global_position)
-		Efeitos.faisca(r.position, r.normal)
+		Efeitos.parede(r.position, r.normal, true, c as Node3D)
 		Som.em("parede", r.position, -6.0, 1.3)
 		return true
-	Efeitos.parede(r.position, r.normal)
+	Efeitos.parede(r.position, r.normal, false, c as Node3D if c is AnimatableBody3D else null)
 	return true
 
 func limpar() -> void:
