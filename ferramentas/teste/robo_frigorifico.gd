@@ -143,6 +143,8 @@ func _process(_d: float) -> bool:
 			Input.action_press("esquerda" if (preso/70)%2 == 0 else "direita")
 		if preso>200:
 			preso=0; cap+=1; print("preso em ",j.global_position," indo pra ",fim," caminho ",cam.size()," fim do caminho ",cam[-1] if cam.size() else null); Input.action_release("frente"); pausa=15
+			for c in get_nodes_in_group("capangas"):
+				if c.estado!=4: print("   falta ",c.global_position.snappedf(.1)," estado ",c.estado," vida ",c.vida," arma ",c.arma," de_paz ",c.de_paz," espera ",c.aguarda_entrada," piso ",c.is_on_floor(), " sem ver ", snappedf(c._sem_ver,.1))
 		if cap>3: print("FALHA no ponto ",k," ",rota[k]); return true
 	ult=j.global_position
 	if j.global_position.y < (-9.0 if fase == "hotel" else -6.0 if fase == "secretaria" else -1.5): print("CAIU ",j.global_position); return true
