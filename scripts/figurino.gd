@@ -28,7 +28,7 @@ static func vestir(m: MeshInstance3D, nome: String, mat: ShaderMaterial) -> void
 	if not _prontos.has(nome):
 		_prontos[nome] = _ajustar(m.mesh, MOLDES[nome])
 	m.mesh = _prontos[nome]
-	var grupo := 1 if nome.begins_with("tamandua") else 2 if nome.begins_with("guarda") else 3 if nome == "bruto" else 0
+	var grupo := 1 if nome.begins_with("tamandua") else 2 if nome.begins_with("guarda") else 0
 	mat.set_shader_parameter("tecido", true)
 	mat.set_shader_parameter("uniforme", grupo)
 	if grupo > 0:

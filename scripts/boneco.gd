@@ -162,6 +162,9 @@ func _vestir(nome: String, tom: Color) -> void:
 		m.extra_cull_margin = 1.5
 		m.layers |= CAMADA_GENTE
 		var parte := String(m.name)
+		if nome == "bruto" and parte.begins_with("Peca"):
+			m.visible = false              # o capacete de bombeiro saiu: agora e o homem da camara fria
+			continue
 		if parte == "Armacao" or parte == "Lente":
 			m.set_surface_override_material(0, _oculos(parte == "Lente"))
 			_vidros.append(m)

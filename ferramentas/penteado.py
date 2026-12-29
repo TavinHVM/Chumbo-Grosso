@@ -7,6 +7,7 @@ ESTILO = {
  "heroi": dict(tipo="cacho", cor=(.092, .068, .055), luz=1.0, n=560, alto=.050, lado=.024, nuca=.026, testa=.026, raio=(.0036, .0066), passo=(.011, .018), larg=(.0044, .0074), semente=4),
  "cido": dict(tipo="cacho", cor=(.080, .061, .050), luz=1.0, n=470, alto=.040, lado=.009, nuca=.030, testa=.002, raio=(.0034, .0058), passo=(.011, .017), larg=(.0044, .0070), semente=8),
  "quintela": dict(tipo="cacho", cor=(.120, .086, .062), luz=1.05, n=500, alto=.050, lado=.024, nuca=.022, testa=.008, raio=(.0045, .0085), passo=(.016, .026), larg=(.0050, .0084), semente=12),
+ "capanga6": dict(tipo="cacho", encolhe=1, cor=(.080, .062, .052), luz=1.0, n=460, alto=.040, lado=.026, nuca=.022, testa=.006, raio=(.0034, .0056), passo=(.010, .015), larg=(.0044, .0070), semente=21),
  "celine": dict(tipo="liso", cor=(.070, .052, .046), luz=1.0, n=760, semente=2),
 }
 class Glb:
@@ -102,6 +103,7 @@ def cachos(T3, cab, c_):
     def mola(P0, rc, passo, larg, col, fino=False):
         _, L = reamostra(P0, 16); volt = L / passo * 1.25; n = int(max(10, volt * 6.5)); P, _ = reamostra(P0, n); T, U, W = transporte(P); s = np.linspace(0, 1, n); mao = 1 if r.random() < .5 else -1; de, fr, ab = r.uniform(.3, 1.1), r.uniform(3, 7), r.uniform(.7, 1.35); fi = r.uniform(0, 6.28) + mao * 2 * math.pi * volt * s ** ab + de * np.sin(s * fr + de * 9); ra = rc * np.clip(s * 4.5 + .12, 0, 1) * (1 - .30 * s ** 2) * (1 + .28 * np.sin(s * fr * 1.7 + de * 5)); e = U * np.cos(fi)[:, None] + W * np.sin(fi)[:, None]
         Q = P + e * ra[:, None]; k, q = cranio(Q, c, 1.015); Q = np.where(k[:, None] < 1, c + q / np.maximum(k, .2)[:, None] * RAIO * 1.015, Q); Tq = nrm(np.gradient(Q, axis=0)); l = nrm(np.cross(e, Tq)); w = larg * np.interp(s, [0, .12, .7, 1], [.55, 1, .95, .45]); N = nrm(e * .62 + nrm(Q - c) * .75); tela.fita(Q, l, N, w, col, 8, r.random() < .5)
+    R = R[~((R[:, 1] - cab[1] < .040) & (R[:, 2] - cab[2] > -.045))]
     for p in R: P, nn = guia(p); sol = r.random() < .22; mola(P, r.uniform(*c_["raio"]) * (.8 if sol else 1), r.uniform(*c_["passo"]) * (1.9 if sol else 1), r.uniform(*c_["larg"]), r.integers(6))
     # frizz: poucos fios soltos por fora do volume
     for p in R[r.permutation(len(R))[:int(c_["n"] * .42)]]: P, nn = guia(p, 1.16); mola(P, r.uniform(*c_["raio"]) * r.uniform(1.1, 1.8), r.uniform(*c_["passo"]) * 1.25, .010, r.integers(6, 8), True)
@@ -135,7 +137,12 @@ def comprido(T3, cab, c_, corpo):
 def faz(pasta, nome):
     c_ = ESTILO[nome]; g = Glb(f"{pasta}/{nome}.glb"); sk = g.g["skins"][0]; ibm = g.le(sk["inverseBindMatrices"]).reshape(-1, 4, 4); J = {g.g["nodes"][j]["name"]: np.linalg.inv(ibm[i].T.astype(float))[:3, 3] for i, j in enumerate(sk["joints"])}; ix = {g.g["nodes"][j]["name"]: i for i, j in enumerate(sk["joints"])}; cab = J["Head"]
     pr = lambda n: g.g["meshes"][g.malha(n)["mesh"]]["primitives"][0]; p = pr("Cabeca"); at = p["attributes"]; V, U, T = g.le(at["POSITION"]).astype(float), g.le(at["TEXCOORD_0"]).astype(float), g.le(p["indices"]).reshape(-1, 3).astype(int); im = cv2.cvtColor(cv2.imread(f"{pasta}/tex/cabeca_{nome}.jpg"), cv2.COLOR_BGR2RGB).astype(np.float32) / 255; px = len(im)
-    uv = np.clip((U * px).astype(int), 0, px - 1); L = cv2.GaussianBlur(im, (0, 0), px / 300)[uv[:, 1], uv[:, 0]].mean(1); d = V - cab; k, _ = cranio(V, cab + CEN); topo = (L < .10) & (d[:, 1] > .02) & (k > .86) & ~((d[:, 2] > .05) & (d[:, 1] < .135)); print(nome, "cabeca em", cab.round(3), "couro cabeludo", topo.sum(), "de", len(V), "y", d[topo, 1].min().round(3), d[topo, 1].max().round(3))
+    uv = np.clip((U * px).astype(int), 0, px - 1); L = cv2.GaussianBlur(im, (0, 0), px / 300)[uv[:, 1], uv[:, 0]].mean(1); d = V - cab; k, _ = cranio(V, cab + CEN)
+    if c_.get("encolhe"):
+        # o cabelo do modelo e um capacete: murcha ate a cabeca e vira so o fundo escuro
+        e = (L < .17) & ((d[:, 1] > .112) | ((d[:, 2] < -.022) & (d[:, 1] > .0))) & (d[:, 1] > -.01) & ~((d[:, 2] > .055) & (d[:, 1] < .14)); q = (V - cab - CEN) / RAIO; m_ = e & (k > 1); V[m_] = cab + CEN + q[m_] / k[m_][:, None] * RAIO; Nh = g.le(at["NORMAL"]).astype(float); Nh[m_] = nrm(q[m_] / RAIO); at["POSITION"], at["NORMAL"] = g.poe(V.astype(np.float32), "VEC3"), g.poe(Nh.astype(np.float32), "VEC3"); d = V - cab; k, _ = cranio(V, cab + CEN)
+        z = np.zeros((px, px), np.uint8); [cv2.fillPoly(z, [np.int32(U[t] * px)], 255) for t in T[e[T].all(1)]]; z = cv2.GaussianBlur(cv2.dilate(z, np.ones((5, 5), np.uint8)), (0, 0), px / 170).astype(np.float32)[..., None] / 255; im = im * (1 - z) + np.array(c_["cor"], np.float32) * .42 * z; cv2.imwrite(f"{pasta}/tex/cabeca_{nome}.jpg", cv2.cvtColor((im * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95]); L = cv2.GaussianBlur(im, (0, 0), px / 300)[uv[:, 1], uv[:, 0]].mean(1)
+    topo = (L < .10) & (d[:, 1] > .02) & (k > .86) & ~((d[:, 2] > .05) & (d[:, 1] < .135)); print(nome, "cabeca em", cab.round(3), "couro cabeludo", topo.sum(), "de", len(V), "y", d[topo, 1].min().round(3), d[topo, 1].max().round(3))
     T3 = V[T[topo[T].sum(1) >= 2]]
     if c_["tipo"] == "cacho": M = cachos(T3, cab, c_)
     else:
@@ -143,7 +150,9 @@ def faz(pasta, nome):
         # o resto do cabelo velho, atras do pescoco, vira sombra de cabelo
         velho = (d[:, 2] < -.035) & (d[:, 1] < .10); m = np.zeros((px, px), np.uint8); [cv2.fillPoly(m, [np.int32(U[t] * px)], 255) for t in T[velho[T].all(1)]]; m = cv2.GaussianBlur(m, (0, 0), px / 260).astype(np.float32)[..., None] / 255; pe = im.mean(2, keepdims=True) < .42; im = im * (1 - m * pe) + np.array(c_["cor"], np.float32) * .45 * m * pe; cv2.imwrite(f"{pasta}/tex/cabeca_{nome}.jpg", cv2.cvtColor((im * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95])
     V2, N2, U2, T2 = M; W = np.zeros((len(V2), 4), np.float32); y = V2[:, 1] - cab[1]; h = np.clip((-y - .02) / .15, 0, 1); W[:, 0] = 1 - h; W[:, 1] = h * (1 - h); W[:, 2] = h * h; W /= W.sum(1, keepdims=True); jo = np.zeros((len(V2), 4), np.uint8 if len(ix) < 255 else np.uint16); jo[:] = [ix["Head"], ix["Neck"], ix["Chest"], 0]
-    f = pr("Fio"); f["attributes"] = dict(POSITION=g.poe(V2.astype(np.float32), "VEC3"), NORMAL=g.poe(nrm(N2).astype(np.float32), "VEC3"), TEXCOORD_0=g.poe(U2.astype(np.float32), "VEC2"), JOINTS_0=g.poe(jo, "VEC4"), WEIGHTS_0=g.poe(W, "VEC4")); f["indices"] = g.poe(T2.astype(np.uint32).ravel()[:, None], "SCALAR"); f.pop("targets", None); g.salva()
+    f = pr("Fio") if g.malha("Fio") else None
+    if f is None: g.g["meshes"].append(dict(name="Fio", primitives=[dict(attributes={}, indices=0, material=pr("Cabeca").get("material", 0))])); b_ = dict(g.malha("Cabeca"), name="Fio", mesh=len(g.g["meshes"]) - 1); g.g["nodes"].append(b_); pai = next((x for x in g.g["nodes"] if g.g["nodes"].index(g.malha("Cabeca")) in x.get("children", [])), None); (pai["children"] if pai else g.g["scenes"][0]["nodes"]).append(len(g.g["nodes"]) - 1); f = pr("Fio")
+    f["attributes"] = dict(POSITION=g.poe(V2.astype(np.float32), "VEC3"), NORMAL=g.poe(nrm(N2).astype(np.float32), "VEC3"), TEXCOORD_0=g.poe(U2.astype(np.float32), "VEC2"), JOINTS_0=g.poe(jo, "VEC4"), WEIGHTS_0=g.poe(W, "VEC4")); f["indices"] = g.poe(T2.astype(np.uint32).ravel()[:, None], "SCALAR"); f.pop("targets", None); g.salva()
     a, nn = folha("cacho" if c_["tipo"] == "cacho" else "liso", c_["cor"], c_["luz"], 2048, 8, c_["semente"]); cv2.imwrite(f"{pasta}/tex/fio_{nome}.png", cv2.cvtColor((a * 255).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); cv2.imwrite(f"{pasta}/tex/fio_{nome}_n.jpg", cv2.cvtColor((nn * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92]); print(nome, "triangulos de cabelo", len(T2))
 if __name__ == "__main__":
     for n in sys.argv[2:]: faz(sys.argv[1], n)
