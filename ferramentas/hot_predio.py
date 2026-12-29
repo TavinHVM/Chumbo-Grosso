@@ -61,15 +61,26 @@ def escotilha(x, y, z, ry, r=.36, vidro_="luz_fria", mat="latao"):
     q = loc(x, z, ry, y); g = lambda m_, pf, n=30: por(m_, aplica(torno(pf, n), r=(90, 0, 0)), q(0, 0, 0), (0, ry, 0)); g(mat, [(r - .03, 0), (r - .03, .03), (r, .055), (r + .06, .055), (r + .085, .03), (r + .09, 0)][::-1]); g(vidro_, [(0, .012), (r - .02, .012)])
     for i in range(8): a = i * pi / 4 + .39; por(mat, torno([(0, 0), (.016, 0), (.012, .014), (0, .017)], 7), q((r + .045) * math.cos(a), (r + .045) * math.sin(a), .05), (90, ry, 0))
 def lance(x0, x1, z0, y0, z1, y1, mat="granilite", n=None, corrimao=(1, 1), saia="desc_creme"):
-    """um lance de escada, com colisao em rampa"""
-    n = n or max(5, round(abs(y1 - y0) / .17)); dz, dy = (z1 - z0) / n, (y1 - y0) / n; w = x1 - x0; xm = (x0 + x1) / 2; sobe = y1 > y0
+    """um lance de escada, com colisao em rampa. corrimao: 0 sem, 1 com balaustre, 2 preso na parede"""
+    n = n or max(5, round(abs(y1 - y0) / .17)); dz, dy = (z1 - z0) / n, (y1 - y0) / n; w = x1 - x0; xm = (x0 + x1) / 2; sobe = y1 > y0; d_ = 1 if z1 > z0 else -1
     for i in range(n):
         yt = y0 + dy * (i + (1 if sobe else 0)); zc = z0 + dz * (i + .5); cx(mat, (xm, yt - .1, zc), (w, .2, abs(dz) + .03), .012, div=PASSO if w > 1.8 else 0)
     L = math.hypot(z1 - z0, y1 - y0); a = math.degrees(math.atan2(y1 - y0, -(z1 - z0))) if True else 0
     por(saia, caixa(w, .12, L, 0), (xm, (y0 + y1) / 2 - .24, (z0 + z1) / 2), (a, 0, 0), divide=PASSO); RAMPAS.append([x0, x1, z0, y0, z1, y1])
-    for l, x in zip(corrimao, (x0 + .07, x1 - .07)):
+    # a viga do lado: tampa o dente dos degraus e a fresta com a parede
+    ya, yb, za, zb = (y0, y1, z0, z1) if sobe else (y1, y0, z1, z0); f = (.16 / max(.05, abs(yb - ya))) * abs(zb - za); s_ = 1 if zb > za else -1
+    P = [(-(za - s_ * .02), ya + .10), (-(zb), yb + .10), (-(zb), yb - .30), (-(za + s_ * f), ya - .16), (-(za - s_ * .02), ya - .16)]
+    for x in (x0 + .035, x1 - .035): por(mat, placa(P if s_ < 0 else P[::-1], .075, ch=.008), (x, 0, 0), (0, 90, 0))
+    for l, x, fora in zip(corrimao, (x0 + .07, x1 - .07), (-1, 1)):
         if not l: continue
-        tubo("madeira", [(x, y0 + .92, z0), (x, y1 + .92, z1)], .028, 8); [tubo("latao", [(x, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k), (x, y0 + (y1 - y0) * k + .92, z0 + (z1 - z0) * k)], .01, 5) for k in np.linspace(.04, .96, 5)]
+        y_ = lambda k: y0 + (y1 - y0) * k; z_ = lambda k: z0 + (z1 - z0) * k
+        tubo("madeira", [(x, y0 + .78, z0 - d_ * .20), (x, y0 + .92, z0 - d_ * .15), (x, y0 + .95, z0 - d_ * .04), (x, y1 + .95, z1 + d_ * .04), (x, y1 + .92, z1 + d_ * .15), (x, y1 + .78, z1 + d_ * .20)], .029, 9)
+        if l == 2:
+            for k in np.linspace(.06, .94, max(3, round(L / 1.1))): tubo("ferro", [(x, y_(k) + .925, z_(k)), (x, y_(k) + .87, z_(k)), (x + fora * .07, y_(k) + .85, z_(k))], .009, 5); cx("ferro", (x + fora * .066, y_(k) + .85, z_(k)), (.008, .07, .05), .002)
+            continue
+        for k in (0., 1.): tubo("ferro", [(x, y_(k) - .02, z_(k)), (x, y_(k) + .96, z_(k))], .026, 9); gira("latao", [(0, .0), (.034, .0), (.036, .03), (.02, .06), (0, .07)], (x, y_(k) + .96, z_(k)), 12)
+        for k in (np.arange(n) + .5) / n: tubo("ferro", [(x, y_(k) + .04, z_(k)), (x, y_(k) + .93, z_(k))], .0085, 5)
+        tubo("ferro", [(x, y0 + .48, z0), (x, y1 + .48, z1)], .009, 5)
 
 # ------------------------------------------------ casca de fora
 JC = [-14.1, -11.3, -8.1, -5.4, -2.7, 1.6, 3.9, 6.9, 9.2, 12.2, 14.6]; ABERTAS = {"1": (), "2": (1.6, 3.9, 6.9, 9.2, 12.2, 14.6), "3": (-14.1, -11.3, 6.9, 9.2)}; SACADA = -14.1      # a porta-janela do 34

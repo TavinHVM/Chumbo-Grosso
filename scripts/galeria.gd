@@ -28,6 +28,7 @@ var _aberta := {"GOIÁS": true, "ARAGUAIA": true, "TOCANTINS": false}
 var _tampas := {}
 var _volante_no: Node3D
 var _onde_volante := ""
+var _porta_saida: Node3D
 var _tampa_saida: StaticBody3D
 var _ronco: AudioStreamPlayer3D
 var _cido: Boneco
@@ -146,8 +147,12 @@ func _aguas() -> void:
 		_nivel = FUNDO + 0.08
 		_agua_salao.position.y = _nivel
 	else:
-		# a passagem pra casa de bombas so aparece quando a agua desce
-		_tampa_saida = solido(Vector3(3.4, 4.0, 0.3), Vector3(0, 0.6, -89.6))
+		# a passagem pra casa de bombas fica fechada por uma comporta de verdade, que sobe quando a agua desce
+		_tampa_saida = solido(Vector3(3.4, 4.0, 0.3), Vector3(0, 0.6, -90.1))
+		_porta_saida = Node3D.new()
+		_porta_saida.position = Vector3(0, 0.55, -90.12)
+		add_child(_porta_saida)
+		Cenario.por_peca(_porta_saida, "comporta", Transform3D.IDENTITY, PECAS)
 
 func _voz(nome: String, pos: Vector3, db: float, laco := false, alcance := 9.0) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
@@ -227,9 +232,14 @@ func _desceu() -> void:
 		_nivel = v
 		_agua_salao.position.y = v, _nivel, FUNDO + 0.08, 9.0).set_trans(Tween.TRANS_SINE)
 	t.parallel().tween_property(_ronco, "volume_db", 4.0, 2.0)
-	t.tween_callback(func() -> void:
+	# a comporta da saida sobe junto: da pra passar com a agua ainda baixando
+	Som.em("portao", _porta_saida.global_position + Vector3.UP, 4.0, 0.45)
+	var s := create_tween()
+	s.tween_property(_porta_saida, "position:y", 3.35, 3.2).set_trans(Tween.TRANS_SINE).set_delay(0.6)
+	s.tween_callback(func() -> void:
 		_tampa_saida.free()
-		_regiao.bake_navigation_mesh(true)
+		_regiao.bake_navigation_mesh(true))
+	t.tween_callback(func() -> void:
 		_ronco.volume_db = -14.0
 		conversa([["Um deles tossiu.\nFoi a melhor notícia da semana.", 3.0]]))
 

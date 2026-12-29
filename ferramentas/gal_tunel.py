@@ -116,10 +116,14 @@ MAPA = [SX + 3.7, 1.5, SZ_ + 10.2]; por("madeira_escura", caixa(1.9, 1.3, .05, .
 def noM(u, v): return tuple(np.array((SX + 3.68, 1.6 + v, SZ_ + 10.2)) + rot(0, 160, 0) @ np.array((u, 0, 0)))
 for a_, b_, m__ in (((-.7, .4), (0, 0), "azul"), ((.7, .4), (0, 0), "azul"), ((0, 0), (-.5, -.45), "vermelho")): tubo(m__, [noM(*a_), noM(*b_)], .014, 5)
 [por("preto", texto(t, "bebas", .1, .003, 0), noM(u, v), (0, 160, 0)) for t, u, v in (("GOIÁS", -.6, .46), ("ARAGUAIA", .56, .46), ("TOCANTINS: CÓRREGO", -.2, -.55), ("PRAÇA", 0, .46))]; por("vermelho", torno([(.09, 0), (.1, .005), (.09, .01)], 20), noM(0, 0), (90, 160, 0))
+def boca_(z, w, base, topo, bw, bh1, bh2, y=0., e=.3, mat=CON):
+    """parede chata com furo em arco: fecha o canto entre o vao quadrado e a abobada, que deixava ver o lado de fora"""
+    B_ = [(-bw, y + .02), (bw, y + .02), (bw, y + bh1)] + [(bw * math.cos(a), y + bh1 + (bh2 - bh1) * math.sin(a)) for a in np.linspace(0, pi, 17)[1:-1]] + [(-bw, y + bh1)]
+    por(mat, grade(placa([(-w, base), (w, base), (w, topo), (-w, topo)], e, [B_], ch=0), PASSO), (0, 0, z))
 # boca de entrada: rampa que desce pra agua
-frente_(-66.0, 4.05, 2.4, 3.85, 2.05, 1.6, 2.6, -1); chao_(-2.0, 2.0, -68.4, -65.8, 0); arco((-66, 0), (-68.6, 0), 2.0, 1.6, 2.5, CON); lance(-2.0, 2.0, -68.4, 0, -70.6, SY, CON, 6, (0, 0), CON)
+frente_(-66.0, 4.05, 2.4, 3.85, 2.05, 1.6, 2.6, -1); chao_(-2.0, 2.0, -68.4, -65.8, 0); arco((-66, 0), (-68.2, 0), 2.0, 1.6, 2.5, CON); boca_(-68.15, 3.0, SY - .05, 3.1, 1.96, 1.6, 2.47); lance(-2.0, 2.0, -68.4, 0, -70.6, SY, CON, 6, (0, 0), CON)
 # ---------------------------------------------------------------- passagem baixa pra casa de bombas
-lance(-1.5, 1.5, -89.4, SY, -91.8, 0, CON, 6, (0, 0), CON); chao_(-1.6, 1.6, -99.2, -91.6, 0); arco((-89.2, SY), (-91.8, SY), 1.6, 1.5, 2.9, CON); arco((-91.8, 0), (-99.2, 0), 1.6, 1.3, 2.4, CON); lixo(.9, -95, 0, 4)
+lance(-1.5, 1.5, -89.4, SY, -91.8, 0, CON, 6, (0, 0), CON); chao_(-1.6, 1.6, -99.2, -91.6, 0); boca_(-89.85, 2.7, SY - .05, 2.7, 1.57, 1.5, 2.86, SY); arco((-89.9, SY), (-91.85, SY), 1.6, 1.5, 2.9, CON); boca_(-91.9, 2.0, -.05, 3.0, 1.56, .6, 1.97, e=.2); arco((-91.9, 0), (-98.75, 0), 1.6, 1.3, 2.4, CON); boca_(-98.7, 2.0, -.05, 2.9, 1.56, 1.25, 2.26); lixo(.9, -95, 0, 4)
 # ---------------------------------------------------------------- casa de bombas
 BX0, BX1, BZ0, BZ1, BY = -13., 13., -131., -99., -3.; BP = [(-1.2, "tijolo"), (.5, "concreto"), (3.0, "desc_azul"), (None, "desc_branco")]
 chao_(BX0, BX1, BZ0, BZ1, BY); parx(BX0, BX1, BZ1, BY, 7, .4, [(-1.6, 1.6, 0, 2.3)], (), BP, reveste=CON); parx(BX0, BX1, BZ0, BY, 7, .4, [(-1.8, 1.8, 0, 2.6)], BP, [(None, CON)], reveste=CON); parz(BX0, BZ0, BZ1, BY, 7, .4, (), BP, ()); parz(BX1, BZ0, BZ1, BY, 7, .4, [(z, z + 2.4, 4.4, 6.0) for z in (-127, -120, -113, -106)], (), BP, reveste=CON); por("zinco", grade(caixa(26, .1, 32, 0), PASSO * 1.5), (0, 7.05, -115)); [(por("tela_vidro_arame", quadro(2.4, 1.6), (12.86, 5.2, z + 1.2), (0, 270, 0)), [cx("ferro", (12.84, 5.2, z + 1.2 + k * .6), (.05, 1.6, .04), 0) for k in (-2, -1, 0, 1, 2)], [cx("ferro", (12.84, 4.4 + k * .533, z + 1.2), (.05, .04, 2.4), 0) for k in range(4)]) for z in (-127, -120, -113, -106)]; [cx("aco_velho", (0, 6.7, z), (26, .5, .24), .03, div=PASSO * 1.5) for z in (-104, -110, -116, -122, -128)]
@@ -140,7 +144,7 @@ caixote(-11.8, 0, -111.8, (1.1, .9, .9), 8); caixote(11.6, 0, -117.6, (1.1, .9, 
 for x in (-6, 6):
     for z in (-105, -115, -125): pendente(x, z, 6.6, 4.4, "lata_verde", (x, z) not in ((6, -115), (-6, -125)), .42)
 # ---------------------------------------------------------------- tunel final, grade e o barranco do corrego
-chao_(-2.2, 2.2, -164, -130.8, 0); arco((-131, 0), (-153.6, 0), 2.2, 1.3, 2.9, TIJ); [anel_(z, 2.18, 1.3, 2.88) for z in (-135, -141, -147)]; [lodo(x, z, 1.2, 2.2) for x, z in ((-1.5, -137), (1.4, -143))]; lixo(1.2, -139, 0, 6); lixo(-1.4, -146, 0, 5); cx(CON, (-1.55, .25, -149.0), (1.1, .5, 1.6), .05, div=PASSO); sol((-1.55, .25, -149), (1.1, .5, 1.6)) if False else None
+chao_(-2.2, 2.2, -164, -130.8, 0); boca_(-131.3, 2.7, -.05, 3.3, 1.76, 1.25, 2.54, e=.24); arco((-131.3, 0), (-153.5, 0), 2.2, 1.3, 2.9, TIJ); boca_(-153.5, 2.7, -.05, 3.3, 2.12, 1.3, 2.66, e=.24); [anel_(z, 2.18, 1.3, 2.88) for z in (-135, -141, -147)]; [lodo(x, z, 1.2, 2.2) for x, z in ((-1.5, -137), (1.4, -143))]; lixo(1.2, -139, 0, 6); lixo(-1.4, -146, 0, 5); cx(CON, (-1.55, .25, -149.0), (1.1, .5, 1.6), .05, div=PASSO); sol((-1.55, .25, -149), (1.1, .5, 1.6)) if False else None
 GR = -147.6
 for i in range(15): x = -2.05 + i * .293; tubo("aco_velho", [(x, 0, GR), (x, 1.3 + 1.5 * math.sqrt(max(0, 1 - (x / 2.2) ** 2)), GR)], .022, 7)
 [tubo("aco_velho", [(-2.15, y, GR), (2.15, y, GR)], .028, 7) for y in (.18, 1.1, 1.95)]; cx("aco_velho", (.9, 1.1, GR + .05), (.2, .26, .1), .02); sol((0, 1.5, GR), (4.6, 3, .1))

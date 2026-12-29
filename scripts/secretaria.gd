@@ -136,7 +136,8 @@ func _monta_portao() -> void:
 func _abre_portao(ja := false) -> void:
 	_corpo_portao.free()
 	for i in 2:
-		var g := deg_to_rad(96.0 if i == 0 else -96.0)
+		# abre pro saguao e encosta: pra dentro as folhas atravessavam os degraus
+		var g := deg_to_rad(-166.0 if i == 0 else 166.0)
 		if ja:
 			_portao[i].rotation.y = g
 		else:

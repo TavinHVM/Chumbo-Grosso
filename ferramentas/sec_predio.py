@@ -117,6 +117,11 @@ def xerox():
 acima(H1, xerox); fluor(16, 8.06, -18, 0, True)
 # ---------------------------------------------------------------- escada de servico x12..20 z-36..-24: 1o andar > terreo > subsolo
 for k, y in enumerate((H1, 0.0)):
-    lance(16.6, 19.6, -27.6, y, -32.2, y - 2.1, "concreto", 13, (1, 0)); laje(12.2, 19.8, -35.8, -32.2, y - 2.1 - .16, "concreto"); lance(12.6, 15.6, -32.2, y - 2.1, -27.6, y - 4.2, "concreto", 13, (0, 1)); sol((16.1, y - 1.2, -29.9), (.5, 3.0, 4.5)); cx("desc_azul", (16.1, y - 1.2, -29.9), (.46, 3.4, 4.5), .02, div=PASSO)
+    lance(16.3, 19.86, -27.6, y, -32.2, y - 2.1, "concreto", 13, (2, 2)); laje(12.0, 20.0, -36.0, -32.2, y - 2.1 - .16, "concreto"); lance(12.1, 15.9, -32.2, y - 2.1, -27.6, y - 4.2, "concreto", 13, (2, 2))
+    sol((16.1, y - 1.6, -29.9), (.4, 5.2, 4.6))
+# a parede do meio vai do subsolo ate a altura do peito la em cima, inteira: nada boia
+por("desc_azul", grade(caixa(.4, H1 + 1.05 - HS, 4.62, .012), PASSO), (16.1, (H1 + 1.05 + HS) / 2, -29.9)); cx("concreto", (16.1, H1 + 1.09, -29.9), (.5, .08, 4.72), .015, seg=2, div=PASSO)
+# em cima, a beira do vao tem guarda-corpo
+corrimao([(12.1, H1, -27.52), (15.9, H1, -27.52)], .32, "ferro", 1.0); tubo("madeira", [(12.1, H1 + 1.03, -27.52), (15.9, H1 + 1.03, -27.52)], .032, 9); sol((14.0, H1 + .55, -27.52), (3.8, 1.1, .08))
 laje(12, 20, -27.6, -24, -.2, "concreto", .2); parz(12, -36, -24, HS, H1 - .2, .2, [(-26.8, -25.2, HS, HS + 2.2)] if False else [], AL(HS, SB), ()); parz(20, -36, -24, HS, H1 - .2, .3, (), (), AL(HS, SB)); parx(12, 20, -36, HS, H1, .3, (), AL(HS, SB), ()); parx(12, 20, -24, 0, H1 - .2, .2, (), (), AL(0, SB)); porta_fixa(18, -24.11, 0, 180, None, "lata_v", 1.0, marco="lata_cinza", ferro=True); por("branco", texto("SAÍDA", "bebas", .24, .004, 0), (18, 2.36, -24.15), (0, 180, 0)); None
 por("branco", texto("ARQUIVO MORTO", "bebas", .5, .004, 0), (12.12, HS + 2.2, -29.8), (0, 90, 0)); fluor(16, 3.0 - .1, -26, 0, True); fluor(15, -1.4 + .8, -34.5, 0, True) if False else None

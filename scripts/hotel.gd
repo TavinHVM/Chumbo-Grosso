@@ -237,22 +237,21 @@ func _montar_portas() -> void:
 	_porta_rua = _chapa_de_correr(Vector3(0, 0 if not cedo else 3.4, 0.24), not cedo)
 	_portao = _chapa_de_correr(Vector3(-13.2, 0, 0.12), true)
 
+## Grade sanfonada da escada social: recolhe pro canto do vao, sem folha aberta atravessada na portaria
 func _grade_escada(pos: Vector3, aberta: bool) -> Array:
+	var no := Node3D.new()
+	no.position = pos + Vector3(-1.24, 0, 0)
+	add_child(no)
+	Cenario.por_peca(no, "grade", Transform3D(Basis.from_scale(Vector3(1.24, 1.05, 1.0)), Vector3.ZERO), "hotel_pecas")
 	var b := StaticBody3D.new()
 	b.collision_layer = 1 << 7
 	b.position = pos
 	add_child(b)
-	Cenario.por_peca(b, "grade_escada", Transform3D.IDENTITY, "hotel_pecas")
 	Obra.colisor(b, Vector3(2.5, 2.5, 0.08), Vector3(0, 1.25, 0))
+	var g := [no, b]
 	if aberta:
-		_encostar(b)
-	return [b]
-
-## A grade aberta fica encostada na parede do lado
-func _encostar(b: StaticBody3D) -> void:
-	b.collision_layer = 0
-	b.position += Vector3(-1.2, 0, 1.2)
-	b.rotation.y = PI * 0.5
+		_abrir_grade(g, true, 0.0)
+	return g
 
 func _chapa_de_correr(pos: Vector3, fechada: bool) -> Node3D:
 	var b := AnimatableBody3D.new()
@@ -667,7 +666,7 @@ func _fugir() -> void:
 	_tarefa("Sair vivo")
 	for k in ["servico3", "servico2", "21", "23", "28a", "28b"]:
 		(_portas[k] as Porta).trancada = false
-	_encostar(_subida[0])
+	_abrir_grade(_subida, true)
 	_porta_rua.position.y = 0.0
 	_porta_rua.visible = true
 	if is_instance_valid(_olimpio):
@@ -878,7 +877,7 @@ func onda_limpa() -> void:
 			conversa([["OLÍMPIO: Acabou, moço?", 1.3], ["GUTO: Por onde sai?", 1.2], ["OLÍMPIO: A da frente, só amanhã.\nPela piscina o senhor cai na garagem.", 2.6]], func() -> void:
 				_tarefa("Descer pela piscina"))
 			depois(3.0, func() -> void:
-				_encostar(_descida[0])
+				_abrir_grade(_descida, true)
 				_desceu = true
 				_preparar_piscina()
 				_som("hot_grade", Vector3(-2.65, 1, -10), 0.0))
