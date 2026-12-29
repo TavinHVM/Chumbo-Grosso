@@ -95,6 +95,8 @@ def cachos(T3, cab, c_):
         k, q = cranio(P, c, 1.04); return np.where(k[:, None] < 1, c + q / np.maximum(k, .2)[:, None] * RAIO * 1.04, P), nn
     # camada de baixo: mechas curtas e fechadas que tapam o couro cabeludo
     for p in raizes(T3, int(c_["n"] * .55), r):
+        dd = p - cab
+        if dd[2] > .040 or dd[1] < .055: continue            # na beirada do rosto e da nuca so mecha enrolada
         P, nn = guia(p, .42); P, L = reamostra(P, 7); T, U, W = transporte(P); rad = nrm(P - c); l = nrm(np.cross(T, rad)); tela.fita(P, l, nrm(rad + r.normal(0, .1, 3)), .021 * r.uniform(.8, 1.2), r.integers(6), 8, r.random() < .5, 0, .85)
     fora = nrm(np.array([0, 1., 0]))
     def mola(P0, rc, passo, larg, col, fino=False):

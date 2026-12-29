@@ -25,7 +25,7 @@ func _fotos() -> void:
 	c.fov = 20.0
 	sala.add_child(c)
 	c.make_current()
-	for l: Array in [[Vector3(-32, 38, 0), "ffe0b8", 2.0], [Vector3(-20, -140, 0), "8fb2ea", 2.2], [Vector3(-8, -30, 0), "ffffff", 0.35]]:
+	for l: Array in [[Vector3(-30, 40, 0), "ffe6c6", 1.7], [Vector3(-20, -145, 0), "9fb9e2", 1.0], [Vector3(-6, -35, 0), "ffffff", 0.55]]:
 		var s := DirectionalLight3D.new()
 		s.rotation_degrees = l[0]
 		s.light_color = Color(l[1])
