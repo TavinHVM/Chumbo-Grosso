@@ -1,7 +1,7 @@
 """python passeio.py <fase> <quantos>: camera andando pela rota da fase, olhando pra frente (e de vez em quando pro lado), no formato do `rodar.py camera`"""
 import sys, math, pathlib, re
 T = (pathlib.Path(__file__).parent / "rodar.py").read_text(encoding="utf-8"); esc = {}
-exec(T[T.index("ROTA_FRI="):T.index("DESTINOS")], esc)
+exec(T[T.index("\nROTA_FRI"):T.index("\nDESTINOS")], esc)
 R = []; y = 0
 for p in esc["PERCURSOS"].get(sys.argv[1], esc["ROTA_FRI"]).split(";"):
     q = [v for v in p.split(",") if re.fullmatch(r"-?[\d.]+", v)]
