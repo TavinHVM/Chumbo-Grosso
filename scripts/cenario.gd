@@ -87,7 +87,11 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 	m.shader = load("res://shaders/%s.gdshader" % base)
 	var tex: String = d[0]
 	if tex == "fig":
-		m.set_shader_parameter("cor_tex", load(PASTA + "tex/%s.jpg" % d[2]))
+		var caminho := PASTA + "tex/%s.jpg" % d[2]
+		# O quarto 34 também funciona numa cópia pública, sem os retratos locais.
+		if d[2] == "fotos" and not ResourceLoader.exists(caminho):
+			caminho = PASTA + "tex/recortes.png"
+		m.set_shader_parameter("cor_tex", load(caminho))
 		m.set_shader_parameter("relevo", 0.0)
 	else:
 		if tex != "":
