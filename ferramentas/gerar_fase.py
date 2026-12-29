@@ -20,7 +20,7 @@ MAT = {
  "azulejo": ["azulejo", 1.2, "c9cdbf", .32, 0, 0, 1], "parede": ["reboco", 3.0, "b9b39c", .9, 0, 0, 1], "parede_verde": ["reboco", 3.0, "7f8f7c", .75, 0, 0, 1],
  "granilite": ["granilite", 1.1, "8f877a", .5, 0, .3, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira_crua", 1.6, "5b4a3a", .8, 0, 0, 1],
  "madeira": ["movel", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["movel", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira_crua", 1.0, "a08863", .9, 0, 0, 1],
- "ocre": ["ocre", 3.4, "c9b28a", .9, 0, 0, 1.3], "creme": ["reboco", 2.6, "cfc3a2", .85, 0, 0, 1], "concreto": ["concreto", 2.6, "8a867d", .85, 0, 0, 1.2], "tijolo": ["tijolo", 2.4, "8d8880", .85, 0, 0, 1.2],
+ "ocre": ["ocre", 3.4, "c9b28a", .9, 0, 0, 1.3], "creme": ["reboco", 2.6, "cfc3a2", .85, 0, 0, 1], "concreto": ["concreto", 2.6, "8a867d", .85, 0, 0, 1.2], "tijolo": ["tijolo", 2.4, "cfc6ba", .85, 0, 0, 1.2],
  "lata_v": ["lata", .9, "8c1a14", .5, .25, .5, .6], "lata_a": ["lata", .9, "b8893a", .5, .25, .5, .6], "lata_verde": ["lata", .9, "2f4a3d", .5, .25, .3, .6], "lata_cinza": ["lata", 1.1, "6f7475", .5, .5, 0, .6], "lata_branca": ["lata", 1.4, "c9c7bb", .4, .1, .5, .5], "lata_azul": ["lata", 1.2, "3d5568", .45, .3, .5, .5],
  "aco": ["", 1, "8d9094", .32, .9, 0, 0], "inox": ["", 1, "b9bcbe", .22, .95, 0, 0], "latao": ["", 1, "a9803c", .3, .9, 0, 0], "ferro": ["", 1, "26282a", .6, .5, 0, 0], "cobre": ["", 1, "8a5236", .4, .8, 0, 0],
  "preto": ["", 1, "0f0f10", .5, 0, 0, 0], "borracha": ["", 1, "171717", .85, 0, 0, 0], "branco": ["", 1, "d6d1c3", .35, 0, .5, 0], "vermelho": ["", 1, "8c1410", .4, 0, .5, 0], "amarelo": ["", 1, "c09030", .45, 0, .3, 0], "verde": ["", 1, "2c5a40", .45, 0, .3, 0], "azul": ["", 1, "27405f", .45, 0, .3, 0],
@@ -50,6 +50,29 @@ MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .5, 0, .3, 1], "azulejo_
  "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, .1, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, .6, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, .6, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, .6, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, .3, .5]})
 for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "higiene", "lousa", "manometro", "termometro", "pano", "nomes"): MAT["fig_fri_" + n] = ["fig", 1, "fri_" + n, .85 if n != "manometro" else .3, 0, 0, 0]
 MAT.update({"grama": ["grama", 1.7, "8f9a80", .95, 0, 0, 1.2], "espelho_dagua": ["fri_painel", 3.0, "1c2830", .06, .1, 1, .3], "grelha": ["fri_painel", .5, "5a5f62", .55, .6, 0, 1], "lona_v": ["reboco", 2.4, "8a1c14", .92, 0, 0, .3]})   # praca
+# acabamentos novos (paredes.py): cada fase com a parede dela, em vez do mesmo descascado em todo canto
+for _c, _h in dict(creme="cbbd98", verde="93a48f", azul="8296a4", branco="cfccc1", salmao="c4a184").items():
+    MAT.update({f"trinca_{_c}": ["trinca", 2.6, _h, .82, 0, .06, .8], f"massa_{_c}": ["massa", 3.1, _h, .85, 0, 0, .8], f"lasca_{_c}": ["lasca", 2.8, _h, .82, 0, .04, .9], f"mofo_{_c}": ["mofo", 3.0, _h, .9, 0, 0, .9]})
+MAT.update({"laje": ["laje", 3.2, "b3afa6", .9, 0, 0, 1], "forro_placa": ["forro_placa", 5.0, "c9c5b8", .9, 0, 0, .8], "lambri": ["lambri", 1.5, "d8c0a4", .5, 0, .6, 1]})
+def _troca(m_, x, y, z):
+    if FASE == "secretaria":
+        if m_ == "teto": return "laje" if y < 0 else "massa_branco" if y > 8.4 else "forro_placa"
+        if m_ == "desc_branco": return "mofo_branco" if y < -.3 else "trinca_branco" if z > -12.4 else "massa_branco"
+        if m_ == "desc_creme": return "trinca_creme" if y < 4 else "massa_creme"
+        if m_ == "desc_azul": return "mofo_azul" if y < -.3 else "lasca_azul"
+    if FASE == "frigorifico":
+        if m_ == "teto": return "trinca_branco" if x > 13 and y > 6 else "laje"
+        if z < -.05 and m_ == "desc_branco": return "lasca_branco"
+        if z < -.05 and m_ in ("desc_verde", "desc_azul"): return m_.replace("desc", "lasca")
+    if FASE == "hotel":
+        if y < -.3 and m_ == "teto": return "laje"
+        if m_ in ("desc_creme", "desc_verde", "desc_azul", "desc_branco"): return m_.replace("desc", "mofo" if y < -.3 else "lasca")
+    if FASE == "estacao":
+        if m_ in ("desc_creme", "desc_verde") and z < 0: return m_.replace("desc", "lasca")
+        if m_ == "desc_branco" and x > 6: return "lasca_branco"
+    if FASE == "praca" and m_ in ("desc_azul", "desc_creme"): return m_.replace("desc", "lasca")
+    if FASE == "galeria" and m_.startswith("desc_"): return m_.replace("desc", "mofo")
+    return m_
 # coisas que acendem: cor, forca no jogo, forca na luz assada
 LUZ = {"luz_lampada": ("ffcf86", 5.0, 9), "luz_neon_v": ("ff2a34", 5.5, 14), "luz_neon_a": ("ffb545", 4.5, 10), "luz_neon_b": ("bfe6ff", 3.4, 8), "luz_letra": ("e8d6ae", .75, 1.2), "luz_fria": ("dcefe4", 2.4, 5), "luz_geladeira": ("cfe4ee", 1.5, 4), "luz_vermelha": ("ff3020", 2.6, 4), "luz_verde": ("5fd08a", 2.0, 2), "luz_quente": ("ffb060", 1.6, 4), "luz_globo": ("ffe2b0", 2.2, 8), "luz_relogio": ("f3dfae", 1.1, 2.5)}
 LUZ["luz_neon_h"] = ("ff1822", 2.6, 11); LUZ["luz_janela"] = ("ffb866", 1.5, 5)   # hotel
@@ -172,6 +195,11 @@ PARTES["secretaria"] = ["comum_rua", "sec_predio", "sec_sub", "sec_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []
 # x0, x1, z0, z1 do piso que o jogo desenha (reflexo), pra ele tambem receber luz assada
 AREA_CHAO = {"bar": (-48, 18, -20.2, 15.8), "estacao": (-16, 31.2, -17.02, 17.2), "hotel": (-33.5, 33.5, -19.6, 14.9), "frigorifico": (-30.2, 30.2, -50.2, 36.3), "praca": (-48, 60, -44, 86), "secretaria": (-20, 20, 5.8, 40)}.get(FASE, (0, 1, 0, 1))
+if FASE in ("secretaria", "frigorifico", "hotel", "estacao", "praca", "galeria"):
+    _por_t = por
+    def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), *a, **k):
+        if mat == "teto" or mat.startswith("desc_"): c_ = np.asarray(M[0], float); c_ = (c_.min(0) + c_.max(0)) / 2; c_ = rot(*r) @ c_ + np.asarray(pos, float); mat = _troca(mat, *c_)
+        return _por_t(mat, M, pos, r, *a, **k)
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
 if "conta" in sys.argv:
     q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()

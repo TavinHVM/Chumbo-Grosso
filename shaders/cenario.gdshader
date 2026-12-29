@@ -11,11 +11,12 @@ vec3 umidade(vec3 cor, float ao) {
 	float mancha = texture(mancha_tex, p * vec2(0.38, 0.33)).r;
 	float veio = texture(mancha_tex, p * vec2(2.6, 0.16) + mancha * 0.02).r;
 	float sal = texture(mancha_tex, p * 2.1 + 0.26).r;
-	float rodape = 1.0 - smoothstep(0.05, 0.98, mundo.y + (mancha - 0.5) * 1.2);
-	float escorre = smoothstep(0.4, 0.72, veio * 0.5 + mancha * 0.36 + sal * 0.14);
-	float limo = clamp(0.35 * (1.0 - ao) + rodape * 0.64 + escorre * 0.56, 0.0, 1.0);
-	vec3 tinta_velha = mix(vec3(0.76, 0.80, 0.73), vec3(0.20, 0.18, 0.12), limo);
-	return cor * mix(vec3(0.92), tinta_velha, parede);
+	float onde = smoothstep(0.40, 0.74, texture(mancha_tex, p * vec2(0.085, 0.06) + 0.37).r);   // goteira nao cai na cidade inteira
+	float chao = mundo.y < -0.6 ? 0.45 : 1.0 - smoothstep(0.05, 0.98, mundo.y + (mancha - 0.5) * 1.2);
+	float escorre = smoothstep(0.4, 0.72, veio * 0.5 + mancha * 0.36 + sal * 0.14) * mix(0.12, 1.0, onde);
+	float limo = clamp(0.35 * (1.0 - ao) + chao * mix(0.34, 0.62, onde) + escorre * 0.52, 0.0, 1.0);
+	vec3 tinta_velha = mix(vec3(0.96, 0.97, 0.94), vec3(0.36, 0.33, 0.26), limo);
+	return cor * mix(vec3(0.95), tinta_velha, parede);
 }
 
 void fragment() {
