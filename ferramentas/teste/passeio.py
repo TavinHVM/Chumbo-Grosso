@@ -1,10 +1,19 @@
-"""python passeio.py <fase> <quantos> [semente]: pontos espalhados pela fase, cada um olhando pro lado mais aberto, no formato do `rodar.py foto`"""
-import sys, json, math, pathlib, numpy as np
-P = np.array(json.loads((pathlib.Path(__file__).parents[1] / "pontos" / f"pontos_{sys.argv[1]}.json").read_text())); K = int(sys.argv[2]); r = np.random.default_rng(int(sys.argv[3]) if len(sys.argv) > 3 else 0)
-E = P * np.array([1, 3, 1]); I = [int(r.integers(len(P)))]; d = np.linalg.norm(E - E[I[0]], axis=1)
-while len(I) < K: I.append(int(d.argmax())); d = np.minimum(d, np.linalg.norm(E - E[I[-1]], axis=1))
+"""python passeio.py <fase> <quantos>: camera andando pela rota da fase, olhando pra frente (e de vez em quando pro lado), no formato do `rodar.py camera`"""
+import sys, math, pathlib, re
+T = (pathlib.Path(__file__).parent / "rodar.py").read_text(encoding="utf-8"); esc = {}
+exec(T[T.index("ROTA_FRI="):T.index("DESTINOS")], esc)
+R = []; y = 0
+for p in esc["PERCURSOS"].get(sys.argv[1], esc["ROTA_FRI"]).split(";"):
+    q = [v for v in p.split(",") if re.fullmatch(r"-?[\d.]+", v)]
+    if len(q) > 1: y = float(q[2]) if len(q) > 2 else 0; R.append((float(q[0]), y, float(q[1])))
+K = int(sys.argv[2]); L = [0]
+for a, b in zip(R, R[1:]): L.append(L[-1] + math.dist(a, b))
+def em(s):
+    for i in range(len(R) - 1):
+        if L[i + 1] >= s and L[i + 1] > L[i]: k = (s - L[i]) / (L[i + 1] - L[i]); return [a + (b - a) * k for a, b in zip(R[i], R[i + 1])]
+    return list(R[-1])
 sai = []
-for n, i in enumerate(I):
-    v = P - P[i]; m = (abs(v[:, 1]) < 1) & (np.hypot(v[:, 0], v[:, 2]) > 1.5) & (np.hypot(v[:, 0], v[:, 2]) < 14); a = np.degrees(np.arctan2(-v[m, 0], -v[m, 2])); g = np.arange(0, 360, 15); c = [(abs((a - q + 180) % 360 - 180) < 22).sum() for q in g]; q = int(g[int(np.argmax(c))]) + 25 * (1 if n % 2 else -1)
-    x, y, z = P[i]; sai.append(f"p{n:02d}:{x:.1f},{z:.1f},{y + .05:.2f}:{q}:{-2 if n % 3 else 4}")
+for n in range(K):
+    s = L[-1] * (n + .3) / K; a, b = em(s), em(min(L[-1], s + 4)); g = math.atan2(b[0] - a[0], b[2] - a[2]) + (0, .7, 0, -.7)[n % 4]
+    sai.append(f"p{n:02d}:{a[0]:.2f},{a[1] + 1.65:.2f},{a[2]:.2f}:{a[0] + 5 * math.sin(g):.2f},{a[1] + 1.55 + (b[1] - a[1]):.2f},{a[2] + 5 * math.cos(g):.2f}:70")
 print(";".join(sai))
