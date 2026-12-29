@@ -65,6 +65,7 @@ func _ready() -> void:
 		mochila.clear()
 	montar()
 	_por_objetos()
+	_por_marcas()
 	_malha_de_caminho(area_de_andar())
 	jogador = Jogador.new()
 	jogador.quem = quem_joga()
@@ -99,6 +100,37 @@ func _por_objetos() -> void:
 	for o: Array in JSON.parse_string(FileAccess.get_file_as_string(arq)):
 		linha += 1
 		por_objeto(o[0], Vector3(o[1], o[2], o[3]), Vector3(o[4], o[5], o[6]), int(o[7]), Color(o[8]) if o.size() > 8 else Color.WHITE).set_meta("linha", linha)
+
+## Pichacao, cartaz rasgado, reboco caido, umidade, folha no chao: colado por cima da parede assada (ferramentas/espalha_marcas.py)
+func _por_marcas() -> void:
+	var arq := Cenario.PASTA + scene_file_path.get_file().get_basename() + "_marcas.json"
+	if not FileAccess.file_exists(arq):
+		return
+	var tam: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "marcas/marcas.json"))
+	for m: Array in JSON.parse_string(FileAccess.get_file_as_string(arq)):
+		if tam.has(m[0]):
+			por_marca(m[0], tam[m[0]], Vector3(m[1], m[2], m[3]), Vector3(m[4], m[5], m[6]), deg_to_rad(m[7]), m[8], m[9])
+
+func por_marca(nome: String, d: Dictionary, pos: Vector3, n: Vector3, giro := 0.0, escala := 1.0, forca := 1.0) -> Decal:
+	var no_chao := n.y > 0.7
+	var q := Decal.new()
+	q.texture_albedo = load(Cenario.PASTA + "marcas/%s.png" % nome)
+	if d["n"]:
+		q.texture_normal = load(Cenario.PASTA + "marcas/%s_n.png" % nome)
+	q.cull_mask = Cenario.CAMADA | (Espelho.CAMADA_CHAO | 1 if no_chao else 0)
+	q.size = Vector3(float(d["l"]) * escala, 0.05 if no_chao else 0.18, float(d["a"]) * escala)
+	q.modulate = Color(1, 1, 1, forca)
+	q.normal_fade = 0.55
+	q.upper_fade = 0.02
+	q.lower_fade = 0.02
+	q.distance_fade_enabled = true
+	q.distance_fade_begin = 34.0
+	q.distance_fade_length = 10.0
+	var z := Vector3.BACK if no_chao else Vector3.DOWN
+	var x := n.cross(z).normalized()
+	add_child(q)
+	q.global_transform = Transform3D(Basis(x, n, x.cross(n)).orthonormalized().rotated(n, giro), pos)
+	return q
 
 func por_objeto(nome: String, pos: Vector3, giro := Vector3.ZERO, modo := Objeto.Modo.SOLTO, cor := Color.WHITE) -> Objeto:
 	var o := Objeto.novo(nome, Transform3D(Basis.from_euler(giro * PI / 180.0), pos), modo as Objeto.Modo, cor)

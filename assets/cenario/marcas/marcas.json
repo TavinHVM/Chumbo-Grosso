@@ -1,0 +1,404 @@
+{
+"agua_0": {
+"a": 2.2,
+"g": "agua",
+"l": 1.6,
+"n": false
+},
+"agua_1": {
+"a": 1.6,
+"g": "agua",
+"l": 0.9,
+"n": false
+},
+"agua_2": {
+"a": 1.8,
+"g": "agua",
+"l": 2.4,
+"n": false
+},
+"agua_3": {
+"a": 1.9,
+"g": "agua",
+"l": 0.5,
+"n": false
+},
+"apagado_0": {
+"a": 1.399,
+"g": "apagado",
+"l": 2.5,
+"n": false
+},
+"apagado_1": {
+"a": 1.597,
+"g": "apagado",
+"l": 1.798,
+"n": false
+},
+"apagado_2": {
+"a": 1.197,
+"g": "apagado",
+"l": 3.0,
+"n": false
+},
+"apagado_3": {
+"a": 1.298,
+"g": "apagado",
+"l": 2.097,
+"n": false
+},
+"bomb_0": {
+"a": 1.55,
+"g": "bomb",
+"l": 3.425,
+"n": false
+},
+"bomb_1": {
+"a": 1.55,
+"g": "bomb",
+"l": 3.425,
+"n": false
+},
+"bomb_2": {
+"a": 1.55,
+"g": "bomb",
+"l": 3.425,
+"n": false
+},
+"bomb_3": {
+"a": 1.55,
+"g": "bomb",
+"l": 3.425,
+"n": false
+},
+"cartaz_0": {
+"a": 0.879,
+"g": "cartaz",
+"l": 2.0,
+"n": true
+},
+"cartaz_1": {
+"a": 1.517,
+"g": "cartaz",
+"l": 1.56,
+"n": true
+},
+"cartaz_2": {
+"a": 0.879,
+"g": "cartaz",
+"l": 2.44,
+"n": true
+},
+"cartaz_3": {
+"a": 0.879,
+"g": "cartaz",
+"l": 1.12,
+"n": true
+},
+"ferrugem_0": {
+"a": 1.1,
+"g": "ferrugem",
+"l": 0.35,
+"n": false
+},
+"ferrugem_1": {
+"a": 0.8,
+"g": "ferrugem",
+"l": 0.22,
+"n": false
+},
+"folhas_0": {
+"a": 1.6,
+"g": "folhas",
+"l": 1.6,
+"n": true
+},
+"folhas_1": {
+"a": 2.2,
+"g": "folhas",
+"l": 2.2,
+"n": true
+},
+"folhas_2": {
+"a": 1.2,
+"g": "folhas",
+"l": 1.2,
+"n": true
+},
+"frase_0": {
+"a": 0.62,
+"g": "frase",
+"l": 1.66,
+"n": false
+},
+"frase_1": {
+"a": 0.62,
+"g": "frase",
+"l": 1.779,
+"n": false
+},
+"frase_2": {
+"a": 0.62,
+"g": "frase",
+"l": 1.567,
+"n": false
+},
+"frase_3": {
+"a": 1.0,
+"g": "frase",
+"l": 1.525,
+"n": false
+},
+"frase_4": {
+"a": 0.62,
+"g": "frase",
+"l": 1.827,
+"n": false
+},
+"frase_5": {
+"a": 1.0,
+"g": "frase",
+"l": 1.402,
+"n": false
+},
+"frase_6": {
+"a": 0.62,
+"g": "frase",
+"l": 1.98,
+"n": false
+},
+"frase_7": {
+"a": 0.62,
+"g": "frase",
+"l": 2.459,
+"n": false
+},
+"frase_8": {
+"a": 0.62,
+"g": "frase",
+"l": 2.561,
+"n": false
+},
+"frase_9": {
+"a": 0.62,
+"g": "frase",
+"l": 1.86,
+"n": false
+},
+"mofo_0": {
+"a": 0.8,
+"g": "mofo",
+"l": 1.5,
+"n": false
+},
+"mofo_1": {
+"a": 1.0,
+"g": "mofo",
+"l": 1.0,
+"n": false
+},
+"mofo_2": {
+"a": 0.7,
+"g": "mofo",
+"l": 2.2,
+"n": false
+},
+"molde_0": {
+"a": 0.52,
+"g": "molde",
+"l": 1.282,
+"n": false
+},
+"molde_1": {
+"a": 0.55,
+"g": "molde",
+"l": 0.941,
+"n": false
+},
+"molde_2": {
+"a": 0.6,
+"g": "molde",
+"l": 1.382,
+"n": false
+},
+"molde_3": {
+"a": 0.5,
+"g": "molde",
+"l": 0.894,
+"n": false
+},
+"oleo_0": {
+"a": 1.3,
+"g": "oleo",
+"l": 1.3,
+"n": false
+},
+"oleo_1": {
+"a": 0.8,
+"g": "oleo",
+"l": 0.8,
+"n": false
+},
+"oleo_2": {
+"a": 1.9,
+"g": "oleo",
+"l": 1.9,
+"n": false
+},
+"reboco_0": {
+"a": 1.1,
+"g": "reboco",
+"l": 1.7,
+"n": true
+},
+"reboco_1": {
+"a": 1.5,
+"g": "reboco",
+"l": 1.0,
+"n": true
+},
+"reboco_2": {
+"a": 0.9,
+"g": "reboco",
+"l": 2.3,
+"n": true
+},
+"reboco_3": {
+"a": 0.7,
+"g": "reboco",
+"l": 0.8,
+"n": true
+},
+"reboco_4": {
+"a": 1.7,
+"g": "reboco",
+"l": 1.4,
+"n": true
+},
+"rolo_0": {
+"a": 1.9,
+"g": "rolo",
+"l": 1.778,
+"n": false
+},
+"rolo_1": {
+"a": 1.9,
+"g": "rolo",
+"l": 1.703,
+"n": false
+},
+"rolo_2": {
+"a": 1.9,
+"g": "rolo",
+"l": 1.544,
+"n": false
+},
+"tag_0": {
+"a": 1.25,
+"g": "tag",
+"l": 1.034,
+"n": false
+},
+"tag_1": {
+"a": 1.25,
+"g": "tag",
+"l": 1.128,
+"n": false
+},
+"tag_10": {
+"a": 1.25,
+"g": "tag",
+"l": 1.181,
+"n": false
+},
+"tag_11": {
+"a": 1.25,
+"g": "tag",
+"l": 1.375,
+"n": false
+},
+"tag_2": {
+"a": 1.25,
+"g": "tag",
+"l": 1.059,
+"n": false
+},
+"tag_3": {
+"a": 1.25,
+"g": "tag",
+"l": 1.269,
+"n": false
+},
+"tag_4": {
+"a": 1.25,
+"g": "tag",
+"l": 1.616,
+"n": false
+},
+"tag_5": {
+"a": 1.25,
+"g": "tag",
+"l": 1.012,
+"n": false
+},
+"tag_6": {
+"a": 1.25,
+"g": "tag",
+"l": 1.316,
+"n": false
+},
+"tag_7": {
+"a": 1.25,
+"g": "tag",
+"l": 1.009,
+"n": false
+},
+"tag_8": {
+"a": 1.25,
+"g": "tag",
+"l": 1.228,
+"n": false
+},
+"tag_9": {
+"a": 1.25,
+"g": "tag",
+"l": 1.347,
+"n": false
+},
+"trinca_0": {
+"a": 1.8,
+"g": "trinca",
+"l": 1.1,
+"n": true
+},
+"trinca_1": {
+"a": 1.0,
+"g": "trinca",
+"l": 1.9,
+"n": true
+},
+"trinca_2": {
+"a": 1.4,
+"g": "trinca",
+"l": 0.8,
+"n": true
+},
+"umidade_0": {
+"a": 0.85,
+"g": "umidade",
+"l": 2.8,
+"n": false
+},
+"umidade_1": {
+"a": 0.6,
+"g": "umidade",
+"l": 2.0,
+"n": false
+},
+"umidade_2": {
+"a": 1.15,
+"g": "umidade",
+"l": 3.4,
+"n": false
+}
+}
