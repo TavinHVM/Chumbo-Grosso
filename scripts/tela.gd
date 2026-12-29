@@ -104,6 +104,9 @@ func _montar_menu() -> void:
 		Fase.sem_fim = false
 		await escurecer(0.6)
 		Quadrinho.abrir(get_tree(), "abertura"))
+	_menu.continuar.connect(func() -> void:
+		await escurecer(0.6)
+		Fase.continuar(get_tree()))
 	_menu.voltar_ao_jogo.connect(_apertou)
 	_menu.outra_rodada.connect(func() -> void:
 		get_tree().paused = false

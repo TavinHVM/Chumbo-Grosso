@@ -151,7 +151,7 @@ func _ready() -> void:
 
 ## O quit() do motor congela de vez quando a placa ainda compila shader em segundo plano: na primeira abertura ou logo depois de
 ## mexer na qualidade (medido: 3 s depois trava, 12 s depois nao). Por isso ninguem chama quit() direto; todo mundo passa por
-## fechar(). Nada se perde: ajuste e progresso ja foram gravados quando mudaram.
+## fechar(). Nada se perde: ajuste e partida sao gravados na hora em que mudam.
 const CONTAS := [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
 	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]
 var _compilados := 0

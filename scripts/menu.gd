@@ -3,6 +3,7 @@ extends Control
 ## Menu inicial, pausa, opcoes, controles e fim de rodada.
 
 signal jogar
+signal continuar
 signal voltar_ao_jogo
 signal outra_rodada
 signal ao_inicio
@@ -95,7 +96,10 @@ func _cabeca(v: Container, t: String) -> void:
 
 func _inicio() -> void:
 	var v := _pagina("inicio", true)
-	_item(v, "Jogar", func() -> void: jogar.emit())
+	var guardada := Fase.partida()
+	if not guardada.is_empty():
+		_item(v, "Continuar (%d. %s)" % [guardada["numero"], guardada["nome"]], func() -> void: continuar.emit())
+	_item(v, "Jogar" if guardada.is_empty() else "Começar do zero", func() -> void: jogar.emit())
 	_item(v, "Escolher fase", func() -> void: _ir_com_volta("fases", "inicio"))
 	_item(v, "Opções", func() -> void: _ir_com_volta("opcoes", "inicio"))
 	_item(v, "Controles", func() -> void: _ir_com_volta("controles", "inicio"))

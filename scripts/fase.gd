@@ -12,6 +12,72 @@ static var mochila := {}
 static var no_marco := {}
 static var sem_fim := false         ## bar em ondas pra sempre, sem historia
 
+# ------------------------------------------------------------------ partida guardada
+
+## Onde a campanha parou, pra quem fecha o jogo no meio. Grava ao entrar na fase, a cada ponto de volta e na passagem pra proxima.
+## Teste nao grava por cima da partida de ninguem: so com PARTIDA=<arquivo>.
+static func _arquivo_da_partida() -> String:
+	if OS.has_environment("PARTIDA"):
+		return OS.get_environment("PARTIDA")
+	if DisplayServer.get_name() == "headless" or OS.has_environment("SEM_TELA_CHEIA"):
+		return ""
+	return "user://partida.cfg"
+
+static func gravar_partida(cena: String, ate: int) -> void:
+	var arq := _arquivo_da_partida()
+	if arq == "" or sem_fim or cena == "":
+		return
+	var c := ConfigFile.new()
+	c.set_value("partida", "versao", 1)
+	c.set_value("partida", "cena", cena)
+	c.set_value("partida", "marco", ate)
+	c.set_value("partida", "mochila", mochila)
+	c.set_value("partida", "no_marco", no_marco if ate > 0 else {})
+	c.save(arq)
+
+static func apagar_partida() -> void:
+	var arq := _arquivo_da_partida()
+	if arq != "" and FileAccess.file_exists(arq):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(arq))
+
+## Vazio se nao tem partida, ou se o arquivo e de outra versao
+static func partida() -> Dictionary:
+	var arq := _arquivo_da_partida()
+	var c := ConfigFile.new()
+	if arq == "" or c.load(arq) != OK or int(c.get_value("partida", "versao", 0)) != 1:
+		return {}
+	var cena := str(c.get_value("partida", "cena", ""))
+	for i in FASES.size():
+		if FASES[i][1] == cena and ResourceLoader.exists(cena):
+			return {"cena": cena, "nome": FASES[i][0], "numero": i + 1, "marco": int(c.get_value("partida", "marco", 0)),
+				"mochila": _so_o_que_existe(c.get_value("partida", "mochila", {})), "no_marco": _so_o_que_existe(c.get_value("partida", "no_marco", {}))}
+	return {}
+
+static func _so_o_que_existe(m: Variant) -> Dictionary:
+	var bom := {}
+	if m is Dictionary:
+		for quem: Variant in m:
+			var x: Variant = m[quem]
+			if x is Array and x.size() == 3 and x[0] is Dictionary:
+				var tem := {}
+				for t: Variant in x[0]:
+					if Armas.T.has(t) and x[0][t] is Dictionary and (x[0][t] as Dictionary).has_all(["tem", "balas", "reserva"]):
+						tem[t] = x[0][t]
+				bom[quem] = [tem, x[1], int(x[2])]
+	return bom
+
+static func continuar(arvore: SceneTree) -> void:
+	var p := partida()
+	if p.is_empty():
+		return
+	sem_fim = false
+	pular_menu = true
+	marco = p["marco"]
+	mochila = p["mochila"]
+	no_marco = p["no_marco"]
+	Tempo.zerar()
+	arvore.change_scene_to_file(p["cena"])
+
 var jogador: Jogador
 var tela: Tela
 var onda := 0
@@ -178,7 +244,11 @@ func _enquadrar_menu() -> void:
 	jogador.camera.look_at(c[1])
 	jogador.camera.fov = c[2]
 
+var _marco_gravado := -1
+
 func _comecar() -> void:
+	_marco_gravado = marco
+	gravar_partida(scene_file_path, marco)
 	jogador.camera.fov = Ajustes.visao
 	jogador.set_process(true)
 	jogador.guinada = nascimento()[1]
@@ -389,6 +459,11 @@ func ir_para_fase(cena: String) -> void:
 	jogador.ativo = false
 	await tela.escurecer(1.2)
 	Tempo.zerar()
+	var depois: String = Quadrinho.HISTORIAS[cena.trim_prefix("quadrinho:")][0] if cena.begins_with("quadrinho:") else cena
+	if depois == "":
+		apagar_partida()          # acabou a historia
+	else:
+		gravar_partida(depois, 0)
 	if cena.begins_with("quadrinho:"):
 		Quadrinho.abrir(get_tree(), cena.trim_prefix("quadrinho:"))
 	else:
@@ -404,6 +479,9 @@ func _physics_process(_d: float) -> void:
 	if jogador == null or not jogador.ativo or jogador.estado == Jogador.Estado.MORTO:
 		return
 	_procurar_usavel()
+	if marco != _marco_gravado:
+		_marco_gravado = marco
+		gravar_partida(scene_file_path, marco)
 	for g: Array in _gatilhos:
 		if (g[0] as AABB).has_point(jogador.global_position + Vector3.UP * 0.5):
 			_gatilhos.erase(g)

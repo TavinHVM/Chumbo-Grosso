@@ -8,6 +8,7 @@
   python ferramentas/teste/rodar.py camera boteco "a:2,1.7,6:0,1,0:50"       foto com camera solta. nome:x,y,z:olha x,y,z:lente
   python ferramentas/teste/rodar.py elenco boteco capanga1,capanga5 2,0,0 2,1.6,4 35      gente parada dentro da fase, com a luz do lugar: quem, onde, camera, lente [altura do olhar, distancia, nome, arma]
   python ferramentas/teste/rodar.py sai [fases]                                abre com janela, troca de fase e fecha; pega congelamento que os robos (sem janela) nao pegam
+  python ferramentas/teste/rodar.py partida                                   o Continuar devolve fase, ponto de volta e armas
   python ferramentas/teste/rodar.py ponto boteco "a:2,1.7,6:0,1,0:50"        a mesma foto com uma coisa desligada por vez (luz, nevoa, clarao...), pra achar de onde vem um ponto estourado
   python ferramentas/teste/rodar.py robo hotel "x,y,z;x,y,z,e" --marco 1     robo anda pela rota, atira e aperta E onde tem ,e
   python ferramentas/teste/rodar.py voltas                                    pausa e recomeca de cada ponto das sete fases
@@ -123,6 +124,7 @@ def main():
         for f in r or FASES: print(f"{f}: " + ("\n".join(l for l in limpo(roda(["--quit-after", "200", cena(f)], tempo=300)).splitlines() if "ERROR" in l or "PASSOU" in l) or "ok"))
     elif t == "foto": print(limpo(roda([*modo, *s("foto_jogador")], True, a.tempo, CENA=cena(r[0]), POSES=r[1], MARCO=a.marco)))
     elif t == "camera": print(limpo(roda([*modo, *s("foto_livre")], True, a.tempo, CENA=cena(r[0]), FOTOS=r[1], SEMHUD=1, MARCO=a.marco)))
+    elif t == "partida": print("\n".join(l for l in limpo(roda(["-s", str(AQUI / "partida_guardada.gd")], tempo=200, PARTIDA=(SAIDA / "partida_teste.cfg").as_posix())).splitlines() if "PARTIDA" in l or "FALHA" in l or "SCRIPT ERROR" in l) or "FALHA sem resposta")
     elif t == "sai":
         for f in r or FASES:
             d = roda([*modo, "-s", str(AQUI / "sai.gd")], True, 120, CENA=cena(f), CENA2=cena(DESTINOS[f]) if DESTINOS[f] in FASES else "", NIVEL=os.environ.get("NIVEL", "")); l = [x for x in d.splitlines() if x.startswith("SAI ")]; print(f, "ok" if "PASSOU DO TEMPO" not in d and l and "fechando" in l[-1] else "CONGELOU depois de: " + (l[-1] if l else "nada"), flush=True)
