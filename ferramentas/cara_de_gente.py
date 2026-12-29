@@ -138,9 +138,9 @@ def pinta(nome, de, para, c):
 
 # Os quatro principais (arquivos privados, so no PC): a foto fica, entra por cima o que a foto nao tem. Uso: python cara_de_gente.py retrato <originais> <saida> <pasta com cabeca_capanga1.jpg original>
 RETRATO = {
- "heroi": dict(olheira=.45, barba=.16, ruga=.12, tira=[[(.392, .216), (.432, .216), (.432, .240), (.392, .236)], [(.478, .222), (.494, .222), (.494, .242), (.478, .242)]]),
- "cido": dict(olheira=.35, barba=.18, ruga=.12, tira=[[(.494, .150), (.506, .150), (.506, .206), (.494, .206)]]),
- "quintela": dict(olheira=.45, barba=.34, ruga=.18, tira=[]),
+ "heroi": dict(olheira=.45, barba=.05, ruga=.12, tira=[[(.392, .216), (.432, .216), (.432, .240), (.392, .236)], [(.478, .222), (.494, .222), (.494, .242), (.478, .242)]]),
+ "cido": dict(olheira=.35, barba=.08, ruga=.12, tira=[[(.494, .150), (.506, .150), (.506, .206), (.494, .206)]]),
+ "quintela": dict(olheira=.45, barba=.07, ruga=.18, tira=[]),
  "celine": dict(olheira=.06, barba=0, ruga=0, tira=[], mulher=1),
 }
 def retoca(nome, de, para, olho, c):
@@ -160,9 +160,9 @@ def retoca(nome, de, para, olho, c):
     # barba: onde a foto ja e escura nasce fio de verdade
     fio = np.array([.050, .038, .031], np.float32); perto_b = poli([(u + (u - .5) * .10, v + (.003 if v > .41 else -.001)) for u, v in LABIO], .0025)
     if not mu:
-        reg = poli([(.42, .362), (.47, .355), (.5, .362), (.53, .355), (.58, .362), (.592, .43), (.575, .50), (.5, .53), (.425, .50), (.408, .43)], .006) * (1 - perto_b); D = np.clip((.86 - escuro) / .40, 0, 1) * reg; n = int(9e5 * D.mean())
-        if n > 200: A, C = riscos(r, D, n, (9, 21), fio, 1, (.35, .9), 1.6, .30); im = im * (1 - A[..., None]) + C * A[..., None]; alt += cv2.GaussianBlur(A, (0, 0), .7) * 1.6; orm[..., 0] *= 1 - .55 * z(np.clip(D * 1.5, 0, 1))
-        D = poli(BARBA, .010) * (1 - perto_b) * (.55 + .9 * nuvem(r, 22, 3)); k = np.clip(D * c["barba"], 0, 1)[..., None]; im = im * (1 - k * .35) + k * .35 * (np.array([.07, .07, .075], np.float32) * .5 + boch * .4); A, C = riscos(r, D * (pele > .3), int(9000 * (.35 + c["barba"])), (3, 7), fio * 1.2, 1, (.18, .50)); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * .9
+        reg = poli([(.42, .362), (.47, .355), (.5, .362), (.53, .355), (.58, .362), (.592, .43), (.575, .50), (.5, .53), (.425, .50), (.408, .43)], .006) * (1 - perto_b); D = np.clip((.74 - escuro) / .34, 0, 1) * reg; n = int(6e5 * D.mean())
+        if n > 200: A, C = riscos(r, D, n, (9, 21), fio, 1, (.25, .75), 1.6, .30); im = im * (1 - A[..., None]) + C * A[..., None]; alt += cv2.GaussianBlur(A, (0, 0), .7) * 1.6; orm[..., 0] *= 1 - .55 * z(np.clip(D * 1.5, 0, 1))
+        D = poli(BARBA, .010) * (1 - perto_b) * (.55 + .9 * nuvem(r, 22, 3)); k = np.clip(D * c["barba"], 0, 1)[..., None]; im = im * (1 - k * .35) + k * .35 * (np.array([.07, .07, .075], np.float32) * .5 + boch * .4); A, C = riscos(r, D * (pele > .3), int(26000 * c["barba"]), (3, 6), fio * 1.4, 1, (.12, .36)); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * .9
     for q in (SOBR, esp_(SOBR)):
         q = np.array(q); m = q.mean(0); D = poli((q - m) * [1.12, 2.0] + m, .004) * np.clip((.90 - escuro) / .35, 0, 1); n = int((3.2e5 if mu else 4.5e5) * D.mean())
         if n > 40: A, C = riscos(r, D, n, (9, 17), fio * 1.1, 1, (.3, .8), 0, .25); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * 1.2
