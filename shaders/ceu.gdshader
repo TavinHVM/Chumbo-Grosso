@@ -15,8 +15,8 @@ varying vec3 v_dir;
 
 void vertex() {
 	v_dir = normalize(VERTEX);
-	// a cupula anda junto com a camera: ninguem chega perto do ceu
-	POSITION = PROJECTION_MATRIX * vec4(mat3(VIEW_MATRIX) * (v_dir * 135.0), 1.0);
+	// a cupula fica atras dos predios de fundo (com 135 m ela cortava o topo deles) e anda junto com a camera: ninguem chega perto do ceu
+	POSITION = PROJECTION_MATRIX * vec4(mat3(VIEW_MATRIX) * (v_dir * 245.0), 1.0);
 }
 
 void fragment() {
