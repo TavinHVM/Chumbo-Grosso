@@ -37,8 +37,21 @@ def avental(sem=0, larg=.66, alt=1.08, n=26, m=34):
     F = [[j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1] for j in range(m) for i in range(n)]
     preso = {0: 1., 1: .6, n: 1., n - 1: .6}; ini = np.array(V)
     P = simula(V, F, [], preso, 70, semente=sem, rig=7, massa=.45); return P, F, U
+def coberto(lado=1.75, n=58):
+    """lencol jogado por cima de um busto em pedestal. origem no chao, no eixo do pedestal"""
+    sc = bpy.context.scene
+    def solido(o): o.modifiers.new("c", 'COLLISION'); o.collision.thickness_outer = .012; o.collision.cloth_friction = 12
+    for p, e in (((0, -.02, 1.70), (.10, .125, .145)), ((0, 0, 1.52), (.07, .07, .12)), ((0, .01, 1.36), (.25, .13, .17))): bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, radius=1, location=p); o = bpy.context.object; o.scale = e; bpy.ops.object.transform_apply(scale=True); solido(o)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=.36, depth=.1, location=(0, 0, 1.15)); solido(bpy.context.object); bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=.27, depth=1.1, location=(0, 0, .6)); solido(bpy.context.object)
+    V = [((i / n - .5) * lado, -(j / n - .5) * lado * .94, 1.90 + .01 * math.sin(i * .7) * math.cos(j * .5)) for j in range(n + 1) for i in range(n + 1)]; F = [[j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1] for j in range(n) for i in range(n)]
+    me = bpy.data.meshes.new("p"); a = math.radians(17); me.from_pydata([(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), z) for x, y, z in V], [], F); o = bpy.data.objects.new("p", me); sc.collection.objects.link(o); bpy.context.view_layer.objects.active = o
+    c = o.modifiers.new("c", 'CLOTH'); s = c.settings; s.quality = 10; s.mass = .25; s.tension_stiffness = s.compression_stiffness = 14; s.shear_stiffness = 5; s.bending_stiffness = .35; s.air_damping = 2; k = c.collision_settings; k.collision_quality = 4; k.distance_min = .008; k.use_self_collision = True; k.self_distance_min = .008
+    sc.frame_start = 1; sc.frame_end = 100; c.point_cache.frame_end = 100
+    for f in range(1, 101): sc.frame_set(f)
+    e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); a = np.array([v.co[:] for v in e.vertices]); return np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1), F, [((i / n) * lado, (j / n) * lado) for j in range(n + 1) for i in range(n + 1)]
 if __name__ == "__main__":
-    D = {}
+    D = {}; velho = AQUI + "/materia/panos.npz"
+    if "busto" in sys.argv: D = dict(np.load(velho)); limpa(); P, F, U = coberto(); D["busto_v"], D["busto_f"], D["busto_u"] = P.astype(np.float32), np.array(F, np.int32), np.array(U, np.float32); print(P.min(0), P.max(0)); np.savez_compressed(velho, **D); sys.exit()
     for nome, f, q in (("jaleco", jaleco, 3), ("avental", avental, 2)):
         for s in range(q): limpa(); P, F, U = f(s); D[f"{nome}{s}_v"], D[f"{nome}{s}_f"], D[f"{nome}{s}_u"] = P.astype(np.float32), np.array(F, np.int32), np.array(U, np.float32); print(nome, s, len(P), P.min(0).round(2), P.max(0).round(2), flush=True)
     np.savez_compressed(AQUI + "/materia/panos.npz", **D)
