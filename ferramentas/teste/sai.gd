@@ -7,6 +7,7 @@ func _initialize() -> void:
 	load("res://scripts/fase.gd").pular_menu = true; diz("abrindo"); change_scene_to_file(OS.get_environment("CENA"))
 func _process(_d) -> bool:
 	q += 1
+	if q % 60 == 0 and OS.get_environment("CONTA") != "": diz("compilados %d" % root.get_node("Ajustes")._compilados)
 	if q == 5: diz("abriu")
 	if q == 200 and OS.get_environment("NIVEL") != "":
 		root.get_node("Ajustes").pacote(int(OS.get_environment("NIVEL"))); root.get_node("Grafico").aplicar(); diz("mudou a qualidade")
@@ -15,4 +16,4 @@ func _process(_d) -> bool:
 func _fim() -> void:
 	if OS.get_environment("CENA2") != "":
 		diz("trocando"); change_scene_to_file(OS.get_environment("CENA2")); await create_timer(3.0, true, false, true).timeout; diz("trocou")
-	diz("descarregando"); unload_current_scene(); diz("descarregou"); await create_timer(0.3, true, false, true).timeout; diz("fechando"); quit()
+	diz("fechando"); root.get_node("Ajustes").fechar()

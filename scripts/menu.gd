@@ -101,7 +101,7 @@ func _inicio() -> void:
 	_item(v, "Controles", func() -> void: _ir_com_volta("controles", "inicio"))
 	_item(v, "Créditos", func() -> void: _ir_com_volta("creditos", "inicio"))
 	if not OS.has_feature("web"):
-		_item(v, "Sair", func() -> void: get_tree().quit())
+		_item(v, "Sair", func() -> void: Ajustes.fechar())
 
 func _fases() -> void:
 	var v := _pagina("fases")
@@ -126,7 +126,7 @@ func _pausa() -> void:
 		outra_rodada.emit())
 	_item(v, "Menu inicial", func() -> void: ao_inicio.emit())
 	if not OS.has_feature("web"):
-		_item(v, "Sair do jogo", func() -> void: get_tree().quit())
+		_item(v, "Sair do jogo", func() -> void: Ajustes.fechar())
 
 func _opcoes() -> void:
 	var v := _pagina("opcoes")
