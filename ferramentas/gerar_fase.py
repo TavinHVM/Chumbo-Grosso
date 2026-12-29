@@ -44,7 +44,7 @@ MAT = {
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
-for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]   # hotel
+for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45, retrato=.4).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]   # hotel
 # frigorifico (fri_*.py): so material com textura, pra nao mexer na paleta
 MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .5, 0, .3, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .5, 0, .3, 1], "painel": ["fri_painel", 1.2, "a2a8aa", .6, .1, .2, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, .2, 1], "geada": ["fri_geada", .9, "c6d4dc", .7, 0, .3, 1.2],
  "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, .1, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, .6, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, .6, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, .6, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, .3, .5]})
@@ -70,7 +70,9 @@ def _troca(m_, x, y, z):
     if FASE == "estacao":
         if m_ in ("desc_creme", "desc_verde") and z < 0: return m_.replace("desc", "lasca")
         if m_ == "desc_branco" and x > 6: return "lasca_branco"
-    if FASE == "praca" and m_ in ("desc_azul", "desc_creme"): return m_.replace("desc", "lasca")
+    if FASE == "praca":
+        if m_ == "teto": return "massa_branco" if z < -40 else "lasca_branco"
+        if m_ in ("desc_azul", "desc_creme"): return m_.replace("desc", "lasca")
     if FASE == "galeria" and m_.startswith("desc_"): return m_.replace("desc", "mofo")
     return m_
 # coisas que acendem: cor, forca no jogo, forca na luz assada
