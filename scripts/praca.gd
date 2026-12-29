@@ -48,7 +48,8 @@ func nascimento() -> Array:
 	return VOLTA[mini(marco, VOLTA.size() - 1)]
 
 func area_de_andar() -> AABB:
-	return AABB(Vector3(-43, -0.6, -51), Vector3(103, 12.6, 136))
+	# os 5 cm tiram a grade de cima da quina das lajes: sem eles o corredor do Alencastro sai cortado (rodar.py caminho praca)
+	return AABB(Vector3(-43.05, -0.6, -51.05), Vector3(103, 12.6, 136))
 
 func aviso_de_espera() -> String:
 	return "Acendendo os postes..."
