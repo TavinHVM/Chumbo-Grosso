@@ -21,7 +21,7 @@ const T := {
 		"boca": Vector3(0.71, 0.065, 0), "janela": Vector3(0.086, 0.0635, 0.019), "mao_e": Vector3(0.368, 0.012, 0), "pente_em": Vector3(0.10, 0.02, 0), "sai": Vector3(-0.45, -0.9, 0)},
 	"metralha": {"nome": "metralhadora 9 mm", "pente": 32, "reserva": 64, "cadencia": 0.078, "dano": 17.0, "vel": 260.0, "erro": 0.017, "chumbos": 1, "recarga": 1.55, "jeito": "pente", "anda": "recuo", "curso": 0.035,
 		"som": "tiro_metralha", "coice": 0.0036, "tremor": 0.09, "dupla": false, "longa": true, "auto": true,
-		"boca": Vector3(0.242, 0.047, 0), "janela": Vector3(0.08, 0.055, 0.02), "mao_e": Vector3(0.082, -0.075, 0), "pente_em": Vector3(0.08, -0.11, 0), "puxa": Vector3(0.05, 0.085, 0), "sai": Vector3(0.0, -1, 0)},
+		"boca": Vector3(0.242, 0.047, 0), "janela": Vector3(0.08, 0.055, 0.02), "mao_e": Vector3(0.082, -0.075, 0), "abraca": true, "pente_em": Vector3(0.08, -0.11, 0), "puxa": Vector3(0.05, 0.085, 0), "sai": Vector3(0.0, -1, 0)},
 	"thompson": {"nome": "Thompson .45", "pente": 50, "reserva": 100, "cadencia": 0.088, "dano": 23.0, "vel": 260.0, "erro": 0.018, "chumbos": 1, "recarga": 1.8, "jeito": "pente", "anda": "recuo", "curso": 0.06,
 		"som": "tiro_thompson", "coice": 0.0046, "tremor": 0.12, "dupla": false, "longa": true, "auto": true,
 		"boca": Vector3(0.48, 0.055, 0), "janela": Vector3(0.107, 0.058, 0.017), "mao_e": Vector3(0.276, -0.03, 0), "pente_em": Vector3(0.123, -0.12, 0), "puxa": Vector3(0.12, 0.085, 0), "sai": Vector3(0.0, -1, 0)},

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Como o boneco segura cada arma: de frente, do lado, das costas (a camera do jogo) e de cima.
-## ARMAS="pistola,ak" (vazio = todas), CORPO=heroi, JEITO=mira|andando|dupla|baixo. Sai em SAIDA/pegada_<arma>.png
+## ARMAS="pistola,ak" (vazio = todas), CORPO=heroi, JEITO=mira|andando|dupla|baixo|descanso. Sai em SAIDA/pegada_<arma>.png
 
 var sala: SubViewport
 var cam: Camera3D
@@ -33,7 +33,7 @@ func _fotos() -> void:
 		sala.add_child(sol)
 	var corpo := OS.get_environment("CORPO")
 	var jeito := OS.get_environment("JEITO")
-	var b: Boneco = load("res://scripts/boneco.gd").new()
+	var b: Node3D = load("res://scripts/boneco.gd").new()
 	var no := Node3D.new()
 	sala.add_child(no)
 	no.add_child(b)
@@ -46,6 +46,7 @@ func _fotos() -> void:
 		b.mira.alvo = Vector3(0, 1.42 + (-2.2 if jeito == "baixo" else 0.0), 9)
 		b.mira.peso_braco = 1.0
 		b.mira.peso_tronco = 1.0
+		b.mira.descanso = 1.0 if jeito == "descanso" else 0.0
 		b.mira.peso_apoio = 0.0 if jeito == "andando" else 1.0
 		for q in 50:
 			b.locomover(Vector2(0, 1) if jeito == "andando" else Vector2.ZERO)

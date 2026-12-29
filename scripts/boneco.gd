@@ -136,6 +136,7 @@ func empunhar(tipo: String, dupla := false) -> void:
 	pistola_e = null
 	if mira:
 		mira.apoio_arma = (Armas.T.get(tipo, {}).get("mao_e", Vector3.ZERO) as Vector3)
+		mira.apoio_lado = Armas.T.get(tipo, {}).get("abraca", false)
 	if tipo != "":
 		pistola = Arma.nova(tipo)
 		# no osso da mao o cano aponta pra +Y e o topo da arma pra -X; na esquerda o topo vai pra +X
