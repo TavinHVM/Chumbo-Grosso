@@ -5,19 +5,12 @@ def tub(mat, P, R, g, n=18, suaviza=6):
 def gomos(mat, P, R, g, gom=7, n=20):
     """tubo de lona cheio de ar: a costura aperta de tempo em tempo"""
     P = suave(P, 10); u = np.linspace(0, 1, len(P)); r = np.interp(u, np.linspace(0, 1, len(R)), R) * (1 - .055 * np.exp(-((((u * gom) % 1) - .5) / .12) ** 2)); por(mat, cano(P, r, n), grupo=g)
+_INF = np.load(AQUI + "/materia/inflavel.npz"); MAT["fig_inflavel"] = ["fig", 1, "inflavel", .42, 0, .12, 0]
+def _lona_do_bicho(q, g, p=(0, 0, 0), r=(0, 0, 0)): por("fig_inflavel", (_INF[q].astype(float), _INF["f"].tolist(), [[(u, 1 - v) for u, v in f] for f in _INF["uv"].reshape(-1, 4, 2).tolist()]), p, r, grupo=g)
 def bicho(g):
-    """tamandua inflavel sentado, oito metros, focinho apontado pro povo (z+)"""
-    gomos("lona", [(0, 0, 0), (0, 1.6, -.1), (0, 3.4, .1), (0, 5.0, .3), (0, 5.9, .5)], [1.6, 2.3, 2.1, 1.45, .7], g, 8, 26)
-    por("preto", dois_lados(*[q for q in [np.array([(2.06 * math.sin(a) * k * (1.0 + .01), 3.2 + .9 * math.cos(a * 1.0) * .4 + j * .55, .1 + 2.06 * math.cos(a) * k) for j, k in ((0, 1.03), (1, .99), (2, .89)) for a in np.linspace(-1.5, 1.5, 20)]), [[j * 20 + i, j * 20 + i + 1, (j + 1) * 20 + i + 1, (j + 1) * 20 + i] for j in range(2) for i in range(19)]]]), grupo=g)
-    gomos("lona", [(0, 5.7, .3), (0, 6.5, 1.0), (0, 6.5, 2.0), (0, 5.9, 3.2), (0, 5.1, 4.2)], [.75, .92, .72, .46, .26], g, 7); por("preto", esfera(.27, 14, 9), (0, 5.06, 4.25), grupo=g); tub("vermelho", [(0, 5.0, 4.4), (.1, 4.5, 4.8), (-.05, 4.0, 4.7), (.1, 3.6, 4.9)], [.06, .055, .05, .03], g, 8)
-    for l in (-1, 1):
-        por("branco", esfera(.17, 14, 9), (l * .62, 6.62, 1.75), grupo=g); por("preto", esfera(.09, 12, 8), (l * .72, 6.62, 1.86), grupo=g); tub("lona", [(l * .6, 7.0, .8), (l * .95, 7.4, .7), (l * 1.0, 7.7, .75)], [.2, .28, .08], g, 12)
-        gomos("lona", [(l * 1.5, 4.7, .5), (l * 2.4, 3.9, 1.0), (l * 2.3, 3.2, 2.1), (l * 1.5, 3.2, 2.9)], [.6, .55, .5, .42], g, 5); gomos("lona", [(l * 1.3, .9, .2), (l * 2.0, .8, 1.6), (l * 1.9, .75, 3.2), (l * 1.9, 1.0, 3.7)], [.95, .85, .72, .7], g, 5); por("preto", esfera(.62, 16, 10, 1.2), (l * 1.9, 1.05, 3.85), grupo=g)
-        for k in range(3): tub("branco", [(l * 1.5 + (k - 1) * .22, 3.1, 3.1), (l * 1.45 + (k - 1) * .24, 3.0, 3.5), (l * 1.4 + (k - 1) * .22, 2.75, 3.7)], [.11, .08, .02], g, 8)
-    gomos("lona", [(0, .9, -1.4), (0, 1.1, -3.0), (.6, 2.6, -4.0), (.8, 4.4, -3.8)], [.8, 1.0, 1.1, .25], g, 6)
-    gira("vermelho", [(.92, 0), (.86, .5), (.6, 1.0), (.3, 1.4)], (0, 7.1, .85), 22, (12, 0, 0), g); tub("vermelho", [(0, 8.4, 1.1), (.3, 8.75, 1.1), (.85, 8.6, 1.2), (1.15, 8.05, 1.25)], [.32, .24, .17, .1], g, 12); por("branco", esfera(.3, 14, 9), (1.2, 7.85, 1.27), grupo=g); por("branco", torno([(.9, -.2), (1.1, -.12), (1.12, .1), (.92, .2), (.8, 0)], 24), (0, 7.15, .87), (12, 0, 0), grupo=g)
-    por("vermelho", caixa(1.7, .7, .04, .05), (0, 2.5, 2.42), (-4, 0, 0), grupo=g); por("branco", texto("FELIZ NATAL", "bebas", .36, .01, 0), (0, 2.38, 2.46), (-4, 0, 0), grupo=g)
-    gira("lata_cinza", [(0, 0), (.4, 0), (.4, .7), (.3, .8), (0, .8)], (2.9, 0, -2.2), 16, g=g); tub("preto", [(2.9, .4, -2.2), (2.0, .3, -1.6), (1.2, .5, -1.0)], [.18, .2, .24], g, 10)
+    """tamandua-bandeira inflavel sentado, nove metros com o gorro, focinho apontado pro povo (z+). A malha vem do inflavel.py"""
+    _lona_do_bicho("v", g); V = _INF["v"]; pt = V[V[:, 2].argmax()]; tub("vermelho", [tuple(pt + np.array(q)) for q in ((0, -.18, -.25), (.03, -.32, .05), (.10, -.85, .22), (-.05, -1.35, .12), (.08, -1.75, .3))], [.085, .08, .07, .055, .03], g, 10)
+    gira("lata_cinza", [(0, 0), (.4, 0), (.4, .7), (.3, .8), (0, .8)], (2.9, 0, -2.2), 16, g=g); tub("lata_a", [(2.9, .4, -2.2), (2.3, .42, -1.7), (1.5, .6, -1.0)], [.18, .2, .26], g, 14); [por("ferro", caixa(.62, .012, .02, 0), (2.9, .16 + k * .09, -1.81), grupo=g) for k in range(6)]
 bicho("bicho_cheio")
 def murcho(g):
     """a lona caida em cima do palanque: da pra passar por baixo. coordenadas da praca, origem no palanque"""

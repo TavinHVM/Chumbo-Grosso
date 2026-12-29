@@ -34,8 +34,8 @@ def fachadao(a, b, andares, mat, seed, terreo=3.6, alto=3.2, prof=9, lojas=True,
     for u in (.16, L - .16): p = [P(u, H - .5, .12), P(u, .45, .12), P(u, .15, .3)]; por("lata_cinza", cano(p, .05, 7)); [por_("ferro", caixa(.16, .035, .14, 0), u, y, .08) for y in np.arange(1.2, H - 1, 2.6)]
     if cine:   # marquise de cinema: letreiro de letra solta, lampada correndo na borda, cartaz na moldura
         c0 = cine[0] * w; cw = 2 * w; cc = c0 + cw / 2; yb, yt = terreo - .3, terreo + .95; por_("lata_v", caixa(cw - .3, yt - yb, 2.0, .05, 3), cc, (yb + yt) / 2, 1.05); por_("luz_placa", quadro(cw - .8, yt - yb - .34), cc, (yb + yt) / 2, 2.06); sol(P(cc, (yb + yt) / 2, 1.05), (cw - .3, yt - yb, 2.0), ry)
-        for j, t_ in enumerate(cine[1]): por_("preto" if j else "vermelho", texto(t_, "bebas", .40 if j == 1 else .25, .006, 0), cc, yt - .30 - (0, .33, .66)[j], 2.075)
-        [por_("ferro", caixa(cw - .8, .012, .012, 0), cc, yt - .47 - q * .33, 2.07) for q in range(2)]
+        for j, t_ in enumerate(cine[1]): por_("preto" if j else "vermelho", texto(t_, "bebas", .38 if j == 1 else .23, .006, 0), cc, yt - .27 - (0, .35, .70)[j], 2.075)
+        [por_("ferro", caixa(cw - .8, .012, .012, 0), cc, yt - .425 - q * .39, 2.07) for q in range(2)]
         for e in (-1, 1): por_("luz_placa", quadro(1.6, yt - yb - .34), cc + e * (cw / 2 - .145), (yb + yt) / 2, 1.05, (0, 90 * e)); por_("vermelho", texto("CINE", "bebas", .62, .006, 0), cc + e * (cw / 2 - .135), (yb + yt) / 2 - .02, 1.05, (0, 90 * e))
         nb = int((cw - .4) / .24)
         for q in range(nb + 1):
@@ -48,11 +48,11 @@ def fachadao(a, b, andares, mat, seed, terreo=3.6, alto=3.2, prof=9, lojas=True,
         if y0 == 0:
             i_ += 1; y_pl = hh + .36
             if cine and i_ in (cine[0], cine[0] + 1):
-                por_("tela_vitrines", (quadro(ww, hh)[0], [[0, 1, 2, 3]], [[((l_ * s_ * .498 + .5) / 2, (2 + t) / 3) for l_ in (1 if i_ == cine[0] else -1,) for s_, t in ((-1, .998), (1, .998), (1, .002), (-1, .002))]]), c, hh / 2, -.24); por_("vidro", quadro(ww, hh), c, hh / 2, -.06)
+                por_("tela_vitrines", (quadro(ww, hh)[0], [[0, 1, 2, 3]], [[((l_ * s_ * .498 + .5) / 2, (2 + t) / 3) for l_ in (1 if i_ == cine[0] else -1,) for s_, t in ((-1, .998), (1, .998), (1, .002), (-1, .002))]]), c, hh / 2, -.24)
                 for e, n_ in ((-1, "cartaz_circo"), (1, "cartaz_baile")): u = c + e * (ww / 2 + .25); por_("latao", caixa(.46, .72, .05, .012), u, 1.7, .03); por_("fig_" + n_, quadro(.40, .66), u, 1.7, .058)
                 continue
             if i_ in vit:   # loja com a luz de dentro esquecida
-                v = vit[i_]; por_("tela_vitrines", (quadro(ww, hh)[0], [[0, 1, 2, 3]], [[((v % 2 + s) / 2, (v // 2 + t) / 3) for s, t in ((.002, .998), (.998, .998), (.998, .002), (.002, .002))]]), c, hh / 2, -.24); por_("vidro", quadro(ww, hh), c, hh / 2, -.05); por_("granilite", caixa(ww, .34, .3, .01), c, .17, -.1); [por_("ferro", caixa(.05, hh, .06, 0), c + e * ww / 2, hh / 2, -.05) for e in (-1, 0, 1)]
+                v = vit[i_]; por_("tela_vitrines", (quadro(ww, hh)[0], [[0, 1, 2, 3]], [[((v % 2 + s) / 2, (v // 2 + t) / 3) for s, t in ((.002, .998), (.998, .998), (.998, .002), (.002, .002))]]), c, hh / 2, -.24); por_("granilite", caixa(ww, .34, .3, .01), c, .17, -.1); [por_("ferro", caixa(.05, hh, .06, 0), c + e * ww / 2, hh / 2, -.05) for e in (-1, 0, 1)]
                 nm, cr = VITRINES[v]; placa_loja(por_, c, y_pl + .02, .16, ww + .3, nm, r, True, .6); lamp(P(c, 1.5, .7), cr, 2.6, 8, w=60.); continue
             m_ = ("lata_verde", "lata_cinza", "lata_a", "lata_azul", "zinco", "lata_cinza")[r.integers(6)]; nn = int(hh / .115); V, F = [], []
             for q in range(nn * 3 + 1): z = .018 * abs(math.sin(q * pi / 3)); V += [(-ww / 2, q * hh / (nn * 3), z), (ww / 2, q * hh / (nn * 3), z)]

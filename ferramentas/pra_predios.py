@@ -12,7 +12,7 @@ CAN = arred(-2.6, 47, 2.6, 82, 1.2, 6); por("terra", grade(placa([(x, -z) for x,
 deitado("grama", arred(-2.4, 57, 2.4, 81.6, 1.0, 5), .16, .04, 1.0)
 for i, z in enumerate((60, 65.5, 71, 76.5)): arvore(0, z, 7.6 + .6 * (i % 2), 340 + i, 3.0, 560); cil((0, 1.4, z), .24, 2.8)
 SO_DEFINE = 1; exec(open(f"{AQUI}/cidade.py").read()); del SO_DEFINE
-for x, z, ry in ((-13.6, 57, 90), (13.6, 66, 270), (-13.6, 69, 90), (13.6, 53, 270)):   # bancas fechadas
+for x, z, ry in ((-13.6, 57, 90), (13.6, 62.6, 270), (-13.6, 69, 90), (13.6, 53, 270)):   # bancas fechadas
     q = loc(x, z, ry); g_ = (0, ry, 0); banca(x, z, ry); saco(x + .2, z + 2.0, 1.1); saco(x - .2, z - 2.1, .9)
 for x, z in ((-8.6, 50), (-8.6, 64), (-8.6, 78), (8.6, 57), (8.6, 71)): poste(x * 1.44, z, 1, 7.6)
 for x, z, ry, m_ in ((-11.6, 74.6, 91, "lata_azul"), (-11.7, 62.2, 89, "lata_a"), (11.7, 58.8, 270, "lata_v"), (11.7, 49.6, 268, "lata_cinza"), (-11.6, 52.0, 90, "lata_branca")): carro(x, z, ry, m_); sol((x, .6, z), (4.3, 1.3, 1.75), ry)
