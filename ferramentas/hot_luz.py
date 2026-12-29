@@ -47,9 +47,9 @@ if "confere" in sys.argv: [chapa(a, b, c, d, 0., "granilite", passo=9) for a, b,
 if "confere" not in sys.argv:
     _velho = dict(baldes); baldes.clear()
     for (g_, mt), (Vs, F, UV, _) in _velho.items():
-        if g_ != "fixo": baldes[(g_, mt)] = [Vs, F, UV, _]; continue
+        if g_ not in ("fixo", "fixo_v"): baldes[(g_, mt)] = [Vs, F, UV, _]; continue
         V = np.vstack(Vs); lot = {}
         for i, f in enumerate(F):
             c = V[f].mean(0); nv_ = "R" if c[2] > -.14 else "S" if c[1] < -.12 else "T" if c[1] < 4.3 else "1" if c[1] < 7.85 else "2" if c[1] < 11.35 else "3"; lot.setdefault((nv_, int(c[0] // (16 if nv_ == "R" else 11)), int(c[2] // 12)), []).append(i)
         for (n_, a, b), ids in lot.items():
-            us = {}; fs = [[us.setdefault(q, len(us)) for q in F[i]] for i in ids]; baldes[(f"fixo_{n_}_{a}_{b}", mt)] = [[V[list(us)]], fs, [UV[i] for i in ids], len(us)]
+            us = {}; fs = [[us.setdefault(q, len(us)) for q in F[i]] for i in ids]; baldes[(f"{g_}_{n_}_{a}_{b}", mt)] = [[V[list(us)]], fs, [UV[i] for i in ids], len(us)]
