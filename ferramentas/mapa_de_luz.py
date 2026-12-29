@@ -7,8 +7,16 @@ TEXEL, LADO, MAPA_H = (.10 if RAPIDO else .035), 4096, 0
 CHAO_AREA, SONDA_AREA = None, None
 
 import subprocess
+import tempfile, platform
+TMP = "/tmp" if platform.system() != "Windows" else tempfile.gettempdir().replace("\\", "/")
 def _compila(nome, prog, libs):
     fonte = f"{AQUI}/{nome}.cpp"
+    if platform.system() == "Windows":      # llvm-mingw e embree soltos em build/ (baixados do GitHub de cada um)
+        B = os.path.abspath(f"{AQUI}/../build"); import glob, shutil; cc = glob.glob(f"{B}/mingw/*/bin/clang++.exe")[0]; l = [f"{B}/embree/lib/embree4.lib" if x == "-lembree4" else x for x in libs if x != "-lpthread"]
+        if not _os.path.exists(prog) or _os.path.getmtime(prog) < _os.path.getmtime(fonte): subprocess.check_call([cc, "-O3", "-march=native", "-ffast-math", "-std=c++17", "-static", f"-I{B}/embree/include", fonte, *l, "-o", prog])
+        for d in glob.glob(f"{B}/embree/bin/*.dll"):
+            if not _os.path.exists(f"{TMP}/{_os.path.basename(d)}"): shutil.copy(d, TMP)
+        return
     if not _os.path.exists(prog) or _os.path.getmtime(prog) < _os.path.getmtime(fonte): subprocess.check_call(["g++", "-O3", "-march=native", "-ffast-math", "-std=c++17", fonte, *libs, "-o", prog])
 def mapear(lista):
     """junta faces coplanares vizinhas em retalhos, da um retangulo do mapa pra cada um"""
@@ -60,7 +68,7 @@ def mapear(lista):
 def radiosidade(o, chaos, raios):
     """manda a cena pro luz.cpp e devolve a luz dos vertices; os mapas, o chao e as sondas ja saem gravados"""
     global CHAO_AREA, SONDA_AREA
-    prog = "/tmp/luz_assador"; _compila("luz", prog, ["-lembree4", "-lpthread"])
+    prog = TMP + "/luz_assador" + (".exe" if platform.system() == "Windows" else ""); _compila("luz", prog, ["-lembree4", "-lpthread"])
     me = o.data; me.calc_loop_triangles(); nt = len(me.loop_triangles); g_ = lambda onde, q, n, tipo=np.float32: (lambda a: (onde.foreach_get(q, a), a)[1])(np.empty(n, tipo))
     lt = g_(me.loop_triangles, "loops", nt * 3, np.int32); vt = g_(me.loop_triangles, "vertices", nt * 3, np.int32).reshape(-1, 3); mt = g_(me.loop_triangles, "material_index", nt, np.int32); P = g_(me.vertices, "co", len(me.vertices) * 3).reshape(-1, 3); N = g_(me.vertices, "normal", len(me.vertices) * 3).reshape(-1, 3); uv = g_(me.uv_layers["Luz"].data, "uv", len(me.loops) * 2).reshape(-1, 2)[lt].reshape(-1, 6)
     nomes_ = [m_.name for m_ in me.materials]; alb = [np.minimum(np.array(cores(n)[:3]), .8) * (0. if n in LUZ else 1.) for n in nomes_]; alb = [np.full(3, -1.) if n == "carimbo" or n.startswith("pixo_") else a_ + 10. if n == "folhagem" else a_ for n, a_ in zip(nomes_, alb)]; precisa = np.zeros(len(P), np.int8); precisa[vt[uv[:, 0] < -.5].ravel()] = 1; nv0 = len(P)
@@ -91,13 +99,13 @@ def radiosidade(o, chaos, raios):
     while np.prod(np.ceil((hi - lo) / passo) + 1) > 120000: passo = passo * (1.1, 1.03, 1.1)
     n = (np.ceil((hi - lo) / passo) + 1).astype(int); SONDA_AREA = dict(origem=[float(v) for v in lo], passo=[float(v) for v in passo], n=[int(v) for v in n]); G = np.stack(np.meshgrid(*[lo[i] + passo[i] * np.arange(n[i]) for i in range(3)], indexing="ij"), -1).reshape(-1, 3); G = np.stack([G[:, 0], -G[:, 2], G[:, 1]], 1)
     eixos = np.array([(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0), (0, 1, 0)], np.float32); QP = np.repeat(G, 6, 0); QN = np.tile(eixos, (len(G), 1))
-    f32 = lambda a: np.ascontiguousarray(a, np.float32).tobytes(); i32 = lambda a: np.ascontiguousarray(a, np.int32).tobytes(); ent, sai = f"/tmp/luz_{FASE}.ent", f"/tmp/luz_{FASE}.sai"
+    f32 = lambda a: np.ascontiguousarray(a, np.float32).tobytes(); i32 = lambda a: np.ascontiguousarray(a, np.int32).tobytes(); ent, sai = f"{TMP}/luz_{FASE}.ent", f"{TMP}/luz_{FASE}.sai"
     with open(ent, "wb") as f:
         f.write(i32([len(P), len(vt), len(alb), len(lam), LADO, MAPA_H, cw, ch, len(QP)])); f.write(f32(CHAO_AREA)); f.write(f32(np.array(linear("56657e")) * .12 * .9 if "CEU" not in globals() else CEU))
         f.write(f32(P)); f.write(f32(N)); f.write(precisa.tobytes()); f.write(i32(vt)); f.write(i32(mt)); f.write(f32(uv)); f.write(f32(np.array(alb))); f.write(f32(np.array(lam))); f.write(f32(QP)); f.write(f32(QN))
     print("acesos", luzes_, "lampadas", len(LAMP), "sondas", list(n), round(time.time() - t0), "s", flush=True); subprocess.check_call([prog, ent, sai, str(raios)])
     R = np.fromfile(sai, np.float32).reshape(-1, 8); _os.remove(ent); _os.remove(sai); nm_ = LADO * MAPA_H; nc = cw * ch; nv_ = len(P)
-    np.save("/tmp/R.npy", R[:nm_].reshape(MAPA_H, LADO, 8)) if _os.environ.get("GUARDA") else None
+    np.save(TMP + "/R.npy", R[:nm_].reshape(MAPA_H, LADO, 8)) if _os.environ.get("GUARDA") else None
     M = R[:nm_].reshape(MAPA_H, LADO, 8); C = R[nm_:nm_ + nc].reshape(ch, cw, 8); Vv = R[nm_ + nc:nm_ + nc + nv0]; S = R[nm_ + nc + nv_:].reshape(-1, 6, 8)
     grava_mapas(M, C, S); return {"luz": Vv[:, :3].copy(), "ao": np.repeat(Vv[:, 6:7], 3, 1)}
 
@@ -122,7 +130,7 @@ def preenche(a, bom, voltas=3):
 def grava_mapas(M, C, S):
     pasta = f"{SAI}/luz"; _os.makedirs(pasta, exist_ok=True)
     def bloco(tipo, n, a):
-        h, w = a.shape[0] // 4 * 4, a.shape[1] // 4 * 4; np.ascontiguousarray(a[:h, :w], np.float32).tofile("/tmp/bloco.f32"); _compila("blocos", "/tmp/blocos", ["-lpthread"]); subprocess.check_call(["/tmp/blocos", tipo, str(w), str(h), "/tmp/bloco.f32", f"{pasta}/{n}.bin"]); _os.remove("/tmp/bloco.f32")
+        h, w = a.shape[0] // 4 * 4, a.shape[1] // 4 * 4; np.ascontiguousarray(a[:h, :w], np.float32).tofile(TMP + "/bloco.f32"); _bl = TMP + "/blocos" + (".exe" if platform.system() == "Windows" else ""); _compila("blocos", _bl, ["-lpthread"]); subprocess.check_call([_bl, tipo, str(w), str(h), TMP + "/bloco.f32", f"{pasta}/{n}.bin"]); _os.remove(TMP + "/bloco.f32")
     def exr(n, a): bloco("hdr", n, a)
     def png(n, d, a): bloco("rgba", n, np.dstack([d * .5 + .5, a]))
     jogo = lambda D: np.stack([D[..., 0], D[..., 2], -D[..., 1]], -1)   # Z pra cima vira Y pra cima
