@@ -99,7 +99,7 @@ V = []; n = 22   # tela verde de obra, rasgada
 por("plastico", dois_lados(np.array([(-20.2 + 7.4 * i / n, y + .05 * math.sin(i * 1.3 + y), zc + .06 + .07 * math.sin(i * .9 + y * 2)) for i in range(n + 1) for y in (3.0, 4.2, 5.3)]), [[3 * i + j, 3 * i + 3 + j, 3 * i + 4 + j, 3 * i + 1 + j] for i in range(n) for j in range(2) if (i * 7 + j) % 6]))
 # gabinete, terceiro andar
 g0, g1, gz0, gz1 = -8.0, 4.4, SZ - 8.2, SZ - .25
-laje(g0, g1, gz0, gz1, GYY - .16, "taco_g"); por("carpete_v", grade(caixa(6.4, .02, 4.6, .005), PASSO), (-1.8, GYY + .01, SZ - 4.4)); PV = [(GYY + .12, "madeira_escura"), (GYY + 1.1, "madeira"), (None, "tinta_porta_v")]
+laje(g0, g1, gz0, gz1, GYY - .16, "taco_g"); por("carpete_v", grade(caixa(6.4, .02, 4.6, .005), PASSO), (-1.8, GYY + .01, SZ - 4.4)); PV = [(GYY + .12, "madeira_escura"), (GYY + 1.29, "lambri"), (GYY + 1.37, "madeira_escura"), (None, "trinca_verde")]
 muro((g0, SZ - .02), (g1, SZ - .02), GYY, GYY + 3.4, .46, [(a - g0, b - g0, c, d) for a, b, c, d in JS if c >= GYY - .1 and -7.3 < a < 3.3], (), PV, reveste="creme", colide=False); parx(g0, g1, gz0, GYY, GYY + 3.4, .2, [(1.6, 2.8, GYY, GYY + 2.3)], PV, ()); parz(g0, gz0, gz1, GYY, GYY + 3.4, .2, (), PV, ()); parz(g1, gz0, gz1, GYY, GYY + 3.4, .2, (), (), PV)
 por("teto", grade(caixa(g1 - g0, .1, gz1 - gz0, 0), PASSO), ((g0 + g1) / 2, GYY + 3.45, (gz0 + gz1) / 2)); porta_fixa(2.2, gz0 + .03, GYY, 0, None, "madeira", 1.1, h_=2.2); sol((2.2, GYY + 1.2, gz0), (1.4, 2.4, .2))
 def alto(f, *a, **k): acima(GYY, f, *a, **k)

@@ -52,16 +52,16 @@ parz(-26.15, -11, 0, 0, HV, .3, VC, AZ(1.9), ()); parz(-11.85, -11, 0, 0, HV, .3
 # ---- parede z = -11.15
 parx(-26.3, 26.5, -11.15, 0, 8.2, .3, VR1); 
 for x0, x1, H_, m_ in ((-26, -12, HV, AZ(1.9)), (-11.7, -8, HB, AZ(2.0)), (-7.7, 11.1, HC, [(1.3, "desc_azul"), (None, "desc_branco")]), (11.5, 26.2, HQ, [(2.6, "desc_verde"), (2.72, "amarelo"), (None, "desc_branco")])): parx(x0, x1, -11.15, 0, H_, .3, de(x0, x1, VR1), m_, (), colide=False)
-for x0, x1, y0, H_, m_ in ((-26, -6, 0, HD, AZ(3.0)), (-5.7, 13, 0, HE, AZ(3.0)), (13.3, 26.2, 0, 3.3, PN), (13.3, 26.2, 4, HO, [(5.0, "madeira_escura"), (None, "creme")])): parx(x0, x1, -11.15, y0, H_, .3, [v for v in de(x0, x1, VR1) if v[2] >= y0 - .1 and v[3] <= H_], (), m_, colide=False)
+for x0, x1, y0, H_, m_ in ((-26, -6, 0, HD, AZ(3.0)), (-5.7, 13, 0, HE, AZ(3.0)), (13.3, 26.2, 0, 3.3, PN), (13.3, 26.2, 4, HO, [(5.25, "lambri"), (None, "creme")])): parx(x0, x1, -11.15, y0, H_, .3, [v for v in de(x0, x1, VR1) if v[2] >= y0 - .1 and v[3] <= H_], (), m_, colide=False)
 # parte alta do galpao vista do patio, com telha de zinco
 parx(-6.0, 13.4, -11.05, 4.4, 8.9, .1, (), [(None, "zinco")], (), colide=False)
 # ---- desossa / trilho
 parz(-26.15, -28, -11, 0, HD, .3, (), AZ(3.0), ()); parz(-5.85, -28.3, -11, 0, HE, .3, VDE, AZ(3.0), ()); parz(-5.85, -28.3, -11, 0, HD, .3, VDE, (), AZ(3.0), colide=False)
 VC1 = [(-16.5, -14.7, 0, 2.5)]; VOF = [(-26.6, -12.6, 4.1, 7.0)]
-parz(13.15, -28.3, -11, 0, 3.9, .3, VC1, (), AZ(3.0)); parz(13.15, -28.3, -11, 3.9, HE, .3, VOF, (), [(None, "desc_branco")]); parz(13.15, -19, -11, 0, 3.3, .3, VC1, PN, (), colide=False); parz(13.15, -28, -11, 4, HO, .3, VOF, [(5.0, "madeira_escura"), (None, "creme")], (), colide=False)
+parz(13.15, -28.3, -11, 0, 3.9, .3, VC1, (), AZ(3.0)); parz(13.15, -28.3, -11, 3.9, HE, .3, VOF, (), [(None, "desc_branco")]); parz(13.15, -19, -11, 0, 3.3, .3, VC1, PN, (), colide=False); parz(13.15, -28, -11, 4, HO, .3, VOF, [(5.25, "lambri"), (None, "creme")], (), colide=False)
 # ---- parede z = -28.15
 parx(-26.3, 26.5, -28.15, 0, 8.2, .3, VR2)
-for x0, x1, y0, H_, m_ in ((-26, -6, 0, HD, AZ(3.0)), (-5.7, 13, 0, HE, AZ(3.0)), (13.3, 26.2, 4, HO, [(5.0, "madeira_escura"), (None, "creme")])): parx(x0, x1, -28.15, y0, H_, .3, [v for v in de(x0, x1, VR2) if v[2] >= y0 - .1 and v[3] <= H_], m_, (), colide=False)
+for x0, x1, y0, H_, m_ in ((-26, -6, 0, HD, AZ(3.0)), (-5.7, 13, 0, HE, AZ(3.0)), (13.3, 26.2, 4, HO, [(5.25, "lambri"), (None, "creme")])): parx(x0, x1, -28.15, y0, H_, .3, [v for v in de(x0, x1, VR2) if v[2] >= y0 - .1 and v[3] <= H_], m_, (), colide=False)
 for x0, x1, H_, m_ in ((-26, -6, HM, [(1.6, "desc_verde"), (None, "tijolo")]), (-5.7, 20.6, HG, PN), (20.6, 26.2, HS, [(1.6, "desc_verde"), (None, "desc_branco")])): parx(x0, x1, -28.15, 0, H_, .3, [v for v in de(x0, x1, VR2) if v[3] <= H_], (), m_, colide=False)
 # ---- maquinas
 TM = [(1.6, "desc_verde"), (None, "tijolo")]; VMG = [(-30.86, -29.7, 0, 2.22)]; VVI = [(-40.7, -39.7, 1.15, 1.95)]
@@ -72,7 +72,7 @@ parx(-6.0, 20.7, -32.25, 0, HK, .5, VK, PN, PN); parx(-6.0, 26.5, -50.15, 0, 8.2
 parz(20.45, -32.5, -28.3, 0, HS, .3, VGS, [(1.6, "desc_verde"), (None, "desc_branco")], PN)
 parz(26.35, -50.3, .3, 0, 8.6, .3, (), (), [(1.6, "desc_verde"), (None, "desc_branco")])
 parx(13.0, 26.3, -19.15, 0, 3.6, .3, (), PN, ())
-parz(26.19, -19, -11, 0, 3.3, .02, (), (), PN, colide=False); parz(26.19, -28, -11.3, 4, HO, .02, (), (), [(5.0, "madeira_escura"), (None, "creme")], colide=False)
+parz(26.19, -19, -11, 0, 3.3, .02, (), (), PN, colide=False); parz(26.19, -28, -11.3, 4, HO, .02, (), (), [(5.25, "lambri"), (None, "creme")], colide=False)
 # ---- tetos
 laje(-26, -11.7, -11, 0, HV, "teto"); laje(-11.7, -7.7, -11, 0, HB, "teto"); laje(-7.7, 11.2, -11, 0, HC, "teto"); laje(-26, -5.9, -28, -11, HD, "teto"); laje(13.2, 26.3, -28, -11, 3.3, "painel", .4, div=.7); laje(13.2, 26.3, -28, -11, HO, "teto")
 laje(-26, -5.9, -46, -28, HM, "concreto"); laje(-5.9, 20.6, -32.5, -28, HG, "painel"); laje(-5, 20.3, -50, -32.5, HK, "painel"); laje(20.5, 26.3, -50, -28, HS, "concreto"); laje(11.3, 26.3, -11, 0, HQ, "zinco", div=.7); laje(-5.9, 13.2, -28, -11, HE, "zinco", div=.7)
