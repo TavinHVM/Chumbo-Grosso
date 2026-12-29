@@ -131,7 +131,7 @@ void fragment() {
 		ALBEDO *= 1.0 + olho * (1.8 - 2.35 * iris);
 		ROUGHNESS = mix(ROUGHNESS, 0.36, olho);
 	}
-	float borda = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.5);
+	float borda = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.5) * mix(1.0, smoothstep(0.12, 0.55, o.r), usa_orm);   // dentro da boca nao pega contraluz
 	vec3 t = NORMAL_MAP * 2.0 - 1.0;
 	t.xy *= relevo;
 	vec3 nm = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);

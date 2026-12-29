@@ -56,6 +56,9 @@ BIGODE = {
  "ferradura": [(.5, .374), (.476, .368), (.455, .380), (.434, .402), (.427, .43), (.424, .468), (.434, .472), (.4425, .44), (.448, .418), (.464, .404), (.482, .3985), (.5, .4005)]}
 for k in BIGODE: BIGODE[k] = BIGODE[k] + esp_(BIGODE[k])
 
+def cabelo():
+    """onde nasce cabelo na folha: lados, nuca e topo ate a testa"""
+    L = [(0, 0), (.36, 0), (.40, .06), (.385, .115), (.362, .165), (.350, .215), (.336, .262), (.322, .300), (.300, .318), (.285, .30), (.262, .33), (.20, .37), (0, .42)]; return np.clip(poli(L) + poli(esp_(L)) + poli([(.355, 0), (.645, 0), (.63, .105), (.585, .128), (.54, .138), (.5, .142), (.46, .138), (.415, .128), (.37, .105)]), 0, 1)
 def riscos(r, D, n, comp, cor, larg=1, alfa=(.35, .8), fora=1., varia=.35):
     """fios curtos desenhados um a um, nascendo onde D manda"""
     A = np.zeros((PX, PX), np.float32); C = np.zeros((PX, PX, 3), np.float32); C[:] = cor; D = np.where(D > .03, D, 0); ys, xs = np.nonzero(D); w = D[ys, xs]; i = r.choice(len(ys), n, p=w / w.sum()); x, y = xs[i] + r.random(n), ys[i] + r.random(n)
@@ -119,8 +122,13 @@ def pinta(nome, de, para, c):
             A, C = riscos(r, poli(q, .0022), int(900 * c["sobr"]), (9, 19), fio * 1.1, 1, (.4, .9), 0, .1); M = np.float32([[1, 0, 0], [0, 1, 0]]); im = im * (1 - A[..., None]) + C * A[..., None]; k = poli(q, .0030)[..., None] * .45 * c["sobr"]; im = im * (1 - k) + k * fio * 1.3; alt += A * 1.6
     if c.get("bigode"):
         m = poli(BIGODE[c["bigode"]], .0026); k = m[..., None] * (.72 if c["bigode"] != "fino" else .58); im = im * (1 - k) + k * (fio * .9 + boch * .06); A, C = riscos(r, m, 5200 if c["bigode"] != "fino" else 2600, (16, 34) if c["bigode"] != "fino" else (9, 18), fio * 1.35, 1, (.5, .95), 2.2, .22); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * 1.8; bri += m * .15
+    # olho: iris castanha com anel escuro, branco do olho menos branco e a sombra da palpebra de cima
+    ex, ey = (.1896, .7168) if nome == "capanga2" else (.264, .932); q = np.hypot(uu - ex, vv - ey); fora_ = np.clip((.060 - q) * 60, 0, 1); ir = np.clip((.0178 - q) * 420, 0, 1); an = np.exp(-((q - .0158) / .0022) ** 2); pal = np.clip((ey - .0015 - vv) * 95, 0, 1) * fora_
+    im *= 1 - (fora_ * (1 - ir))[..., None] * np.array([.20, .27, .31], np.float32); g_ = im.mean(2, keepdims=True); luzinha = np.clip((g_ - .62) * 5, 0, 1); im = im * (1 - ir[..., None]) + ir[..., None] * (np.clip(g_ * 1.05, 0, .55) * np.array([1.02, .62, .36], np.float32) * (1 - luzinha) + g_ * luzinha); im *= 1 - (an * .55 + pal * .50)[..., None].clip(0, .85)
+    orm[..., 0] *= 1 - .92 * cv2.resize((np.clip((.212 - uu) * 90, 0, 1) * np.clip((vv - .60) * 60, 0, 1) * (1 - fora_)).astype(np.float32), (1024, 1024)); orm[..., 0] *= 1 - .8 * cv2.resize(poli(curva([(.449, .411), (.5, .4115), (.551, .411)]), .0012, 4), (1024, 1024))
+    if c.get("mullet"): k = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 12) * 1.5, 0, 1)[..., None] * (.55 + .45 * nuvem(r, 90, 2)[..., None]); im = im * (1 - k * .96) + fio * 1.7 * k * .96; bri += k[..., 0] * .3
     # suor e gordura: testa, nariz e bochecha brilham mais que o resto
-    ge = np.clip(verm, 0, 1) * (.10 + .16 * c.get("suor", .2)) * (.5 + nuvem(r, 60, 2)); bri -= ge * pele
+    ge = np.clip(verm, 0, 1) * (.05 + .13 * c.get("suor", .2)) * (.5 + nuvem(r, 60, 2)); bri -= ge * pele
     gx, gy = cv2.Sobel(alt, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(alt, cv2.CV_32F, 0, 1, ksize=3) / 8; nn[..., 0] -= gx * .62; nn[..., 1] += gy * .62; nn = nrm(np.dstack([nn[..., :2], np.maximum(nn[..., 2:], .2)]))
     bri = cv2.resize(bri, (1024, 1024), interpolation=cv2.INTER_AREA); la1 = cv2.resize(la, (1024, 1024)); orm[..., 1] = np.clip(orm[..., 1] + bri, .30, 1); orm[..., 1] = orm[..., 1] * (1 - la1) + np.maximum(orm[..., 1], .58) * la1
     grava(b + ".jpg", im); grava(b + "_n.jpg", nn * .5 + .5, 92); grava(b + "_r.jpg", orm, 92); return razao, boch
@@ -160,18 +168,18 @@ def bigode(b, tipo, r):
 def mullet(b, nome, para, r, cor):
     """curto em cima e do lado, comprido na nuca"""
     from scipy.spatial import cKDTree
-    h = b.h; V, U, T, cab = h["V"], h["U"], h["T"], b.cab; im = le(f"{para}/tex/cabeca_{nome}.jpg"); d = V - cab; k, _ = cranio(V, cab + CEN); topo = poli([(0, 0), (.335, 0), (.37, .10), (.352, .20), (.335, .235), (.30, .30), (.20, .33), (0, .40)]) + poli(esp_([(0, 0), (.335, 0), (.37, .10), (.352, .20), (.335, .235), (.30, .30), (.20, .33), (0, .40)])) + poli([(.36, 0), (.64, 0), (.61, .115), (.5, .13), (.39, .115)])
-    q = np.clip((U * PX).astype(int), 0, PX - 1); sel = (topo[q[:, 1], q[:, 0]] > .5) & (d[:, 1] > .015) & ~((np.abs(d[:, 0]) > .068) & (d[:, 1] < .090) & (d[:, 2] > -.02)) & ~((d[:, 2] > .045) & (d[:, 1] < .150)); T3 = V[T[sel[T].sum(1) >= 2]]
-    A = curto(T3, cab, dict(semente=77, n=2100, comp=(.018, .032), sobe=.0062, frente=.45)); tela = Tela(); c = cab + CEN; Vc, Nc = np.vstack([b.c["V"], V]), np.vstack([b.c["N"], h["N"]]); K = cKDTree(Vc); tras = T3[(T3.mean(1)[:, 2] < cab[2] - .030) & (T3.mean(1)[:, 1] < cab[1] + .115)]
+    h = b.h; V, U, T, cab = h["V"], h["U"], h["T"], b.cab; im = le(f"{para}/tex/cabeca_{nome}.jpg"); d = V - cab; k, _ = cranio(V, cab + CEN); topo = cabelo()
+    q = np.clip((U * PX).astype(int), 0, PX - 1); sel = (topo[q[:, 1], q[:, 0]] > .5) & (d[:, 1] > .010) & ~((np.abs(d[:, 0]) > .070) & (d[:, 1] < .085) & (d[:, 2] > -.02)); T3 = V[T[sel[T].sum(1) >= 2]]
+    A = curto(T3, cab, dict(semente=77, n=3000, comp=(.020, .034), sobe=.0060, frente=.40)); tela = Tela(); c = cab + CEN; Vc, Nc = np.vstack([b.c["V"], V]), np.vstack([b.c["N"], h["N"]]); K = cKDTree(Vc); tras = T3[(T3.mean(1)[:, 2] < cab[2] - .030) & (T3.mean(1)[:, 1] < cab[1] + .085)]
     for p in raizes(tras, 230, r):
-        nn = nrm((p - c) / RAIO ** 2); N = 13; C = r.uniform(.10, .165) + max(0, p[1] - cab[1] - .03) * .6; ds = C / (N - 1); v = nrm(np.array([r.normal(0, .14) + (p[0] - cab[0]) * 2., -1., -.25])); P = [p - nn * .002]; folga = r.uniform(1.04, 1.12); ph = r.uniform(0, 6.3)
+        nn = nrm((p - c) / RAIO ** 2); N = 13; C = r.uniform(.050, .085) + max(0, p[1] - cab[1] - .01) * .95; ds = C / (N - 1); v = nrm(np.array([r.normal(0, .14) + (p[0] - cab[0]) * 1.2, -1., -.02])); P = [p - nn * .002]; folga = r.uniform(1.02, 1.075); ph = r.uniform(0, 6.3)
         for j in range(1, N):
-            v = nrm(v * .7 + np.array([0, -1., -.10 if j < 8 else -.28]) * .34); w = P[-1] + v * ds; a, e = cranio(w, c, folga)
+            v = nrm(v * .62 + np.array([0, -1., .52 if j < N - 4 else -.55]) * .42); w = P[-1] + v * ds; a, e = cranio(w, c, folga)
             if a < 1 and w[1] > cab[1] + .02: w = c + e / a * RAIO * folga
-            _, i = K.query(w, k=4); nv = nrm(Nc[i].mean(0)); fo = float((w - Vc[i].mean(0)) @ nv); mg = .009 + .010 * (folga - 1.04) / .08
+            _, i = K.query(w, k=4); nv = nrm(Nc[i].mean(0)); fo = float((w - Vc[i].mean(0)) @ nv); mg = .005 + .013 * (folga - 1.02) / .055
             if fo < mg: w = w + nv * (mg - fo)
             v = nrm(w - P[-1]); P.append(w)
-        P = np.array(P); s = np.linspace(0, 1, N); P[:, 0] += .0045 * np.sin(ph + s * 7) * s; P[:, 2] -= .010 * s ** 3; T_ = nrm(np.gradient(P, axis=0)); rad = P - [cab[0], 0, cab[2] - .01]; rad[:, 1] = 0; rad = nrm(rad); l = nrm(np.cross(T_, rad)); gi = r.normal(0, .25); l = l * math.cos(gi) + np.cross(T_, l) * math.sin(gi); tela.fita(P, l, nrm(rad + r.normal(0, .08, 3)), r.uniform(.013, .021) * np.interp(s, [0, .2, .75, 1], [.7, 1, .9, .55]), r.integers(8), 8, r.random() < .5, r.uniform(0, .1), 1.)
+        P = np.array(P); s = np.linspace(0, 1, N); P[:, 0] += .0045 * np.sin(ph + s * 7) * s; P[:, 2] -= .006 * s ** 3; T_ = nrm(np.gradient(P, axis=0)); rad = P - [cab[0], 0, cab[2] - .01]; rad[:, 1] = 0; rad = nrm(rad); l = nrm(np.cross(T_, rad)); gi = r.normal(0, .25); l = l * math.cos(gi) + np.cross(T_, l) * math.sin(gi); tela.fita(P, l, nrm(rad + r.normal(0, .08, 3)), r.uniform(.013, .021) * np.interp(s, [0, .2, .75, 1], [.7, 1, .9, .55]), r.integers(8), 8, r.random() < .5, r.uniform(0, .1), 1.)
     B = tela.fecha(); n = len(A[0]); V2, N2, U2, T2 = np.vstack([A[0], B[0]]), np.vstack([A[1], B[1]]), np.vstack([A[2], B[2]]), np.vstack([A[3], B[3] + n]); W = np.zeros((len(V2), 4)); y = V2[:, 1] - cab[1]; k = np.clip((-y - .01) / .12, 0, 1); W[:, 0] = 1 - k; W[:, 1] = k * (1 - k); W[:, 2] = k * k; W /= W.sum(1, keepdims=True); J = np.zeros((len(V2), 4), np.uint8); J[:] = [b.ix["Head"], b.ix["Neck"], b.ix["Chest"], 0]; b.poe("Fio", V2, N2, U2, T2, J, W)
     a, e = folha_curta(cor, 1., 1024, 8, 77); cv2.imwrite(f"{para}/tex/fio_{nome}.png", cv2.cvtColor((a * 255).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); cv2.imwrite(f"{para}/tex/fio_{nome}_n.jpg", cv2.cvtColor((e * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92]); print(nome, "mullet", len(T2))
 class Junta:
@@ -190,11 +198,16 @@ def corrente(b, nome, c):
     from scipy.spatial import cKDTree
     V, N = b.c["V"].copy(), b.c["N"]; cx, cy, cz = MOLDES[nome]; sm = lambda a, e, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (e - a), 0, 1)); y = V[:, 1]; tr = sm(.63, 1.07, y) * (1 - sm(1.423, 1.568, y)) * (1 - sm(.19, .41, np.abs(V[:, 0]))); om = sm(1.06, 1.38, y); V[:, 0] *= 1 + tr * (cy + (cx - cy) * om); q = cz * (.55 + sm(-.05, .098, V[:, 2])); V[:, 2] *= 1 + tr * (q + (cx - q) * om)
     Vt = np.vstack([V, b.h["V"]]); Jt, Wt = np.vstack([b.c["J"], b.h["J"]]), np.vstack([b.c["W"], b.h["W"]]); pe = b.J["Neck"]; th = np.linspace(0, 2 * math.pi, 200, endpoint=False); P = []
-    F = np.vstack([b.c["T"], b.h["T"] + len(V)]); A = Vt[F]; A = A[(A[:, :, 1].max(1) > pe[1] - .30) & (np.abs(A[:, :, 0]).max(1) < .26)]
+    F = np.vstack([b.c["T"], b.h["T"] + len(V)]); A = Vt[F]; mk = (A[:, :, 1].max(1) > pe[1] - .30) & (np.abs(A[:, :, 0]).max(1) < .26); A = A[mk]
     def tiro(o, d):
-        e1, e2 = A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]; h = np.cross(d, e2); a = (e1 * h).sum(1); a = np.where(np.abs(a) < 1e-12, 1e-12, a); s = o - A[:, 0]; u = (s * h).sum(1) / a; q = np.cross(s, e1); v = (d * q).sum(1) / a; t = (e2 * q).sum(1) / a; ok = (u > -.001) & (v > -.001) & (u + v < 1.001) & (t > 0); return t[ok].min() if ok.any() else None
-    for t in th:
-        fr = (1 + math.cos(t)) / 2; yy = pe[1] + .030 - (c["cai"] + .030) * fr ** 1.6; d = np.array([math.sin(t) * (1.25 - .55 * fr ** 2), 0, math.cos(t)]); d = nrm(d); o = np.array([pe[0], yy, pe[2] + .01]) + d * .35; k = tiro(o, -d); P.append(o - d * (k if k else .28) + d * (.0035 + c["r"]))
+        e1, e2 = A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]; h = np.cross(d, e2); a = (e1 * h).sum(1); a = np.where(np.abs(a) < 1e-12, 1e-12, a); s = o - A[:, 0]; u = (s * h).sum(1) / a; q = np.cross(s, e1); v = (d * q).sum(1) / a; t = (e2 * q).sum(1) / a; ok = (u > -.001) & (v > -.001) & (u + v < 1.001) & (t > 0); t = np.where(ok, t, 9.); i = int(np.argmin(t)); return (t[i], i) if t[i] < 1 else (None, 0)
+    im = cv2.cvtColor(le(c["tex"]), cv2.COLOR_RGB2LAB); Ua = np.vstack([b.c["U"], b.h["U"]])[F][mk]; cab_ = (F.min(1) >= len(V))[mk]; ref = None
+    for t in [0.] + list(th):      # de dentro pra fora: a camiseta e a primeira coisa que o raio acha; onde so tem jaqueta ela fica escondida por baixo
+        fr = (1 + math.cos(t)) / 2; yy = pe[1] + .022 - (c["cai"] + .022) * fr ** 1.7; d = nrm(np.array([math.sin(t) * (.95 - .30 * fr ** 2), 0, math.cos(t)])); o = np.array([pe[0], yy, pe[2] + .012]); k, i = tiro(o, d)
+        if k is None: P.append(P[-1]); continue
+        cor_ = None if cab_[i] else im[tuple(np.clip((Ua[i].mean(0) * len(im)).astype(int), 0, len(im) - 1)[::-1])]
+        if ref is None: ref = cor_; continue
+        solta = cor_ is None or np.linalg.norm((cor_ - ref) * [.6, 1.6, 1.6]) < 17; P.append(o + d * (k + (.0022 + c["r"] * .6 if solta else -.006)))
     P = np.array(P); 
     for _ in range(5): P = np.where(np.linalg.norm(P - np.array([pe[0], 0, pe[2]]), axis=1)[:, None] > 0, (np.roll(P, 1, 0) + P * 2 + np.roll(P, -1, 0)) / 4, P)
     L = np.linalg.norm(np.roll(P, -1, 0) - P, axis=1); s = np.concatenate([[0], np.cumsum(L)]); n = int(s[-1] / (c["r"] * 4.1)); Q = np.stack([np.interp(np.linspace(0, s[-1], n, endpoint=False), s, np.append(P[:, i], P[0, i])) for i in range(3)], 1); j = Junta(); K = cKDTree(Vt); donos = []
@@ -244,7 +257,7 @@ if __name__ == "__main__":
         if "pele" in c: corpo(b, nome, de, para, razao)
         if c.get("bigode"): bigode(b, c["bigode"], r)
         if c.get("mullet"): mullet(b, nome, para, r, tuple(np.array(c["fio"]) * 2.3))
-        if c.get("corrente"): corrente(b, nome, c["corrente"])
+        if c.get("corrente"): corrente(b, nome, dict(c["corrente"], tex=f"{para}/tex/corpo_{nome}.jpg"))
         if c.get("oculos"): oculos(b)
         if c.get("palito"): palito(b)
         b.g.salva(); print(nome, "pronto", flush=True)

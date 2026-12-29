@@ -189,7 +189,7 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("orm", load(PASTA + "tex/" + arq + "_r.jpg"))
 			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
-		mat.set_shader_parameter("tom", tom if parte == "Corpo" else BIGODES.get(nome, Color("2b211b")) if parte == "Bigode" else Color.WHITE)
+		mat.set_shader_parameter("tom", tom if parte == "Corpo" else BIGODES.get(nome, Color("6e5648")) if parte == "Bigode" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", jeito[0])
 		mat.set_shader_parameter("pele", jeito[1])
 		if not pelo:
