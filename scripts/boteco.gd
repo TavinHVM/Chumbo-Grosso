@@ -520,12 +520,10 @@ func _mesa(pos: Vector3, giro: float, cor: String) -> void:
 	Obra.colisor(m, Vector3(0.62, 0.68, 0.5), Vector3(0, 0.35, 0))
 
 func _cadeira(pos: Vector3, giro: float, cor: String) -> void:
-	var c := movel(pos + Vector3.UP * 0.02, giro, 4.0)
-	Cenario.por_peca(c, "cadeira_" + cor)
-	Obra.colisor(c, Vector3(0.4, 0.45, 0.42), Vector3(0, 0.225, 0))
-	Obra.colisor(c, Vector3(0.4, 0.4, 0.05), Vector3(0, 0.67, -0.25))
+	por_objeto("cadeira_plastico", pos, Vector3(0, giro, 0), Objeto.Modo.SOLTO, Color("f0b429") if cor == "a" else Color("d8433a"))
 
 func _moveis() -> void:
+	por_objeto("carro_capa", Vector3(-33.0, 0, 9.75), Vector3(0, 91, 0))
 	for m: Array in [[Vector3(-5.4, 0, 2.9), 12.0, "a"], [Vector3(-5.2, 0, -0.6), -8.0, "v"], [Vector3(-0.6, 0, 3.6), 30.0, "a"], [Vector3(-3.6, 0, 7.5), 5.0, "v"]]:
 		_mesa(m[0], m[1], m[2])
 		for i in 3:
@@ -533,9 +531,7 @@ func _moveis() -> void:
 			var d := Vector3(sin(deg_to_rad(a)), 0, cos(deg_to_rad(a)))
 			_cadeira(m[0] + d * randf_range(0.62, 0.78), a + 180.0, m[2])
 	for i in 4:
-		var b := movel(Vector3(-3.6 + i * 1.35, 0.02, -2.85), 0, 5.0)
-		Cenario.por_peca(b, "banqueta")
-		Obra.colisor(b, Vector3(0.3, 0.76, 0.3), Vector3(0, 0.38, 0))
+		por_objeto("banco_alto", Vector3(-3.6 + i * 1.35, 0, -2.85), Vector3(0, i * 37.0, 0))
 
 # ------------------------------------------------------------------ luz
 

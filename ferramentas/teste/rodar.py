@@ -157,6 +157,7 @@ def main():
             alvo = RAIZ / "assets" / "cenario" / f"{f}_objetos.json"
             if alvo.exists(): alvo.unlink()
             print(f, limpo(roda(s("semeia"), tempo=a.tempo, CENA=cena(f), ROTA=PERCURSOS.get(f, ROTA_FRI if f == "frigorifico" else ""), QUER=r[1] if len(r) > 1 else "40", ALVO=str(alvo), SEMENTE=r[2] if len(r) > 2 else "11")))
+    elif t == "cabe": print(limpo(roda(s("cabe"), tempo=a.tempo, CENA=cena(r[0]), LISTA=r[1])))
     elif t == "ferida": print(limpo(roda([*modo, *s("ferida")], True, a.tempo, CENA=cena(r[0]), QUEM=r[1] if len(r) > 1 else "0")))
     elif t == "pegada": print(limpo(roda([*modo, *s("pegada")], True, a.tempo, ARMAS=r[0] if r else "", JEITO=r[1] if len(r) > 1 else "")))
     elif t == "exporta":
