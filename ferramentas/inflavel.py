@@ -111,16 +111,16 @@ def murcho():
     for f in range(1, N + 1): sc.frame_set(f); f % 20 == 0 and print("quadro", f, round(time.time() - t0), "s", flush=True)
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); W = np.array([v.co[:] for v in e.vertices]); d["m"] = np.stack([W[:, 0], W[:, 2], -W[:, 1]], 1).astype(np.float32); print("murchou", d["m"].min(0), d["m"].max(0)); np.savez_compressed(ARQ, **d)
 def palco():
-    """na praca ele cai pra frente, por cima da faixa e do palanque. Coordenada da praca, pronta pra usar em (0, 0, 0)"""
+    """na praca ele cai pra frente, por cima do palanque. Coordenada da praca, pronta pra usar em (0, 0, 0)"""
     d = dict(np.load(ARQ)); V, F = d["v"], d["f"]; bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; W = V + [1.0, .03, -35.2]
     me = bpy.data.meshes.new("m"); me.from_pydata([(x, -z, y) for x, y, z in W], [], F.tolist()); o = bpy.data.objects.new("m", me); sc.collection.objects.link(o)
     def solido(c, t):
         bpy.ops.mesh.primitive_cube_add(size=1, location=(c[0], -c[2], c[1])); q = bpy.context.object; q.scale = (t[0], t[2], t[1]); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); q.modifiers.new("b", "BEVEL").width = .03; q.modifiers.new("c", "COLLISION"); q.collision.thickness_outer = .03; q.collision.cloth_friction = 18
-    solido((0, -.5, -30), (60, 1, 50)); solido((0, .6, -28.3), (18, 1.2, 6.6)); solido((0, 5.0, -31.9), (13, 1.1, .3)); [solido((x, 2.8, -32), (.2, 5.6, .2)) for x in (-6.3, -2.1, 2.1, 6.3)]; [solido((x, 1.2 + .47, -29.4), (1.5, .94, .75)) for x in (-6, -2.1, 2.1, 6)]; solido((0, 1.8, -26), (.8, 1.2, .6)); [solido((x, 1.5, -25.8), (1, 3, .8)) for x in (-9.4, 9.4)]
-    c = o.modifiers.new("c", "CLOTH"); t = c.settings; t.quality = 8; t.mass = .5; t.tension_stiffness = t.compression_stiffness = 16; t.shear_stiffness = 8; t.bending_stiffness = .12; t.air_damping = 1.; t.use_pressure = True; k = c.collision_settings; k.collision_quality = 4; k.distance_min = .025; k.use_self_collision = True; k.self_distance_min = .022; k.self_friction = 6
+    solido((0, -.5, -30), (60, 1, 50)); solido((0, .6, -28.3), (18, 1.2, 6.6)); [solido((x, 1.2 + .47, -29.4), (1.5, .94, .75)) for x in (-6, -2.1, 2.1, 6)]; solido((0, 1.8, -26), (.8, 1.2, .6)); [solido((x, 1.5, -25.8), (1, 3, .8)) for x in (-9.4, 9.4)]
+    c = o.modifiers.new("c", "CLOTH"); t = c.settings; t.quality = 8; t.mass = .5; t.tension_stiffness = t.compression_stiffness = 16; t.shear_stiffness = 8; t.bending_stiffness = .12; t.air_damping = .4; t.use_pressure = True; k = c.collision_settings; k.collision_quality = 4; k.distance_min = .025; k.use_self_collision = True; k.self_distance_min = .022; k.self_friction = 6
     N = 150; sc.frame_start = 1; sc.frame_end = N; c.point_cache.frame_end = N; t0 = time.time()
-    for q, v in ((1, 6.), (25, 3.), (70, .5)): t.uniform_pressure_force = v; t.keyframe_insert("uniform_pressure_force", frame=q)
-    for q, g in ((1, (0, -7.5, -7.)), (55, (0, -7.5, -8.)), (85, (0, 0, -9.8))): sc.gravity = g; sc.keyframe_insert("gravity", frame=q)
+    for q, v in ((1, 9.), (48, 7.), (75, 2.5), (105, .5)): t.uniform_pressure_force = v; t.keyframe_insert("uniform_pressure_force", frame=q)
+    for q, g in ((1, (0, -9.5, -4.5)), (50, (0, -8.5, -6.)), (78, (0, -1., -9.8)), (90, (0, 0, -9.8))): sc.gravity = g; sc.keyframe_insert("gravity", frame=q)
     serie = []
     for f in range(1, N + 1):
         sc.frame_set(f)

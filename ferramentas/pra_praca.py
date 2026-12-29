@@ -147,7 +147,7 @@ cx("madeira_escura", (0, PH + .58, -26.0), (.7, 1.16, .5), .03, seg=2); cx("made
 for x in (-9.4, 9.4):   # torre de som
     for k in range(3): cx("preto", (x, PH * 0 + .5 + k * .98, -25.8), (1.0, .96, .8), .03, seg=2); [por("ferro", torno([(0, .0), (.18, .01), (.34, .06), (.36, .07), (.36, .09), (0, .09)], 22), (x, .5 + k * .98, -25.39), (90, 0, 0))]
     sol((x, 1.5, -25.8), (1.0, 3.0, .8))
-cx("tabua_branca", (0, 5.0, -31.9), (13, 1.1, .06), .01, div=PASSO); por("vermelho", texto("UM NATAL MAIS GELADO", "bebas", .74, .02, .003), (0, 4.76, -31.85)); [tubo("ferro", [(x, 0, -32), (x, 5.6, -32)], .04, 8) for x in (-6.3, -2.1, 2.1, 6.3)]
+por("creme", texto("UM NATAL MAIS GELADO", "shrikhand", .62, .012, .002), (0, .50, PZ1 + .075))   # a faixa ficava atras do palco, no caminho do tombo do bicho; agora vai pintada na saia
 for i in range(5):   # cadeira de plastico empilhada, arquibancada baixa
     for k in range(9): x = -8 + k * 1.05 + (4.6 if k > 3 else 0) - 2.2; cad(x, -16.6 + i * 1.05 - 2.4, 180 + rp.normal(0, 7), 0) if (i + k) % 4 else None
 # varal de luz natalina entre os postes: metade queimada
