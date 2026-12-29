@@ -35,7 +35,7 @@ topo = torno("topo", [(.86, 3.77), (.80, 3.755), (.55, 3.70), (.28, 3.655), (.06
 for v in topo.data.vertices:
     q = math.hypot(v.co.x, v.co.y); a = math.atan2(v.co.y, v.co.x); d = abs(((a * 6 / (2 * math.pi)) % 1) - .5) * 2; v.co.z -= .11 * max(0, 1 - d * 3.4) * min(1, q / .3) * min(1, (.86 - q) / .16 + .15)
 for o in (base, corpo, topo): o.parent = grupo
-grupo.rotation_euler = (math.radians(9), math.radians(17), math.radians(15)); grupo.location = (-.12, 0, 0)
+grupo.rotation_euler = (math.radians(27), math.radians(17), math.radians(15)); grupo.location = (-.12, 0, 0)
 random.seed(4)
 for x, y, z, q in ((1.36, -.50, .36, .36), (.72, -1.18, .36, .36), (1.96, -1.02, .36, .36)):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=q, location=(x, y, z)); o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(chumbo)
@@ -43,5 +43,5 @@ def luz(pos, alvo, cor, w, tam):
     l = bpy.data.lights.new("l", "AREA"); l.energy = w; l.color = cor; l.size = tam; o = bpy.data.objects.new("l", l); o.location = pos; o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o)
 luz((-5, -5, 5.5), (0, 0, 2), (1, .86, .68), 720, 2.2); luz((5.5, -1.2, 3.4), (0, 0, 2), (.35, .52, 1), 620, 1.6); luz((1.5, 5, 5), (0, 0, 2.2), (1, .75, .5), 900, 1.8); luz((-.5, -7, .8), (.4, 0, 1.2), (1, .9, .8), 120, 5)
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.05, .055, .07, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .9
-c = bpy.data.cameras.new("c"); c.lens = 70; o = bpy.data.objects.new("c", c); o.location = (.42, -11.4, 3.3); o.rotation_euler = (Vector((.44, 0, 1.78)) - o.location).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o); sc.camera = o
+c = bpy.data.cameras.new("c"); c.lens = 86; o = bpy.data.objects.new("c", c); o.location = (.42, -11.4, 3.3); o.rotation_euler = (Vector((.50, 0, 1.62)) - o.location).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o); sc.camera = o
 sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = 1024; sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = .5; sc.render.image_settings.color_mode = "RGBA"; sc.render.filepath = SAI; bpy.ops.render.render(write_still=True)
