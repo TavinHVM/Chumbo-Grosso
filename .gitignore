@@ -24,3 +24,5 @@ assets/cenario/tex/fotos.jpg
 # so no PC do dono
 /privado/
 assets/cenario/tex/fotos.jpg.import
+
+override.cfg

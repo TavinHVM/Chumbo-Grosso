@@ -111,6 +111,8 @@ def main():
     p.add_argument("teste"); p.add_argument("resto", nargs="*"); p.add_argument("--leve", action="store_true"); p.add_argument("--tam", default="1280x720"); p.add_argument("--marco", default="0"); p.add_argument("--tempo", type=int, default=900)
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(errors="replace")   # janela do Windows sem acento nao derruba o teste
     a = p.parse_args(); global TAM; TAM = {"pernas": "190x190", "armas": "640x480"}.get(a.teste, a.tam); SAIDA.mkdir(parents=True, exist_ok=True); (RAIZ / "build" / ".gdignore").touch()
+    # o Windows guarda o icone da barra de tarefas pelo nome e versao do jogo. Se o teste usa os mesmos, a barra decora o icone do Godot e mostra ele no jogo pronto
+    (RAIZ / "override.cfg").write_text('[application]\nconfig/version="teste"\n', encoding="utf-8")
     s = lambda n: ["--fixed-fps", "60", "-s", str(AQUI / f"{n}.gd")]
     modo = ["--rendering-method", "gl_compatibility" if a.leve else "forward_plus", "--audio-driver", "Dummy", "--windowed", "--resolution", a.tam]
     cena = lambda n: f"res://cenas/{n}.tscn"
