@@ -910,6 +910,7 @@ func _malha_de_caminho(area: AABB) -> void:
 	n.agent_height = 1.7
 	n.agent_max_climb = 0.2
 	n.filter_baking_aabb = area
+	n.sample_partition_type = NavigationMesh.SAMPLE_PARTITION_LAYERS   # no modo padrao dois pedacos vizinhos as vezes nao emendavam e o andar ficava cortado
 	NavigationServer3D.map_set_cell_size(get_world_3d().navigation_map, celula)
 	NavigationServer3D.map_set_cell_height(get_world_3d().navigation_map, 0.1)
 	_regiao = NavigationRegion3D.new()
