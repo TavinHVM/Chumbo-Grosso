@@ -1,0 +1,18 @@
+extends SceneTree
+# Abre a fase com janela, joga um pouco, troca de fase e fecha. Se congelar, a ultima linha escrita diz onde. CENA=... CENA2=... (vazia = so fecha)
+var q := 0
+func diz(t: String) -> void:
+	printerr("SAI ", Time.get_ticks_msec(), " ", t)
+func _initialize() -> void:
+	load("res://scripts/fase.gd").pular_menu = true; diz("abrindo"); change_scene_to_file(OS.get_environment("CENA"))
+func _process(_d) -> bool:
+	q += 1
+	if q == 5: diz("abriu")
+	if q == 200 and OS.get_environment("NIVEL") != "":
+		root.get_node("Ajustes").pacote(int(OS.get_environment("NIVEL"))); root.get_node("Grafico").aplicar(); diz("mudou a qualidade")
+	if q == 400: _fim()
+	return false
+func _fim() -> void:
+	if OS.get_environment("CENA2") != "":
+		diz("trocando"); change_scene_to_file(OS.get_environment("CENA2")); await create_timer(3.0, true, false, true).timeout; diz("trocou")
+	diz("descarregando"); unload_current_scene(); diz("descarregou"); await create_timer(0.3, true, false, true).timeout; diz("fechando"); quit()
