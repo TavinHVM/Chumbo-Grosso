@@ -173,7 +173,6 @@ func fechar() -> void:
 	if _fechando:
 		return
 	_fechando = true
-	salvar()
 	AudioServer.set_bus_mute(0, true)
 	var folha := CanvasLayer.new()
 	folha.layer = 128
