@@ -20,6 +20,7 @@ var esticar := true
 var vsync := true
 var limite_fps := 0          ## posicao em LIMITES
 var escala_3d := 1.0
+var fracao_3d := 1.0          ## quanto o 3D encolhe quando a resolucao escolhida e menor que 900 linhas
 var suavizar := 2            ## 0 nada, 1 FXAA, 2 SMAA, 3 TAA, 4 MSAA 4x
 var sombra := 2
 var espelho := 3
@@ -226,6 +227,10 @@ func aplicar_janela() -> void:
 func aplicar_resolucao() -> void:
 	var w := get_window()
 	var r: Vector2i = RESOLUCOES[clampi(resolucao, 0, RESOLUCOES.size() - 1)]
+	# escolher a mesma do monitor tem que dar a mesma imagem
+	if tela_cheia and r == DisplayServer.screen_get_size(w.current_screen):
+		r = Vector2i.ZERO
+	fracao_3d = 1.0
 	if r == Vector2i.ZERO:
 		w.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
@@ -238,4 +243,7 @@ func aplicar_resolucao() -> void:
 	w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE if esticar else Window.CONTENT_SCALE_ASPECT_KEEP
 	w.content_scale_size = r
-	w.content_scale_factor = r.y / 900.0
+	# neste modo o motor divide o tamanho pedido pelo fator: com r.y / 900 ele desenhava tudo em 900 linhas, qualquer que fosse a escolha.
+	# acima de 900 vale o tamanho pedido. Abaixo, a letra e o menu continuam em 900 e so o 3D desce pro tamanho escolhido
+	w.content_scale_factor = minf(1.0, r.y / 900.0)
+	fracao_3d = minf(1.0, r.y / 900.0)

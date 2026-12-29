@@ -135,7 +135,7 @@ func _pausa() -> void:
 func _opcoes() -> void:
 	var v := _pagina("opcoes")
 	_cabeca(v, "OPÇÕES")
-	for p: Array in [["Jogo", "op_jogo"], ["Mira", "op_mira"], ["Tela", "op_tela"], ["Gráficos", "op_grafico"], ["Som", "op_som"]]:
+	for p: Array in [["Jogo", "op_jogo"], ["Mira", "op_mira"], ["Imagem", "op_imagem"], ["Som", "op_som"]]:
 		_item(v, p[0], func() -> void: ir(p[1]))
 	v.add_child(_espaco(14))
 	_item(v, "Voltar", func() -> void: ir(_tras))
@@ -182,38 +182,49 @@ func _opcoes() -> void:
 	_regua(v, "Volume da chuva", "volume_chuva", 0.0, 1.0, 0.05, 100.0)
 	_volta(v)
 
-	v = _pagina("op_tela")
-	_cabeca(v, "TELA")
+	v = _pagina("op_imagem")
+	v.offset_right = 1540
+	_cabeca(v, "IMAGEM")
+	var lados := HBoxContainer.new()
+	lados.add_theme_constant_override("separation", 44)
+	v.add_child(lados)
+	var a := _coluna(lados, "TELA")
 	if not OS.has_feature("web"):
-		_seta(v, "Resolução", "resolucao", Ajustes.NOMES_RES)
-		_escolha(v, "Formato", "esticar", ["Com tarja preta", "Esticado"])
-		_escolha(v, "Tela cheia", "tela_cheia", ["Não", "Sim"])
-		_escolha(v, "Sincronia vertical", "vsync", ["Desligada", "Ligada"])
-		_seta(v, "Limite de quadros", "limite_fps", Ajustes.NOMES_LIMITE)
-	_escolha(v, "Mostrar quadros por segundo", "mostrar_fps", ["Não", "Sim"])
-	_seta(v, "Filtro", "filtro", Ajustes.NOMES_FILTRO)
-	_seta(v, "Tamanho do pixel (Chumbo)", "pixel", Ajustes.NOMES_PIXEL)
-	_regua(v, "Força do filtro", "filtro_forca", 0.0, 1.0, 0.05, 100.0)
-	_regua(v, "Brilho da imagem", "brilho", 0.5, 1.8, 0.05, 100.0)
-	_regua(v, "Cor (0 é preto e branco)", "cor_viva", 0.0, 1.0, 0.05, 100.0)
-	_regua(v, "Granulado de filme", "granulado", 0.0, 2.0, 0.1, 100.0)
+		_seta(a, "Resolução", "resolucao", Ajustes.NOMES_RES)
+		_escolha(a, "Formato", "esticar", ["Com tarja preta", "Esticado"])
+		_escolha(a, "Tela cheia", "tela_cheia", ["Não", "Sim"])
+		_escolha(a, "Sincronia vertical", "vsync", ["Desligada", "Ligada"])
+		_seta(a, "Limite de quadros", "limite_fps", Ajustes.NOMES_LIMITE)
+	_escolha(a, "Mostrar quadros por segundo", "mostrar_fps", ["Não", "Sim"])
+	a.add_child(_espaco(12))
+	a.add_child(Estilo.rotulo("ESTILO", 30, Estilo.PAPEL, Estilo.TITULO))
+	_seta(a, "Filtro", "filtro", Ajustes.NOMES_FILTRO)
+	_seta(a, "Tamanho do pixel", "pixel", Ajustes.NOMES_PIXEL)
+	_regua(a, "Força do filtro", "filtro_forca", 0.0, 1.0, 0.05, 100.0)
+	_regua(a, "Brilho da imagem", "brilho", 0.5, 1.8, 0.05, 100.0)
+	_regua(a, "Cor (nos filtros antigos)", "cor_viva", 0.0, 1.0, 0.05, 100.0)
+	_regua(a, "Granulado (nos antigos)", "granulado", 0.0, 2.0, 0.1, 100.0)
+	a = _coluna(lados, "QUALIDADE")
+	_escolha(a, "Pacote pronto", "qualidade", ["Leve", "Médio", "Bonito"])
+	_regua(a, "Escala do 3D", "escala_3d", 0.4, 1.5, 0.05, 100.0)
+	if Grafico.forte:
+		_seta(a, "Suavizar serrilhado", "suavizar", ["Nenhum", "FXAA", "SMAA", "TAA", "MSAA 4x"])
+	_escolha(a, "Sombras", "sombra", ["Baixa", "Média", "Alta"])
+	_escolha(a, "Reflexo no chão", "espelho", ["Sem", "Baixo", "Médio", "Alto"])
+	if Grafico.forte:
+		_escolha(a, "Névoa e facho de luz", "nevoa", ["Não", "Sim"])
+		_escolha(a, "Sombra de contato", "oclusao", ["Não", "Sim"])
+		_escolha(a, "Desfoque de movimento", "desfoque", ["Não", "Sim"])
+	_escolha(a, "Clarão das luzes", "clarao", ["Não", "Sim"])
 	_volta(v)
 
-	v = _pagina("op_grafico")
-	_cabeca(v, "GRÁFICOS")
-	_escolha(v, "Pacote pronto", "qualidade", ["Leve", "Médio", "Bonito"])
-	v.add_child(_espaco(10))
-	_regua(v, "Escala do 3D", "escala_3d", 0.4, 1.5, 0.05, 100.0)
-	if Grafico.forte:
-		_seta(v, "Suavizar serrilhado", "suavizar", ["Nenhum", "FXAA", "SMAA", "TAA", "MSAA 4x"])
-	_escolha(v, "Sombras", "sombra", ["Baixa", "Média", "Alta"])
-	_escolha(v, "Reflexo no chão", "espelho", ["Sem", "Baixo", "Médio", "Alto"])
-	if Grafico.forte:
-		_escolha(v, "Névoa e facho de luz", "nevoa", ["Não", "Sim"])
-		_escolha(v, "Sombra de contato", "oclusao", ["Não", "Sim"])
-		_escolha(v, "Desfoque de movimento", "desfoque", ["Não", "Sim"])
-	_escolha(v, "Clarão das luzes", "clarao", ["Não", "Sim"])
-	_volta(v)
+func _coluna(h: Container, titulo: String) -> VBoxContainer:
+	var c := VBoxContainer.new()
+	c.add_theme_constant_override("separation", 6)
+	c.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(c)
+	c.add_child(Estilo.rotulo(titulo, 30, Estilo.PAPEL, Estilo.TITULO))
+	return c
 
 func _volta(v: Container) -> void:
 	v.add_child(_espaco(18))

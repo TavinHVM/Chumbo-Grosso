@@ -123,7 +123,7 @@ func _por(nome: String, v: Variant) -> void:
 
 func _ajeitar_filtro() -> void:
 	var w := get_window()
-	var tam := Vector2(w.size) if w.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else Vector2(w.content_scale_size)
+	var tam := Vector2(w.size) if w.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else Vector2(get_viewport().get_visible_rect().size)
 	var alto := minf(Ajustes.LINHAS[clampi(Ajustes.pixel, 0, 3)], tam.y)
 	var grade := Vector2(roundf(alto * tam.x / tam.y), alto)
 	var sim := _pintado()

@@ -31,9 +31,10 @@ func aplicar() -> void:
 	var v := get_viewport()
 	reflexo = Ajustes.espelho > 0
 	escala_reflexo = [0.25, 0.3, 0.4, 0.5][clampi(Ajustes.espelho, 0, 3)]
-	v.scaling_3d_scale = Ajustes.escala_3d
+	var escala: float = Ajustes.escala_3d * Ajustes.fracao_3d
+	v.scaling_3d_scale = escala
 	if forte:
-		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if Ajustes.escala_3d < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if escala < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
 		v.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_DISABLED][Ajustes.suavizar]
 		v.use_taa = Ajustes.suavizar == 3
 		v.msaa_3d = Viewport.MSAA_4X if Ajustes.suavizar == 4 else Viewport.MSAA_DISABLED

@@ -535,15 +535,15 @@ func _mexer_elevador(delta: float) -> void:
 	var y := _cab.position.y
 	var vel := 1.25
 	if _historia:
-		# passa devagar pelos andares, e se arrasta enquanto os dois do panetone conversam, mas nunca para
-		vel = 0.72 if y > 2.9 and y < 5.4 else 0.24 if y > 6.1 and y < 8.9 else 1.0
+		# elevador velho sobe devagar, mas sempre no mesmo passo. Quem se ajeita ao tempo e a conversa, nao ele
+		vel = 0.75
 	var falta := absf(_alvo - y)
 	vel *= clampf(falta * 2.2, 0.12, 1.0)
 	var ny := move_toward(y, _alvo, vel * delta)
 	if jogador and _na_cabine():
 		jogador.global_position.y += ny - y
 	_cab.position.y = ny
-	if _alvo > y and y > 3.2 and _uma_vez("travados"):
+	if not _historia and _alvo > y and y > 3.2 and _uma_vez("travados"):
 		tela.narrar("Um deles estava com a chave a um palmo da fechadura.", 2.6)
 	if _historia:
 		_contar_viagem(ny)
@@ -551,14 +551,14 @@ func _mexer_elevador(delta: float) -> void:
 		_chegou_elevador()
 
 func _contar_viagem(y: float) -> void:
-	if y > 6.1 and _uma_vez("engasgo"):
+	if y > 1.6 and _uma_vez("engasgo"):
 		_som("hot_parada", _cab.position + Vector3.UP * 2, -9.0)
 		var t := create_tween()
 		for i in 5:
 			t.tween_property(_luz_cab, "light_energy", 0.25, 0.05)
 			t.tween_property(_luz_cab, "light_energy", 2.0, 0.09 + 0.1 * (i % 2))
 		t.tween_property(_luz_cab, "light_energy", 1.5, 0.3)
-		conversa([["BOLETO: O Finado pede dois cafés todo domingo.", 1.2], ["GARAPA: E quem vem?", 0.7], ["BOLETO: Ninguém. Esfria.", 1.0], ["GARAPA: E você tá trazendo panetone por quê?", 1.1], ["BOLETO: Uai. Dezembro.", 0.9]], func() -> void:
+		conversa([["BOLETO: O Finado pede dois cafés todo domingo.", 1.2], ["GARAPA: E quem vem?", 0.7], ["BOLETO: Ninguém. Esfria.", 0.9]], func() -> void:
 			if _dupla.size() > 1:
 				_gesticular(_dupla[1] as Travado, "fala1")
 			conversa([["BOLETO: Bom dia.", 1.6], ["Dois homens com um panetone. A gente se olhou.\nO elevador tinha mais o que fazer.", 2.0]]))
