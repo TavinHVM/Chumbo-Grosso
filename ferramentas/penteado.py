@@ -8,10 +8,10 @@ ESTILO = {
  "cido": dict(tipo="cacho", cor=(.080, .061, .050), luz=1.0, n=470, alto=.040, lado=.009, nuca=.030, testa=.002, raio=(.0034, .0058), passo=(.011, .017), larg=(.0044, .0070), semente=8),
  "quintela": dict(tipo="cacho", cor=(.120, .086, .062), luz=1.05, n=500, alto=.050, lado=.024, nuca=.022, testa=.008, raio=(.0045, .0085), passo=(.016, .026), larg=(.0050, .0084), semente=12),
  "capanga6": dict(tipo="cacho", encolhe=1, cor=(.080, .062, .052), luz=1.0, n=460, alto=.040, lado=.026, nuca=.022, testa=.006, raio=(.0034, .0056), passo=(.010, .015), larg=(.0044, .0070), semente=21),
- "capanga8": dict(tipo="curto", cor=(.105, .092, .080), luz=1.0, n=1500, comp=(.011, .019), sobe=.0052, frente=.6, limiar=.21, semente=31),
- "olimpio": dict(tipo="curto", cor=(.125, .112, .100), luz=1.0, n=1500, comp=(.012, .020), sobe=.0050, frente=-.8, limiar=.21, semente=32),
- "capanga9": dict(tipo="curto", cor=(.066, .048, .036), luz=1.0, n=1700, comp=(.010, .017), sobe=.0060, frente=.4, limiar=.155, semente=33),
- "professor": dict(tipo="curto", cor=(.33, .31, .29), luz=1.0, n=700, comp=(.012, .021), sobe=.0046, frente=-.7, cinza=1, semente=35),
+ "capanga8": dict(tipo="curto", cor=(.215, .190, .168), luz=1.0, n=1900, comp=(.014, .024), sobe=.0036, frente=.6, limiar=.21, semente=31),
+ "olimpio": dict(tipo="curto", cor=(.250, .226, .205), luz=1.0, n=1900, comp=(.015, .025), sobe=.0036, frente=-.8, limiar=.21, semente=32),
+ "capanga9": dict(tipo="curto", cor=(.150, .114, .090), luz=1.0, n=2000, comp=(.013, .021), sobe=.0044, frente=.4, limiar=.155, semente=33),
+ "professor": dict(tipo="curto", cor=(.300, .280, .260), luz=1.0, n=900, comp=(.015, .026), sobe=.0030, frente=-.7, cinza=1, semente=35),
  "celine": dict(tipo="liso", cor=(.070, .052, .046), luz=1.0, n=760, semente=2),
 }
 class Glb:
@@ -54,6 +54,18 @@ class Glb:
         s.g["buffers"] = [dict(byteLength=len(s.b))]; j = json.dumps(s.g, separators=(",", ":")).encode(); j += b" " * (-len(j) % 4); open(s.arq, "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(j) + len(s.b)) + struct.pack("<I4s", len(j), b"JSON") + j + struct.pack("<I4s", len(s.b), b"BIN\0") + s.b)
 nrm = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
 def cranio(p, c, f=1.): q = (p - c) / (RAIO * f); return np.linalg.norm(q, axis=-1), q
+
+def folha_curta(cor, luz=1., px=2048, col=8, semente=3):
+    r = np.random.default_rng(semente); W = px; lar = W / col; rgb = np.zeros((W, W, 3), np.float32); rgb[:] = np.array(cor) * .8; alf = np.zeros((W, W), np.float32); alt = np.zeros((W, W), np.float32); t = np.linspace(0, 1, 60)
+    for c in range(col):
+        x0 = (c + .5) * lar; C = []
+        for i in range(70 if c < 6 else 34):
+            a = r.uniform(-.40, .40); fim = r.uniform(.45, .985); C.append((r.random(), np.stack([x0 + lar * np.clip(a + r.normal(0, .10) * t ** 1.6 + a * .12 * t, -.47, .47), fim * t * W], 1), r.lognormal(0, .30)))
+        for z, P, l in sorted(C, key=lambda q: q[0]):
+            q = np.int32(P * 16)
+            for a_, b_, e in ((0, 36, 4), (35, 50, 3), (49, 60, 2)):
+                cv2.polylines(alf, [q[a_:b_]], False, 1., e, cv2.LINE_AA, 4); cv2.polylines(rgb, [q[a_:b_]], False, tuple(float(v) for v in np.array(cor) * min(l, 2.2) * (.70 + .5 * z)), e, cv2.LINE_AA, 4); cv2.polylines(alt, [q[a_:b_]], False, float(.3 + .7 * z), e, cv2.LINE_AA, 4)
+    h = cv2.GaussianBlur(alt, (0, 0), 1.6); gx = cv2.Sobel(h, cv2.CV_32F, 1, 0, ksize=3); nn = nrm(np.stack([-gx * 1.3, np.zeros_like(h), np.ones_like(h)], -1)); return np.dstack([np.clip(rgb * luz, 0, 1), np.clip(alf, 0, 1)]), nn * .5 + .5
 
 def folha(tipo, cor, luz=1., px=2048, col=8, semente=3):
     """fios lado a lado, um tipo de mecha por coluna. Devolve cor+recorte e relevo"""
@@ -119,7 +131,7 @@ def curto(T3, cab, c_):
     r = np.random.default_rng(c_["semente"]); tela = Tela(); cn = T3.mean(1); nt = nrm(np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0])); nt *= np.where(((cn - cab - CEN) * nt).sum(1) < 0, -1, 1)[:, None]; K = cKDTree(cn); red = cab + np.array([.012, .205, -.050])
     for p in raizes(T3, c_["n"], r):
         _, i = K.query(p, k=min(6, len(cn))); nn = nrm(nt[i].mean(0)); d = p - cab; topo = np.clip((d[1] - .14) / .05, 0, 1); f = nrm(p - red); f = f * (1 - topo * .5) + np.array([0, -.8 * (1 - topo), c_["frente"] * topo - .45 * (1 - topo)]); f -= nn * (f @ nn); f = nrm(f + r.normal(0, .20, 3)); f = nrm(f - nn * (f @ nn)); C = r.uniform(*c_["comp"]) * (.62 + .38 * topo); s = np.linspace(0, 1, 5)[:, None]
-        P = p - nn * .0012 + f * C * s + nn * c_["sobe"] * r.uniform(.55, 1.25) * (.35 + .65 * topo) * s ** .8; l = nrm(np.cross(f, nn)); gi = r.normal(0, .35); l = l * math.cos(gi) + nn * math.sin(gi); tela.fita(P, np.repeat(l[None], 5, 0), np.repeat(nrm(nn + r.normal(0, .12, 3))[None], 5, 0), r.uniform(.0062, .0105) * np.array([1, 1, 1, .95, .85]), r.integers(8) if r.random() < .5 else r.integers(6), 8, r.random() < .5, r.uniform(.52, .66), 1.)
+        P = p - nn * .0012 + f * C * s + nn * c_["sobe"] * r.uniform(.55, 1.25) * (.35 + .65 * topo) * s ** .8; l = nrm(np.cross(f, nn)); gi = r.normal(0, .35); l = l * math.cos(gi) + nn * math.sin(gi); tela.fita(P, np.repeat(l[None], 5, 0), np.repeat(nrm(nn + r.normal(0, .12, 3))[None], 5, 0), r.uniform(.0075, .0125) * np.array([1, 1, 1, .95, .85]), r.integers(8) if r.random() < .5 else r.integers(6), 8, r.random() < .5, r.uniform(0, .18), 1.)
     return tela.fecha()
 
 def comprido(T3, cab, c_, corpo):
@@ -169,6 +181,6 @@ def faz(pasta, nome):
     f = pr("Fio") if g.malha("Fio") else None
     if f is None: g.g["meshes"].append(dict(name="Fio", primitives=[dict(attributes={}, indices=0, material=pr("Cabeca").get("material", 0))])); b_ = dict(g.malha("Cabeca"), name="Fio", mesh=len(g.g["meshes"]) - 1); g.g["nodes"].append(b_); pai = next((x for x in g.g["nodes"] if g.g["nodes"].index(g.malha("Cabeca")) in x.get("children", [])), None); (pai["children"] if pai else g.g["scenes"][0]["nodes"]).append(len(g.g["nodes"]) - 1); f = pr("Fio")
     f["attributes"] = dict(POSITION=g.poe(V2.astype(np.float32), "VEC3"), NORMAL=g.poe(nrm(N2).astype(np.float32), "VEC3"), TEXCOORD_0=g.poe(U2.astype(np.float32), "VEC2"), JOINTS_0=g.poe(jo, "VEC4"), WEIGHTS_0=g.poe(W, "VEC4")); f["indices"] = g.poe(T2.astype(np.uint32).ravel()[:, None], "SCALAR"); f.pop("targets", None); g.salva()
-    a, nn = folha("cacho" if c_["tipo"] == "cacho" else "liso", c_["cor"], c_["luz"], 2048, 8, c_["semente"]); cv2.imwrite(f"{pasta}/tex/fio_{nome}.png", cv2.cvtColor((a * 255).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); cv2.imwrite(f"{pasta}/tex/fio_{nome}_n.jpg", cv2.cvtColor((nn * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92]); print(nome, "triangulos de cabelo", len(T2))
+    a, nn = folha_curta(c_["cor"], c_["luz"], 1024, 8, c_["semente"]) if c_["tipo"] == "curto" else folha("cacho" if c_["tipo"] == "cacho" else "liso", c_["cor"], c_["luz"], 2048, 8, c_["semente"]); cv2.imwrite(f"{pasta}/tex/fio_{nome}.png", cv2.cvtColor((a * 255).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); cv2.imwrite(f"{pasta}/tex/fio_{nome}_n.jpg", cv2.cvtColor((nn * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92]); print(nome, "triangulos de cabelo", len(T2))
 if __name__ == "__main__":
     for n in sys.argv[2:]: faz(sys.argv[1], n)
