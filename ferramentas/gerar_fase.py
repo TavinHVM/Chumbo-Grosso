@@ -6,7 +6,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import numpy as np, bpy, bmesh
 import malha as m
 from malha import *
-FASE = sys.argv[1]; m.FONTES = sys.argv[2]; RAPIDO = "rapido" in sys.argv; MEDIO = "medio" in sys.argv
+FASE = sys.argv[1]; m.FONTES = os.path.abspath(sys.argv[2]); RAPIDO = "rapido" in sys.argv; MEDIO = "medio" in sys.argv
 SAI = os.environ.get("SAIDA") or AQUI + "/../assets/cenario"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng = np.random.default_rng(7); sorte = rng.random
