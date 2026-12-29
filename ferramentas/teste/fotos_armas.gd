@@ -57,8 +57,6 @@ func _process(_d) -> bool:
 				arma.set("puxado", 1.0)
 				arma.set("aberto", 1.0)
 				arma.call("_process", 0.0)
-				if a == "pistola":
-					arma.get("_pistola").call("_process", 0.0)
 				alvo = Vector3(.33 if a == "spas" else -.03 if a == "awm" else .06, .035, 0); de = Vector3(.1, .16, .4) * (1.4 if a in ["awm", "spas"] else 1.)
 			"icone": cam.size = {"aguia": 0.47, "ak": 0.94, "spas": 1.08, "thompson": 0.86, "m4": 0.89, "awm": 1.24, "scar": 0.94, "machete": 0.64}[a]
 			"boca": alvo = Vector3(cx.end.x - .04, .055, 0); de = Vector3(.24, .07, .1)

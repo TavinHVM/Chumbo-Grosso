@@ -4,9 +4,9 @@ class_name Armas
 ## Pontos em metros a partir do alto do cabo (X pro cano, Y pra cima, Z pra direita): boca, janela, mao_e (onde a esquerda segura), pente_em (onde ela pega o pente), puxa (ferrolho).
 
 const T := {
-	"pistola": {"nome": "pistola .45", "pente": 15, "reserva": -1, "cadencia": 0.155, "dano": 34.0, "vel": 280.0, "erro": 0.006, "chumbos": 1, "recarga": 1.25, "jeito": "pente",
+	"pistola": {"nome": "pistola .45", "pente": 15, "reserva": -1, "cadencia": 0.155, "dano": 34.0, "vel": 280.0, "erro": 0.006, "chumbos": 1, "recarga": 1.25, "jeito": "pente", "anda": "recuo", "curso": 0.034,
 		"som": "tiro", "coice": 0.005, "tremor": 0.12, "dupla": true, "longa": false, "auto": true,
-		"boca": Vector3(0.197, 0.047, 0), "janela": Vector3(0.085, 0.056, 0.014), "pente_em": Vector3(-0.02, -0.10, 0), "puxa": Vector3(-0.045, 0.052, 0), "sai": Vector3(-0.25, -0.97, 0)},
+		"boca": Vector3(0.166, 0.044, 0), "janela": Vector3(0.045, 0.056, 0.012), "pente_em": Vector3(-0.022, -0.09, 0), "puxa": Vector3(-0.03, 0.047, 0), "sai": Vector3(-0.25, -0.97, 0)},
 	"revolver": {"nome": "revólver .38", "pente": 6, "reserva": 18, "cadencia": 0.34, "dano": 72.0, "vel": 260.0, "erro": 0.004, "chumbos": 1, "recarga": 1.9, "jeito": "tambor", "anda": "tambor",
 		"som": "tiro_revolver", "coice": 0.013, "tremor": 0.24, "dupla": true, "longa": false,
 		"boca": Vector3(0.184, 0.0475, 0), "pente_em": Vector3(0.005, 0.035, -0.035), "sai": Vector3(-1, 0, 0)},
@@ -18,7 +18,7 @@ const T := {
 		"boca": Vector3(0.495, 0.05, 0), "janela": Vector3(0.09, 0.055, 0.02), "mao_e": Vector3(0.30, 0.012, 0), "pente_em": Vector3(0.10, 0.02, 0), "sai": Vector3(-0.45, -0.9, 0)},
 	"spas": {"nome": "SPAS-12", "pente": 8, "reserva": 16, "cadencia": 0.62, "dano": 17.0, "vel": 210.0, "erro": 0.058, "chumbos": 9, "recarga": 0.42, "jeito": "tubo", "anda": "ferrolho", "curso": 0.075,
 		"som": "tiro_spas", "coice": 0.028, "tremor": 0.46, "dupla": false, "longa": true,
-		"boca": Vector3(0.71, 0.065, 0), "janela": Vector3(0.086, 0.0635, 0.019), "mao_e": Vector3(0.368, 0.012, 0), "pente_em": Vector3(0.10, 0.02, 0), "sai": Vector3(-0.45, -0.9, 0)},
+		"boca": Vector3(0.71, 0.065, 0), "janela": Vector3(0.086, 0.0635, 0.019), "mao_e": Vector3(0.315, 0.012, 0), "pente_em": Vector3(0.10, 0.02, 0), "sai": Vector3(-0.45, -0.9, 0)},
 	"metralha": {"nome": "metralhadora 9 mm", "pente": 32, "reserva": 64, "cadencia": 0.078, "dano": 17.0, "vel": 260.0, "erro": 0.017, "chumbos": 1, "recarga": 1.55, "jeito": "pente", "anda": "recuo", "curso": 0.035,
 		"som": "tiro_metralha", "coice": 0.0036, "tremor": 0.09, "dupla": false, "longa": true, "auto": true,
 		"boca": Vector3(0.242, 0.047, 0), "janela": Vector3(0.08, 0.055, 0.02), "mao_e": Vector3(0.082, -0.075, 0), "abraca": true, "pente_em": Vector3(0.08, -0.11, 0), "puxa": Vector3(0.05, 0.085, 0), "sai": Vector3(0.0, -1, 0)},
@@ -36,7 +36,7 @@ const T := {
 		"boca": Vector3(0.57, 0.063, 0), "janela": Vector3(0.087, 0.0635, 0.019), "mao_e": Vector3(0.25, 0.034, 0), "pente_em": Vector3(0.112, -0.09, 0), "puxa": Vector3(0.13, 0.07, -0.03), "sai": Vector3(0.0, -1, 0)},
 	"awm": {"nome": "fuzil de precisão", "pente": 5, "reserva": 10, "cadencia": 1.35, "dano": 260.0, "vel": 420.0, "erro": 0.0, "chumbos": 1, "recarga": 2.3, "jeito": "pente", "anda": "ferrolho", "curso": 0.075, "luneta": true,
 		"som": "tiro_awm", "coice": 0.034, "tremor": 0.6, "dupla": false, "longa": true,
-		"boca": Vector3(0.87, 0.063, 0), "janela": Vector3(0.066, 0.07, 0.017), "mao_e": Vector3(0.24, 0.019, 0), "pente_em": Vector3(0.126, -0.03, 0), "puxa": Vector3(-0.01, 0.045, 0.05), "sai": Vector3(0.0, -1, 0)},
+		"boca": Vector3(0.93, 0.061, 0), "janela": Vector3(0.10, 0.07, 0.015), "mao_e": Vector3(0.30, 0.022, 0), "pente_em": Vector3(0.126, -0.03, 0), "puxa": Vector3(0.085, 0.045, 0.045), "sai": Vector3(0.0, -1, 0)},
 	"machete": {"nome": "facão", "pente": 0, "reserva": 0, "cadencia": 0.4, "dano": 135.0, "vel": 0.0, "erro": 0.0, "chumbos": 0, "recarga": 0.0, "jeito": "", "lamina": true,
 		"som": "vento", "coice": 0.0, "tremor": 0.0, "dupla": false, "longa": false, "boca": Vector3(0.53, -0.007, 0)},
 }
