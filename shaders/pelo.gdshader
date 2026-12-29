@@ -20,7 +20,6 @@ varying vec3 mundo;
 void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 void fragment() {
-	NORMAL = de_frente(NORMAL, VIEW);
 	TANGENT = eixo_bom(TANGENT, NORMAL); BINORMAL = eixo_bom(BINORMAL, TANGENT);
 	if (sumico > 0.01) {
 		// peneira 4x4: fica meio transparente sem precisar ordenar nada

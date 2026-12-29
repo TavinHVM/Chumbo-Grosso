@@ -170,11 +170,15 @@ func _vestir(nome: String, tom: Color) -> void:
 			_vidros.append(m)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
+		if parte in ENFEITES:
+			m.set_surface_override_material(0, _enfeite(parte))
+			continue
 		var arq: String = {
+						"Bigode": "fio_bigode",
 						"Corpo": "corpo_" + nome, "Cabeca": "cabeca_" + nome, "Fio": "fio_" + nome,
 		}.get(parte, parte.to_lower() + "_" + nome)
 		var jeito: Array = JEITO.get(parte, [0.5, 0.0, 0.25])
-		var pelo := parte == "Fio"
+		var pelo := parte == "Fio" or parte == "Bigode"
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER_PELO if pelo else SHADER
 		mat.set_shader_parameter("foto", load(PASTA + "tex/" + arq + (".png" if pelo else ".jpg")))
@@ -185,7 +189,7 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("orm", load(PASTA + "tex/" + arq + "_r.jpg"))
 			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
-		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color.WHITE)
+		mat.set_shader_parameter("tom", tom if parte == "Corpo" else BIGODES.get(nome, Color("2b211b")) if parte == "Bigode" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", jeito[0])
 		mat.set_shader_parameter("pele", jeito[1])
 		if not pelo:
@@ -201,6 +205,24 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("fio", 1.0)
 		m.set_surface_override_material(0, mat)
 		_materiais.append(mat)
+
+## Coisa que o sujeito usa, posta por ferramentas/cara_de_gente.py: corrente, aro e lente de oculos escuro, palito
+const ENFEITES := {
+	"Ouro": [Color("b98a34"), 0.95, 0.27], "Aro": [Color("a08550"), 0.9, 0.30],
+	"Fume": [Color("0b0a0a"), 0.35, 0.09], "Palito": [Color("b59a6a"), 0.0, 0.85],
+}
+const BIGODES := {"tamandua1": Color("8d8780"), "guarda": Color("a09a92"), "guarda2": Color("1c1715"), "tamandua4": Color("1c1715")}
+static var _enfeites := {}
+static func _enfeite(parte: String) -> StandardMaterial3D:
+	if not _enfeites.has(parte):
+		var d: Array = ENFEITES[parte]
+		var m := StandardMaterial3D.new()
+		m.albedo_color = d[0]
+		m.metallic = d[1]
+		m.roughness = d[2]
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_enfeites[parte] = m
+	return _enfeites[parte]
 
 static func _oculos(vidro: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
