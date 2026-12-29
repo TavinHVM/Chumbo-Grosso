@@ -305,7 +305,13 @@ func _animar() -> void:
 	r.add_node("dor", filtro_dor)
 	r.connect_node("ritmo", 0, "corrida")
 	r.connect_node("ritmo_baixo", 0, "baixo")
-	r.connect_node("abaixa", 0, "ritmo")
+	# parado e sem arma na mao, descansa numa pose captada de gente de verdade; a do pacote fica de braco aberto feito manequim
+	_no_repouso = _no("g/" + (REPOUSO_M if MULHERES.has(_nome) else REPOUSO_H)[0])
+	r.add_node("anim_repouso", _no_repouso)
+	r.add_node("repouso", AnimationNodeBlend2.new())
+	r.connect_node("repouso", 0, "ritmo")
+	r.connect_node("repouso", 1, "anim_repouso")
+	r.connect_node("abaixa", 0, "repouso")
 	r.connect_node("abaixa", 1, "ritmo_baixo")
 	r.connect_node("voo", 0, "abaixa")
 	r.connect_node("voo", 1, "pose_voo")
@@ -358,6 +364,19 @@ func _animar() -> void:
 		aba = ModAba.new()
 		aba.preparar(esqueleto)
 		esqueleto.add_child(aba)
+
+const REPOUSO_H := ["espera1", "espera2", "espera3"]
+const REPOUSO_M := ["espera1", "ouve"]
+var _no_repouso: AnimationNodeAnimation
+var _repouso := 0.0
+
+## Quanto mais parado e desarmado, mais natural. Cada vez que para, sorteia outra pose
+func _descansar(d: float) -> void:
+	var quer := 1.0 if absf(_marcha) < 0.06 and mira.peso_braco < 0.05 and abaixado < 0.3 and golpeando <= 0.0 else 0.0
+	if quer > 0.0 and _repouso < 0.01:
+		_no_repouso.animation = "g/" + (REPOUSO_M if MULHERES.has(_nome) else REPOUSO_H).pick_random()
+	_repouso = move_toward(_repouso, quer, d * (2.6 if quer > 0.0 else 6.0))
+	arvore.set("parameters/repouso/blend_amount", smoothstep(0.0, 1.0, _repouso))
 
 static func _movimento() -> AnimationLibrary:
 	if not _gestos.has("m"):
@@ -502,6 +521,8 @@ func _process(delta: float) -> void:
 	mira.recuo_e = move_toward(mira.recuo_e, 0.0, delta * (3.0 + mira.recuo_e * 9.0))
 	mira.golpe = move_toward(mira.golpe, 0.0, delta * 1.75)
 	golpeando = maxf(0.0, golpeando - delta)
+	if not queda:
+		_descansar(delta)
 	var ficha: Dictionary = Armas.T.get(arma_tipo, {})
 	mira.longa = move_toward(mira.longa, 1.0 if ficha.get("longa", false) else 0.0, delta * 6.0)
 	mira.dupla = move_toward(mira.dupla, 1.0 if arma_dupla else 0.0, delta * 6.0)

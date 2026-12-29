@@ -18,19 +18,19 @@ pi = math.pi
 # nome: [textura, metros por repeticao, tinta, aspereza, metal, verniz, relevo]
 MAT = {
  "azulejo": ["azulejo", 1.2, "c9cdbf", .32, 0, 0, 1], "parede": ["reboco", 3.0, "b9b39c", .9, 0, 0, 1], "parede_verde": ["reboco", 3.0, "7f8f7c", .75, 0, 0, 1],
- "granilite": ["granilite", 1.1, "8f877a", .5, 0, .3, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira_crua", 1.6, "5b4a3a", .8, 0, 0, 1],
- "madeira": ["movel", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["movel", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira_crua", 1.0, "a08863", .9, 0, 0, 1],
+ "granilite": ["granilite", 1.1, "8f877a", .5, 0, 0.12, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira_crua", 1.6, "5b4a3a", .8, 0, 0, 1],
+ "madeira": ["movel", 1.3, "8a6244", .5, 0, 0.35, 1], "madeira_escura": ["movel", 1.1, "50372a", .45, 0, 0.3, 1], "caixote": ["madeira_crua", 1.0, "a08863", .9, 0, 0, 1],
  "ocre": ["ocre", 3.4, "c9b28a", .9, 0, 0, 1.3], "creme": ["reboco", 2.6, "cfc3a2", .85, 0, 0, 1], "concreto": ["concreto", 2.6, "8a867d", .85, 0, 0, 1.2], "tijolo": ["tijolo", 2.4, "cfc6ba", .85, 0, 0, 1.2],
- "lata_v": ["lata", .9, "8c1a14", .5, .25, .5, .6], "lata_a": ["lata", .9, "b8893a", .5, .25, .5, .6], "lata_verde": ["lata", .9, "2f4a3d", .5, .25, .3, .6], "lata_cinza": ["lata", 1.1, "6f7475", .5, .5, 0, .6], "lata_branca": ["lata", 1.4, "c9c7bb", .4, .1, .5, .5], "lata_azul": ["lata", 1.2, "3d5568", .45, .3, .5, .5],
+ "lata_v": ["lata", .9, "8c1a14", .5, .25, .5, .6], "lata_a": ["lata", .9, "b8893a", .5, .25, .5, .6], "lata_verde": ["lata", .9, "2f4a3d", .5, .25, 0.1, .6], "lata_cinza": ["lata", 1.1, "6f7475", .5, .5, 0, .6], "lata_branca": ["lata", 1.4, "c9c7bb", .4, .1, 0.25, .5], "lata_azul": ["lata", 1.2, "3d5568", .45, .3, .5, .5],
  "aco": ["", 1, "8d9094", .32, .9, 0, 0], "inox": ["", 1, "b9bcbe", .22, .95, 0, 0], "latao": ["", 1, "a9803c", .3, .9, 0, 0], "ferro": ["", 1, "26282a", .6, .5, 0, 0], "cobre": ["", 1, "8a5236", .4, .8, 0, 0],
- "preto": ["", 1, "0f0f10", .5, 0, 0, 0], "borracha": ["", 1, "171717", .85, 0, 0, 0], "branco": ["", 1, "d6d1c3", .35, 0, .5, 0], "vermelho": ["", 1, "8c1410", .4, 0, .5, 0], "amarelo": ["", 1, "c09030", .45, 0, .3, 0], "verde": ["", 1, "2c5a40", .45, 0, .3, 0], "azul": ["", 1, "27405f", .45, 0, .3, 0],
+ "preto": ["", 1, "0f0f10", .5, 0, 0, 0], "borracha": ["", 1, "171717", .85, 0, 0, 0], "branco": ["", 1, "d6d1c3", .35, 0, 0.2, 0], "vermelho": ["", 1, "8c1410", .4, 0, .5, 0], "amarelo": ["", 1, "c09030", .45, 0, .3, 0], "verde": ["", 1, "2c5a40", .45, 0, .3, 0], "azul": ["", 1, "27405f", .45, 0, .3, 0],
  "feltro": ["", 1, "1d4a33", .95, 0, 0, 0], "papel": ["", 1, "cfc6ad", .9, 0, 0, 0], "papelao": ["papelao", .8, "a08460", .95, 0, 0, 1], "couro": ["", 1, "5a1f18", .55, 0, .2, 0], "osso": ["", 1, "c9bc9c", .5, 0, .2, 0], "saco": ["", 1, "141518", .28, 0, .4, 0],
  "massa": ["", 1, "a86c2c", .75, 0, 0, 0], "cafe": ["", 1, "1a0d07", .1, 0, .5, 0], "planta": ["", 1, "33452c", .8, 0, 0, 0], "folha_a": ["", 1, "7f6a34", .85, 0, 0, 0], "terra": ["", 1, "2c2018", .95, 0, 0, 0],
  # daqui pra baixo entrou depois do bar: material novo sempre no fim, pra nao trocar a ordem da paleta
- "desc_creme": ["descascado", 4.6, "c4b48c", .85, 0, 0, 1], "desc_verde": ["descascado", 4.0, "8fa08c", .8, 0, .2, 1], "desc_azul": ["descascado", 3.0, "7f92a0", .8, 0, 0, 1], "desc_branco": ["descascado", 5.2, "c9c6bb", .85, 0, 0, 1], "teto": ["descascado", 5.6, "a9a392", .9, 0, 0, 1],
- "pastilha": ["pastilha", 1.44, "6f8f86", .35, 0, .3, 1], "pastilha_v": ["pastilha", 1.44, "8c4030", .35, 0, .3, 1], "tabua_verde": ["tinta_madeira", 1.9, "4d6a58", .75, 0, 0, 1], "tabua_azul": ["tinta_madeira", 1.5, "4a6175", .75, 0, 0, 1], "tabua_crua": ["madeira_crua", .9, "8d7a5e", .95, 0, 0, 1.2],
- "brita": ["brita", 1.4, "8c867c", .95, 0, 0, 1.4], "vagao_v": ["lata_velha", 1.3, "6e2a1c", .7, .2, 0, 1], "vagao_a": ["aco_podre", 1.3, "2f4657", .5, .2, .3, 1], "vagao_c": ["aco_podre", 1.3, "b8a878", .5, .2, .3, 1], "aco_velho": ["lata_velha", .8, "5a5048", .7, .5, 0, 1],
- "lona": ["", 1, "8a7f62", .85, 0, 0, 0], "tabua_branca": ["tinta_madeira", 1.9, "928d7c", .75, 0, 0, 1], "taco_g": ["taco", 1.6, "b09a80", .5, 0, .5, 1], "telha": ["telha", 2.0, "b08a70", .95, 0, 0, 1.2],
+ "desc_creme": ["descascado", 4.6, "c4b48c", .85, 0, 0, 1], "desc_verde": ["descascado", 4.0, "8fa08c", .8, 0, 0, 1], "desc_azul": ["descascado", 3.0, "7f92a0", .8, 0, 0, 1], "desc_branco": ["descascado", 5.2, "c9c6bb", .85, 0, 0, 1], "teto": ["descascado", 5.6, "a9a392", .9, 0, 0, 1],
+ "pastilha": ["pastilha", 1.44, "6f8f86", .35, 0, 0, 1], "pastilha_v": ["pastilha", 1.44, "8c4030", .35, 0, 0, 1], "tabua_verde": ["tinta_madeira", 1.9, "4d6a58", .75, 0, 0, 1], "tabua_azul": ["tinta_madeira", 1.5, "4a6175", .75, 0, 0, 1], "tabua_crua": ["madeira_crua", .9, "8d7a5e", .95, 0, 0, 1.2],
+ "brita": ["brita", 1.4, "8c867c", .95, 0, 0, 1.4], "vagao_v": ["lata_velha", 1.3, "6e2a1c", .7, .2, 0, 1], "vagao_a": ["aco_podre", 1.3, "2f4657", .5, .2, 0.08, 1], "vagao_c": ["aco_podre", 1.3, "b8a878", .5, .2, 0.08, 1], "aco_velho": ["lata_velha", .8, "5a5048", .7, .5, 0, 1],
+ "lona": ["", 1, "8a7f62", .85, 0, 0, 0], "tabua_branca": ["tinta_madeira", 1.9, "928d7c", .75, 0, 0, 1], "taco_g": ["taco", 1.6, "b09a80", .5, 0, 0.3, 1], "telha": ["telha", 2.0, "b08a70", .95, 0, 0, 1.2],
  "couro_verde": ["", 1, "26382c", .5, 0, .3, 0], "caroco": ["", 1, "d8a022", .35, 0, .6, 0], "plastico": ["", 1, "9aa0a0", .25, 0, .4, 0], "jornal": ["", 1, "a39c88", .95, 0, 0, 0], "gelo": ["", 1, "b9c6cc", .3, 0, .5, 0],
  # armas novas (obj_armas_2.py)
  "oxidado": ["", 1, "1e2126", .36, .75, 0, 0], "fosfato": ["", 1, "2c2f33", .55, .5, 0, 0], "polimero": ["", 1, "141516", .72, 0, .1, 0], "areia": ["", 1, "75634a", .7, 0, 0, 0], "oliva": ["", 1, "3b4130", .7, 0, 0, 0],
@@ -38,22 +38,22 @@ MAT = {
  "coronha": ["madeira_fina", 1, "b4835a", .42, 0, .6, .5], "nogueira": ["madeira_fina", 1, "a08c72", .5, 0, .4, .5], "cabo": ["madeira_fina", -1, "9a7c5e", .45, 0, .5, .5], "coronha_e": ["madeira_fina", 1, "6a5844", .7, 0, 0, .5], "lamina": ["concreto", 5, "b3b0aa", .4, .75, 0, .12],
  # hotel (hot_*.py)
  "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
- "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", 1.44, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
- "tinta_porta": ["tinta_porta", 2.2, "a49c86", .5, 0, .35, .5], "tinta_porta_v": ["tinta_porta", 2.2, "6f8274", .5, 0, .35, .5],
+ "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", 1.44, "8fb7bf", .3, 0, 0, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, 0, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
+ "tinta_porta": ["tinta_porta", 2.2, "a49c86", .5, 0, 0.08, .5], "tinta_porta_v": ["tinta_porta", 2.2, "6f8274", .5, 0, 0.08, .5],
  "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "pano_branco": ["tecido", .35, "cfccc2", .95, 0, 0, .6], "pano_azul": ["tecido", .35, "5b7390", .95, 0, 0, .6], "pano_lona": ["tecido", .35, "a08f66", .95, 0, 0, .6], "chao_lote": ["mofo", 5.0, "6b6455", .95, 0, 0, 1], "folha_e": ["", 1, "10180f", .95, 0, 0, 0], "casca": ["casca", 1.1, "a89c8c", .92, 0, 0, 1.2], "vidro_carro": ["vidro", 2, "20282a", .05, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
 for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45, retrato=.4).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]   # hotel
 # frigorifico (fri_*.py): so material com textura, pra nao mexer na paleta
-MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .5, 0, .3, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .5, 0, .3, 1], "painel": ["fri_painel", 1.2, "a2a8aa", .6, .1, .2, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, .2, 1], "geada": ["fri_geada", .9, "c6d4dc", .7, 0, .3, 1.2],
- "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, .1, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, .6, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, .6, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, .6, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, .3, .5]})
+MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .4, 0, 0, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .4, 0, 0, 1], "painel": ["fri_painel", 1.2, "a2a8aa", .52, .1, 0, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, 0.08, 1], "geada": ["fri_geada", .9, "c6d4dc", .7, 0, 0, 1.2],
+ "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, 0, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, 0.2, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, 0.25, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, 0.25, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, 0.1, .5]})
 for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "higiene", "lousa", "manometro", "termometro", "pano", "nomes"): MAT["fig_fri_" + n] = ["fig", 1, "fri_" + n, .85 if n != "manometro" else .3, 0, 0, 0]
 MAT.update({"grama": ["grama", 1.7, "8f9a80", .95, 0, 0, 1.2], "espelho_dagua": ["fri_painel", 3.0, "1c2830", .06, .1, 1, .3], "grelha": ["fri_painel", .5, "5a5f62", .55, .6, 0, 1], "lona_v": ["reboco", 2.4, "8a1c14", .92, 0, 0, .3]})   # praca
 # acabamentos novos (paredes.py): cada fase com a parede dela, em vez do mesmo descascado em todo canto
 for _c, _h in dict(creme="cbbd98", verde="93a48f", azul="8296a4", branco="cfccc1", salmao="c4a184").items():
     MAT.update({f"trinca_{_c}": ["trinca", 2.6, _h, .82, 0, 0, .8], f"massa_{_c}": ["massa", 3.1, _h, .85, 0, 0, .8], f"lasca_{_c}": ["lasca", 2.8, _h, .82, 0, 0, .9], f"mofo_{_c}": ["mofo", 3.0, _h, .9, 0, 0, .9]})
-MAT.update({"laje": ["laje", 3.2, "b3afa6", .9, 0, 0, 1], "forro_placa": ["forro_placa", 5.0, "c9c5b8", .9, 0, 0, .8], "lambri": ["lambri", 1.5, "d8c0a4", .5, 0, .6, 1]})
+MAT.update({"laje": ["laje", 3.2, "b3afa6", .9, 0, 0, 1], "forro_placa": ["forro_placa", 5.0, "c9c5b8", .9, 0, 0, .8], "lambri": ["lambri", 1.5, "d8c0a4", .5, 0, 0.18, 1]})
 def _troca(m_, x, y, z):
     if FASE == "secretaria":
         if m_ == "teto": return "laje" if y < 0 else "massa_branco" if y > 8.4 else "forro_placa"
