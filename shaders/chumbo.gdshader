@@ -195,7 +195,7 @@ void fragment() {
 		float gente = smoothstep(0.10, 0.22, (f.b - f.g) / maior) * step(f.b, f.r + 0.02) * smoothstep(0.03, 0.08, f.r);
 		float maior_volta = max(volta.r, max(volta.g, volta.b)) + 0.001;
 		float inundado = smoothstep(0.24, 0.46, (volta.r - max(volta.g, volta.b)) / maior_volta);
-		float quente = smoothstep(0.50, 0.72, sat) * smoothstep(0.035, 0.10, f.r) * (1.0 - inundado);
+		float quente = smoothstep(0.54, 0.74, sat) * smoothstep(0.08, 0.17, f.r) * (1.0 - inundado);
 		float fogo = smoothstep(0.62, 0.82, (f.r - f.b) / maior) * smoothstep(0.55, 0.85, f.r) * smoothstep(0.14, 0.26, sat) * (1.0 - inundado);
 		float chapa = max(gente, max(quente, fogo));
 		if (chapa > ponto(ivec2(casa.y + 3, casa.x)) * 0.8 + 0.08) {

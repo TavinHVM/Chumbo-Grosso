@@ -168,7 +168,7 @@ void fragment() {
 		float volume = 0.06 + 0.17 * clamp(pra_cima.y * 0.6 + 0.35 * dot(NORMAL, normalize(vec3(-0.5, 0.4, 0.75))) + 0.1, 0.0, 1.0) + 0.16 * dot(ALBEDO, vec3(0.3, 0.59, 0.11));
 		volume += 0.25 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 		ALBEDO *= 1.0 - alvo;
-		EMISSION = mix(EMISSION, vec3(1.0, 0.0, 0.75) * volume, alvo);
+		EMISSION = mix(EMISSION, vec3(1.0, 0.0, 0.75) * volume * 0.42, alvo);
 		SPECULAR *= 1.0 - alvo;
 		METALLIC *= 1.0 - alvo;
 		CLEARCOAT *= 1.0 - alvo;
