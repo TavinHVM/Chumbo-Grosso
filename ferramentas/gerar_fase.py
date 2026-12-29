@@ -40,7 +40,7 @@ MAT = {
  "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
  "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
  "tinta_porta": ["tinta_porta", 2.2, "a49c86", .5, 0, .35, .5], "tinta_porta_v": ["tinta_porta", 2.2, "6f8274", .5, 0, .35, .5],
- "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "pano_branco": ["tecido", .35, "cfccc2", .95, 0, 0, .6], "pano_azul": ["tecido", .35, "5b7390", .95, 0, 0, .6], "pano_lona": ["tecido", .35, "a08f66", .95, 0, 0, .6], "folha_e": ["", 1, "10180f", .95, 0, 0, 0], "casca": ["casca", 1.1, "a89c8c", .92, 0, 0, 1.2], "vidro_carro": ["vidro", 2, "20282a", .05, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
+ "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "pano_branco": ["tecido", .35, "cfccc2", .95, 0, 0, .6], "pano_azul": ["tecido", .35, "5b7390", .95, 0, 0, .6], "pano_lona": ["tecido", .35, "a08f66", .95, 0, 0, .6], "chao_lote": ["mofo", 5.0, "6b6455", .95, 0, 0, 1], "folha_e": ["", 1, "10180f", .95, 0, 0, 0], "casca": ["casca", 1.1, "a89c8c", .92, 0, 0, 1.2], "vidro_carro": ["vidro", 2, "20282a", .05, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
@@ -247,7 +247,34 @@ if FASE in ("secretaria", "frigorifico", "hotel", "estacao", "praca", "galeria")
     def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), *a, **k):
         if mat == "teto" or mat.startswith("desc_"): c_ = np.asarray(M[0], float); c_ = (c_.min(0) + c_.max(0)) / 2; c_ = rot(*r) @ c_ + np.asarray(pos, float); mat = _troca(mat, *c_)
         return _por_t(mat, M, pos, r, *a, **k)
+AREA_FASE = ("bar", "estacao", "hotel", "frigorifico", "praca", "secretaria")
 for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
+def _terreno(raio=132., px=2):
+    """chao de lote em volta de tudo: quem pula e olha por cima do muro ve terra, nao o nada. Nao entra onde ja tem piso nem em cima de porao"""
+    import cv2
+    n = int(2 * raio * px); piso = np.zeros((n, n), np.uint8); fundo = np.zeros((n, n), np.uint8); t = lambda P: np.round((P[:, [0, 2]] + raio) * px * 16).astype(np.int32)
+    x0, x1, z0, z1 = AREA_CHAO
+    if x1 - x0 > 2: cv2.rectangle(piso, (int((x0 + raio) * px), int((z0 + raio) * px)), (int((x1 + raio) * px), int((z1 + raio) * px)), 255, -1)
+    for (g_, mt), (Vs, F, UV, _) in baldes.items():
+        if not g_.startswith("fixo") or mt.startswith(("folha", "pixo", "luz_", "tela_")): continue
+        V = np.vstack(Vs); lo, hi = V[:, 1], V[:, 1]
+        for f in F:
+            y = lo[f]; a, b = y.min(), y.max()
+            if a < -.9: cv2.fillPoly(fundo, [t(V[f])], 255, shift=4)
+            elif b < .45 and a > -.4 and b - a < .3: cv2.fillPoly(piso, [t(V[f])], 255, shift=4)
+    Q, F = [], []
+    def lote(x, z, l):
+        i, j, k = int((x + raio) * px), int((z + raio) * px), int(l * px); c = np.s_[max(0, j):j + k, max(0, i):i + k]
+        if fundo[c].any() or piso[c].all(): return
+        m_ = len(Q); Q.extend([(x, -.06, z), (x, -.06, z + l), (x + l, -.06, z + l), (x + l, -.06, z)]); F.append([m_, m_ + 1, m_ + 2, m_ + 3])
+    for i in range(44):
+        for j in range(44): lote(-66 + 3 * i, -66 + 3 * j, 3.)
+    for i in range(16):
+        for j in range(16):
+            if not (4 <= i < 12 and 4 <= j < 12): lote(-132 + 16.5 * i, -132 + 16.5 * j, 16.5)
+    if F: por("chao_lote", (np.array(Q), F, None), grupo="fixo_v" if FASE != "hotel" else "fixo_v_R_0_0")
+    print("terreno", len(F), "quadras", flush=True)
+if FASE in AREA_FASE: _terreno()
 if "conta" in sys.argv:
     q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()
 if FASE == "armas": exec(open(AQUI + "/forja.py").read()); sys.exit()

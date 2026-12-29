@@ -114,6 +114,17 @@ func _aguas() -> void:
 	_lamina(-2.3, 2.3, -28.1, 2.2, 0.07, 0.12)
 	_lamina(-4.0, 4.0, -66.0, -28.1, 0.05, 0.09)
 	_agua_salao = _lamina(-11, 11, -91.4, -68.3, COMECA, 0.05)
+	# a camera nao mergulha: por baixo a agua e so uma folha vista do avesso
+	var tampa := StaticBody3D.new()
+	tampa.collision_layer = Cenario.SO_CAMERA
+	tampa.collision_mask = 0
+	var forma := CollisionShape3D.new()
+	var caixa := BoxShape3D.new()
+	caixa.size = Vector3(22, 0.3, 23)
+	forma.shape = caixa
+	forma.position.y = -0.09
+	tampa.add_child(forma)
+	_agua_salao.add_child(tampa)
 	_lamina(-13, 13, -131, -99, -1.5, 0.06)
 	_lamina(-2.2, 2.2, -153.6, -131.0, 0.06, 0.14)
 	_ronco = _voz("pra_fonte", MEIO + Vector3.UP, -6.0, true, 10.0)
