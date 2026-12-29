@@ -8,6 +8,7 @@
   python ferramentas/teste/rodar.py camera boteco "a:2,1.7,6:0,1,0:50"       foto com camera solta. nome:x,y,z:olha x,y,z:lente
   python ferramentas/teste/rodar.py robo hotel "x,y,z;x,y,z,e" --marco 1     robo anda pela rota, atira e aperta E onde tem ,e
   python ferramentas/teste/rodar.py voltas                                    pausa e recomeca de cada ponto das sete fases
+  python ferramentas/teste/rodar.py caminho                                   a malha de caminho liga a rota inteira de cada fase?
   python ferramentas/teste/rodar.py campanha                                  testa cada fase ate o quadrinho
   python ferramentas/teste/rodar.py partida                                  mede a fase 1 jogada em 1080p
   python ferramentas/teste/rodar.py robo_bar                                 joga a fase 1 inteira sozinho
@@ -152,6 +153,8 @@ def main():
     elif t == "pernas": print("\n".join(l for l in limpo(roda(["--rendering-method", "gl_compatibility", "--audio-driver", "Dummy", "--windowed", "--resolution", "190x190", *s("pernas")], True, a.tempo)).splitlines() if "torto" in l or "ERROR" in l))
     elif t == "som": print("\n".join(l for l in roda(s("som"), tempo=300).splitlines() if re.match(r"menu|depois|dentro|pausa|SCRIPT", l)))
     elif t == "armas": print(limpo(roda(["--rendering-method", "gl_compatibility" if a.leve else "forward_plus", "--audio-driver", "Dummy", "--windowed", "--resolution", "640x480", *s("fotos_armas")], True, a.tempo, ARMAS=r[0] if r else "", VISTAS=r[1] if len(r) > 1 else "")))
+    elif t == "caminho":
+        for f in r or FASES: print("\n".join(l for l in roda(s("caminho"), tempo=120, CENA=cena(f), ROTA=PERCURSOS.get(f, ROTA_FRI)).splitlines() if "CORTADO" in l or "CAMINHO" in l), flush=True)
     elif t == "semeia":
         for f in (r[0].split(",") if r else FASES):
             alvo = RAIZ / "assets" / "cenario" / f"{f}_objetos.json"
