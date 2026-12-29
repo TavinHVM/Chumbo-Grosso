@@ -90,6 +90,7 @@ def roda(args, tela=False, tempo=600, **amb):
     env = {**os.environ, "SEM_TELA_CHEIA": "1", "TAMANHO_FOTO": TAM, "SAIDA": SAIDA.as_posix(), **{k: str(v) for k, v in amb.items()}}
     cmd = [godot(), "--path", str(RAIZ), *args]
     if not tela: cmd.insert(1, "--headless")
+    elif "--windowed" in cmd and not os.environ.get("NA_TELA"): cmd[1:1] = ["--position", "-6000,0"]      # a janela abre fora do monitor, pra nao atrapalhar quem esta usando o PC. NA_TELA=1 mostra
     elif sys.platform.startswith("linux") and not os.environ.get("DISPLAY") and shutil.which("xvfb-run"):
         cmd = ["xvfb-run", "-a", "-s", f"-screen 0 {TAM}x24", *cmd]
     try: r = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", timeout=tempo); return r.stdout
