@@ -101,7 +101,7 @@ por("plastico", dois_lados(np.array([(-20.2 + 7.4 * i / n, y + .05 * math.sin(i 
 g0, g1, gz0, gz1 = -8.0, 4.4, SZ - 8.2, SZ - .25
 laje(g0, g1, gz0, gz1, GYY - .16, "taco_g"); por("carpete_v", grade(caixa(6.4, .02, 4.6, .005), PASSO), (-1.8, GYY + .01, SZ - 4.4)); PV = [(GYY + .12, "madeira_escura"), (GYY + 1.1, "madeira"), (None, "tinta_porta_v")]
 muro((g0, SZ - .02), (g1, SZ - .02), GYY, GYY + 3.4, .46, [(a - g0, b - g0, c, d) for a, b, c, d in JS if c >= GYY - .1 and -7.3 < a < 3.3], (), PV, reveste="creme", colide=False); parx(g0, g1, gz0, GYY, GYY + 3.4, .2, [(1.6, 2.8, GYY, GYY + 2.3)], PV, ()); parz(g0, gz0, gz1, GYY, GYY + 3.4, .2, (), PV, ()); parz(g1, gz0, gz1, GYY, GYY + 3.4, .2, (), (), PV)
-por("teto", grade(caixa(g1 - g0, .1, gz1 - gz0, 0), PASSO), ((g0 + g1) / 2, GYY + 3.45, (gz0 + gz1) / 2)); por("madeira", caixa(1.16, 2.26, .06, .01), (2.2, GYY + 1.14, gz0 + .06)); sol((2.2, GYY + 1.2, gz0), (1.4, 2.4, .2))
+por("teto", grade(caixa(g1 - g0, .1, gz1 - gz0, 0), PASSO), ((g0 + g1) / 2, GYY + 3.45, (gz0 + gz1) / 2)); porta_fixa(2.2, gz0 + .03, GYY, 0, None, "madeira", 1.1, h_=2.2); sol((2.2, GYY + 1.2, gz0), (1.4, 2.4, .2))
 def alto(f, *a, **k): acima(GYY, f, *a, **k)
 def mesona():
     cx("madeira_escura", (-1.8, .74, SZ - 6.0), (2.6, .07, 1.2), .02, seg=2); [cx("madeira", (-1.8 + d, .36, SZ - 6.0), (.6, .7, 1.05), .015, div=PASSO) for d in (-.95, .95)]; cx("madeira", (-1.8, .42, SZ - 5.55), (1.4, .56, .04), .008); sol((-1.8, .4, SZ - 6.0), (2.6, .8, 1.2))
@@ -138,7 +138,7 @@ for k in range(1, 4):   # forro de reboco por baixo de cada laje
     for x0, x1, z0, z1 in ((AX0 + .15, AX1 - .15, AZ0 + .15, EZ), (AX0 + .15, EX - .08, EZ, AZ1 - .15)): por("teto", grade(caixa(x1 - x0, .03, z1 - z0, 0), PASSO), ((x0 + x1) / 2, k * AH - .18, (z0 + z1) / 2))
 # corredor x 52.6..55 em todos os andares; escritorios a oeste, porta falsa a leste
 KX0, KX1 = 52.5, 55.2
-def folha_f(x, z, y, ry, t=None): q = loc(x, z, ry, y); por("tinta_porta", caixa(.94, 2.1, .05, .008), q(0, 1.06, 0), (0, ry, 0)); por("latao", esfera(.035, 9, 6), q(.38, 1.0, .05)); (por("latao", caixa(.5, .2, .012, .002), q(0, 1.62, .035), (0, ry, 0)), por("preto", texto(t, "bebas", .075, .003, 0), q(0, 1.59, .045), (0, ry, 0))) if t else None
+def folha_f(x, z, y, ry, t=None): q = loc(x, z, ry, y); porta_fixa(q(0, 0, -.02)[0], q(0, 0, -.02)[2], y, ry, None, "tinta_porta", .92); (por("latao", caixa(.5, .2, .012, .002), q(0, 1.62, .035), (0, ry, 0)), por("preto", texto(t, "bebas", .075, .003, 0), q(0, 1.59, .045), (0, ry, 0))) if t else None
 VC = {1: [(-3.6, -2.3), (4.0, 5.3)], 2: [(1.0, 2.8)]}
 for k in (1, 2):
     y = k * AH; DV, DT, DR = [[(h_ + y if h_ else None, m_) for h_, m_ in q_] for q_ in (DV0, DT0, DR0)]; vv = [(a, b, y, y + 2.2) for a, b in VC[k]]; parz(KX0, AZ0, EZ, y, y + AH - .3, .16, vv, DV if k == 1 else DV, DT if k == 1 else DR, reveste="madeira"); parz(KX1, AZ0, 6.6, y, y + AH - .3, .16, (), [(None, "parede")], DV); parx(KX1, AX1, 6.6, y, y + AH - .3, .16, (), DV, ()); cx("parede", (52.75, y + AH / 2 - .15, EZ), (.6, AH - .3, .2), 0); sol((52.75, y + AH / 2, EZ), (.6, AH, .2)); [batente("z", KX0, a, b, y + 2.2, .16, "madeira_escura", y) for a, b in VC[k]]

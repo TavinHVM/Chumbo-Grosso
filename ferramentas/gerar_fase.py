@@ -40,7 +40,7 @@ MAT = {
  "papel_t": ["papel_coqueiro", 1.9, "cbb88a", .85, 0, 0, .8], "papel1": ["papel_coqueiro", 1.9, "a9b894", .85, 0, 0, .8], "papel2": ["papel_coqueiro", 1.9, "c79c84", .85, 0, 0, .8], "papel3": ["papel_coqueiro", 1.9, "93a9b0", .85, 0, 0, .8],
  "carpete_v": ["carpete", 1.5, "6d1f1a", .95, 0, 0, 1], "carpete_m": ["carpete", 1.5, "4a1916", .34, 0, .6, .7], "pastilha_a": ["pastilha", .72, "8fb7bf", .3, 0, .4, 1], "azulejo_a": ["azulejo", 1.2, "9fc0c2", .3, 0, .2, 1], "ocre_h": ["ocre", 3.4, "b9a184", .9, 0, 0, 1.3],
  "tinta_porta": ["tinta_porta", 2.2, "a49c86", .5, 0, .35, .5], "tinta_porta_v": ["tinta_porta", 2.2, "6f8274", .5, 0, .35, .5],
- "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "pano_branco": ["tecido", .35, "cfccc2", .95, 0, 0, .6], "pano_azul": ["tecido", .35, "5b7390", .95, 0, 0, .6], "pano_lona": ["tecido", .35, "a08f66", .95, 0, 0, .6], "casca": ["casca", 1.1, "a89c8c", .92, 0, 0, 1.2], "vidro_carro": ["vidro", 2, "20282a", .05, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
+ "lencol": ["", 1, "b3ada0", .95, 0, 0, 0], "colcha": ["", 1, "4b2a2c", .95, 0, 0, 0], "pano_branco": ["tecido", .35, "cfccc2", .95, 0, 0, .6], "pano_azul": ["tecido", .35, "5b7390", .95, 0, 0, .6], "pano_lona": ["tecido", .35, "a08f66", .95, 0, 0, .6], "folha_e": ["", 1, "10180f", .95, 0, 0, 0], "casca": ["casca", 1.1, "a89c8c", .92, 0, 0, 1.2], "vidro_carro": ["vidro", 2, "20282a", .05, 0, 0, 0], "neon_morto": ["", 1, "54484a", .2, 0, .6, 0], "palha": ["", 1, "8a6f42", .9, 0, 0, 0],
 }
 # figuras com imagem propria: UV de 0 a 1
 for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cartaz_baile=.9, cartaz_ouro=.9, cartaz_circo=.9, fliper_lado=.5, muro_pintado=.9, mural=.9, mapa=.85, jornal=.95).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]
@@ -200,6 +200,20 @@ def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste
     if colide:
         for u0, u1, q0, q1 in ret:
             c = pt((u0 + u1) / 2, (q0 + q1) / 2, 0); w = u1 - u0; sol(c, (abs(d[0]) * w + abs(n[0]) * esp, q1 - q0, abs(d[1]) * w + abs(n[1]) * esp))
+def porta_fixa(x, z, y, ry, num=None, mat="tinta_porta", w=1.0, luz_=False, h_=2.1, marco="madeira_escura", ferro=False):
+    """porta fechada por cima da parede: marco, almofadas, macaneta com espelho e dobradica. ry = pra onde ela olha (0 = +z)"""
+    q = lambda a, b, c: tuple(np.array((x, y, z)) + rot(0, ry, 0) @ np.array((a, b, c))); g = (0, ry, 0)
+    for a, b, ww, hh in ((-w / 2 - .05, h_ / 2 + .02, .11, h_ + .1), (w / 2 + .05, h_ / 2 + .02, .11, h_ + .1), (0, h_ + .06, w + .21, .12)): por(marco, caixa(ww, hh, .1, .012, 2), q(a, b, .02), g)
+    por(mat, caixa(w, h_, .05, .006), q(0, h_ / 2, .02), g, divide=.5)
+    if ferro:   # porta de chapa: reforco, barra de empurrar e chapa de chute gasta
+        for yy in (.3, h_ - .25): por(mat, caixa(w * .86, .05, .02, .004), q(0, yy, .052), g)
+        por("aco_velho", caixa(w * .9, .26, .006, .002), q(0, .17, .048), g); por("aco", cano([q(-w * .36, 1.02, .05), q(-w * .36, 1.02, .11), q(w * .36, 1.02, .11), q(w * .36, 1.02, .05)], .014, 8)); [por("lata_v", caixa(.07, .14, .05, .008), q(l * w * .36, 1.02, .065), g) for l in (-1, 1)]
+    else:
+        for yy, hh in ((h_ * .262, h_ * .357), (h_ * .714, h_ * .452)): por(mat, placa(arred(-w * .36, -hh / 2, w * .36, hh / 2, .02, 2), .02, [arred(-w * .29, -hh / 2 + .06, w * .29, hh / 2 - .06, .02, 2)], ch=.005), q(0, yy, .05), g)
+        por("latao", esfera(.028, 12, 8), q(w * .4, 1.0, .092)); por("latao", caixa(.045, .19, .008, .003), q(w * .4, .97, .049), g); por("preto", caixa(.008, .022, .003, 0), q(w * .4, .915, .0545), g)
+    for yy in (.25, h_ / 2, h_ - .22): por("latao" if not ferro else "aco", cano([q(-w / 2 - .002, yy - .045, .05), q(-w / 2 - .002, yy + .045, .05)], .009, 8))
+    if num: por("latao", placa(arred(-.09, -.06, .09, .06, .03, 4), .012, ch=.003), q(0, 1.82, .066), g); por("preto", texto(num, "bebas", .1, .004, 0, 2), q(0, 1.815, .074), g)
+    if luz_: por("luz_quente", caixa(w - .04, .012, .02, 0), q(0, .012, .05), g)
 def friso(mat, a, b, perfil, vaos=(), lado=1, esp=0., r=0):
     """roda-pe, barrado ou sanca numa parede reta, parando nos vaos. perfil = [(pra fora, altura)]"""
     a, b = np.array(a, float), np.array(b, float); L = np.linalg.norm(b - a); d = (b - a) / L; ys = [p[1] for p in perfil]; u = 0.; trechos = []
