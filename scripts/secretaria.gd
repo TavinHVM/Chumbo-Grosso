@@ -68,7 +68,8 @@ func montar() -> void:
 	clima(3.05, 0.5, 0.31, 2.1)
 	_ambiente.tonemap_exposure = 2.30
 	_ambiente.glow_intensity = 0.6
-	_ambiente.fog_light_color = Color("1e2826")
+	_ambiente.fog_light_color = Color("151c22")
+	_ambiente.fog_density = 0.010      # mais que isso e a rua la fora vira uma parede azul
 	carregar("secretaria")
 	DetalhesSecretaria.montar(self)
 	luz(Vector3(18.7, 2.86, -5.2), Color("ffce82"), 1.93, 5.5, false)
