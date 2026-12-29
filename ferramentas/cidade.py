@@ -2,8 +2,7 @@
 _rc = np.random.default_rng(94)
 def _jan(q, r, w, h, est, acesa, mat):
     """janela aplicada: vao escuro, caixilho, folha de veneziana ou vitro, pingadeira. q(a, b, c) = lugar na parede (c pra fora)"""
-    por("luz_janela" if acesa else "preto", quadro(w, h), q(0, 0, .012), r); [por(mat, caixa(*t, .008), q(*p), r) for t, p in (((w + .12, .07, .07), (0, h / 2 + .03, .03)), ((w + .16, .06, .12), (0, -h / 2 - .03, .05)), ((.07, h, .07), (-w / 2 - .02, 0, .03)), ((.07, h, .07), (w / 2 + .02, 0, .03)))]
-    if acesa: [por("lencol", dois_lados(np.array([q(l * w / 2, b_, .016) for b_ in (-h / 2, h / 2)] + [q(l * (w / 2 - w * (.16 + .10 * k)), b_, .016 + .006 * k) for k, b_ in ((1, -h / 2), (0, h / 2))][::1]), [[0, 1, 3, 2]])) for l in (-1, 1)]
+    por(*vidraca(w, h, acesa, _rc), q(0, 0, .012), r); [por(mat, caixa(*t, .008), q(*p), r) for t, p in (((w + .12, .07, .07), (0, h / 2 + .03, .03)), ((w + .16, .06, .12), (0, -h / 2 - .03, .05)), ((.07, h, .07), (-w / 2 - .02, 0, .03)), ((.07, h, .07), (w / 2 + .02, 0, .03)))]
     if est == 0:       # duas folhas de veneziana abertas
         for l in (-1, 1):
             por(mat, caixa(w / 2, h, .035, .006), q(l * (w * .76 + .05), 0, .045), r); [por(mat, caixa(w / 2 - .10, .022, .02, .003), q(l * (w * .76 + .05), -h / 2 + .10 + k * (h - .2) / 9, .068), r) for k in range(10)]

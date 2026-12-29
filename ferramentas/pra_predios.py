@@ -1,30 +1,4 @@
 # ================================================================ predios em volta, avenida, Alencastro (joga dentro) e Secretaria (so o gabinete)
-def fachadao(a, b, andares, mat, seed, terreo=3.6, alto=3.2, prof=9, lojas=True, letreiro=None, acesas=.08, fecha=True, col=True):
-    """predio de fundo com miolo escuro atras do vidro. a, b no sentido em que a rua fica a direita de quem anda"""
-    r = np.random.default_rng(seed); a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); d = (b - a) / L; n = np.array([-d[1], d[0]]); ry = math.degrees(math.atan2(-d[1], d[0])); H = terreo + andares * alto + .9
-    P = lambda u, y, k=0.: (a[0] + d[0] * u + n[0] * k, y, a[1] + d[1] * u + n[1] * k); vs = []; nl = max(1, int(L / 4.2)); w = L / nl; por_ = lambda m_, M, u, y, k: por(m_, M, P(u, y, k), (0, ry, 0))
-    if lojas:
-        for i in range(nl): vs.append((i * w + .5, i * w + w - .5, 0, terreo - .9))
-    nj = max(1, int(L / 2.4)); wj = L / nj
-    for k in range(andares):
-        for i in range(nj): vs.append((i * wj + wj * .22, i * wj + wj * .78, terreo + k * alto + .8, terreo + k * alto + 2.4))
-    global PASSO; p0 = PASSO; PASSO = p0 * 2.2
-    muro(a, b, 0, terreo, .36, [v for v in vs if v[2] == 0], [(.8, "granilite"), (None, mat)], (), reveste="creme", colide=False); muro(a, b, terreo, H, .36, [v for v in vs if v[2]], [(None, mat)], (), reveste="creme", colide=False); PASSO = p0
-    por_("creme", caixa(L + .3, .34, .5, .04), L / 2, H - .1, .1); por_("creme", caixa(L + .1, .16, .3, .03), L / 2, terreo - .2, .2)
-    for x0, x1, y0, y1 in vs:
-        c = (x0 + x1) / 2; ww = x1 - x0; hh = y1 - y0
-        if y0 == 0:   # porta de enrolar
-            m_ = ("lata_verde", "lata_cinza", "lata_a", "lata_azul", "zinco")[r.integers(5)]; por_(m_, caixa(ww, hh, .05, 0), c, hh / 2, -.02); [por_("ferro", caixa(ww, .012, .02, 0), c, .16 + j * .2, .01) for j in range(int(hh / .2))]; por_("lata_cinza", caixa(ww + .1, .22, .24, .015), c, hh + .02, .1)
-            if r.random() < .5: por_("branco", texto(("Tecidos", "Sapataria", "Ótica", "Relojoeiro", "Lanches", "Discos", "Aviamentos", "Fotocópia")[r.integers(8)], ("bebas", "yellowtail")[r.integers(2)], .5, .03, .004), c, hh + .24, .2)
-        else:
-            lit = r.random() < acesas; por_("luz_janela" if lit else "preto", quadro(ww, hh), c, (y0 + y1) / 2, -.12); por_("ferro", caixa(.04, hh, .04, 0), c, (y0 + y1) / 2, -.06); por_("ferro", caixa(ww, .04, .04, 0), c, y0 + hh * .62, -.06); por_("creme", caixa(ww + .2, .07, .22, .015), c, y0 - .03, .22)
-            if r.random() < .22: por_("lata_branca", caixa(.6, .4, .5, .03, 2), c + ww * .1, y0 + .22, .3)
-            elif r.random() < .25: por_(("tabua_verde", "tabua_azul")[r.integers(2)], caixa(ww * .5, hh, .03, .005), c + ww * .25, (y0 + y1) / 2, -.02)
-    if letreiro: por_(letreiro[1], texto(letreiro[0], letreiro[2], letreiro[3], .1, .01), L / 2, H + .5, 0)
-    m0 = P(L / 2, H - .4, -prof / 2); por("concreto", caixa(L, .12, prof, 0), m0, (0, ry, 0), divide=3.)
-    for u, s_ in ((0, 1), (L, -1)): por(mat, caixa(.2, H, prof, 0), P(u + .1 * s_, H / 2, -prof / 2), (0, ry, 0), divide=2.4)
-    if r.random() < .6: por("concreto", caixa(3, 2.2, 3, .03), P(L * .4, H + .7, -prof * .5), (0, ry, 0), divide=2.)
-    if col: sol(P(L / 2, 3, -.2), (L, 6, .7), ry)
 # avenida Goias: canteiro no meio, predios dos dois lados
 fachadao((-15, 84), (-15, 72), 3, "desc_creme", 1); fachadao((-15, 72), (-15, 60), 5, "ocre", 2, letreiro=("HOTEL MARAJÁ", "vermelho", "bebas", 1.3)); fachadao((-15, 60), (-15, 46), 2, "desc_azul", 3)
 fachadao((15, 46), (15, 60), 4, "desc_branco", 4, letreiro=("Casa Lisboa", "branco", "yellowtail", 1.6)); fachadao((15, 60), (15, 71.6), 2, "desc_verde", 5)
@@ -69,7 +43,7 @@ JS = [(x - 1.0, x + 1.0, y, y + 2.2) for y in (1.0, 4.6, 8.5) for x in (-17, -13
 for y0_, y1_ in ((0, 3.9), (3.9, 7.4), (7.4, 13.2)): muro((-20, SZ), (20, SZ), y0_, y1_, .5, [(a + 20, b + 20, c, d) for a, b, c, d in JS if y0_ <= c < y1_], [(1.0, "granilite"), (None, "desc_branco")] if not y0_ else [(None, "desc_branco")], (), reveste="creme")
 for i, (a, b, c, d) in enumerate(JS):
     if c >= GYY - .1 and -7.3 < a < 3.3: continue
-    lit = i in (1, 7, 14); por("luz_janela" if lit else "preto", quadro(b - a, d - c), ((a + b) / 2, (c + d) / 2, SZ - .16)); [cx("ferro", (a + (b - a) * t, (c + d) / 2, SZ - .1), (.05, d - c, .05), 0) for t in (.33, .66)]
+    lit = i in (1, 7, 14); por(*vidraca(b - a, d - c, lit, np.random.default_rng(i)), ((a + b) / 2, (c + d) / 2, SZ - .16)); [cx("ferro", (a + (b - a) * t, (c + d) / 2, SZ - .1), (.05, d - c, .05), 0) for t in (.33, .66)]
 por("lata_verde", grade(caixa(4.3, 3.5, .08, .01), .9), (0, 1.76, SZ - .1)); por("latao", caixa(.05, 3.4, .03, .004), (0, 1.75, SZ - .04)); [por("latao", caixa(.04, .9, .06, .01), (d, 1.4, SZ - .02)) for d in (-.2, .2)]
 for x in (-20, 20):   # quina redonda
     s_ = 1 if x > 0 else -1; por("desc_branco", grade(torno([(1.7, 0), (1.7, 14.4), (1.4, 14.7), (0, 14.7)], 28), 1.1), (x, 0, SZ - 1.0)); cil((x, 7, SZ - 1.0), 1.7, 14); [por("creme", torno([(1.72, y), (1.86, y + .08), (1.86, y + .22), (1.72, y + .3)], 28), (x, 0, SZ - 1.0)) for y in (3.9, 7.6, 11.3)]
