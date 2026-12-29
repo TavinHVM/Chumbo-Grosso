@@ -325,6 +325,7 @@ func _input(e: InputEvent) -> void:
 		Ajustes.salvar()
 		recado("Filtro: %s" % Ajustes.NOMES_FILTRO[Ajustes.filtro])
 		_ajeitar_filtro()
+		Grafico.aplicar()
 		_menu.repintar()
 		return
 	if e.is_action_pressed("pausar") and (_abertura or _fim):

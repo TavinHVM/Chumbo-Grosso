@@ -28,7 +28,7 @@ func montar(nome: String, inicial: float, de: float, ate: float, passo: float, m
 	add_child(l)
 	add_child(_botao("−", -1))
 	_barra = Control.new()
-	_barra.custom_minimum_size = Vector2(250, 34)
+	_barra.custom_minimum_size = Vector2(206, 34)
 	_barra.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_barra.draw.connect(_desenhar)
 	_barra.gui_input.connect(_mexer)

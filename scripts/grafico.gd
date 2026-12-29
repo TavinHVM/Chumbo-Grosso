@@ -32,6 +32,8 @@ func aplicar() -> void:
 	reflexo = Ajustes.espelho > 0
 	escala_reflexo = [0.25, 0.3, 0.4, 0.5][clampi(Ajustes.espelho, 0, 3)]
 	var escala: float = Ajustes.escala_3d * Ajustes.fracao_3d
+	if Ajustes.filtro == Ajustes.CHUMBO:
+		escala = minf(escala, 1.0)      # a pintura sai em 540 linhas: desenhar o 3D maior que a tela so gastava placa
 	v.scaling_3d_scale = escala
 	if forte:
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if escala < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
