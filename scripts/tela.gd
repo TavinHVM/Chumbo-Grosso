@@ -336,7 +336,7 @@ func _fechar_papel() -> void:
 	Som.tocar("papel", -10.0, 1.15)
 	var f := get_tree().current_scene as Fase
 	if f:
-		f.sem_usar_ate = Time.get_ticks_msec() + 900
+		f.sem_usar_ate = Engine.get_physics_frames() + 24
 	get_viewport().set_input_as_handled()
 	if _ao_fechar.is_valid():
 		_ao_fechar.call()

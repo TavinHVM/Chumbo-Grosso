@@ -531,7 +531,7 @@ var sem_usar_ate := 0
 
 func usar() -> bool:
 	# a mesma tecla fecha o papel: sem esta folga ela fechava e abria de novo no mesmo aperto
-	if _perto.is_empty() or not _perto["ligado"] or Time.get_ticks_msec() < sem_usar_ate:
+	if _perto.is_empty() or not _perto["ligado"] or Engine.get_physics_frames() < sem_usar_ate:
 		return false
 	var u := _perto
 	if not u["repete"]:
