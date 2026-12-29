@@ -36,7 +36,7 @@ func montar() -> void:
 	_mapa = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "bar_mapa.json"))
 	raio_de_andar = 0.32
 	armas_da_turma = ["pistola", "pistola", "revolver"]
-	clima(1.64, 6.33, 0.23)
+	clima(5.0, 6.33, 0.23)
 	_ambiente.tonemap_exposure = 1.82
 	_ambiente.glow_intensity = 0.60
 	_ambiente.fog_light_color = Color("18212b")
@@ -541,8 +541,8 @@ func _moveis() -> void:
 # ------------------------------------------------------------------ luz
 
 func _luzes() -> void:
-	fluorescente(Vector3(-4.2, ALT - 0.335, 0.6), Color("b4e1dc"), 2.55, 6.8)
-	fluorescente(Vector3(0.2, ALT - 0.335, -2.2), Color("ffe4b2"), 3.35, 6.4, 0.25)
+	fluorescente(Vector3(-4.2, ALT - 0.335, 0.6), Color("b4e1dc"), 3.3, 7.6)
+	fluorescente(Vector3(0.2, ALT - 0.335, -2.2), Color("ffe4b2"), 4.0, 7.0, 0.25)
 	# ventilador logo embaixo da luz: a sombra das pas roda pelo bar
 	var v := Node3D.new()
 	v.position = Vector3(-4.2, ALT - 0.78, 0.6)
