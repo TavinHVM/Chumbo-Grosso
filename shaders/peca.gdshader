@@ -3,6 +3,7 @@ shader_type spatial;
 #include "res://shaders/cenario.gdshaderinc"
 
 void fragment() {
+	NORMAL = de_frente(NORMAL, VIEW);
 	TANGENT = eixo_bom(TANGENT, NORMAL); BINORMAL = eixo_bom(BINORMAL, TANGENT);
 	vec2 uv = metros < 0.0 ? UV.yx / -metros : UV / metros;   // negativo: veio da madeira em pe
 	vec3 a; float r; float m;
@@ -33,7 +34,7 @@ void fragment() {
 	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
 	NORMAL_MAP = vec3(t.xy * 0.5 + 0.5, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	CLEARCOAT = verniz * COLOR.a;
+	CLEARCOAT = verniz_ok(verniz * COLOR.a, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.18;
 	AO = COLOR.a; AO_LIGHT_AFFECT = 0.25;
 	vec3 d;

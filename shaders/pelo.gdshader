@@ -20,6 +20,7 @@ varying vec3 mundo;
 void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 void fragment() {
+	NORMAL = de_frente(NORMAL, VIEW);
 	TANGENT = eixo_bom(TANGENT, NORMAL); BINORMAL = eixo_bom(BINORMAL, TANGENT);
 	if (sumico > 0.01) {
 		// peneira 4x4: fica meio transparente sem precisar ordenar nada
@@ -40,7 +41,7 @@ void fragment() {
 	SPECULAR = 0.12;
 	NORMAL_MAP = texture(relevo_tex, UV).rgb;
 	NORMAL_MAP_DEPTH = relevo;
-	CLEARCOAT = verniz;
+	CLEARCOAT = verniz_ok(verniz, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.12;
 	ALPHA = f.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.35;

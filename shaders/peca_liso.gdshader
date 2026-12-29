@@ -10,6 +10,7 @@ uniform int selo = -1;
 uniform vec4 quadro = vec4(0., 0., 1., 1.);
 
 void fragment() {
+	NORMAL = de_frente(NORMAL, VIEW);
 	vec3 p = texture(paleta_r, UV).rgb;
 	float risco = texture(aspereza_tex, mundo.xy * 1.7 + mundo.zz * 0.9).r;
 	vec3 a; float r; float m;
@@ -65,7 +66,7 @@ void fragment() {
 		}
 	}
 	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
-	CLEARCOAT = p.b * COLOR.a;
+	CLEARCOAT = verniz_ok(p.b * COLOR.a, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.15;
 	AO = COLOR.a; AO_LIGHT_AFFECT = 0.25;
 	vec3 np = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), d;

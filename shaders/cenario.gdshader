@@ -20,6 +20,7 @@ vec3 umidade(vec3 cor, float ao) {
 }
 
 void fragment() {
+	NORMAL = de_frente(NORMAL, VIEW);
 	TANGENT = eixo_bom(TANGENT, NORMAL); BINORMAL = eixo_bom(BINORMAL, TANGENT);
 	vec2 uv = UV / metros;
 	vec3 d; float ao;
@@ -39,7 +40,7 @@ void fragment() {
 	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
 	NORMAL_MAP = texture(normal_tex, uv).rgb;
 	NORMAL_MAP_DEPTH = relevo;
-	CLEARCOAT = verniz * ao;
+	CLEARCOAT = verniz_ok(verniz * ao, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.18;
 	AO = ao; AO_LIGHT_AFFECT = 0.2;
 	luz = no_relevo(luz, d, frente, np);

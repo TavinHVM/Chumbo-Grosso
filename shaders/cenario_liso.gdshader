@@ -6,6 +6,7 @@ uniform sampler2D paleta : source_color, repeat_disable, filter_nearest;
 uniform sampler2D paleta_r : repeat_disable, filter_nearest;
 
 void fragment() {
+	NORMAL = de_frente(NORMAL, VIEW);
 	vec3 p = texture(paleta_r, UV).rgb;
 	float risco = texture(aspereza_tex, mundo.xy * 1.7 + mundo.zz * 0.9).r;
 	vec3 d; float ao;
@@ -17,7 +18,7 @@ void fragment() {
 	vec3 np = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (UV2.x < -0.5) { vec3 lixo = luz_da_sonda(mundo, np, np, d); }
 	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
-	CLEARCOAT = p.b * ao;
+	CLEARCOAT = verniz_ok(p.b * ao, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.15;
 	AO = ao; AO_LIGHT_AFFECT = 0.2;
 	IRRADIANCE = vec4(luz, 1.0);

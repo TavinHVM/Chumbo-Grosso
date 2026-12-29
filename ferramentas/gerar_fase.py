@@ -52,7 +52,7 @@ for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "hig
 MAT.update({"grama": ["grama", 1.7, "8f9a80", .95, 0, 0, 1.2], "espelho_dagua": ["fri_painel", 3.0, "1c2830", .06, .1, 1, .3], "grelha": ["fri_painel", .5, "5a5f62", .55, .6, 0, 1], "lona_v": ["reboco", 2.4, "8a1c14", .92, 0, 0, .3]})   # praca
 # acabamentos novos (paredes.py): cada fase com a parede dela, em vez do mesmo descascado em todo canto
 for _c, _h in dict(creme="cbbd98", verde="93a48f", azul="8296a4", branco="cfccc1", salmao="c4a184").items():
-    MAT.update({f"trinca_{_c}": ["trinca", 2.6, _h, .82, 0, .06, .8], f"massa_{_c}": ["massa", 3.1, _h, .85, 0, 0, .8], f"lasca_{_c}": ["lasca", 2.8, _h, .82, 0, .04, .9], f"mofo_{_c}": ["mofo", 3.0, _h, .9, 0, 0, .9]})
+    MAT.update({f"trinca_{_c}": ["trinca", 2.6, _h, .82, 0, 0, .8], f"massa_{_c}": ["massa", 3.1, _h, .85, 0, 0, .8], f"lasca_{_c}": ["lasca", 2.8, _h, .82, 0, 0, .9], f"mofo_{_c}": ["mofo", 3.0, _h, .9, 0, 0, .9]})
 MAT.update({"laje": ["laje", 3.2, "b3afa6", .9, 0, 0, 1], "forro_placa": ["forro_placa", 5.0, "c9c5b8", .9, 0, 0, .8], "lambri": ["lambri", 1.5, "d8c0a4", .5, 0, .6, 1]})
 def _troca(m_, x, y, z):
     if FASE == "secretaria":
@@ -138,6 +138,25 @@ def lamp(p, cor, forca, alcance, viva=False, gente=.0, **k):
     LAMP.append(dict(p=[round(float(v), 3) for v in p], cor=cor, forca=forca, alcance=alcance, viva=viva, gente=gente, **k))
 
 PARES = set()
+FILA, OCUPA, _LIVRE = [], [], [None]   # o eletroduto so entra depois de tudo pronto, desviando do que ja esta na parede
+_por_o = por
+def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), esc=1., *a, **k):
+    if not k.get("divide") or len(M[1]) > 1:
+        V = np.asarray(M[0], float) * esc; lo, hi = V.min(0), V.max(0); R_ = rot(*r); Q_ = np.array([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]) @ R_.T + np.asarray(pos, float); lo, hi = Q_.min(0), Q_.max(0); t_ = hi - lo
+        if t_.max() < 3.2 and not (t_[1] < .2 and max(t_[0], t_[2]) > 1.2): OCUPA.append((*lo, *hi))
+    return _por_o(mat, M, pos, r, esc, *a, **k)
+def _instala_tudo():
+    global FILA
+    fora_ = lambda a, b, L, p: abs((b - a)[0] * (p - a)[1] - (b - a)[1] * (p - a)[0]) / L
+    O = np.array(OCUPA) if OCUPA else np.zeros((0, 6)); fila, FILA = FILA, []; ok = 0
+    for a, b, L, y0, y1, esp, vaos, A, B, pt in fila:
+        # parede em dois andares de altura (escada, pe direito duplo): sem teto em cima ou sem chao embaixo, nao leva tomada nem friso
+        if any(o[2] > 1 and (abs(o[3] - y1) < .05 or abs(o[4] - y0) < .05) and fora_(a, b, L, o[0]) < .12 and fora_(a, b, L, o[1]) < .12 and min(max((o[0] - a) @ (b - a), (o[1] - a) @ (b - a)) / L, L) - max(min((o[0] - a) @ (b - a), (o[1] - a) @ (b - a)) / L, 0) > .3 for o in fila): continue
+        lo = np.array([min(a[0], b[0]), y0, min(a[1], b[1])]) - .25; hi = np.array([max(a[0], b[0]), y1, max(a[1], b[1])]) + .25
+        perto = O[((O[:, :3] < hi) & (O[:, 3:] > lo)).all(1)]
+        def livre(p, w=.05, perto=perto): p = np.asarray(p, float); return not ((perto[:, :3] < p + w) & (perto[:, 3:] > p - w)).all(1).any()
+        _LIVRE[0] = livre; _instala(a, b, L, y0, y1, esp, vaos, A, B, pt); ok += 1
+    print("instalacao", ok, "paredes de", len(fila), flush=True)
 def _instala(a, b, L, y0, y1, esp, vaos, A, B, pt):
     """eletroduto aparente, interruptor do lado da porta, tomada, caixa de passagem e o friso de cima: reforma barata que todo predio velho tem"""
     alt = y1 - y0
@@ -151,13 +170,15 @@ def _instala(a, b, L, y0, y1, esp, vaos, A, B, pt):
         if not top.startswith(("desc_", "trinca_", "massa_", "lasca_", "mofo_", "papel", "parede", "creme", "ocre", "tijolo")): continue
         k = lado * (esp / 2 + .014); P = lambda u, y, d=0.: pt(u, y, k + lado * d); rad = math.degrees(math.atan2(-(b - a)[1], (b - a)[0])) + (0 if lado > 0 else 180); g = "fixo_v"; mt = ("branco", "lata_cinza", "creme")[int(r.integers(3))]; ya = y1 - .13 - .05 * r.random()
         if top != "tijolo" and FASE != "galeria": por("creme" if not top.startswith("papel") else "madeira_escura", caixa(float(L), .055, .03, .006), pt(L / 2, y1 - .03, lado * (esp / 2 + .015)), (0, rad, 0), divide=.8)
+        livre = _LIVRE[0]; sobe_ = lambda u, y: all(livre(P(u, q), .06) for q in np.arange(y - .06, ya + .05, .09))
         portas = [v for v in vaos if v[2] < y0 + .15 and 1.8 < v[3] - v[2] < 3.0]; pontos = []
         for v in portas[:2]:
             for u in ((v[1] + .24, v[0] - .24) if r.random() < .5 else (v[0] - .24, v[1] + .24)):
-                if cheio(u, y0 + 1.2) and cheio(u, ya): pontos.append((u, y0 + 1.18, 1)); break
+                if cheio(u, y0 + 1.2) and cheio(u, ya) and sobe_(u, y0 + 1.18): pontos.append((u, y0 + 1.18, 1)); break
         for _ in range(int(L // 4.5) + (not portas)):
             u = float(r.uniform(.5, max(.6, L - .5)))
-            if cheio(u, y0 + .4) and cheio(u, y0 + 1.6) and cheio(u, ya) and all(abs(u - q[0]) > .8 for q in pontos): pontos.append((u, y0 + .36, 0))
+            for d_ in (0, .3, -.3, .6, -.6, 1., -1.):
+                if .15 < u + d_ < L - .15 and cheio(u + d_, y0 + .4) and cheio(u + d_, y0 + 1.6) and cheio(u + d_, ya) and all(abs(u + d_ - q[0]) > .8 for q in pontos) and sobe_(u + d_, y0 + .36): pontos.append((u + d_, y0 + .36, 0)); break
         if not pontos or r.random() > .85: continue
         for u, y, chave in pontos:
             por(mt, cano([P(u, y + .05 + (ya - y - .05) * i / 6) for i in range(7)], .0115, 6), grupo=g); por("branco", caixa(.078, .118, .034, .007, 2), P(u, y, .004), (0, rad, r.normal(0, 1.2)), grupo=g)
@@ -166,7 +187,7 @@ def _instala(a, b, L, y0, y1, esp, vaos, A, B, pt):
             for t in (.3, .75): por("aco", caixa(.05, .016, .026, .002), P(u, y + (ya - y) * t, .0), (0, rad, 0), grupo=g)
             por(mt, caixa(.1, .1, .045, .008), P(u, ya, .004), (0, rad, 0), grupo=g)
         U = sorted(q[0] for q in pontos); fim = U[-1] if r.random() < .4 and len(U) > 1 else (0.02 if r.random() < .5 else L - .02); u0, u1 = min(U[0], fim), max(U[-1], fim)
-        if u1 - u0 > .4 and all(v[3] < ya - .05 or v[0] > u1 or v[1] < u0 for v in vaos): n = max(2, int((u1 - u0) / .6)); por(mt, cano([P(u0 + (u1 - u0) * i / n, ya) for i in range(n + 1)], .0115, 6), grupo=g); [por("aco", caixa(.016, .05, .026, .002), P(u0 + .3 + i * 1.3, ya), (0, rad, 0), grupo=g) for i in range(int((u1 - u0 - .3) / 1.3) + 1)]
+        if u1 - u0 > .4 and all(v[3] < ya - .05 or v[0] > u1 or v[1] < u0 for v in vaos) and all(livre(P(q, ya), .035) for q in np.arange(u0 + .08, u1 - .06, .1)): n = max(2, int((u1 - u0) / .6)); por(mt, cano([P(u0 + (u1 - u0) * i / n, ya) for i in range(n + 1)], .0115, 6), grupo=g); [por("aco", caixa(.016, .05, .026, .002), P(u0 + .3 + i * 1.3, ya), (0, rad, 0), grupo=g) for i in range(int((u1 - u0 - .3) / 1.3) + 1)]
 def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste="creme"):
     """parede com vaos. a, b = (x, z). A = faixas [(ate que altura, material)] da face a direita de quem anda de a pra b; B = a outra.
     vaos = [(inicio, fim, embaixo, em cima)], medido a partir de a"""
@@ -197,7 +218,7 @@ def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste
         face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u0, h1, -e), pt(u0, h1, e)], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)]); face(reveste, [pt(u1, h0, e), pt(u1, h0, -e), pt(u1, h1, -e), pt(u1, h1, e)][::-1], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)][::-1])
         if h1 < y1 - 1e-3: face(reveste, [pt(u0, h1, e), pt(u0, h1, -e), pt(u1, h1, -e), pt(u1, h1, e)], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)])
         if h0 > y0 + 1e-3: face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u1, h0, -e), pt(u1, h0, e)][::-1], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)][::-1])
-    _instala(a, b, L, y0, y1, esp, vaos, A, B, pt)
+    FILA.append((a, b, L, y0, y1, esp, vaos, A, B, pt))
     if topo: face(topo, [pt(0, y1, e), pt(0, y1, -e), pt(L, y1, -e), pt(L, y1, e)][::-1], [(0, 0), (0, esp), (L, esp), (L, 0)][::-1])
     if colide:
         for u0, u1, q0, q1 in ret:
@@ -248,7 +269,10 @@ if FASE in ("secretaria", "frigorifico", "hotel", "estacao", "praca", "galeria")
         if mat == "teto" or mat.startswith("desc_"): c_ = np.asarray(M[0], float); c_ = (c_.min(0) + c_.max(0)) / 2; c_ = rot(*r) @ c_ + np.asarray(pos, float); mat = _troca(mat, *c_)
         return _por_t(mat, M, pos, r, *a, **k)
 AREA_FASE = ("bar", "estacao", "hotel", "frigorifico", "praca", "secretaria")
-for q_ in PARTES[FASE]: exec(open(f"{AQUI}/{q_}.py").read())
+for q_ in PARTES[FASE]:
+    if q_ == "hot_luz": _instala_tudo()   # no hotel a ultima parte ja separa as pecas por andar
+    exec(open(f"{AQUI}/{q_}.py").read())
+_instala_tudo()
 def _terreno(raio=132., px=2):
     """chao de lote em volta de tudo: quem pula e olha por cima do muro ve terra, nao o nada. Nao entra onde ja tem piso nem em cima de porao"""
     import cv2

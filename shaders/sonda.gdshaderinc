@@ -37,3 +37,8 @@ vec3 brilho_assado(vec3 luz, vec3 np, vec3 vista, vec3 d, float asp, vec3 f0) {
 
 // tangente de malha com UV esticado vem zerada; um ponto invalido vira um clarao na tela inteira
 vec3 eixo_bom(vec3 t, vec3 n) { return dot(t, t) > 0.25 && dot(t, t) < 4.0 ? t : normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0))); }
+
+// Borda de peca redonda pode apontar pro lado de la da camera. O verniz do motor faz 1 - Fresnel com esse angulo, a cor sai
+// negativa e o clarao estoura num ponto branco que pisca. Aqui a normal volta pro lado de ca e o verniz some na beirada.
+vec3 de_frente(vec3 n, vec3 vista) { float k = dot(n, vista); return k < 0.03 ? normalize(n + vista * (0.03 - k)) : n; }
+float verniz_ok(float v, vec3 n, vec3 vista) { return clamp(v, 0.0, 1.0) * smoothstep(0.02, 0.16, dot(n, vista)); }

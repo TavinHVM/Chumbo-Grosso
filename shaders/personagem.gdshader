@@ -44,6 +44,7 @@ vec3 couro(vec2 uv, float poro) {
 }
 
 void fragment() {
+	NORMAL = de_frente(NORMAL, VIEW);
 	TANGENT = eixo_bom(TANGENT, NORMAL); BINORMAL = eixo_bom(BINORMAL, TANGENT);
 	if (sumico > 0.01) {
 		// peneira 4x4: fica meio transparente sem precisar ordenar nada
@@ -111,7 +112,7 @@ void fragment() {
 		ROUGHNESS = clamp(ROUGHNESS + (g - 0.5) * 0.23, 0.42, 0.78);
 		SPECULAR = 0.32;
 	}
-	CLEARCOAT = verniz;
+	CLEARCOAT = verniz_ok(verniz, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.12;
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 	SSS_STRENGTH = pele;
