@@ -12,6 +12,7 @@ lamp((10.3, .75, -3.95), "ffa050", 1.5, 5, True, fogo=1); lamp((10.4, 2.6, -1.0)
 # plataforma: fluorescente de um lado, noite do outro
 for i, x in enumerate((-11.2, 1.5, 9.5, 19.6, 27.6)): lamp((x, HP - .42, -15.6), "d2e6dc", 3.4, 10, i != 3, tubo=1, falha=(.0, .3, .0, .0, .16)[i]) if i != 3 else lamp((x, HP - .42, -15.6), "d2e6dc", .4, 6, gente=.3)
 for x in (-8.4, -.4): lamp((x, VH + .1, VZ), "ffd9a0", 1.5, 5.5, True, falha=.1 if x > -1 else 0)
+tartaruga((18.7, 2.75, -11.17), 180, "ffb868", 1.7, 7); 
 # armazem
 for i, (x, z) in enumerate(((19.5, -7.2), (23.0, -6.4), (17.0, -.8), (22.6, -1.2))): lamp((x, 3.28, z), "ffca82", 6.5, 8, True, w=170, alvo=(x, 0, z), angulo=62)
 lamp((24.0, 3.4, .6), "bcd4e0", 2.6, 6, gente=.5); lamp((28.4, 3.6, -4), "a9bcd8", 2.6, 7, gente=.35); lamp((16.2, 3.8, -5.2), "d8c9a4", 2.4, 7, gente=.35); lamp((26.4, 4.2, -9.2), "d8c9a4", 2.2, 6, gente=.35); lamp((22.0, 5.2, -4), "9fb0c8", 2.4, 6)
