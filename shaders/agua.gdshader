@@ -51,12 +51,15 @@ void fragment() {
 		luz = vec3(1.0, 0.59, 0.31) * reflexo(vec3(0.0, 2.4, -135.0), n, v);
 		luz += vec3(0.32, 0.57, 0.91) * reflexo(vec3(0.0, 2.2, -143.0), n, v);
 	}
-	float nata = orla * smoothstep(0.46, 0.72, crosta);
-	ALBEDO = cor + vec3(0.115, 0.133, 0.105) * nata;
+	// nata fina e rala: bolha miuda que se desfaz, nunca uma mancha chapada de borda dura
+	float miudo = texture(espuma, mundo.xz * 1.9 + a * 0.05 + vec2(0.0, t * 0.4)).r;
+	float fio = texture(espuma, mundo.xz * vec2(4.7, 3.1) - vec2(t * 0.2, 0.0)).r;
+	float nata = orla * smoothstep(0.30, 0.95, crosta * 0.62 + miudo * 0.38) * mix(0.25, 1.0, smoothstep(0.32, 0.68, fio));
+	ALBEDO = cor + vec3(0.040, 0.043, 0.031) * nata;
 	vec3 d;
 	vec3 teto = luz_da_sonda(mundo, n, vec3(0.0, 1.0, 0.0), d);
 	EMISSION = limpo(luz * (0.18 + 0.49 * f) + teto * (0.011 + 0.04 * f) * (0.35 + crosta), 0.95);
-	ROUGHNESS = 0.095 + crosta * 0.12 + nata * 0.38;
+	ROUGHNESS = 0.095 + crosta * 0.12 + nata * 0.30;
 	SPECULAR = 0.52;
 	ALPHA = mix(opaca, 1.0, f);
 }
