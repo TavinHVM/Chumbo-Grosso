@@ -6,6 +6,7 @@
   python ferramentas/teste/rodar.py fases                                    abre as sete fases sem tela e mostra erro
   python ferramentas/teste/rodar.py foto boteco "rua:0,9:0:0;bar:0,0:180:-3"   foto da camera do jogo. nome:x,z[,y]:guinada:inclinacao[:arma]
   python ferramentas/teste/rodar.py camera boteco "a:2,1.7,6:0,1,0:50"       foto com camera solta. nome:x,y,z:olha x,y,z:lente
+  python ferramentas/teste/rodar.py ponto boteco "a:2,1.7,6:0,1,0:50"        a mesma foto com uma coisa desligada por vez (luz, nevoa, clarao...), pra achar de onde vem um ponto estourado
   python ferramentas/teste/rodar.py robo hotel "x,y,z;x,y,z,e" --marco 1     robo anda pela rota, atira e aperta E onde tem ,e
   python ferramentas/teste/rodar.py voltas                                    pausa e recomeca de cada ponto das sete fases
   python ferramentas/teste/rodar.py caminho                                   a malha de caminho liga a rota inteira de cada fase?
@@ -120,6 +121,7 @@ def main():
         for f in r or FASES: print(f"{f}: " + ("\n".join(l for l in limpo(roda(["--quit-after", "200", cena(f)], tempo=300)).splitlines() if "ERROR" in l or "PASSOU" in l) or "ok"))
     elif t == "foto": print(limpo(roda([*modo, *s("foto_jogador")], True, a.tempo, CENA=cena(r[0]), POSES=r[1], MARCO=a.marco)))
     elif t == "camera": print(limpo(roda([*modo, *s("foto_livre")], True, a.tempo, CENA=cena(r[0]), FOTOS=r[1], SEMHUD=1, MARCO=a.marco)))
+    elif t == "ponto": print(limpo(roda([*modo, *s("ponto_ruim")], True, a.tempo, CENA=cena(r[0]), FOTOS=r[1])))
     elif t == "robo": print(limpo(roda(s("robo"), tempo=a.tempo, CENA=cena(r[0]), ROTA=r[1], MARCO=a.marco)))
     elif t == "voltas":
         dados = roda(s("voltas"), tempo=a.tempo)
