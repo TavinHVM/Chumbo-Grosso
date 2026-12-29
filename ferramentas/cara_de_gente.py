@@ -71,7 +71,7 @@ def riscos(r, D, n, comp, cor, larg=1, alfa=(.35, .8), fora=1., varia=.35):
 def pinta(nome, de, para, c):
     r = np.random.default_rng(sum(map(ord, nome)) * 7 + 3); a = f"{de}/tex/cabeca_{nome}"; b = f"{para}/tex/cabeca_{nome}"
     im = cv2.resize(le(a + ".jpg"), (PX, PX), interpolation=cv2.INTER_CUBIC); nn = cv2.resize(le(a + "_n.jpg"), (PX, PX), interpolation=cv2.INTER_CUBIC) * 2 - 1; orm = cv2.resize(le(a + "_r.jpg"), (1024, 1024), interpolation=cv2.INTER_CUBIC)
-    im = np.clip(im + (im - cv2.GaussianBlur(im, (0, 0), 2.2)) * .55, 0, 1); alt = np.zeros((PX, PX), np.float32); bri = np.zeros((PX, PX), np.float32)
+    im = np.clip(im + (im - cv2.GaussianBlur(im, (0, 0), 2.2)) * .55, 0, 1); orm[..., 0] = np.maximum(orm[..., 0], .30); alt = np.zeros((PX, PX), np.float32); bri = np.zeros((PX, PX), np.float32)
     boch = np.concatenate([im[int(.31 * PX):int(.35 * PX), int(x0 * PX):int((x0 + .045) * PX)].reshape(-1, 3) for x0 in (.385, .57)]).mean(0); lum = float(boch.mean())
     # pele: tudo que tem o tom da bochecha, menos olho, boca de dentro, bone e quepe
     lab = cv2.cvtColor(im, cv2.COLOR_RGB2LAB); lb = cv2.cvtColor(boch[None, None].astype(np.float32), cv2.COLOR_RGB2LAB)[0, 0]; dc = np.hypot(lab[..., 1] - lb[1], lab[..., 2] - lb[2]); pele = np.clip(1.6 - dc / 11, 0, 1) * np.clip((lab[..., 0] - lb[0] * .34) / (lb[0] * .22), 0, 1); pele *= 1 - np.clip((vv - .70) * 40, 0, 1); pele = cv2.GaussianBlur(pele, (0, 0), 4)
