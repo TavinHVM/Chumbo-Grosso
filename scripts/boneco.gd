@@ -162,7 +162,7 @@ func _vestir(nome: String, tom: Color) -> void:
 		m.extra_cull_margin = 1.5
 		m.layers |= CAMADA_GENTE
 		var parte := String(m.name)
-		if nome == "bruto" and parte.begins_with("Peca"):
+		if nome == "bruto" and (parte.begins_with("Peca") or parte == "Fio"):
 			m.visible = false              # o capacete de bombeiro saiu: agora e o homem da camara fria
 			continue
 		if parte == "Armacao" or parte == "Lente":
@@ -185,7 +185,7 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("orm", load(PASTA + "tex/" + arq + "_r.jpg"))
 			mat.set_shader_parameter("usa_orm", 1.0)
 		mat.set_shader_parameter("grao", GRAO)
-		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color(0.5, 0.48, 0.46) if pelo and nome == "professor" else Color.WHITE)
+		mat.set_shader_parameter("tom", tom if parte == "Corpo" else Color.WHITE)
 		mat.set_shader_parameter("aspereza", jeito[0])
 		mat.set_shader_parameter("pele", jeito[1])
 		if not pelo:

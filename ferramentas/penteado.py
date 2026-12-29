@@ -8,6 +8,11 @@ ESTILO = {
  "cido": dict(tipo="cacho", cor=(.080, .061, .050), luz=1.0, n=470, alto=.040, lado=.009, nuca=.030, testa=.002, raio=(.0034, .0058), passo=(.011, .017), larg=(.0044, .0070), semente=8),
  "quintela": dict(tipo="cacho", cor=(.120, .086, .062), luz=1.05, n=500, alto=.050, lado=.024, nuca=.022, testa=.008, raio=(.0045, .0085), passo=(.016, .026), larg=(.0050, .0084), semente=12),
  "capanga6": dict(tipo="cacho", encolhe=1, cor=(.080, .062, .052), luz=1.0, n=460, alto=.040, lado=.026, nuca=.022, testa=.006, raio=(.0034, .0056), passo=(.010, .015), larg=(.0044, .0070), semente=21),
+ "capanga8": dict(tipo="curto", cor=(.105, .092, .080), luz=1.0, n=1500, comp=(.011, .019), sobe=.0052, frente=.6, limiar=.21, semente=31),
+ "olimpio": dict(tipo="curto", cor=(.125, .112, .100), luz=1.0, n=1500, comp=(.012, .020), sobe=.0050, frente=-.8, limiar=.21, semente=32),
+ "capanga9": dict(tipo="curto", cor=(.066, .048, .036), luz=1.0, n=1700, comp=(.010, .017), sobe=.0060, frente=.4, limiar=.155, semente=33),
+ "capanga4": dict(tipo="curto", cor=(.066, .056, .050), luz=1.0, n=1300, comp=(.007, .011), sobe=.0030, frente=.2, limiar=.15, semente=34),
+ "professor": dict(tipo="curto", cor=(.33, .31, .29), luz=1.0, n=700, comp=(.012, .021), sobe=.0046, frente=-.7, cinza=1, semente=35),
  "celine": dict(tipo="liso", cor=(.070, .052, .046), luz=1.0, n=760, semente=2),
 }
 class Glb:
@@ -109,6 +114,15 @@ def cachos(T3, cab, c_):
     for p in R[r.permutation(len(R))[:int(c_["n"] * .42)]]: P, nn = guia(p, 1.16); mola(P, r.uniform(*c_["raio"]) * r.uniform(1.1, 1.8), r.uniform(*c_["passo"]) * 1.25, .010, r.integers(6, 8), True)
     return tela.fecha()
 
+def curto(T3, cab, c_):
+    """cabelo aparado: tufos curtos deitados no sentido do redemoinho, com a ponta levantada"""
+    from scipy.spatial import cKDTree
+    r = np.random.default_rng(c_["semente"]); tela = Tela(); cn = T3.mean(1); nt = nrm(np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0])); nt *= np.where(((cn - cab - CEN) * nt).sum(1) < 0, -1, 1)[:, None]; K = cKDTree(cn); red = cab + np.array([.012, .205, -.050])
+    for p in raizes(T3, c_["n"], r):
+        _, i = K.query(p, k=min(6, len(cn))); nn = nrm(nt[i].mean(0)); d = p - cab; topo = np.clip((d[1] - .14) / .05, 0, 1); f = nrm(p - red); f = f * (1 - topo * .5) + np.array([0, -.8 * (1 - topo), c_["frente"] * topo - .45 * (1 - topo)]); f -= nn * (f @ nn); f = nrm(f + r.normal(0, .20, 3)); f = nrm(f - nn * (f @ nn)); C = r.uniform(*c_["comp"]) * (.62 + .38 * topo); s = np.linspace(0, 1, 5)[:, None]
+        P = p - nn * .0012 + f * C * s + nn * c_["sobe"] * r.uniform(.55, 1.25) * (.35 + .65 * topo) * s ** .8; l = nrm(np.cross(f, nn)); gi = r.normal(0, .35); l = l * math.cos(gi) + nn * math.sin(gi); tela.fita(P, np.repeat(l[None], 5, 0), np.repeat(nrm(nn + r.normal(0, .12, 3))[None], 5, 0), r.uniform(.0062, .0105) * np.array([1, 1, 1, .95, .85]), r.integers(8) if r.random() < .5 else r.integers(6), 8, r.random() < .5, r.uniform(.52, .66), 1.)
+    return tela.fecha()
+
 def comprido(T3, cab, c_, corpo):
     from scipy.spatial import cKDTree
     r = np.random.default_rng(c_["semente"]); c = cab + CEN; tela = Tela(); K = cKDTree(corpo[0]); risca = .008; R = raizes(T3[(T3[:, :, 1].min(1) > cab[1] + .055)], c_["n"], r)
@@ -143,8 +157,11 @@ def faz(pasta, nome):
         e = (L < .17) & ((d[:, 1] > .112) | ((d[:, 2] < -.022) & (d[:, 1] > .0))) & (d[:, 1] > -.01) & ~((d[:, 2] > .055) & (d[:, 1] < .14)); q = (V - cab - CEN) / RAIO; m_ = e & (k > 1); V[m_] = cab + CEN + q[m_] / k[m_][:, None] * RAIO; Nh = g.le(at["NORMAL"]).astype(float); Nh[m_] = nrm(q[m_] / RAIO); at["POSITION"], at["NORMAL"] = g.poe(V.astype(np.float32), "VEC3"), g.poe(Nh.astype(np.float32), "VEC3"); d = V - cab; k, _ = cranio(V, cab + CEN)
         z = np.zeros((px, px), np.uint8); [cv2.fillPoly(z, [np.int32(U[t] * px)], 255) for t in T[e[T].all(1)]]; z = cv2.GaussianBlur(cv2.dilate(z, np.ones((5, 5), np.uint8)), (0, 0), px / 170).astype(np.float32)[..., None] / 255; im = im * (1 - z) + np.array(c_["cor"], np.float32) * .42 * z; cv2.imwrite(f"{pasta}/tex/cabeca_{nome}.jpg", cv2.cvtColor((im * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95]); L = cv2.GaussianBlur(im, (0, 0), px / 300)[uv[:, 1], uv[:, 0]].mean(1)
     topo = (L < .10) & (d[:, 1] > .02) & (k > .86) & ~((d[:, 2] > .05) & (d[:, 1] < .135)); print(nome, "cabeca em", cab.round(3), "couro cabeludo", topo.sum(), "de", len(V), "y", d[topo, 1].min().round(3), d[topo, 1].max().round(3))
+    if c_["tipo"] == "curto":
+        cor = cv2.GaussianBlur(im, (0, 0), px / 200)[uv[:, 1], uv[:, 0]]; sat = 1 - cor.min(1) / np.maximum(cor.max(1), 1e-3); rosto_ = (d[:, 2] > .045) & (d[:, 1] < .150); orelha = (np.abs(d[:, 0]) > .070) & (d[:, 1] < .085); topo = ((sat < .34) & (cor.mean(1) > .16) if c_.get("cinza") else cor.mean(1) < c_["limiar"]) & (d[:, 1] > .030) & (k > .80) & ~rosto_ & ~orelha; print("curto", topo.sum())
     T3 = V[T[topo[T].sum(1) >= 2]]
     if c_["tipo"] == "cacho": M = cachos(T3, cab, c_)
+    elif c_["tipo"] == "curto": M = curto(T3, cab, c_)
     else:
         q = pr("Corpo"); Vc, Nc = g.le(q["attributes"]["POSITION"]).astype(float), g.le(q["attributes"]["NORMAL"]).astype(float); pes = (d[:, 1] < -.02) & (k > .3); Nh = g.le(at["NORMAL"]).astype(float); M = comprido(T3, cab, c_, (np.vstack([Vc, V[pes]]), np.vstack([Nc, Nh[pes]])))
         # o resto do cabelo velho, atras do pescoco, vira sombra de cabelo
