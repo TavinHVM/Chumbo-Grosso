@@ -3,6 +3,7 @@ _rc = np.random.default_rng(94)
 def _jan(q, r, w, h, est, acesa, mat):
     """janela aplicada: vao escuro, caixilho, folha de veneziana ou vitro, pingadeira. q(a, b, c) = lugar na parede (c pra fora)"""
     por("luz_janela" if acesa else "preto", quadro(w, h), q(0, 0, .012), r); [por(mat, caixa(*t, .008), q(*p), r) for t, p in (((w + .12, .07, .07), (0, h / 2 + .03, .03)), ((w + .16, .06, .12), (0, -h / 2 - .03, .05)), ((.07, h, .07), (-w / 2 - .02, 0, .03)), ((.07, h, .07), (w / 2 + .02, 0, .03)))]
+    if acesa: [por("lencol", dois_lados(np.array([q(l * w / 2, b_, .016) for b_ in (-h / 2, h / 2)] + [q(l * (w / 2 - w * (.16 + .10 * k)), b_, .016 + .006 * k) for k, b_ in ((1, -h / 2), (0, h / 2))][::1]), [[0, 1, 3, 2]])) for l in (-1, 1)]
     if est == 0:       # duas folhas de veneziana abertas
         for l in (-1, 1):
             por(mat, caixa(w / 2, h, .035, .006), q(l * (w * .76 + .05), 0, .045), r); [por(mat, caixa(w / 2 - .10, .022, .02, .003), q(l * (w * .76 + .05), -h / 2 + .10 + k * (h - .2) / 9, .068), r) for k in range(10)]
@@ -20,7 +21,7 @@ def casa(x, z, w, d, h, mat="desc_creme", teto="telha", ry=0, semente=0, acesas=
     """w = frente (eixo x local), d = fundura, h = altura ate o beiral. teto: telha (duas aguas), quatro, laje, zinco"""
     r = np.random.default_rng(1000 + semente); R_ = rot(0, ry, 0); P = lambda a, b, c: tuple(np.array((x, 0, z)) + R_ @ np.array((a, b, c), float)); folha = folha or ("tabua_verde", "tabua_azul", "tabua_branca", "madeira_escura")[semente % 4]
     por(mat, caixa(w, h + .02, d, 0), P(0, h / 2, 0), (0, ry, 0), divide=1.6); por(barra, caixa(w + .05, .8, d + .05, .01), P(0, .4, 0), (0, ry, 0), divide=1.6)
-    nand = max(1, int(round(h / 3.1))); pe = h / nand; est = int(r.integers(3))
+    nand = max(1, int(round(h / 3.1))); pe = h / nand; est = int(r.integers(3)); pu = float(r.uniform(-.3, .3)) * w
     for lado, (L_, off, g) in enumerate(((w, d / 2, 0), (w, d / 2, 180), (d, w / 2, 90), (d, w / 2, 270))):
         n = max(1, int(L_ / 2.9))
         if lado > 1 and r.random() < .3: n = max(0, n - 1)
@@ -28,8 +29,14 @@ def casa(x, z, w, d, h, mat="desc_creme", teto="telha", ry=0, semente=0, acesas=
         for a in range(nand):
             for i in range(n):
                 if r.random() < .16: continue
-                u = (i + .5) * L_ / n - L_ / 2; y = a * pe + pe * .56; q = lambda aa, b, c, u=u, y=y: tuple(np.array((x, y, z)) + R2 @ np.array((u + aa, b, off + c))); jw, jh = (1.05, 1.15) if est != 1 else (1.2, .8); _jan(q, (0, ry + g, 0), jw, jh, est if r.random() < .8 else 2, r.random() < acesas, folha)
+                u = (i + .5) * L_ / n - L_ / 2
+                if lado == 0 and a == 0 and abs(u - pu) < 1.35: continue
+                y = a * pe + pe * .56; q = lambda aa, b, c, u=u, y=y: tuple(np.array((x, y, z)) + R2 @ np.array((u + aa, b, off + c))); jw, jh = (1.05, 1.15) if est != 1 else (1.2, .8); _jan(q, (0, ry + g, 0), jw, jh, est if r.random() < .8 else 2, r.random() < acesas, folha)
             if a and r.random() < .7: q = lambda aa, b, c, y=a * pe: tuple(np.array((x, y, z)) + R2 @ np.array((aa, b, off + c))); por("creme" if mat != "creme" else "ocre", caixa(L_ + .10, .12, .08, .015), q(0, 0, .03), (0, ry + g, 0))
+    # porta da frente com soleira e, em quase metade das casas, uma lampada acesa do lado: e ela que mostra o volume da parede de noite
+    u = pu; R2 = rot(0, ry, 0); q = lambda aa, b, c: tuple(np.array((x, 0, z)) + R2 @ np.array((u + aa, b, d / 2 + c))); por(folha, caixa(.86, 2.05, .05, .006), q(0, 1.05, .02), (0, ry, 0)); [por("creme", caixa(*t, .01), q(*p_), (0, ry, 0)) for t, p_ in (((.10, 2.2, .10), (-.49, 1.1, .03)), ((.10, 2.2, .10), (.49, 1.1, .03)), ((1.10, .12, .10), (0, 2.18, .03)))]; por("concreto", caixa(1.2, .14, .5, .02), q(0, .07, .2), (0, ry, 0)); por("latao", esfera(.03, 8, 5), q(.34, 1.02, .07))
+    for lado, (L_, off, g) in enumerate(((w, d / 2, 0), (d, w / 2, 90), (d, w / 2, 270))):
+        if r.random() < (.55 if lado == 0 else .28): R2 = rot(0, ry + g, 0); a = float(r.uniform(-.35, .35)) * L_; y_ = min(h - .5, 2.55); q = lambda aa, b, c: tuple(np.array((x, y_, z)) + R2 @ np.array((a + aa, b, off + c))); por("ferro", cano([q(0, .05, 0), q(0, .10, .16), q(0, .02, .22)], .012, 5)); por("lata_verde", torno([(.03, .05), (.05, .05), (.14, -.02), (.13, -.03), (.03, .03)][::-1], 14), q(0, 0, .22)); por("luz_lampada", esfera(.045, 9, 6), q(0, -.02, .22)); lamp(q(0, -.10, .26), "ffc078", 1.3, 6, w=float(r.uniform(22, 42)))
     if teto in ("telha", "quatro", "zinco"):
         b = .45; inc = .32 if teto != "zinco" else .12; W2, D2 = w / 2 + b, d / 2 + b; cu = h + D2 * inc; hip = min(D2, W2 - .4) if teto == "quatro" else 0; T_ = "zinco" if teto == "zinco" else "telha"; e = .09
         A = [(-W2, h - b * inc * 0, D2), (W2, h, D2), (W2 - hip, cu, 0), (-W2 + hip, cu, 0)]; B = [(W2, h, -D2), (-W2, h, -D2), (-W2 + hip, cu, 0), (W2 - hip, cu, 0)]; faces = [A, B]
@@ -86,3 +93,4 @@ CASARIO = {
  "praca": [(-9.6, 95.0, 14, 9, 12.6, dict(mat="desc_creme", teto="laje", ry=180, acesas=.25)), (9.4, 96.0, 14, 9, 9.6, dict(mat="desc_azul", teto="laje", ry=180, acesas=.25)), (-26.6, 94.0, 12, 10, 9.4, dict(mat="ocre", teto="laje", ry=180)), (27.0, 94.0, 12, 10, 12.8, dict(mat="desc_branco", teto="laje", ry=180, acesas=.25)), (-54.0, -46.0, 14, 11, 12.6, dict(mat="desc_verde", teto="laje", ry=50, acesas=.2)), (62.0, -22.0, 12, 11, 12.8, dict(mat="desc_azul", teto="laje", ry=-60, acesas=.2)), (66.8, 22.0, 14, 10, 9.4, dict(mat="ocre", teto="laje", ry=-90, acesas=.2)), (26.0, -58.0, 13, 10, 15.6, dict(mat="desc_branco", teto="laje", ry=20, acesas=.25)), (-30.0, -58.6, 14, 10, 12.6, dict(mat="desc_creme", teto="laje", ry=-20, acesas=.25))],
 }
 if "FASE" in globals() and FASE in CASARIO and "SO_DEFINE" not in globals(): rua_de_casas(CASARIO[FASE])
+if "FASE" in globals() and FASE == "praca" and "SO_DEFINE" not in globals(): [palmeira_real(x, z, a, i) for i, (x, z, a) in enumerate(((0, 62.7, 10.5), (0, 68.2, 11.2), (0, 73.7, 10.0), (0, 79.4, 10.8), (-56, -4.4, 11.5), (-56, 8.6, 10.8), (-56, -13.0, 11.0)))]
