@@ -94,13 +94,23 @@ MB = [(90, 11.4, 2.4), (25, 9.0, 2.0), (155, 9.0, 2.0), (215, 9.0, 2.0), (270, 9
 for i in range(36):   # colisao em volta, com vao nas bocas de verdade (entrada e saida)
     g = i * 10
     if min(abs((g - b + 180) % 360 - 180) for b in (90, 270)) > 8: sol((SX + (SR + .25) * math.cos(math.radians(g)), 1.6, SZ_ + (SR + .25) * math.sin(math.radians(g))), (2.0, 5.2, .5), -g + 90)
-V, F, UV = torno([(0, 8.2), (4, 7.6), (8, 6.2), (11.05, 4.5)], 40, tampa=False); por("tijolo", grade((V, F, None), 1.2), (SX, 0, SZ_)); V, F, UV = torno([(0, 8.2), (4, 7.6), (8, 6.2), (11.05, 4.5)][::-1], 40, tampa=False); por("tijolo", grade((V, F, None), 1.2), (SX, 0, SZ_))
+def cupula(n=64):   # uma casca so, virada pra dentro, com o tijolo em fiada de volta
+    pf = [tuple(v) for v in suave([(11.05, 4.5), (9.7, 5.4), (8, 6.2), (6, 7.0), (4, 7.6), (2, 8.02), (.02, 8.2)], 3)]; V, F, UV = [], [], []; h = 0.
+    for (r0, y0), (r1, y1) in zip(pf, pf[1:]):
+        L = math.hypot(r1 - r0, y1 - y0); rm = max(.6, (r0 + r1) / 2); k = len(V); per = max(1, round(2 * pi * rm / 2.4)) * 2.4   # volta inteira de textura: sem emenda torta
+        for i in range(n + 1): a = 2 * pi * i / n; V += [(SX + r0 * math.cos(a), y0, SZ_ + r0 * math.sin(a)), (SX + r1 * math.cos(a), y1, SZ_ + r1 * math.sin(a))]
+        for i in range(n): q = k + 2 * i; F.append([q, q + 2, q + 3, q + 1]); UV.append([(per * i / n, -h), (per * (i + 1) / n, -h), (per * (i + 1) / n, -h - L), (per * i / n, -h - L)])
+        h += L
+    V = np.array(V); f = F[0]; nn = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])
+    if nn @ (np.array((SX, 2, SZ_)) - V[f[0]]) < 0: F = [q[::-1] for q in F]; UV = [q[::-1] for q in UV]
+    por("tijolo", (V, F, UV))
+cupula()
 for i in range(12): a = i * pi / 6 + pi / 12; tubo(CON, [(SX + 10.9 * math.cos(a), 1.4, SZ_ + 10.9 * math.sin(a)), (SX + 10.7 * math.cos(a), 4.5, SZ_ + 10.7 * math.sin(a)), (SX + 7.8 * math.cos(a), 6.1, SZ_ + 7.8 * math.sin(a)), (SX + 3.6 * math.cos(a), 7.4, SZ_ + 3.6 * math.sin(a)), (SX, 8.0, SZ_)], .16, 7, suaviza=4)
 por("luz_fria", torno([(0, 8.05), (.9, 8.0)][::-1], 20), (SX, 0, SZ_)); [tubo("ferro", [(SX - .9, 7.95, SZ_ + d), (SX + .9, 7.95, SZ_ + d)], .03, 6) for d in np.arange(-.8, .9, .27)]
 COMP = {}
 for n_, g in (("GOIÁS", 25), ("ARAGUAIA", 155), ("TOCANTINS", 215)):   # comporta: tubo escuro, quadro de aco, haste e nome
     a = math.radians(g); x, z = SX + SR * math.cos(a), SZ_ + SR * math.sin(a); ry = math.degrees(math.atan2(SX - x, SZ_ - z)); q = loc(x, z, ry); COMP[n_] = [x, z, ry]
-    por("preto", quadro(3.6, 3.2), q(0, .5, -.5), (0, ry, 0)); por("aco_velho", moldura_ := cano([q(-1.75, SY, .02), q(-1.75, 2.1, .02), q(1.75, 2.1, .02), q(1.75, SY, .02)], .16, 6)); tubo("aco_velho", [q(0, 2.1, .16), q(0, 3.4, .16)], .06, 9); cx("aco_velho", q(0, 3.4, .16), (.5, .3, .3), .03, (0, ry, 0)); por("lata_branca", caixa(1.7, .42, .03, .01), q(0, 2.62, .12), (0, ry, 0)); por("preto", texto(n_, "bebas", .34, .004, 0), q(0, 2.5, .14), (0, ry, 0)); cx("lata_v", q(2.2, .75, .3), (.34, .5, .3), .03, (0, ry, 0)); gira("inox", [(0, 0), (.05, 0), (.05, .12), (0, .13)], q(2.2, .75, .45), 12, (90, ry, 0))
+    por("preto", quadro(3.6, 3.2), q(0, .5, -.5), (0, ry, 0)); por("aco_velho", moldura_ := cano([q(-1.75, SY, .02), q(-1.75, 2.1, .02), q(1.75, 2.1, .02), q(1.75, SY, .02)], .16, 6)); tubo("aco_velho", [q(0, 2.1, .16), q(0, 3.4, .16)], .06, 9); cx("aco_velho", q(0, 3.4, .16), (.5, .3, .3), .03, (0, ry, 0)); por("lata_branca", caixa(1.7, .42, .03, .01), q(0, 2.62, .25), (0, ry, 0)); por("preto", texto(n_, "bebas", .34, .004, 0), q(0, 2.5, .27), (0, ry, 0)); cx("lata_v", q(2.2, .75, .3), (.34, .5, .3), .03, (0, ry, 0)); gira("inox", [(0, 0), (.05, 0), (.05, .12), (0, .13)], q(2.2, .75, .45), 12, (90, ry, 0))
 por("branco", caixa(.5, 2.6, .012, 0), (SX - 3.6, .5, SZ_ + 10.28), (0, 180 + 19, 0)); [por("vermelho" if i > 5 else "preto", caixa(.3 if i % 2 else .44, .03, .016, 0), (SX - 3.6, -.7 + i * .25, SZ_ + 10.27), (0, 199, 0)) for i in range(10)]; por("preto", texto("NÍVEL", "bebas", .2, .004, 0), (SX - 3.6, 1.9, SZ_ + 10.26), (0, 199, 0))
 MAPA = [SX + 3.7, 1.5, SZ_ + 10.2]; por("madeira_escura", caixa(1.9, 1.3, .05, .01), (SX + 3.7, 1.6, SZ_ + 10.26), (0, 160, 0)); por("creme", quadro(1.76, 1.16), (SX + 3.69, 1.6, SZ_ + 10.22), (0, 160, 0))
 def noM(u, v): return tuple(np.array((SX + 3.68, 1.6 + v, SZ_ + 10.2)) + rot(0, 160, 0) @ np.array((u, 0, 0)))

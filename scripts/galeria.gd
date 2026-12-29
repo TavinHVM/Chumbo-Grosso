@@ -60,6 +60,12 @@ func montar() -> void:
 	_ambiente.glow_intensity = 0.64
 	carregar("galeria")
 	DetalhesGaleria.montar(self)
+	# o facho do salao nasce no encontro das nervuras do teto: a sombra delas apagava a luz inteira. So gente e coisa solta fazem sombra nele
+	for l: SpotLight3D in find_children("*", "SpotLight3D", true, false):
+		if l.position.distance_to(Vector3(MEIO.x, 7.9, MEIO.z)) < 0.3:
+			l.shadow_caster_mask = 0xFFFFF & ~Cenario.CAMADA
+			l.light_energy = 21.0
+			l.light_volumetric_fog_energy = 3.6
 	# Painéis junto ao guarda-corpo do fundo. Fica livre a passagem atrás deles.
 	for lado: float in [-1.0, 1.0]:
 		solido(Vector3(3.12, 2.4, 0.51), Vector3(6.55 * lado, 1.2, -128.02))
