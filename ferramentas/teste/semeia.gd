@@ -208,8 +208,15 @@ func tenta(p: Vector3) -> void:
 	# tem que sobrar passagem na frente, e dar pra chegar la andando
 	for u in [-0.35, 0.35]:
 		if not raio(pe + t * u + n * 0.95 + Vector3.UP * 0.45, pe + t * u + n * 2.25 + Vector3.UP * 0.45).is_empty(): return
-	var ida := NavigationServer3D.map_get_path(root.world_3d.navigation_map, f.nascimento()[0], p, true)
-	if ida.is_empty() or ida[ida.size() - 1].distance_to(p) > 0.7: return
+	var perto = null
+	var dp := 16.0
+	for pr in rota:
+		if absf(pr.y - p.y) < 1.6 and pr.distance_to(p) < dp:
+			dp = pr.distance_to(p)
+			perto = pr
+	if perto == null: return
+	var ida := NavigationServer3D.map_get_path(root.world_3d.navigation_map, perto, p, true)
+	if ida.is_empty() or Vector2(ida[ida.size() - 1].x - p.x, ida[ida.size() - 1].z - p.z).length() > 0.6: return
 	if not longe_da_rota(pe + n * 0.4, 0.95) or not livre(pe + n * 0.35): return
 	var novo := []
 	var alt := {}
