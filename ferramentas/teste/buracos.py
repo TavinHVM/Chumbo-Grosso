@@ -44,4 +44,7 @@ g2 = collections.Counter(); ex = {}
 for i in np.nonzero(nada)[0]:
     j = i // len(gx); k = tuple(np.round(c[j, 0:3] / 3).astype(int) * 3); g2[k] += 1; ex.setdefault(k, (j, dir[i]))
 for k, n in g2.most_common(25): j, d = ex[k]; print(f"  nada {n:5d} camera {_v(c[j,0:3])} raio {_v(d)} boneco {_v(c[j,13:16])}")
+alvo = lambda o, d: ",".join(f"{float(a):.2f}" for a in o) + ":" + ",".join(f"{float(a):.2f}" for a in np.array(o) + np.array(d) * 3)
+print("FOTOS_NADA", ";".join(f"n{q}:{alvo(c[ex[k][0],0:3], ex[k][1])}:62" for q, (k, n) in enumerate(g2.most_common(8))))
+print("FOTOS_AVESSO", ";".join(f"a{q}:{alvo(c[i,0:3], P[hit[i*len(gx):(i+1)*len(gx)][avesso[i*len(gx):(i+1)*len(gx)]][0]].mean(0)-c[i,0:3])}:62" for q, (n, k, i) in enumerate(lista[:8])))
 json.dump([[int(n), k[0], [int(x) for x in k[1]], c[i].tolist()] for n, k, i in lista], open(SAIDA / f"buracos_{fase}.json", "w"))
