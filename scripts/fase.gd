@@ -64,6 +64,7 @@ func _ready() -> void:
 	if scene_file_path == FASES[0][1]:
 		mochila.clear()
 	montar()
+	_por_objetos()
 	_malha_de_caminho(area_de_andar())
 	jogador = Jogador.new()
 	jogador.quem = quem_joga()
@@ -88,6 +89,29 @@ func _ready() -> void:
 	jogador.morreu.connect(func() -> void: tela.fim(onda, abates))
 	Som.ambiente()
 	_aquecer()
+
+## Cadeira, tambor, lixo, garrafa: a lista de cada fase fica em assets/cenario/<fase>_objetos.json (ferramentas/teste/semeia.gd)
+func _por_objetos() -> void:
+	var arq := Cenario.PASTA + scene_file_path.get_file().get_basename() + "_objetos.json"
+	if not FileAccess.file_exists(arq):
+		return
+	for o: Array in JSON.parse_string(FileAccess.get_file_as_string(arq)):
+		por_objeto(o[0], Vector3(o[1], o[2], o[3]), Vector3(o[4], o[5], o[6]), int(o[7]), Color(o[8]) if o.size() > 8 else Color.WHITE)
+
+func por_objeto(nome: String, pos: Vector3, giro := Vector3.ZERO, modo := Objeto.Modo.SOLTO, cor := Color.WHITE) -> Objeto:
+	var o := Objeto.novo(nome, Transform3D(Basis.from_euler(giro * PI / 180.0), pos), modo as Objeto.Modo, cor)
+	add_child(o)
+	if o.modo == Objeto.Modo.PRESO and pos.y < 100.0:
+		# os capangas dao a volta no que nao sai do lugar
+		var s := StaticBody3D.new()
+		s.collision_layer = 1 << 8
+		s.collision_mask = 0
+		s.add_to_group("chao_nav")
+		for c in o.get_children():
+			if c is CollisionShape3D:
+				s.add_child(c.duplicate())
+		o.add_child(s)
+	return o
 
 ## Desenha tudo uma vez por tras da tela preta antes de liberar o menu
 func _aquecer() -> void:

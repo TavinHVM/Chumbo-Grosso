@@ -204,7 +204,7 @@ func _physics_process(delta: float) -> void:
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		if c.get_collider() is RigidBody3D:
-			(c.get_collider() as RigidBody3D).apply_impulse(-c.get_normal() * 3.0, c.get_position() - (c.get_collider() as Node3D).global_position)
+			(c.get_collider() as RigidBody3D).apply_impulse(-c.get_normal() * minf(3.0, (c.get_collider() as RigidBody3D).mass * 0.5), c.get_position() - (c.get_collider() as Node3D).global_position)
 	_corpo(delta)
 
 func _apontar(delta: float, pressa: float) -> void:

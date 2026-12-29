@@ -190,7 +190,7 @@ func _mover(vel: Vector3, v: float) -> void:
 			velocity = vel * v      # atravessa o vidro sem perder o embalo
 		elif c.get_collider() is RigidBody3D:
 			var rb := c.get_collider() as RigidBody3D
-			rb.apply_impulse(-c.get_normal() * vel.length() * 0.9, c.get_position() - rb.global_position)
+			rb.apply_impulse(-c.get_normal() * vel.length() * minf(0.9, rb.mass * 0.16), c.get_position() - rb.global_position)
 
 func _ler_acoes(quer: Vector2) -> void:
 	if Input.is_action_just_pressed("rodela"):
@@ -698,7 +698,7 @@ func _golpear() -> void:
 			o.call("estourar", onde, frente)
 			bateu = true
 		elif o is RigidBody3D:
-			(o as RigidBody3D).apply_impulse(frente * 16.0 + Vector3.UP * 4.0, Vector3.UP * 0.2)
+			(o as RigidBody3D).apply_impulse((frente * 16.0 + Vector3.UP * 4.0) * minf(1.0, (o as RigidBody3D).mass * 0.22), Vector3.UP * 0.2)
 			bateu = true
 	if bateu:
 		if _golpe.begins_with("corte") and alguem:

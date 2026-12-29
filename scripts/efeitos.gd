@@ -167,6 +167,11 @@ func parede(pos: Vector3, normal: Vector3, mudo := false, dono: Node3D = null) -
 	if not mudo:
 		Som.em("parede", pos, -3.0)
 
+## Bala em coisa mole: papelao, saco de lixo, estofado. Sai felpa, nao faisca
+func furo_mole(pos: Vector3, normal: Vector3, dono: Node3D = null) -> void:
+	_jato(pos + normal * 0.02, normal, 6, 0.8, Vector2(0.4, 1.8), Vector2(0.05, 0.14), _mat("fumaca", Color(0.55, 0.52, 0.47, 0.45)), 34.0, -0.8, true, 2.6)
+	_marca(pos, normal, "furo", randf_range(0.05, 0.07), Color.WHITE, dono)
+
 func sangue(pos: Vector3, dir: Vector3, seco := false) -> void:
 	_jato(pos, dir, 20, 0.6, Vector2(1.2, 5.5), Vector2(0.04, 0.14), _mat("sangue", Color(2.0, 0.9, 0.9)), 28.0, -8.0)
 	_jato(pos, -dir, 12, 0.5, Vector2(0.6, 2.6), Vector2(0.03, 0.09), _mat("sangue", Color(2.2, 0.9, 0.9)), 42.0, -8.0)
