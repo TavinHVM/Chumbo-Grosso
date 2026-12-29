@@ -21,7 +21,7 @@ void fragment() {
 	if (UV.x >= 0.0) {
 		cor *= texture(papel, UV).rgb;
 	}
-	ALBEDO = cor * mix(0.62, 1.13, grao);
+	ALBEDO = sem_cor(cor * mix(0.62, 1.13, grao));
 	ROUGHNESS = clamp(COLOR.a + 0.22 * (grao - 0.5), 0.2, 1.0);
 	METALLIC = 1.0 - smoothstep(0.21, 0.40, COLOR.a);
 	if (sonda_n.x > 0.5) {

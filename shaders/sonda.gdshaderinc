@@ -4,6 +4,9 @@ global uniform vec3 sonda_origem;
 global uniform vec3 sonda_passo;
 global uniform vec3 sonda_n;          // 0 = fase sem sonda
 global uniform float claridade;       // quanto a luz assada vale na cena
+global uniform float camera_lenta;    // 0 normal, 1 na camera lenta: o lugar perde a cor pra so o perigo sair vermelho
+
+vec3 sem_cor(vec3 c) { return mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), camera_lenta * 0.92); }
 
 // ponto invalido vira zero: um so ja estoura o clarao na tela inteira
 vec3 limpo(vec3 v, float teto) { return (any(isnan(v)) || any(isinf(v))) ? vec3(0.0) : clamp(v, vec3(0.0), vec3(teto)); }

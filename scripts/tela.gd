@@ -14,6 +14,16 @@ const FOTO := "res://assets/interface/"
 var jogador: Jogador
 var _painel: Control
 var _filtro: ShaderMaterial
+var _pintura: ShaderMaterial        ## a cara Chumbo: pinta pequeno num canto...
+var _estica: ShaderMaterial         ## ...e estica pra tela toda
+var _quadro_limpo: ColorRect
+var _quadro_pinta: ColorRect
+var _quadro_estica: ColorRect
+var _copia: BackBufferCopy
+var _fundo: Control                 ## faixa preta atras das frases
+var _px := {}                       ## os mesmos desenhos da interface, feitos nas tintas do jogo
+var _pulso := 0.0
+var _balas_vistas := -1
 var _frase: Label
 var _fala: Label
 var _fala_t: Tween
@@ -53,11 +63,36 @@ func _ready() -> void:
 	_filtro.shader = preload("res://shaders/tela.gdshader")
 	r.material = _filtro
 	camada.add_child(r)
+	_quadro_limpo = r
+	_pintura = ShaderMaterial.new()
+	_pintura.shader = preload("res://shaders/chumbo.gdshader")
+	_quadro_pinta = ColorRect.new()
+	_quadro_pinta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quadro_pinta.material = _pintura
+	camada.add_child(_quadro_pinta)
+	_copia = BackBufferCopy.new()
+	_copia.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	camada.add_child(_copia)
+	_estica = ShaderMaterial.new()
+	_estica.shader = preload("res://shaders/amplia.gdshader")
+	_quadro_estica = ColorRect.new()
+	_quadro_estica.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_quadro_estica.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quadro_estica.material = _estica
+	camada.add_child(_quadro_estica)
+	var cena := get_tree().current_scene
+	Tintas.aplicar(_pintura, cena.scene_file_path.get_file().get_basename() if cena else "boteco")
+	_ajeitar_filtro()
 
 	_painel = Control.new()
 	_painel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_painel.draw.connect(_desenhar)
+	_fundo = Control.new()
+	_fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fundo.draw.connect(_desenhar_fundo)
+	add_child(_fundo)
 	add_child(_painel)
 
 	_frase = _rotulo(MAQUINA, 27, PAPEL)
@@ -77,6 +112,65 @@ func _ready() -> void:
 	_bonus.modulate.a = 0.0
 	add_child(_bonus)
 	_montar_menu()
+
+func _pintado() -> bool:
+	return Ajustes.filtro == Ajustes.CHUMBO
+
+## Muda nos dois: no filtro antigo e na pintura
+func _por(nome: String, v: Variant) -> void:
+	_filtro.set_shader_parameter(nome, v)
+	_pintura.set_shader_parameter(nome, v)
+
+func _ajeitar_filtro() -> void:
+	var w := get_window()
+	var tam := Vector2(w.size) if w.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else Vector2(w.content_scale_size)
+	var alto := minf(Ajustes.LINHAS[clampi(Ajustes.pixel, 0, 3)], tam.y)
+	var grade := Vector2(roundf(alto * tam.x / tam.y), alto)
+	var sim := _pintado()
+	_quadro_limpo.visible = not sim
+	_quadro_pinta.visible = sim
+	_copia.visible = sim
+	_quadro_estica.visible = sim
+	_quadro_pinta.size = grade * get_viewport().get_visible_rect().size / tam + Vector2.ONE
+	_por("tamanho", tam)
+	_pintura.set_shader_parameter("grade", grade)
+	_estica.set_shader_parameter("tamanho", tam)
+	_estica.set_shader_parameter("grade", grade)
+	_por("brilho", Ajustes.brilho)
+	_por("forca", Ajustes.filtro_forca)
+	_filtro.set_shader_parameter("filtro", Ajustes.filtro if not sim else 0)
+
+## Desenho da interface na cara que estiver ligada
+func _im(n: String) -> Texture2D:
+	return _px[n] if _pintado() else _img[n]
+
+## Tinta preta passada com rolo: a beirada sai rasgada
+func _tira(o: Control, r: Rect2, forca := 0.9) -> void:
+	var p := PackedVector2Array()
+	var n := maxi(3, roundi(r.size.y / 5.0))
+	for i in n + 1:
+		p.append(r.position + Vector2(-3.0 - absf(sin(i * 7.3 + r.position.y)) * 7.0, r.size.y * i / n))
+	for i in range(n, -1, -1):
+		p.append(Vector2(r.end.x + 3.0 + absf(sin(i * 4.1 + r.size.x)) * 8.0, r.position.y + r.size.y * i / n))
+	o.draw_colored_polygon(p, Color(0.027, 0.031, 0.043, forca))
+
+func _desenhar_fundo() -> void:
+	if not _pintado():
+		return
+	for l: Label in [_frase, _fala]:
+		if l.text == "" or l.modulate.a < 0.02 or not l.visible:
+			continue
+		var tam: int = l.get_theme_font_size("font_size")
+		var par := TextParagraph.new()
+		par.width = l.size.x
+		par.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		par.add_string(l.text, MAQUINA, tam)
+		var alto := l.get_line_height() + l.get_theme_constant("line_spacing")
+		for i in par.get_line_count():
+			if l.visible_ratio < 1.0 and par.get_line_range(i).x > l.visible_ratio * l.text.length():
+				break
+			var larg := par.get_line_width(i)
+			_tira(_fundo, Rect2(l.position.x + (l.size.x - larg) * 0.5 - 8, l.position.y + alto * i - 1, larg + 16, alto + 1), 0.86 * l.modulate.a)
 
 func _rotulo(fonte: Font, tam: int, cor: Color) -> Label:
 	var l := Label.new()
@@ -98,6 +192,10 @@ func _montar_menu() -> void:
 			_img["arma_" + t] = load(FOTO + "arma_%s.png" % t)
 	for n: String in ["xicara", "cartucho", "cigarro", "cinza", "brasa"]:
 		_img[n] = load(FOTO + n + ".png")
+	for n: String in _img:
+		_px[n] = load(FOTO + "pixel/" + n + ".png")
+	for i in 17:
+		_px["copo_%d" % i] = load(FOTO + "pixel/copo_%02d.png" % i)
 	_menu = Menu.new()
 	add_child(_menu)
 	_menu.jogar.connect(func() -> void:
@@ -226,6 +324,7 @@ func _input(e: InputEvent) -> void:
 		Ajustes.filtro = posmod(Ajustes.filtro + 1, Ajustes.NOMES_FILTRO.size())
 		Ajustes.salvar()
 		recado("Filtro: %s" % Ajustes.NOMES_FILTRO[Ajustes.filtro])
+		_ajeitar_filtro()
 		_menu.repintar()
 		return
 	if e.is_action_pressed("pausar") and (_abertura or _fim):
@@ -251,10 +350,10 @@ func fim(onda: int, abates: int) -> void:
 func cinema(sim: bool) -> void:
 	_painel.visible = not sim
 	var t := create_tween().set_ignore_time_scale(true)
-	t.tween_method(func(v: float) -> void: _filtro.set_shader_parameter("faixa", v), 0.0 if sim else 1.0, 1.0 if sim else 0.0, 0.35)
+	t.tween_method(func(v: float) -> void: _por("faixa", v), 0.0 if sim else 1.0, 1.0 if sim else 0.0, 0.35)
 
 func torcer(q: float) -> void:
-	_filtro.set_shader_parameter("lente", q)
+	_por("lente", q)
 
 ## Frase da narracao, batida a maquina
 func narrar(texto: String, espera := 3.2) -> void:
@@ -414,8 +513,14 @@ func _process(delta: float) -> void:
 	var real := minf(delta / maxf(Engine.time_scale, 0.001), 0.05)
 	_relogio += real
 	_fps.text = "%d" % Engine.get_frames_per_second() if Ajustes.mostrar_fps else ""
+	_ajeitar_filtro()
+	_fundo.queue_redraw()
 	if jogador == null:
 		return
+	if jogador.balas < _balas_vistas:
+		_pulso = 1.0
+	_balas_vistas = jogador.balas
+	_pulso = maxf(_pulso - real * 5.0, 0.0)
 	if jogador.vida < _vida_vista - 0.5:
 		_dano = minf(1.0, _dano + (_vida_vista - jogador.vida) * 0.045)
 		_balanco = 1.0
@@ -425,22 +530,27 @@ func _process(delta: float) -> void:
 	_balanco = maxf(0.0, _balanco - real * 1.4)
 	_marca = maxf(0.0, _marca - real * 5.5)
 	_recado_vale = maxf(0.0, _recado_vale - real)
-	_filtro.set_shader_parameter("relogio", _relogio)
-	_filtro.set_shader_parameter("brilho", Ajustes.brilho)
+	_por("relogio", _relogio)
 	_filtro.set_shader_parameter("granulado", Ajustes.granulado * (0.6 if Ajustes.filtro == 1 or Ajustes.filtro == 3 else 1.0))
-	_filtro.set_shader_parameter("filtro", Ajustes.filtro)
-	_filtro.set_shader_parameter("forca", Ajustes.filtro_forca)
-	_filtro.set_shader_parameter("tamanho", Vector2(get_window().size) if get_window().content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else Vector2(get_window().content_scale_size))
 	_filtro.set_shader_parameter("cor_viva", Ajustes.cor_viva)
-	_filtro.set_shader_parameter("lento", Tempo.intensidade())
-	_filtro.set_shader_parameter("dano", clampf(_dano + (0.35 - jogador.vida / 100.0) * 0.9, 0.0, 1.0))
-	_filtro.set_shader_parameter("morto", 1.0 if jogador.estado == Jogador.Estado.MORTO else 0.0)
+	_por("lento", Tempo.intensidade())
+	_por("dano", clampf(_dano + (0.35 - jogador.vida / 100.0) * 0.9, 0.0, 1.0))
+	_por("morto", 1.0 if jogador.estado == Jogador.Estado.MORTO else 0.0)
 	_painel.queue_redraw()
 
 func _desenhar() -> void:
 	if jogador == null or _abertura or _fim:
 		return
 	var t := _painel.size
+	if _pintado():
+		_tira(_painel, Rect2(44, t.y - 106, 392, 48))
+		_tira(_painel, Rect2(t.x - 352, t.y - 102, 330, 62))
+		if _onda != "":
+			var lo := MAQUINA.get_string_size(_onda, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+			_tira(_painel, Rect2(t.x - 48 - lo - 10, 32, lo + 20, 31), 0.86)
+		if _dica != "" and not jogador.escolhendo:
+			var ld := MAQUINA.get_string_size(_dica, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x
+			_tira(_painel, Rect2(t.x * 0.5 - ld * 0.5 - 10, t.y * 0.5 + 52, ld + 20, 31), 0.86)
 	_desenhar_mira(t * 0.5)
 	_desenhar_copo(Vector2(40, t.y - 176))
 	_desenhar_cigarro(Vector2(158, t.y - 82))
@@ -454,8 +564,7 @@ func _desenhar() -> void:
 	_escrever(Vector2(0, 54), _onda, 21, t.x - 48, Color(PAPEL, 0.7))
 
 func _desenhar_mira(c: Vector2) -> void:
-	_painel.draw_circle(c, 3.6, Color(0, 0, 0, 0.55))
-	_painel.draw_circle(c, 2.2, PAPEL)
+	Mira.desenhar(_painel, c, clampf(_pulso + clampf(Vector2(jogador.velocity.x, jogador.velocity.z).length() / 6.0, 0.0, 1.0) * 0.5, 0.0, 1.4))
 	if _marca > 0.0:
 		var a := 7.0 + 5.0 * (1.0 - _marca)
 		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
@@ -476,10 +585,10 @@ func _desenhar_copo(p: Vector2) -> void:
 	var cor := Color.WHITE
 	if u < 0.3:
 		cor = Color.WHITE.lerp(Color(1.7, 0.7, 0.7), 0.5 + 0.5 * sin(_relogio * 7.0))
-	_painel.draw_texture_rect(_copos[i], Rect2(-52, -138, 104, 138.7), false, cor)
+	_painel.draw_texture_rect(_px["copo_%d" % i] if _pintado() else _copos[i], Rect2(-52, -138, 104, 138.7), false, cor)
 	_painel.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for k in jogador.cafes:
-		_painel.draw_texture_rect(_img["xicara"], Rect2(p + Vector2(118 + k * 50, 42), Vector2(54, 43.2)), false)
+		_painel.draw_texture_rect(_im("xicara"), Rect2(p + Vector2(118 + k * 50, 42), Vector2(54, 43.2)), false)
 
 ## Camera lenta: um cigarro que vai queimando
 func _desenhar_cigarro(p: Vector2) -> void:
@@ -491,12 +600,13 @@ func _desenhar_cigarro(p: Vector2) -> void:
 	var fim_x := filtro + (larg - filtro) * f
 	var acesa := Tempo.intensidade()
 	_painel.draw_line(p + Vector2(filtro, 0), p + Vector2(larg + 10, 0), Color(0, 0, 0, 0.35), 3.0)
-	_painel.draw_texture_rect_region(_img["cigarro"], Rect2(p + Vector2(0, -alt * 0.5), Vector2(fim_x, alt)), Rect2(0, 0, fim_x / esc, 100))
+	var cig := _im("cigarro")
+	_painel.draw_texture_rect_region(cig, Rect2(p + Vector2(0, -alt * 0.5), Vector2(fim_x, alt)), Rect2(0, 0, cig.get_width() * fim_x / larg, cig.get_height()))
 	if f > 0.01:
 		var r := Rect2(p + Vector2(fim_x - 5, -alt * 0.5 - 0.5), Vector2(alt * 1.28, alt + 1))
-		_painel.draw_texture_rect(_img["cinza"], r, false)
+		_painel.draw_texture_rect(_im("cinza"), r, false)
 		var brasa := 0.35 + 0.65 * acesa * (0.8 + 0.2 * sin(_relogio * 9.0))
-		_painel.draw_texture_rect(_img["brasa"], Rect2(r.position, Vector2(r.size.x * 0.62, r.size.y)), false, Color(1, 1, 1, brasa * 0.75))
+		_painel.draw_texture_rect(_im("brasa"), Rect2(r.position, Vector2(r.size.x * 0.62, r.size.y)), false, Color(1, 1, 1, brasa * 0.75))
 		_painel.draw_circle(p + Vector2(fim_x + 4, 0), 16.0, Color(1.0, 0.35, 0.1, 0.10 + 0.16 * acesa))
 		for k in 2:
 			var pts := PackedVector2Array()
@@ -537,7 +647,7 @@ func _desenhar_rodela(c: Vector2) -> void:
 		if o[0] == "":
 			_escrever(m + Vector2(-70, 6), "de mão limpa", 17, 140, PAPEL, HORIZONTAL_ALIGNMENT_CENTER)
 			continue
-		var im: Texture2D = _img["arma_" + o[0]]
+		var im: Texture2D = _im("arma_" + o[0])
 		var larg := minf(118.0, 330.0 * sin(meia))
 		var tam := Vector2(larg, larg * im.get_height() / im.get_width())
 		if o[1]:
@@ -558,7 +668,7 @@ func _desenhar_balas(p: Vector2) -> void:
 		_escrever(p + Vector2(-190, 27), "de mão limpa", 17, 190, Color(PAPEL, 0.5))
 		return
 	if Armas.lamina(jogador.na_mao):
-		var f: Texture2D = _img["arma_" + jogador.na_mao]
+		var f: Texture2D = _im("arma_" + jogador.na_mao)
 		_painel.draw_texture_rect(f, Rect2(p + Vector2(-190, -70), Vector2(190, 190.0 * f.get_height() / f.get_width())), false, Color(1, 1, 1, 0.95))
 		_escrever(p + Vector2(-240, 27), Armas.T[jogador.na_mao]["nome"], 17, 240, Color(PAPEL, 0.5))
 		return
@@ -573,9 +683,9 @@ func _desenhar_balas(p: Vector2) -> void:
 	_painel.draw_string_outline(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, 9, Color(0, 0, 0, 0.75))
 	_painel.draw_string(MAQUINA, p + Vector2(-190, 0), t, HORIZONTAL_ALIGNMENT_RIGHT, 124, 66, cor)
 	_escrever(p + Vector2(-60, 0), "/ %s" % (str(jogador.pente()) if reserva < 0 else str(reserva)), 25, 60, Color(PAPEL, 0.65), HORIZONTAL_ALIGNMENT_LEFT)
-	_painel.draw_texture_rect(_img["cartucho"], Rect2(p + Vector2(-176 + (0 if n > 9 else 38), -59), Vector2(25.6, 64)), false)
+	_painel.draw_texture_rect(_im("cartucho"), Rect2(p + Vector2(-176 + (0 if n > 9 else 38), -59), Vector2(25.6, 64)), false)
 	# a arma em uso, desenhada por cima do numero
-	var im: Texture2D = _img["arma_" + jogador.na_mao]
+	var im: Texture2D = _im("arma_" + jogador.na_mao)
 	var larg := minf(150.0, 62.0 * im.get_width() / im.get_height())
 	var tam := Vector2(larg, larg * im.get_height() / im.get_width())
 	var onde := p + Vector2(-tam.x, -76.0 - tam.y)

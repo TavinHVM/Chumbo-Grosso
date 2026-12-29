@@ -26,6 +26,7 @@ func _process(delta: float) -> void:
 	_congelado = maxf(0.0, _congelado - real)
 	var escala := fator * drama * (0.12 if _congelado > 0.0 else 1.0)
 	Engine.time_scale = escala
+	RenderingServer.global_shader_parameter_set("camera_lenta", intensidade() if Ajustes.filtro == Ajustes.CHUMBO or Ajustes.filtro == Ajustes.JORNAL else 0.0)
 	# sem isto a fisica roda a 16 passos por segundo na camera lenta e tudo engasga
 	Engine.physics_ticks_per_second = mini(roundi(TICKS / maxf(fator * drama, 0.05)), 480)
 	AudioServer.playback_speed_scale = lerpf(0.5, 1.0, intensidade_inversa())

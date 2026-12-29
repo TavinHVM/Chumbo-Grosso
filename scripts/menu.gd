@@ -135,7 +135,7 @@ func _pausa() -> void:
 func _opcoes() -> void:
 	var v := _pagina("opcoes")
 	_cabeca(v, "OPÇÕES")
-	for p: Array in [["Jogo", "op_jogo"], ["Tela", "op_tela"], ["Gráficos", "op_grafico"], ["Som", "op_som"]]:
+	for p: Array in [["Jogo", "op_jogo"], ["Mira", "op_mira"], ["Tela", "op_tela"], ["Gráficos", "op_grafico"], ["Som", "op_som"]]:
 		_item(v, p[0], func() -> void: ir(p[1]))
 	v.add_child(_espaco(14))
 	_item(v, "Voltar", func() -> void: ir(_tras))
@@ -146,6 +146,33 @@ func _opcoes() -> void:
 	_regua(v, "Sensibilidade do mouse", "sensibilidade", 0.1, 5.0, 0.05, 1.0, 2)
 	_escolha(v, "Inverter mouse na vertical", "inverter", ["Não", "Sim"])
 	_regua(v, "Abertura da câmera", "visao", 50.0, 85.0, 1.0, 1.0)
+	_volta(v)
+
+	v = _pagina("op_mira")
+	_cabeca(v, "MIRA")
+	var amostra := Control.new()
+	amostra.custom_minimum_size = Vector2(660, 118)
+	amostra.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	amostra.clip_contents = true
+	amostra.draw.connect(func() -> void:
+		# do escuro da rua ate a parede clara: a mira tem que aparecer nos tres
+		for i in 3:
+			var r := Rect2(i * 220.0, 0, 214, 118)
+			amostra.draw_rect(r, [Color("14141a"), Color("6a3a26"), Color("d9cba6")][i])
+			Mira.desenhar(amostra, r.get_center()))
+	_pintores.append(amostra.queue_redraw)
+	v.add_child(amostra)
+	v.add_child(_espaco(8))
+	_seta(v, "Desenho", "mira_tipo", Mira.NOMES)
+	_seta(v, "Cor", "mira_cor", Mira.NOMES_COR)
+	_regua(v, "Tom (cor do seu jeito)", "mira_matiz", 0.0, 360.0, 5.0, 1.0)
+	_regua(v, "Tamanho", "mira_tamanho", 0.4, 3.0, 0.1, 100.0)
+	_regua(v, "Grossura", "mira_grossura", 1.0, 7.0, 0.5, 1.0, 1)
+	_regua(v, "Vão no meio", "mira_vao", 0.0, 20.0, 1.0, 1.0)
+	_regua(v, "Força da cor", "mira_forte", 0.2, 1.0, 0.05, 100.0)
+	_escolha(v, "Ponto no meio", "mira_ponto", ["Não", "Sim"])
+	_escolha(v, "Contorno", "mira_contorno", ["Não", "Sim"])
+	_escolha(v, "Abrir quando atira ou corre", "mira_abre", ["Não", "Sim"])
 	_volta(v)
 
 	v = _pagina("op_som")
@@ -165,6 +192,7 @@ func _opcoes() -> void:
 		_seta(v, "Limite de quadros", "limite_fps", Ajustes.NOMES_LIMITE)
 	_escolha(v, "Mostrar quadros por segundo", "mostrar_fps", ["Não", "Sim"])
 	_seta(v, "Filtro", "filtro", Ajustes.NOMES_FILTRO)
+	_seta(v, "Tamanho do pixel (Chumbo)", "pixel", Ajustes.NOMES_PIXEL)
 	_regua(v, "Força do filtro", "filtro_forca", 0.0, 1.0, 0.05, 100.0)
 	_regua(v, "Brilho da imagem", "brilho", 0.5, 1.8, 0.05, 100.0)
 	_regua(v, "Cor (0 é preto e branco)", "cor_viva", 0.0, 1.0, 0.05, 100.0)

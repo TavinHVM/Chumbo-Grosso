@@ -33,7 +33,7 @@ void fragment() {
 	float chuva = smoothstep(rua_molhada, rua_molhada + 0.25, mundo.z) * smoothstep(-0.2, 0.5, np.y) * (1.0 - m);
 	a *= mix(1.0, 0.66, chuva);
 	r = mix(r, r * 0.45, chuva);
-	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.5;
+	ALBEDO = sem_cor(a); ROUGHNESS = r; METALLIC = m; SPECULAR = 0.5;
 	NORMAL_MAP = vec3(t.xy * 0.5 + 0.5, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
 	AO = orm.r; AO_LIGHT_AFFECT = 0.35;

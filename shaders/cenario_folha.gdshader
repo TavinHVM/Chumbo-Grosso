@@ -5,7 +5,7 @@ uniform sampler2D folha_tex : source_color, repeat_disable, filter_linear_mipmap
 
 void fragment() {
 	vec4 f = texture(folha_tex, UV);
-	ALBEDO = f.rgb * tinta;
+	ALBEDO = sem_cor(f.rgb * tinta);
 	ALPHA = f.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	ROUGHNESS = 0.7; SPECULAR = 0.2;

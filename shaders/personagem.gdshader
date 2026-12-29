@@ -22,6 +22,7 @@ uniform int uniforme = 0;
 uniform sampler2D emblemas : source_color, hint_default_white, repeat_disable, filter_linear_mipmap_anisotropic;
 uniform float dor = 0.0;
 uniform float sumico = 0.0;
+uniform float perigo = 0.0;      // 1 = inimigo: fica vermelho na camera lenta
 
 varying vec3 mundo;
 void vertex() { mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -159,5 +160,16 @@ void fragment() {
 		EMISSION += atras * borda * 0.22 * (0.4 + ALBEDO);
 	} else {
 		EMISSION += cor_contorno * borda * contorno * (0.35 + 0.65 * clamp(NORMAL.y + 0.4, 0.0, 1.0));
+	}
+	float alvo = perigo * camera_lenta;
+	if (alvo > 0.0) {
+		float cinza = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+		ALBEDO = mix(ALBEDO, vec3(0.34 + cinza * 0.9, 0.0, 0.0), alvo);
+		EMISSION = mix(EMISSION, vec3(dot(EMISSION, vec3(0.34)) + 0.030 + 0.22 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0), 0.0, 0.0), alvo);
+		SPECULAR *= 1.0 - alvo;
+		METALLIC *= 1.0 - alvo;
+		CLEARCOAT *= 1.0 - alvo;
+	} else {
+		ALBEDO = sem_cor(ALBEDO);
 	}
 }

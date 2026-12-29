@@ -30,7 +30,19 @@ var granulado := 1.0
 var cor_viva := 0.75
 var visao := 62.0
 
-var filtro := 1              ## a cara do jogo, na ordem de NOMES_FILTRO
+var mira_tipo := 0            ## na ordem de Mira.NOMES
+var mira_tamanho := 1.0
+var mira_grossura := 2.0
+var mira_vao := 5.0
+var mira_cor := 0
+var mira_matiz := 120.0       ## so vale na cor "Do seu jeito"
+var mira_forte := 1.0
+var mira_contorno := true
+var mira_ponto := true
+var mira_abre := true         ## abre com o tiro e com a corrida
+
+var filtro := 5              ## a cara do jogo, na ordem de NOMES_FILTRO
+var pixel := 1               ## tamanho do ponto na cara Chumbo
 var filtro_forca := 1.0
 ## Por dificuldade: vida deles, dano deles, erro na mira, pressa pra mirar, quanto adiantam o tiro em quem corre, espera antes da rajada, folga entre tiros andando
 const DUREZA := [
@@ -49,9 +61,9 @@ const NOMES_LIMITE := ["Sem limite", "30", "60", "75", "120", "144", "165", "240
 ## [escala, suavizar, sombra, espelho, nevoa, oclusao, clarao, desfoque]
 const PACOTES := [[0.75, 1, 0, 1, false, false, true, false], [1.0, 2, 1, 2, true, false, true, false], [1.0, 2, 2, 3, true, true, true, true]]
 
-const VERSAO := 2
-const REFEITOS := ["brilho", "cor_viva", "granulado"]
-const LISTA := ["dificuldade", "filtro", "filtro_forca", "sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "granulado", "cor_viva", "visao"]
+const VERSAO := 3
+const REFEITOS := ["filtro", "filtro_forca"]
+const LISTA := ["dificuldade", "pixel", "mira_tipo", "mira_tamanho", "mira_grossura", "mira_vao", "mira_cor", "mira_matiz", "mira_forte", "mira_contorno", "mira_ponto", "mira_abre", "filtro", "filtro_forca", "sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "granulado", "cor_viva", "visao"]
 
 func pacote(n: int) -> void:
 	qualidade = n
@@ -157,7 +169,11 @@ func salvar() -> void:
 		c.set_value("teclas", a, teclas[a])
 	c.save(ARQUIVO)
 
-const NOMES_FILTRO := ["Limpo", "Jornal", "Fita", "Porão", "Bruma"]
+const NOMES_FILTRO := ["Limpo", "Jornal", "Fita", "Porão", "Bruma", "Chumbo"]
+const JORNAL := 1
+const CHUMBO := 5
+const NOMES_PIXEL := ["Fino", "Médio", "Grosso", "Gigante"]
+const LINHAS := [720.0, 540.0, 400.0, 290.0]        ## quantas linhas tem a imagem pintada
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

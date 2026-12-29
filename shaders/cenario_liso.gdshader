@@ -17,7 +17,7 @@ void fragment() {
 	vec3 vista = normalize(CAMERA_POSITION_WORLD - mundo);
 	vec3 np = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (UV2.x < -0.5) { vec3 lixo = luz_da_sonda(mundo, np, np, d); }
-	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
+	ALBEDO = sem_cor(a); ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
 	CLEARCOAT = verniz_ok(p.b * ao, NORMAL, VIEW);
 	CLEARCOAT_ROUGHNESS = 0.15;
 	AO = ao; AO_LIGHT_AFFECT = 0.2;

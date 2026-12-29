@@ -47,6 +47,10 @@ common/physics_interpolation=true
 
 [shader_globals]
 
+camera_lenta={
+"type": "float",
+"value": 0.0
+}
 espelho={
 "type": "sampler2D",
 "value": ""

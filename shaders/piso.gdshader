@@ -102,7 +102,7 @@ void fragment() {
 		IRRADIANCE = vec4(luz, 1.0);
 		AO = ao; AO_LIGHT_AFFECT = 0.25;
 	}
-	ALBEDO = c * (1.0 - quanto * 0.6);
+	ALBEDO = sem_cor(c * (1.0 - quanto * 0.6));
 	ROUGHNESS = clamp(asp, 0.04, 1.0);
 	SPECULAR = mix(0.5, 0.35, espelho_forca);
 	NORMAL_MAP = vec3(torto * 0.5 + 0.5, 1.0);

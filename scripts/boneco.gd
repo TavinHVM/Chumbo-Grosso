@@ -157,6 +157,15 @@ func empunhar(tipo: String, dupla := false) -> void:
 			pistola_e.transform = Transform3D(Basis(Vector3(0, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, -1)), Vector3(0.023, 0.080, -0.026))
 			_suporte[1].add_child(pistola_e)
 
+var _perigo := -1.0
+## Quem e ameaca sai em vermelho na camera lenta. Morto, inocente e amigo ficam na cor do papel
+func perigo(q: float) -> void:
+	if q == _perigo:
+		return
+	_perigo = q
+	for m in _materiais:
+		m.set_shader_parameter("perigo", q)
+
 func _vestir(nome: String, tom: Color) -> void:
 	for m: MeshInstance3D in esqueleto.find_children("*", "MeshInstance3D", true, false):
 		if m.get_parent() != esqueleto:

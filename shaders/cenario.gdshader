@@ -37,7 +37,7 @@ void fragment() {
 	vec3 np = normalize((INV_VIEW_MATRIX * vec4(TANGENT * t.x + BINORMAL * t.y + NORMAL * sqrt(max(1.0 - dot(t.xy, t.xy), 0.04)), 0.0)).xyz);
 	if (any(isnan(np))) { np = frente; }
 	vec3 vista = normalize(CAMERA_POSITION_WORLD - mundo);
-	ALBEDO = a; ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
+	ALBEDO = sem_cor(a); ROUGHNESS = r; METALLIC = m; SPECULAR = 0.45;
 	NORMAL_MAP = texture(normal_tex, uv).rgb;
 	NORMAL_MAP_DEPTH = relevo;
 	CLEARCOAT = verniz_ok(verniz * ao, NORMAL, VIEW);

@@ -132,6 +132,7 @@ func _enxerga() -> bool:
 	return r.is_empty()
 
 func _physics_process(delta: float) -> void:
+	boneco.perigo(0.0 if estado == Estado.MORTO or de_paz else 1.0)
 	if estado == Estado.MORTO or aguarda_entrada:
 		return
 	_espera -= delta
