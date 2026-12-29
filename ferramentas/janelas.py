@@ -30,15 +30,31 @@ def cubo(c, t, M, rz=0., ch=.006):
     x, y, z = (a / 2 for a in t); o = malha([(sx * x, sy * y, sz * z) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], M); o.location = c; o.rotation_euler[2] = math.radians(rz)
     if ch: b = o.modifiers.new("b", "BEVEL"); b.width = ch; b.segments = 2
     return o
+_FICHA = __import__("json").load(open(f"{R_}/assets/objetos/objetos.json"))
+def veste(o, pasta, nomes):
+    """as texturas ficam fora do glb: liga cor, normal e aspereza de cada parte"""
+    for i, sl in enumerate(o.material_slots):
+        n = nomes(i, sl.material.name if sl.material else "")
+        if not n or not os.path.exists(f"{pasta}/{n}.jpg"): continue
+        M = bpy.data.materials.new(n); M.use_nodes = True; t = M.node_tree; p = t.nodes["Principled BSDF"]
+        for suf, ent in (("", "Base Color"), ("_r", "Roughness"), ("_n", "Normal")):
+            if not os.path.exists(f"{pasta}/{n}{suf}.jpg"): continue
+            im = t.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(f"{pasta}/{n}{suf}.jpg", check_existing=True)
+            if suf: im.image.colorspace_settings.name = "Non-Color"
+            if suf == "_n": nm = t.nodes.new("ShaderNodeNormalMap"); t.links.new(im.outputs[0], nm.inputs["Color"]); t.links.new(nm.outputs[0], p.inputs[ent])
+            else: t.links.new(im.outputs[0], p.inputs[ent])
+        sl.material = M
 def movel(nome, x, y, z=0., g=0., k=1.):
-    antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f"{R_}/assets/objetos/{nome}.glb"); novos = [o for o in bpy.data.objects if o not in antes]; e = bpy.data.objects.new("e", None); bpy.context.collection.objects.link(e)
+    antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f"{R_}/assets/objetos/{nome}.glb"); novos = [o for o in bpy.data.objects if o not in antes]; e = bpy.data.objects.new("e", None); bpy.context.collection.objects.link(e); ms = _FICHA[nome]["mat"]
     for o in novos:
+        if o.type == "MESH": veste(o, f"{R_}/assets/objetos/tex", lambda i, _: ms[min(i, len(ms) - 1)])
         if o.parent is None: o.parent = e
     e.location = (x, y, z); e.rotation_euler[2] = math.radians(g); e.scale = (k,) * 3; return e
 def gente(nome, x, y, g=0., anim="Idle_Neutral", quadro=12, z=0.):
     antes = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f"{R_}/assets/gente/{nome}.glb"); novos = [o for o in bpy.data.objects if o not in antes]; e = bpy.data.objects.new("e", None); bpy.context.collection.objects.link(e)
     for o in novos:
         if o.parent is None: o.parent = e
+        if o.type == "MESH": veste(o, f"{R_}/assets/gente/tex", lambda i, m: {"Corpo": "corpo_", "Cabeca": "cabeca_"}.get(m.split(".")[0], "_") + nome)
         if o.type == "ARMATURE":
             a = next((a for a in bpy.data.actions if a.name.split("|")[-1].startswith(anim)), None)
             if o.animation_data:
@@ -86,20 +102,23 @@ def vaso(x, y, z, M_folha="355a2a", seed=3, k=1.):
         a, el, L = r.random() * 6.3, r.uniform(.5, 1.4), r.uniform(.18, .34) * k; P = []
         for t in range(6): u = t / 5; rr = L * u * math.cos(el * (1 - .5 * u)); P.append((x + rr * math.cos(a), y + rr * math.sin(a), z + .14 * k + L * u * math.sin(el) - .3 * L * u * u, .028 * k * math.sin(pi * min(1, u * .9 + .1))))
         V = [q for p in P for q in ((p[0] - p[3] * math.sin(a), p[1] + p[3] * math.cos(a), p[2]), (p[0] + p[3] * math.sin(a), p[1] - p[3] * math.cos(a), p[2]))]; malha(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(5)], M, True)
-def tela(x, y, z, g, M, w=.36, h=.28): o = cubo((x, y, z), (w, .01, h), M, g, 0); return o
+def chiado(c, f):
+    M = bpy.data.materials.new("ch"); M.use_nodes = True; t = M.node_tree; p = t.nodes["Principled BSDF"]; p.inputs["Base Color"].default_value = (.02, .02, .02, 1); p.inputs["Roughness"].default_value = .15; g = t.nodes.new("ShaderNodeTexCoord"); n = t.nodes.new("ShaderNodeTexWhiteNoise"); e = t.nodes.new("ShaderNodeMapping"); e.inputs["Scale"].default_value = (170,) * 3
+    a = t.nodes.new("ShaderNodeVectorMath"); a.operation = "FLOOR"; x = t.nodes.new("ShaderNodeMath"); x.operation = "MULTIPLY_ADD"; x.inputs[1].default_value = .9; x.inputs[2].default_value = .25; b = t.nodes.new("ShaderNodeMath"); b.operation = "MULTIPLY"; b.inputs[1].default_value = f; t.links.new(g.outputs["Object"], e.inputs[0]); t.links.new(e.outputs[0], a.inputs[0]); t.links.new(a.outputs[0], n.inputs[0]); t.links.new(n.outputs[0], x.inputs[0]); t.links.new(x.outputs[0], b.inputs[0]); t.links.new(b.outputs[0], p.inputs["Emission Strength"]); p.inputs["Emission Color"].default_value = cor(c); return M
+def tela(x, y, z, g, M, w=.36, h=.28): o = cubo((x, y, z), (w, .012, h), M, g, 0); b = o.modifiers.new("b", "BEVEL"); b.width = .045; b.segments = 4; b.limit_method = "NONE"; b.affect = "EDGES"; o.modifiers.new("s", "NODES") if False else None; return o
 PA = lambda c, t="massa", m=2.6: mat("par", c, t, m)
 TACO = lambda: mat("taco", "a8825c", "taco", 1.6, .45)
 # ---------------------------------------------------------------- janelas de apartamento. peitoril em .9, camera na calcada, olhando de baixo
 def j0():   # sala de jantar, lampada com cupula verde em cima da mesa
     comodo(3.2, 3.6, 2.7, PA("b98c58"), TACO()); bulbo(.15, 1.7, 1.95, 62, cupula="2e5a44"); movel("mesa_madeira", .15, 1.7); movel("cristaleira", -.35, 3.2); movel("quadro_foto", 1.0, 3.55, 1.55); movel("cadeira_branca", .55, 2.3, g=180); cortina(-.72, -.36, .8, 2.62, mat("pano", "c9b48c", passa=.45), 5, seed=1); cortina(.42, .72, .8, 2.62, mat("pano2", "c9b48c", passa=.45), 4, seed=2)
 def j1():   # cozinha de azulejo, fluorescente
-    comodo(3., 3., 2.7, mat("az", "cfd3c4", "azulejo", 1.2, .25), mat("p", "8a8a80", "granilite", 1.2, .4)); tubo(0, 1.5, 2.6, 46); movel("armario_branco", -.6, 2.7, 1.45); movel("armario_branco", .62, 2.7, 1.45); movel("fogao", .5, 2.6); movel("relogio_parede", 0, 2.97, 1.95); movel("panela", .5, 2.6, .87); vaso(-.38, .02, .92, k=.8); cubo((.36, .06, 1.02), (.10, .07, .22), mat("deterg", "c9b32c", asp=.3)); cortina(-.7, .7, 2.02, 2.56, mat("bando", "d6cfc0", passa=.5), 12, .02, seed=3)
+    comodo(3., 3., 2.7, mat("az", "cfd3c4", "azulejo", 1.2, .25), mat("p", "8a8a80", "granilite", 1.2, .4)); tubo(0, 1.5, 2.6, 26); movel("armario_branco", -.6, 2.7, 1.45); movel("armario_branco", .62, 2.7, 1.45); movel("fogao", .5, 2.6); movel("relogio_parede", 0, 2.97, 1.95); movel("panela", .5, 2.6, .87); vaso(-.38, .02, .92, k=.8); cubo((.36, .06, 1.02), (.10, .07, .22), mat("deterg", "c9b32c", asp=.3)); cortina(-.7, .7, 2.02, 2.56, mat("bando", "d6cfc0", passa=.5), 12, .02, seed=3)
 def j2():   # quarto, abajur ambar, guarda-roupa com mala em cima
     comodo(3., 3.4, 2.7, PA("8d6f63", "papel_coqueiro", 1.1), TACO()); luz((.95, 2.7, 1.25), 26, "ff9c48", .08); movel("criado", .95, 2.9); movel("lampada_mesa", .95, 2.85, .62, 200); movel("cama_ferro", .2, 2.1, g=0); movel("estante_pobre", -.85, 3.05); movel("mala", -.85, 3.05, 2.06); movel("quadro_foto", .5, 3.36, 1.65); cortina(-.72, .02, .8, 2.62, mat("pano", "7d3b30", passa=.4), 8, seed=5)
 def j3():   # cortina fechada com alguem parado atras
     comodo(3.2, 3.4, 2.7, PA("c9a874"), TACO()); bulbo(-.3, 2.3, 2.15, 95); gente("capanga8", .12, 1.05, 14); cortina(-.75, .75, .8, 2.62, mat("pano", "d9b987", passa=.78), 15, .028, seed=8)
 def j4():   # so a televisao ligada
-    comodo(3.4, 3.2, 2.7, PA("7f8a86"), TACO()); movel("armario_rua", .55, 2.2); movel("tv_velha", .55, 2.15, 1.12, 24); T = mat("tela", "8fb4e8", emite=5.); tela(.47, 1.90, 1.38, 24, T); luz((.3, 1.5, 1.5), 14, "7fa8f0", .16); movel("poltrona", -.55, 1.5, 0, 150); movel("quadro_foto", -.5, 3.16, 1.6); movel("vinho_b", -.2, .02, .92); cortina(-.74, -.48, .8, 2.62, mat("pano", "8e8f96", passa=.4), 4, seed=9)
+    comodo(3.4, 3.2, 2.7, PA("7f8a86"), TACO()); movel("armario_rua", .55, 2.2); movel("tv_velha", .55, 2.15, 1.12, 24); T = chiado("9fc0f0", .9); tela(.47, 1.90, 1.38, 24, T); luz((.3, 1.5, 1.5), 14, "7fa8f0", .16); movel("poltrona", -.55, 1.5, 0, 150); movel("quadro_foto", -.5, 3.16, 1.6); movel("vinho_b", -.2, .02, .92); cortina(-.74, -.48, .8, 2.62, mat("pano", "8e8f96", passa=.4), 4, seed=9)
 def j5():   # obra parada: lampada nua, escada, parede no tijolo
     comodo(3.2, 3.4, 2.7, mat("tij", "c8a890", "tijolo", 1.5), mat("c", "8a857a", "concreto", 2)); bulbo(.35, 1.9, 2.1, 80, "ffcf90"); movel("escada_mao", -.35, 2.2, .75, 20, 1.15); cubo((-.35, 2.2, .37), (1.2, .9, .74), mat("cav", "7a5a3a", "madeira_crua", 1)); movel("galao", .62, 2.6, .9); cubo((.6, 2.7, .45), (.7, .5, .9), mat("cx", "8a7050", "papelao", 1)); movel("lata_ferrugem", -.45, .03, .92); [cubo((-.5 + i * .02, 3.1, 1.3), (.05, .03, 2.6), mat(f"rp{i}", "9a7a52", "madeira_crua", 1), 0) for i in range(0, 9, 4)]
 def j6():   # planta e gaiola na contraluz de cortina branca
@@ -118,7 +137,7 @@ def j8():   # quarto alugado de luz vermelha
 def j9():   # persiana quase fechada, luz fria de escritorio
     comodo(3.4, 3.4, 2.7, PA("a9aca2"), mat("p", "77756c", "granilite", 1.2, .4)); tubo(0, 1.8, 2.62, 60); movel("prateleira_aco", .4, 3.0, .3); movel("livros", .2, 3.0, 1.62); gente("professor", -.25, 1.2, -30); persiana(-.70, .70, .9, 2.52, mat("lam", "b9b6a8", asp=.4), 30, (9, 21, 22))
 # apagadas: ainda se ve alguma coisa, com o poste da rua entrando
-def _rua(f=9., c="ffb468"): luz((-3.2, -4.2, .2), f * 14, c, .12)
+def _rua(f=9., c="ffb468"): luz((-3.2, -4.2, .2), f * 34, c, .12); luz((2.6, -5.0, 3.0), f * 9, "8fa8d8", .3)
 def a0(): comodo(3., 3., 2.7, PA("8a7a60"), TACO()); _rua(); cortina(-.75, -.02, .8, 2.62, mat("pano", "a8987a", passa=.2), 8, seed=3); cortina(.08, .75, .8, 2.62, mat("pano", "a8987a", passa=.2), 7, seed=4)
 def a1(): comodo(3., 3., 2.7, PA("6f7a78"), TACO()); _rua(6); persiana(-.70, .70, .9, 2.52, mat("lam", "8f8d84", asp=.45), 62, (30,))
 def a2(): comodo(3., 3.6, 2.7, PA("7a6a58"), TACO()); _rua(8); movel("cadeira_branca", .2, 1.1, .35, 160); movel("estante_pobre", -.4, 3.2); luz((1.2, 3.3, 1.9), 3.2, "ffb060", .05); cortina(-.75, -.45, .8, 2.62, mat("pano", "6a4a40", passa=.2), 4, seed=5)
@@ -137,13 +156,13 @@ def v0():   # conserto de televisao: todas ligadas no chiado
     for i, (x, y, z, g) in enumerate(((-.62, 1.1, .55, 8), (.08, 1.12, .55, -6), (.70, 1.08, .55, 12), (-1.25, 2.75, .62, 0), (-.25, 2.75, .62, 0), (.7, 2.75, .62, 0), (-1.2, 2.75, 1.22, 0), (-.25, 2.75, 1.22, 0), (.72, 2.75, 1.22, 0), (-1.2, 2.75, 1.92, 0), (.7, 2.75, 1.92, 0), (1.35, 1.6, 0, -30))):
         movel("tv_velha" if i % 3 else "tv_preta", x, y, z, g)
         if i in (3, 7, 10): continue
-        c = ("9fc0ee", "b8cbe6", "8fb0e0", "d6dcd8")[i % 4]; a = math.radians(g); w, h, d, sx = (.33, .27, .245, -.06) if i % 3 else (.25, .2, .185, -.04); tela(x + sx * math.cos(a) + d * math.sin(a), y - d * math.cos(a) + sx * math.sin(a), z + (.25 if i % 3 else .24), g, mat(f"t{i}", c, emite=r.uniform(1.6, 4.)), w, h); luz((x + (d + .15) * math.sin(a), y - (d + .15) * math.cos(a), z + .25), 3.2, c, .12)
+        c = ("9fc0ee", "b8cbe6", "8fb0e0", "d6dcd8")[i % 4]; a = math.radians(g); w, h, d, sx = (.33, .27, .245, -.06) if i % 3 else (.25, .2, .185, -.04); tela(x + sx * math.cos(a) + d * math.sin(a), y - d * math.cos(a) + sx * math.sin(a), z + (.25 if i % 3 else .24), g, chiado(c, r.uniform(.45, 1.0)), w, h); luz((x + (d + .15) * math.sin(a), y - (d + .15) * math.cos(a), z + .25), 3.2, c, .12)
     grade_loja()
 def v1():   # barbearia, so a lampada do espelho
-    comodo(3.8, 3.2, 2.9, mat("az", "b9c4b4", "azulejo", 1.2, .25), mat("p", "9a9488", "ladrilho", 1.2, .4)); [movel("cadeira_azul", x, 1.5, g=180) for x in (-.8, .6)]; [cubo((x, 3.12, 1.55), (.9, .02, 1.1), mat("esp", "c0c8c8", asp=.03)) for x in (-.8, .6)]; [setattr(cubo((x, 3.1, 1.55), t, mat("mol", "5a3a24", asp=.4)), "location", p) for x in (-.8, .6) for t, p in (((1.0, .05, .05), (x, 3.1, 2.12)), ((1.0, .05, .05), (x, 3.1, .98)), ((.05, .05, 1.2), (x - .48, 3.1, 1.55)), ((.05, .05, 1.2), (x + .48, 3.1, 1.55)))]
-    cubo((-.1, 2.95, .92), (2.6, .34, .05), mat("marm", "b8b4a8", asp=.2)); [movel(n, x, 2.92, .95) for n, x in (("spray", -.95), ("vinho_a", -.7), ("spray_b", -.6), ("jarra", .4), ("vinho_c", .75), ("spray", .9))]; tubo(-.1, 3.05, 2.28, 22, "ffe6b8"); movel("relogio_parede", 1.45, 3.17, 1.9); movel("radio", 1.4, 2.8, .9); cubo((1.4, 2.8, .45), (.5, .4, .9), mat("cr", "5a4030", "movel", 1)); movel("quadro_foto", -1.55, 3.17, 1.6); grade_loja()
+    comodo(3.8, 3.2, 2.9, mat("az", "b9c4b4", "azulejo", 1.2, .25), mat("p", "9a9488", "ladrilho", 1.2, .4)); [movel("poltrona", x, 1.75, .22, 180 + g) for x, g in ((-.8, 8), (.6, -14))]; [cubo((x, 1.75, .11), (.12, .12, .22), mat("pe", "b8b8b8", asp=.25)) for x in (-.8, .6)]; [cubo((x, 3.12, 1.55), (.9, .02, 1.1), mat("esp", "c0c8c8", asp=.03)) for x in (-.8, .6)]; [setattr(cubo((x, 3.1, 1.55), t, mat("mol", "5a3a24", asp=.4)), "location", p) for x in (-.8, .6) for t, p in (((1.0, .05, .05), (x, 3.1, 2.12)), ((1.0, .05, .05), (x, 3.1, .98)), ((.05, .05, 1.2), (x - .48, 3.1, 1.55)), ((.05, .05, 1.2), (x + .48, 3.1, 1.55)))]
+    cubo((-.1, 2.95, .92), (2.6, .34, .05), mat("marm", "b8b4a8", asp=.2)); [movel(n, x, 2.92, .95) for n, x in (("spray", -.95), ("vinho_a", -.7), ("spray_b", -.6), ("jarra", .4), ("vinho_c", .75), ("spray", .9))]; tubo(-.1, 2.95, 2.36, 44, "ffe6b8"); movel("relogio_parede", 1.45, 3.17, 1.9); movel("radio", 1.4, 2.8, .9); cubo((1.4, 2.8, .45), (.5, .4, .9), mat("cr", "5a4030", "movel", 1)); movel("quadro_foto", -1.55, 3.17, 1.6); grade_loja()
 def v2():   # moveis usados, um abajur esquecido aceso
-    comodo(3.8, 3.4, 2.9, PA("8f7a58"), mat("p", "6e6456", "madeira_crua", 1.6)); movel("sofa_couro", -.6, 1.3, 0, 8); movel("cristaleira", -.7, 3.0); movel("poltrona", 1.0, 1.4, 0, -24); movel("mesa_madeira", .55, 2.5); movel("lampada_mesa", .6, 2.45, .80, 190); luz((.6, 2.2, 1.5), 34, "ffac58", .07); movel("radio", .25, 2.5, .8); movel("espelho", 1.45, 3.3, 1.1); movel("cadeira_branca", -1.45, 2.2, 0, 60); movel("cadeira_branca", .75, 2.95, .8, 170); movel("mala_b", -1.4, .8, 0, 10); movel("tv_preta", 1.35, 2.9, .62); movel("criado", 1.35, 2.9); movel("quadro_foto", .2, 3.36, 1.7); movel("bola", .1, .7); grade_loja()
+    comodo(3.8, 3.4, 2.9, PA("8f7a58"), mat("p", "6e6456", "madeira_crua", 1.6)); luz((-1.0, .2, 2.4), 10, "ffc27a", .2); movel("sofa_couro", -.6, 1.3, 0, 8); movel("cristaleira", -.7, 3.0); movel("poltrona", 1.0, 1.4, 0, -24); movel("mesa_madeira", .55, 2.5); movel("lampada_mesa", .6, 2.45, .80, 190); luz((.6, 2.2, 1.5), 34, "ffac58", .07); movel("radio", .25, 2.5, .8); movel("espelho", 1.45, 3.3, 1.1); movel("cadeira_branca", -1.45, 2.2, 0, 60); movel("cadeira_branca", .75, 2.95, .8, 170); movel("mala_b", -1.4, .8, 0, 10); movel("tv_preta", 1.35, 2.9, .62); movel("criado", 1.35, 2.9); movel("quadro_foto", .2, 3.36, 1.7); movel("bola", .1, .7); grade_loja()
 def v3():   # farmacia de plantao: tubo frio, prateleira cheia, ninguem no balcao
     comodo(3.8, 3.4, 2.9, PA("c9ccc0"), mat("p", "a8a598", "granilite", 1.1, .3)); [tubo(x, 1.7, 2.8, 40, "e0f2ea") for x in (-.9, .9)]; r = random.Random(2); B = mat("prat", "d2d2c8", asp=.35); [cubo((0, 3.25, .5 + k * .42), (3.6, .28, .025), B) for k in range(5)]; [cubo((x, 3.25, 1.35), (.025, .28, 1.8), B) for x in (-1.8, -.9, 0, .9, 1.8)]
     Cs = [mat(f"c{i}", c, asp=.45) for i, c in enumerate(("b8302a", "d8d4c4", "3a5a8a", "c8a23a", "3f7a5a", "8a8a88", "d08a5a", "e2dfd2"))]

@@ -37,7 +37,7 @@ static func _luz(nome: String) -> StandardMaterial3D:
 	if nome == "luz_letra":
 		m.emission_energy_multiplier = 0.32
 	if nome.begins_with("tela_"):
-		m.emission_texture = load(PASTA + "tex/%s.jpg" % nome.trim_prefix("tela_"))
+		m.emission_texture = load(PASTA + "tex/%s.jpg" % nome.trim_prefix("tela_").trim_suffix("_a"))      # _a: a mesma folha, so que apagada
 		m.emission = Color.BLACK
 		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
 		m.disable_fog = nome == "tela_predio"

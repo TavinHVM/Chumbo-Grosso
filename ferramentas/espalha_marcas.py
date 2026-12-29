@@ -27,7 +27,7 @@ def cena(f):
             if nomes[m].startswith(("pixo_", "fig_")):   # o que ja foi pintado ou pregado de proposito: ninguem escreve por cima
                 v = g.le(p["attributes"]["POSITION"]).astype(np.float64); e = np.ptp(v, 0); c = (v.max(0) + v.min(0)) / 2; i = int(np.argmin(e))
                 if e[i] < .12 and i != 1 and e.max() < 9: nn = np.zeros(3); nn[i] = 1; JA.append((c, nn, float(e[2 if i == 0 else 0]), float(e[1])))
-            if nomes[m].startswith(("tela_predio", "vidro", "folhagem", "pixo_", "carimbo")): continue
+            if nomes[m].startswith(("tela_predio", "tela_janelas", "tela_vitrines", "tela_letreiros", "vidro", "folhagem", "pixo_", "carimbo")): continue
             v = g.le(p["attributes"]["POSITION"]).astype(np.float64); t = g.le(p["indices"]).reshape(-1, 3).astype(np.int64); V.append(v); T.append(t + k); M.append(np.full(len(t), m)); k += len(v)
     me = trimesh.Trimesh(np.vstack(V), np.vstack(T), process=False); return me, np.concatenate(M), nomes, trimesh.ray.ray_pyembree.RayMeshIntersector(me)
 
