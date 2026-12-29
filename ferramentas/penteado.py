@@ -4,10 +4,10 @@ import sys, os, json, math, struct
 import numpy as np, cv2
 CEN, RAIO = np.array([0, .097, -.002]), np.array([.0785, .119, .106])
 ESTILO = {
- "heroi": dict(tipo="cacho", cor=(.150, .112, .088), luz=1.0, n=470, alto=.052, lado=.030, nuca=.036, testa=.030, raio=(.0042, .0064), passo=(.0115, .0155), larg=(.0062, .0092), semente=4),
- "cido": dict(tipo="cacho", cor=(.128, .098, .078), luz=1.0, n=400, alto=.044, lado=.012, nuca=.040, testa=.004, raio=(.0038, .0058), passo=(.011, .015), larg=(.0060, .0085), semente=8),
- "quintela": dict(tipo="cacho", cor=(.205, .145, .100), luz=1.1, n=420, alto=.052, lado=.030, nuca=.030, testa=.010, raio=(.0055, .0085), passo=(.017, .024), larg=(.0070, .0110), semente=12),
- "celine": dict(tipo="liso", cor=(.125, .092, .080), luz=1.0, n=620, semente=2),
+ "heroi": dict(tipo="cacho", cor=(.092, .068, .055), luz=1.0, n=560, alto=.050, lado=.024, nuca=.026, testa=.026, raio=(.0036, .0066), passo=(.011, .018), larg=(.0044, .0074), semente=4),
+ "cido": dict(tipo="cacho", cor=(.080, .061, .050), luz=1.0, n=470, alto=.040, lado=.009, nuca=.030, testa=.002, raio=(.0034, .0058), passo=(.011, .017), larg=(.0044, .0070), semente=8),
+ "quintela": dict(tipo="cacho", cor=(.120, .086, .062), luz=1.05, n=500, alto=.050, lado=.024, nuca=.022, testa=.008, raio=(.0045, .0085), passo=(.016, .026), larg=(.0050, .0084), semente=12),
+ "celine": dict(tipo="liso", cor=(.070, .052, .046), luz=1.0, n=760, semente=2),
 }
 class Glb:
     def __init__(s, arq):
@@ -56,7 +56,7 @@ def folha(tipo, cor, luz=1., px=2048, col=8, semente=3):
     for c in range(col):
         x0 = (c + .5) * lar; ralo = c >= col - 2; n = int((90 if tipo == "cacho" else 150) * (1 - .22 * (c % 3) / 2) * (.16 if ralo else 1)); C = []
         for i in range(n):
-            a = r.uniform(-.43, .43) if not ralo else r.uniform(-.40, .40); ini = 0 if r.random() < .9 else r.uniform(0, .2); fim = r.uniform(.80, .995) if tipo == "cacho" else r.beta(3.2, 1.3) * .5 + .49; fecha = r.uniform(.78, 1.08) if not ralo else r.uniform(.9, 1.15); ph = r.uniform(0, 6.28); o = r.uniform(.004, .022) * (1 if tipo == "cacho" else .8)
+            a = float(np.clip(r.normal(0, .20), -.46, .46)) if tipo == 'cacho' and not ralo else r.uniform(-.43, .43); ini = 0 if r.random() < .9 else r.uniform(0, .2); fim = r.uniform(.80, .995) if tipo == "cacho" else r.beta(3.2, 1.3) * .5 + .49; fecha = r.uniform(.78, 1.08) if not ralo else r.uniform(.9, 1.15); ph = r.uniform(0, 6.28); o = r.uniform(.004, .022) * (1 if tipo == "cacho" else .8)
             x = x0 + lar * np.clip(a * (1 - (1 - fecha) * t) + o * np.sin(2 * math.pi * r.uniform(1., 3.) * t + ph) + r.normal(0, .025) * t ** 2, -.47, .47); y = (ini + (fim - ini) * t) * W; C.append((r.random(), np.stack([x, y], 1), r.choice([2, 3, 3, 4, 5]) if not ralo else r.choice([2, 2, 3]), (r.lognormal(0, .38))))
         C.sort(key=lambda q: q[0])
         for z, P, g, l in C:
@@ -98,9 +98,9 @@ def cachos(T3, cab, c_):
         P, nn = guia(p, .42); P, L = reamostra(P, 7); T, U, W = transporte(P); rad = nrm(P - c); l = nrm(np.cross(T, rad)); tela.fita(P, l, nrm(rad + r.normal(0, .1, 3)), .021 * r.uniform(.8, 1.2), r.integers(6), 8, r.random() < .5, 0, .85)
     fora = nrm(np.array([0, 1., 0]))
     def mola(P0, rc, passo, larg, col, fino=False):
-        _, L = reamostra(P0, 16); volt = L / passo * 1.25; n = int(max(10, volt * 7.5)); P, _ = reamostra(P0, n); T, U, W = transporte(P); s = np.linspace(0, 1, n); mao = 1 if r.random() < .5 else -1; fi = r.uniform(0, 6.28) + mao * 2 * math.pi * volt * s; ra = rc * np.clip(s * 4.5 + .12, 0, 1) * (1 - .30 * s ** 2); e = U * np.cos(fi)[:, None] + W * np.sin(fi)[:, None]
+        _, L = reamostra(P0, 16); volt = L / passo * 1.25; n = int(max(10, volt * 6.5)); P, _ = reamostra(P0, n); T, U, W = transporte(P); s = np.linspace(0, 1, n); mao = 1 if r.random() < .5 else -1; de, fr, ab = r.uniform(.3, 1.1), r.uniform(3, 7), r.uniform(.7, 1.35); fi = r.uniform(0, 6.28) + mao * 2 * math.pi * volt * s ** ab + de * np.sin(s * fr + de * 9); ra = rc * np.clip(s * 4.5 + .12, 0, 1) * (1 - .30 * s ** 2) * (1 + .28 * np.sin(s * fr * 1.7 + de * 5)); e = U * np.cos(fi)[:, None] + W * np.sin(fi)[:, None]
         Q = P + e * ra[:, None]; k, q = cranio(Q, c, 1.015); Q = np.where(k[:, None] < 1, c + q / np.maximum(k, .2)[:, None] * RAIO * 1.015, Q); Tq = nrm(np.gradient(Q, axis=0)); l = nrm(np.cross(e, Tq)); w = larg * np.interp(s, [0, .12, .7, 1], [.55, 1, .95, .45]); N = nrm(e * .62 + nrm(Q - c) * .75); tela.fita(Q, l, N, w, col, 8, r.random() < .5)
-    for p in R: P, nn = guia(p); mola(P, r.uniform(*c_["raio"]), r.uniform(*c_["passo"]), r.uniform(*c_["larg"]), r.integers(6))
+    for p in R: P, nn = guia(p); sol = r.random() < .22; mola(P, r.uniform(*c_["raio"]) * (.8 if sol else 1), r.uniform(*c_["passo"]) * (1.9 if sol else 1), r.uniform(*c_["larg"]), r.integers(6))
     # frizz: poucos fios soltos por fora do volume
     for p in R[r.permutation(len(R))[:int(c_["n"] * .42)]]: P, nn = guia(p, 1.16); mola(P, r.uniform(*c_["raio"]) * r.uniform(1.1, 1.8), r.uniform(*c_["passo"]) * 1.25, .010, r.integers(6, 8), True)
     return tela.fecha()
@@ -109,13 +109,14 @@ def comprido(T3, cab, c_, corpo):
     from scipy.spatial import cKDTree
     r = np.random.default_rng(c_["semente"]); c = cab + CEN; tela = Tela(); K = cKDTree(corpo[0]); risca = .008; R = raizes(T3[(T3[:, :, 1].min(1) > cab[1] + .055)], c_["n"], r)
     for i, p in enumerate(R):
-        d = p - cab; cam = i / len(R); nn = nrm((p - c) / RAIO ** 2); lad = np.sign(d[0] - risca) or 1; C = r.uniform(.33, .47) * (1 - .18 * (r.random() < .35)) - max(0, .16 - d[1]) * .8; N = 18; ds = C / (N - 1); v = np.array([lad * (.75 + .4 * abs(d[0]) / .07), -.05, -.30 - 1.6 * max(0, d[2])]); v -= nn * (v @ nn); v = nrm(v); P = [p - nn * .002]; folga = r.uniform(1.03, 1.105); ph, am = r.uniform(0, 6.3), r.uniform(.002, .007)
+        d = p - cab; cam = i / len(R); nn = nrm((p - c) / RAIO ** 2); lad = np.sign(d[0] - risca) or 1; C = r.uniform(.33, .47) * (1 - .18 * (r.random() < .35)) - max(0, .16 - d[1]) * .8; N = 18; ds = C / (N - 1); fr_ = np.clip((d[2] + .045) / .075, .04, 1); v = np.array([lad * (.75 + .4 * abs(d[0]) / .07) * fr_ + r.normal(0, .10), -.05 - .5 * (1 - fr_), -.30 - 1.6 * max(0, d[2]) - .5 * (1 - fr_)]); v -= nn * (v @ nn); v = nrm(v); P = [p - nn * .002]; folga = r.uniform(1.025, 1.085); ph, am = r.uniform(0, 6.3), r.uniform(.002, .007)
         for j in range(1, N):
             v = nrm(v * .66 + np.array([0, -1., 0]) * .36); q = P[-1] + v * ds; a, b = cranio(q, c, folga)
             if a < 1: q = c + b / a * RAIO * folga
             dd = q - cab
-            if dd[2] > .038 and dd[1] < .155 and abs(dd[0]) < .078: q[0] = cab[0] + lad * (.078 + .004 * r.random())      # nao cobre o rosto
-            sol = np.clip((.03 - dd[1]) / .14, 0, 1); lx = .094 + .050 * sol + .02 * (folga - 1.03) / .07; q[0] = cab[0] + np.clip(q[0] - cab[0], -lx, lx); q[2] = max(q[2], cab[2] - .124 - .035 * sol)
+            xm = .077 * np.clip((.196 - dd[1]) / .075, 0, 1) ** .8
+            if dd[2] > .034 and abs(dd[0]) < xm: q[0] = cab[0] + lad * (xm + .003 * r.random())      # nao cobre o rosto
+            sol = np.clip((.03 - dd[1]) / .14, 0, 1); lx = .086 + .046 * sol + .014 * (folga - 1.03) / .07; q[0] = cab[0] + np.clip(q[0] - cab[0], -lx, lx); q[2] = max(q[2], cab[2] - .124 - .035 * sol)
             dist, k = K.query(q, k=5); nv = nrm(corpo[1][k].mean(0)); fo = float((q - corpo[0][k].mean(0)) @ nv); marg = .010 + .016 * (folga - 1.03) / .07
             if fo < marg and dist[0] < .07: q = q + nv * (marg - fo)
             v = q - P[-1]; v[1] = min(v[1], -.35 * ds) if j > 5 else v[1]; v = nrm(v); P.append(q)
