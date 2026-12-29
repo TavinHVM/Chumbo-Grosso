@@ -11,6 +11,7 @@ var lento := false
 var fator := 1.0
 var drama := 1.0          ## a cena de cinema e a camera da vitima mandam aqui
 var _congelado := 0.0
+var _foto_lenta := OS.has_environment("LENTA")      ## so pras fotos de teste
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -36,7 +37,7 @@ func intensidade_inversa() -> float:
 	return clampf(inverse_lerp(LENTO, 1.0, fator), 0.0, 1.0)
 
 func intensidade() -> float:
-	return 1.0 - intensidade_inversa()
+	return 1.0 if _foto_lenta else 1.0 - intensidade_inversa()
 
 ## Multiplicador que o jogador aplica no proprio movimento e na cadencia
 func vantagem() -> float:
