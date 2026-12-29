@@ -124,11 +124,11 @@ def pinta(nome, de, para, c):
         m = poli(BIGODE[c["bigode"]], .0026); k = m[..., None] * (.72 if c["bigode"] != "fino" else .58); im = im * (1 - k) + k * (fio * .9 + boch * .06); A, C = riscos(r, m, 5200 if c["bigode"] != "fino" else 2600, (16, 34) if c["bigode"] != "fino" else (9, 18), fio * 1.35, 1, (.5, .95), 2.2, .22); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * 1.8; bri += m * .15
     # olho: iris castanha com anel escuro, branco do olho menos branco e a sombra da palpebra de cima
     ex, ey = (.1896, .7168) if nome == "capanga2" else (.264, .932); q = np.hypot(uu - ex, vv - ey); fora_ = np.clip((.060 - q) * 60, 0, 1); ir = np.clip((.0178 - q) * 420, 0, 1); an = np.exp(-((q - .0158) / .0022) ** 2); pal = np.clip((ey - .0015 - vv) * 95, 0, 1) * fora_
-    im *= 1 - (fora_ * (1 - ir))[..., None] * np.array([.20, .27, .31], np.float32); g_ = im.mean(2, keepdims=True); luzinha = np.clip((g_ - .62) * 5, 0, 1); im = im * (1 - ir[..., None]) + ir[..., None] * (np.clip(g_ * 1.05, 0, .55) * np.array([1.02, .62, .36], np.float32) * (1 - luzinha) + g_ * luzinha); im *= 1 - (an * .55 + pal * .50)[..., None].clip(0, .85)
+    im *= 1 - (fora_ * (1 - ir))[..., None] * np.array([.10, .16, .20], np.float32); g_ = im.mean(2, keepdims=True); luzinha = np.clip((g_ - .62) * 5, 0, 1); im = im * (1 - ir[..., None]) + ir[..., None] * (np.clip(g_ * 1.05, 0, .55) * np.array([1.02, .62, .36], np.float32) * (1 - luzinha) + g_ * luzinha); im *= 1 - (an * .55 + pal * .34)[..., None].clip(0, .85)
     orm[..., 0] *= 1 - .92 * cv2.resize((np.clip((.212 - uu) * 90, 0, 1) * np.clip((vv - .60) * 60, 0, 1) * (1 - fora_)).astype(np.float32), (1024, 1024)); orm[..., 0] *= 1 - .8 * cv2.resize(poli(curva([(.449, .411), (.5, .4115), (.551, .411)]), .0012, 4), (1024, 1024))
     if c.get("mullet"): k = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 12) * 1.5, 0, 1)[..., None] * (.55 + .45 * nuvem(r, 90, 2)[..., None]); im = im * (1 - k * .96) + fio * 1.7 * k * .96; bri += k[..., 0] * .3
     # suor e gordura: testa, nariz e bochecha brilham mais que o resto
-    ge = np.clip(verm, 0, 1) * (.05 + .13 * c.get("suor", .2)) * (.5 + nuvem(r, 60, 2)); bri -= ge * pele
+    ge = np.clip(verm - .55 * poli([(.484, .28), (.516, .28), (.522, .35), (.478, .35)], .008), 0, 1) * (.05 + .13 * c.get("suor", .2)) * (.5 + nuvem(r, 60, 2)); bri -= ge * pele
     gx, gy = cv2.Sobel(alt, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(alt, cv2.CV_32F, 0, 1, ksize=3) / 8; nn[..., 0] -= gx * .62; nn[..., 1] += gy * .62; nn = nrm(np.dstack([nn[..., :2], np.maximum(nn[..., 2:], .2)]))
     bri = cv2.resize(bri, (1024, 1024), interpolation=cv2.INTER_AREA); la1 = cv2.resize(la, (1024, 1024)); orm[..., 1] = np.clip(orm[..., 1] + bri, .30, 1); orm[..., 1] = orm[..., 1] * (1 - la1) + np.maximum(orm[..., 1], .58) * la1
     grava(b + ".jpg", im); grava(b + "_n.jpg", nn * .5 + .5, 92); grava(b + "_r.jpg", orm, 92); return razao, boch
@@ -201,13 +201,17 @@ def corrente(b, nome, c):
     F = np.vstack([b.c["T"], b.h["T"] + len(V)]); A = Vt[F]; mk = (A[:, :, 1].max(1) > pe[1] - .30) & (np.abs(A[:, :, 0]).max(1) < .26); A = A[mk]
     def tiro(o, d):
         e1, e2 = A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]; h = np.cross(d, e2); a = (e1 * h).sum(1); a = np.where(np.abs(a) < 1e-12, 1e-12, a); s = o - A[:, 0]; u = (s * h).sum(1) / a; q = np.cross(s, e1); v = (d * q).sum(1) / a; t = (e2 * q).sum(1) / a; ok = (u > -.001) & (v > -.001) & (u + v < 1.001) & (t > 0); t = np.where(ok, t, 9.); i = int(np.argmin(t)); return (t[i], i) if t[i] < 1 else (None, 0)
-    im = cv2.cvtColor(le(c["tex"]), cv2.COLOR_RGB2LAB); Ua = np.vstack([b.c["U"], b.h["U"]])[F][mk]; cab_ = (F.min(1) >= len(V))[mk]; ref = None
-    for t in [0.] + list(th):      # de dentro pra fora: a camiseta e a primeira coisa que o raio acha; onde so tem jaqueta ela fica escondida por baixo
-        fr = (1 + math.cos(t)) / 2; yy = pe[1] + .022 - (c["cai"] + .022) * fr ** 1.7; d = nrm(np.array([math.sin(t) * (.95 - .30 * fr ** 2), 0, math.cos(t)])); o = np.array([pe[0], yy, pe[2] + .012]); k, i = tiro(o, d)
-        if k is None: P.append(P[-1]); continue
-        cor_ = None if cab_[i] else im[tuple(np.clip((Ua[i].mean(0) * len(im)).astype(int), 0, len(im) - 1)[::-1])]
-        if ref is None: ref = cor_; continue
-        solta = cor_ is None or np.linalg.norm((cor_ - ref) * [.6, 1.6, 1.6]) < 17; P.append(o + d * (k + (.0022 + c["r"] * .6 if solta else -.006)))
+    im = cv2.cvtColor(cv2.GaussianBlur(le(c["tex"]), (0, 0), 3), cv2.COLOR_RGB2LAB); Ua = np.vstack([b.c["U"], b.h["U"]])[F][mk]; cab_ = (F.min(1) >= len(V))[mk]; lado_ = .066
+    def olha(x, y):      # de fora pra dentro, na frente: camiseta, pescoco ou lapela?
+        k, i = tiro(np.array([x, y, pe[2] + .5]), np.array([0, 0, -1.])); return (None, None) if k is None else (np.array([x, y, pe[2] + .5 - k]), None if cab_[i] else im[tuple(np.clip((Ua[i].mean(0) * len(im)).astype(int), 0, len(im) - 1)[::-1])])
+    ref = olha(0., pe[1] - c["cai"])[1]; vis = []
+    for t in th:
+        if math.cos(t) > -.15:
+            q = (math.cos(t) + .15) / 1.15; x = math.copysign(lado_ * (1 - q ** 1.5) ** .75, math.sin(t)) if t else 0.; y = pe[1] + .028 - (c["cai"] + .028) * q ** .85; p, cor_ = olha(x, y)
+            if p is not None:
+                solta = cor_ is None or ref is None or np.linalg.norm((cor_ - ref) * [.7, 1.6, 1.6]) < c.get("lim", 14); vis.append(solta); P.append(p + [0, 0, .0022 + c["r"] * .6 if solta else -.018]); continue
+        P.append(np.array([pe[0] + math.sin(t) * lado_, pe[1] + .030, pe[2] + math.cos(t) * .060]))
+    print(nome, "corrente a vista em", round(float(np.mean(vis)), 2))
     P = np.array(P); 
     for _ in range(5): P = np.where(np.linalg.norm(P - np.array([pe[0], 0, pe[2]]), axis=1)[:, None] > 0, (np.roll(P, 1, 0) + P * 2 + np.roll(P, -1, 0)) / 4, P)
     L = np.linalg.norm(np.roll(P, -1, 0) - P, axis=1); s = np.concatenate([[0], np.cumsum(L)]); n = int(s[-1] / (c["r"] * 4.1)); Q = np.stack([np.interp(np.linspace(0, s[-1], n, endpoint=False), s, np.append(P[:, i], P[0, i])) for i in range(3)], 1); j = Junta(); K = cKDTree(Vt); donos = []
@@ -256,7 +260,7 @@ if __name__ == "__main__":
         b = Boneco3D(f"{para}/{nome}.glb")
         if "pele" in c: corpo(b, nome, de, para, razao)
         if c.get("bigode"): bigode(b, c["bigode"], r)
-        if c.get("mullet"): mullet(b, nome, para, r, tuple(np.array(c["fio"]) * 2.3))
+        if c.get("mullet"): mullet(b, nome, para, r, (.112, .084, .066))
         if c.get("corrente"): corrente(b, nome, dict(c["corrente"], tex=f"{para}/tex/corpo_{nome}.jpg"))
         if c.get("oculos"): oculos(b)
         if c.get("palito"): palito(b)
