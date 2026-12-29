@@ -396,6 +396,11 @@ func _chao() -> void:
 ## Colisao e luz do que foi modelado depois: rua a oeste, beco, quintal, banheiro, sobrado
 func _do_quarteirao() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + "bar.json"))
+	# Esta fase monta tudo na mao e nao passa pelo carregar(): sem estas tres linhas ela fica sem o mapa de luz,
+	# sem o que tapa atras das paredes e sem a cerca que segura a camera.
+	_tem_sonda = Cenario.ligar_luz("bar", d)
+	Cenario.tapar(self, "bar")
+	Cenario.cercar(self, "bar")
 	for q: Array in d["solidos"]:
 		solido(Vector3(q[3], q[4], q[5]), Vector3(q[0], q[1], q[2]), q[6])
 	for c: Array in d["cilindros"]:
