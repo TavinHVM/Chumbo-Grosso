@@ -787,7 +787,7 @@
 "azulejo",
 1.2,
 "9fc0c2",
-0.27,
+0.3,
 0,
 0,
 1
@@ -1799,6 +1799,15 @@
 0,
 0,
 1
+],
+"fig_inflavel": [
+"fig",
+1,
+"inflavel",
+0.42,
+0,
+0.12,
+0
 ]
 },
 "luz": {
@@ -1877,6 +1886,26 @@
 "tela_predio": [
 "6a7078",
 0.5
+],
+"tela_janelas": [
+"ffbe78",
+1.25
+],
+"tela_janelas_a": [
+"806040",
+0.42
+],
+"tela_vitrines": [
+"d8d0c0",
+1.35
+],
+"luz_placa": [
+"f2e2ba",
+0.8
+],
+"tela_vidro_arame": [
+"3a4252",
+1.0
 ]
 }
 }
