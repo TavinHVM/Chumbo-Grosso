@@ -80,6 +80,21 @@ def bananeira(x, z, alt, seed):
                 k = m2
         por(mt, dois_lados(np.array(V), F))
 
+def banca(x, z, ry=0, y=0, mat="lata_verde", nome="REVISTAS", acesa=False):
+    """banca de jornal fechada de noite: porta de enrolar com cadeado, testeira com letreiro, teto abaulado, vitrine lateral com capa desbotada"""
+    P = lambda a, b, c: tuple(np.array((x, y, z)) + rot(0, ry, 0) @ np.array((a, b, c), float)); r = (0, ry, 0); W, D_, H = 2.7, 1.5, 2.3; pc = lambda mt, M, p, rr=(0, 0, 0): por(mt, aplica(M, r=rr), P(*p), r)
+    pc("concreto", caixa(W + .16, .10, D_ + .16, .02), (0, .05, 0)); [pc(mat, caixa(.10, H, .10, .02, 2), (sx * (W / 2 - .05), .1 + H / 2, sz * (D_ / 2 - .05))) for sx in (-1, 1) for sz in (-1, 1)]
+    pc(mat, caixa(W - .1, H, .03, .004), (0, .1 + H / 2, -D_ / 2 + .03)); [pc(mat, caixa(.012, H - .1, .02, .003), (d, .1 + H / 2, -D_ / 2 + .006)) for d in np.arange(-1.1, 1.2, .22)]
+    n = 60; pf = [(.018 * abs(math.sin(i * pi / 4)), .18 + i * 1.72 / n) for i in range(n + 1)]; M = varre([(W / 2 - .12, 0), (-W / 2 + .12, 0)], pf); f = M[1][len(M[1]) // 2]; nn = np.cross(M[0][f[1]] - M[0][f[0]], M[0][f[2]] - M[0][f[0]]); M = varre([(-W / 2 + .12, 0), (W / 2 - .12, 0)], pf) if nn[2] < 0 else M; pc("lata_cinza", M, (0, 0, D_ / 2 - .05)); pc("ferro", caixa(W - .2, .09, .05, .01), (0, .16, D_ / 2 - .03)); [(pc("ferro", caixa(.10, .035, .04, .006), (d, .21, D_ / 2 - .005)), pc("latao", caixa(.05, .055, .025, .008, 2), (d, .165, D_ / 2 + .015)), pc("inox", cano([(d - .015, .19, D_ / 2 + .015), (d - .015, .225, D_ / 2 + .015), (d + .015, .225, D_ / 2 + .015), (d + .015, .19, D_ / 2 + .015)], .004, 5), (0, 0, 0))) for d in (-.75, .75)]
+    pc(mat, caixa(W, .44, .16, .02, 2), (0, 2.16, D_ / 2 - .02)); pc("luz_letra" if acesa else "creme", caixa(W - .24, .30, .02, .004), (0, 2.16, D_ / 2 + .065)); pc("vermelho" if not acesa else "preto", texto(nome, "bebas", .27, .008, 0), (0, 2.155, D_ / 2 + .082)); [pc("inox", caixa(.02, .32, .03, .003), (d, 2.16, D_ / 2 + .07)) for d in (-W / 2 + .11, W / 2 - .11)]
+    teto = [(-D_ / 2 - .12, 2.40), (-D_ / 2 - .10, 2.46), (-.45, 2.56), (0, 2.59), (.45, 2.57), (D_ / 2 + .30, 2.46), (D_ / 2 + .33, 2.40), (D_ / 2 + .28, 2.385), (-D_ / 2 - .08, 2.385)]; V = np.array([(l * (W / 2 + .14), b, a) for l in (-1, 1) for a, b in teto]); k = len(teto); F = [[i, (i + 1) % k, k + (i + 1) % k, k + i] for i in range(k)] + [list(range(k))[::-1], [k + i for i in range(k)]]; vol = sum(np.dot(V[f[0]], np.cross(V[f[1]], V[f[2]])) for f in F[:-2]); pc(mat, (V, F if vol > 0 else [f[::-1] for f in F], None), (0, 0, 0))
+    for l in (-1, 1):
+        pc(mat, caixa(.03, H - 1.5, D_ - .12, .004), (l * (W / 2 - .03), .85, 0)); pc("preto", caixa(.02, 1.08, D_ - .2, 0), (l * (W / 2 - .05), 1.80 - .0, 0)); pc("inox", cano([(l * (W / 2 - .02), b, a) for a, b in arred(-D_ / 2 + .12, 1.26, D_ / 2 - .12, 2.30, .03, 2)], .014, 5, True), (0, 0, 0)); pc("vidro", quadro(D_ - .26, 1.02), (l * (W / 2 - .02), 1.78, 0), (0, 90 * l, 0))
+        for i, (dz, b) in enumerate(((-.42, 1.98), (0, 1.99), (.42, 1.97), (-.42, 1.52), (0, 1.51), (.42, 1.53))):
+            nm = ("fig_cartaz_baile", "fig_cartaz_ouro", "fig_cartaz_circo")[(i + int(abs(x))) % 3]
+            pc(nm, quadro(.30, .42), (l * (W / 2 - .034), b, dz), (0, 90 * l, 0))
+    pc("branco", caixa(.42, .22, .30, .02), (-.7, 2.66, -.2)); pc("preto", caixa(.34, .14, .01, 0), (-.7, 2.66, -.045)); c = P(0, 1.3, 0); sol(c, (W, 2.6, D_), ry)
+    for i in range(3): a = P(-1.05 + i * .34, 0, D_ / 2 + .22); jornal(a[0], a[2], ry + 14 * i, y + .012 + i * .006)
 # ---------------------------------------------------------------- o que fica atras dos muros de cada fase: (x, z, frente, fundura, altura, {...})
 CASARIO = {
  "bar": [(-27.6, 20.2, 10.8, 8.2, 6.15, dict(mat="creme", teto="laje", acesas=.1)), (-39.5, 25.0, 9.5, 8, 6.6, dict(mat="desc_azul", teto="laje")), (-50.5, 24.5, 8, 9, 3.6, dict(mat="desc_branco", teto="telha", ry=90)), (-17.0, 24.6, 8.6, 7.6, 3.7, dict(mat="ocre", teto="quatro")), (-7.6, 25.4, 8.2, 8, 6.5, dict(mat="desc_creme", teto="telha")), (3.4, 24.8, 9.5, 7.5, 3.8, dict(mat="desc_verde", teto="telha")), (14.6, 25.6, 8.6, 9, 9.4, dict(mat="desc_branco", teto="laje", acesas=.3)),
