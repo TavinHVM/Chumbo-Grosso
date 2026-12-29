@@ -101,13 +101,30 @@ for x, z, g in ((-1.4, .6, 20), (-.3, 1.2, 80), (1.0, -.8, 200), (1.7, .5, 140))
 FX, FZ = 15.5, 16.5
 gira("granilite", [(5.4, 0), (5.4, .5), (5.3, .58), (5.0, .58), (4.92, .5), (4.92, .12), (0, .1)], (FX, 0, FZ), 48); cil((FX, .4, FZ), 5.3, .8)
 gira("espelho_dagua", [(4.93, .36), (3.0, .36), (1.3, .36), (0, .36)][::-1][::-1], (FX, 0, FZ), 40)
-gira("concreto", [(1.3, .1), (.9, .5), (.5, .9), (.42, 1.5), (.6, 1.8), (1.9, 2.05), (2.0, 2.15), (1.9, 2.2), (.4, 2.0), (.3, 2.5), (.8, 2.9), (.86, 2.98), (.76, 3.0), (.1, 2.86), (.08, 3.3), (0, 3.35)], (FX, 0, FZ), 32); cil((FX, 1.6, FZ), 1.2, 3.2)
+def _gomo(perfil, n=80, gomos=16, f=.045, r0=.62):
+    """torneado com gomo de concha: a borda larga ondula, o fuste fino fica liso"""
+    V, F, U = torno([tuple(v) for v in suave(perfil, 3)], n); V = np.array(V, float); rr = np.hypot(V[:, 0], V[:, 2]); an = np.arctan2(V[:, 0], V[:, 2]); k = np.clip((rr - r0) / .9, 0, 1); q_ = 1 + f * k * (np.abs(np.cos(an * gomos / 2)) - .6); V[:, 0] *= q_; V[:, 2] *= q_; V[:, 1] += .035 * k * (np.abs(np.cos(an * gomos / 2)) - .6); return V, F, U
+por("concreto", _gomo([(1.42, .1), (1.42, .34), (1.30, .40), (1.18, .42), (1.05, .62), (.70, .82), (.50, 1.02), (.42, 1.25), (.40, 1.45), (.50, 1.56), (.52, 1.64), (.44, 1.70), (.60, 1.80), (1.10, 1.90), (1.65, 2.00), (1.98, 2.12), (2.06, 2.20), (2.03, 2.25), (1.92, 2.23), (1.70, 2.14), (1.0, 2.05), (.42, 2.02)]), (FX, 0, FZ), divide=.9)
+por("concreto", _gomo([(.42, 2.0), (.36, 2.08), (.27, 2.20), (.23, 2.38), (.27, 2.50), (.34, 2.55), (.26, 2.60), (.40, 2.68), (.66, 2.78), (.86, 2.90), (.90, 2.96), (.86, 2.99), (.74, 2.95), (.3, 2.88), (.12, 2.88), (.10, 3.0), (.07, 3.1), (.11, 3.2), (.13, 3.3), (.09, 3.42), (0, 3.5)], 56, 12, .06, .35), (FX, 0, FZ))
+for i in range(8):   # bico em cima da mureta e escorrido de limo embaixo da concha
+    a = i * pi / 4 + .2; por("planta", placa([(-.09, 0), (.09, 0), (.05, -.30 - .1 * (i % 3)), (-.02, -.42 - .16 * (i % 2)), (-.07, -.2)], .006), (FX + 1.99 * math.cos(a), 2.15, FZ + 1.99 * math.sin(a)), (0, 90 - math.degrees(a), 0)) if False else None
+cil((FX, 1.6, FZ), 1.2, 3.2)
 for i in range(8): a = i * pi / 4; gira("ferro", [(.05, 0), (.05, .1), (.02, .14), (.02, .2), (0, .2)], (FX + 3.2 * math.cos(a), .34, FZ + 3.2 * math.sin(a)), 8)
 CX, CZ = 24.6, 19.6
 q = loc(CX, CZ, 215)   # boca virada pra fonte
 CASINHA = [CX, CZ, 215]
 for c, t in (((0, 1.25, -1.15), (2.8, 2.5, .16)), ((-1.32, 1.25, 0), (.16, 2.5, 2.2)), ((1.32, 1.25, 0), (.16, 2.5, 2.2))): por("ocre", grade(caixa(*t, .01), PASSO), q(*c), (0, 215, 0)); sol(q(*c), t, 215)
-por("concreto", grade(caixa(3.2, .14, 2.7, .03, 2), PASSO), q(0, 2.55, 0), (0, 215, 0)); por("concreto", caixa(2.9, .08, 2.4, .02), q(0, .04, 0), (0, 215, 0)); por("lata_verde", caixa(.05, 2.3, 1.1, .01), q(-1.3, 1.2, 1.55), (0, 215 - 20, 0))
+por("concreto", caixa(2.9, .16, 2.4, .02), q(0, 2.52, 0), (0, 215, 0), divide=.8)
+for l in (-1, 1):   # telhado de duas aguas, com beiral, caibro e cumeeira
+    ag = 24; por("telha", caixa(1.86, .07, 3.0, .008), q(l * .80, 2.98, .0), (0, 215, -l * ag), divide=.6); [por("madeira_escura", caixa(1.8, .07, .05, .006), q(l * .80, 2.91, z_), (0, 215, -l * ag)) for z_ in (-1.4, -.7, 0, .7, 1.4)]
+    por("ocre", (np.array([(-1.4, 0, 0), (1.4, 0, 0), (0, .66, 0)]), [[0, 1, 2]] if l > 0 else [[2, 1, 0]], None), q(0, 2.58, l * 1.18), (0, 215, 0))
+por("telha", cano([q(0, 3.37, -1.5 + i * .3) for i in range(11)], .085, 9)); por("madeira_escura", caixa(2.95, .14, .08, .01), q(0, 2.5, 1.2), (0, 215, 0))
+for z_, x_ in ((-1.24, 0), ): por("granilite", caixa(2.86, .5, .05, .012), q(x_, .25, z_), (0, 215, 0), divide=.7)
+for l in (-1, 1):
+    por("granilite", caixa(.05, .5, 2.3, .012), q(l * 1.42, .25, 0), (0, 215, 0), divide=.7); por("concreto", caixa(.22, 2.45, .2, .015), q(l * 1.32, 1.24, 1.12), (0, 215, 0), divide=.8)
+    por("ferro", caixa(.04, .5, .8, .004), q(l * 1.405, 1.95, -.2), (0, 215, 0)); [por("lata_cinza", caixa(.05, .012, .76, .003), q(l * 1.425, 1.75 + i * .07, -.2), (0, 215, 38 * l)) for i in range(7)]   # veneziana de respiro
+por("lata_cinza", caixa(.42, .56, .16, .012, 2), q(-.75, 1.5, -1.31), (0, 215, 0)); por("vidro", caixa(.2, .14, .012, .002), q(-.75, 1.6, -1.395), (0, 215, 0)); tubo("lata_cinza", [q(-.75, 1.78, -1.31), q(-.75, 2.5, -1.31)], .022, 8); [por("amarelo", placa([(-.13, -.11), (.13, -.11), (0, .13)], .006), q(.55, 1.6, -1.24), (0, 35, 0)), por("preto", texto("PERIGO", "bebas", .1, .003, 0), q(.55, 1.38, -1.245), (0, 35, 0))]
+por("concreto", caixa(2.9, .08, 2.4, .02), q(0, .04, 0), (0, 215, 0)); por("lata_verde", caixa(.05, 2.3, 1.1, .01), q(-1.3, 1.2, 1.55), (0, 215 - 20, 0))
 por("lata_cinza", caixa(1.3, 1.1, .16, .02, 2), q(.2, 1.45, -.98), (0, 215, 0)); por("vermelho", texto("NÃO MEXER", "bebas", .2, .004, 0), q(.2, 2.15, -1.05), (0, 215, 0)); por("creme", texto("de ordem da Prefeitura", "yellowtail", .12, .003, 0), q(.2, 2.03, -1.05), (0, 215, 0))
 for i, t in enumerate(("POSTES", "CORETO", "FONTE")): por("creme", caixa(.32, .09, .01, .002), q(-.2 + i * .4, 1.82, -.89), (0, 215, 0)); por("preto", texto(t, "bebas", .085, .003, 0), q(-.2 + i * .4, 1.79, -.883), (0, 215, 0)); por("preto", caixa(.13, .24, .03, .01), q(-.2 + i * .4, 1.52, -.885), (0, 215, 0))
 por("lata_a", caixa(.2, .12, .06, .01), q(.2, 1.12, -.87), (0, 215, 0)); por("preto", texto("FUSÍVEL P/ 2", "bebas", .06, .003, 0), q(.2, 1.02, -.89), (0, 215, 0)); por("vermelho", torno([(0, 0), (.62, 0), (.62, .8), (.5, .95), (0, .98)], 18), q(.7, .08, -.3)) if False else None
