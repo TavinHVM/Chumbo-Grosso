@@ -9,6 +9,7 @@
   python ferramentas/teste/rodar.py elenco boteco capanga1,capanga5 2,0,0 2,1.6,4 35      gente parada dentro da fase, com a luz do lugar: quem, onde, camera, lente [altura do olhar, distancia, nome, arma]
   python ferramentas/teste/rodar.py sai [fases]                                abre com janela, troca de fase e fecha; pega congelamento que os robos (sem janela) nao pegam
   python ferramentas/teste/rodar.py partida                                   o Continuar devolve fase, ponto de volta e armas
+  python ferramentas/teste/rodar.py tombo                                     nove fotos do tamandua da praca murchando
   python ferramentas/teste/rodar.py ponto boteco "a:2,1.7,6:0,1,0:50"        a mesma foto com uma coisa desligada por vez (luz, nevoa, clarao...), pra achar de onde vem um ponto estourado
   python ferramentas/teste/rodar.py robo hotel "x,y,z;x,y,z,e" --marco 1     robo anda pela rota, atira e aperta E onde tem ,e
   python ferramentas/teste/rodar.py voltas                                    pausa e recomeca de cada ponto das sete fases
@@ -130,6 +131,7 @@ def main():
         for f in r or FASES:
             d = roda([*modo, "-s", str(AQUI / "sai.gd")], True, 120, CENA=cena(f), CENA2=cena(DESTINOS[f]) if DESTINOS[f] in FASES else "", NIVEL=os.environ.get("NIVEL", "")); l = [x for x in d.splitlines() if x.startswith("SAI ")]; print(f, "ok" if "PASSOU DO TEMPO" not in d and l and "fechando" in l[-1] else "CONGELOU depois de: " + (l[-1] if l else "nada"), flush=True)
     elif t == "elenco": print(limpo(roda([*modo, *s("elenco_na_fase")], True, a.tempo, CENA=cena(r[0]), GENTE=r[1], ONDE=r[2], DE=r[3], LENTE=r[4], ALTO=r[5] if len(r) > 5 else "1.25", PASSO=r[6] if len(r) > 6 else ".75", NOME=r[7] if len(r) > 7 else "elenco", ARMA=r[8] if len(r) > 8 else "")))
+    elif t == "tombo": print(limpo(roda([*modo, *s("tombo")], True, a.tempo)))
     elif t == "ponto": print(limpo(roda([*modo, *s("ponto_ruim")], True, a.tempo, CENA=cena(r[0]), FOTOS=r[1])))
     elif t == "robo": print(limpo(roda(s("robo"), tempo=a.tempo, CENA=cena(r[0]), ROTA=r[1], MARCO=a.marco)))
     elif t == "voltas":
