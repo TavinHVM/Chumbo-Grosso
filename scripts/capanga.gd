@@ -207,6 +207,8 @@ func _physics_process(delta: float) -> void:
 				else:
 					_escolher(ve)
 
+	if estado != Estado.FOLGADO and _sem_ver > 6.0:
+		_nao_se_perde(delta)
 	if _carregando > 0.0:
 		_carregando -= delta
 		boneco.recarga.u = 1.0 - maxf(_carregando, 0.0) / _tempo_recarga()
@@ -365,6 +367,29 @@ func _achar_abrigo() -> bool:
 	_abrigos[Vector3i((_abrigo * 1.2).round())] = self
 	_vezes = randi_range(2, 4)
 	return true
+
+var _confere := 0.0
+var _estava := Vector3.INF
+## Sem ver o jogador faz tempo: vai atras do barulho. Se nem saiu do lugar, enganchou em movel, e volta pro chao de andar mais perto.
+## Sem isto um so perdido segurava a porta da fase fechada
+func _nao_se_perde(delta: float) -> void:
+	_confere -= delta
+	if _confere > 0.0:
+		return
+	_confere = 2.5
+	_visto = jogador.global_position
+	var parado := _estava.distance_to(global_position) < 0.35
+	_estava = global_position
+	if estado == Estado.CACANDO and not parado:
+		return
+	if parado and not is_zero_approx(_sem_ver):
+		var q := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, global_position + Vector3(randf_range(-1.2, 1.2), 0.1, randf_range(-1.2, 1.2)))
+		if absf(q.y - global_position.y) < 0.8 and q.distance_to(global_position) < 2.5:
+			global_position = q + Vector3.UP * 0.05
+	_largar_abrigo()
+	estado = Estado.CACANDO
+	_ir_para(_visto)
+	_espera = 0.3
 
 func _largar_abrigo() -> void:
 	if _abrigo != Vector3.INF:
