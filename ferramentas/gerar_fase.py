@@ -19,7 +19,7 @@ pi = math.pi
 MAT = {
  "azulejo": ["azulejo", 1.2, "c9cdbf", .32, 0, 0, 1], "parede": ["reboco", 3.0, "b9b39c", .9, 0, 0, 1], "parede_verde": ["reboco", 3.0, "7f8f7c", .75, 0, 0, 1],
  "granilite": ["granilite", 1.1, "8f877a", .5, 0, .3, 1], "forro": ["forro", 1.5, "8d8068", .85, 0, 0, 1], "viga": ["madeira_crua", 1.6, "5b4a3a", .8, 0, 0, 1],
- "madeira": ["madeira", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["madeira", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira_crua", 1.0, "a08863", .9, 0, 0, 1],
+ "madeira": ["movel", 1.3, "8a6244", .5, 0, .8, 1], "madeira_escura": ["movel", 1.1, "50372a", .45, 0, .8, 1], "caixote": ["madeira_crua", 1.0, "a08863", .9, 0, 0, 1],
  "ocre": ["ocre", 3.4, "c9b28a", .9, 0, 0, 1.3], "creme": ["reboco", 2.6, "cfc3a2", .85, 0, 0, 1], "concreto": ["concreto", 2.6, "8a867d", .85, 0, 0, 1.2], "tijolo": ["tijolo", 2.4, "8d8880", .85, 0, 0, 1.2],
  "lata_v": ["lata", .9, "8c1a14", .5, .25, .5, .6], "lata_a": ["lata", .9, "b8893a", .5, .25, .5, .6], "lata_verde": ["lata", .9, "2f4a3d", .5, .25, .3, .6], "lata_cinza": ["lata", 1.1, "6f7475", .5, .5, 0, .6], "lata_branca": ["lata", 1.4, "c9c7bb", .4, .1, .5, .5], "lata_azul": ["lata", 1.2, "3d5568", .45, .3, .5, .5],
  "aco": ["", 1, "8d9094", .32, .9, 0, 0], "inox": ["", 1, "b9bcbe", .22, .95, 0, 0], "latao": ["", 1, "a9803c", .3, .9, 0, 0], "ferro": ["", 1, "26282a", .6, .5, 0, 0], "cobre": ["", 1, "8a5236", .4, .8, 0, 0],
