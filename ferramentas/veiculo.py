@@ -1,6 +1,7 @@
 # ---------------------------------------------------------------- carro de rua dos anos 80, inventado: lateral recortada de verdade (caixa de roda, janela), por dentro tem banco e volante
 def carro(px, pz, ry, mat, g="fixo", tipo=None, estofo=None, extra=None):
     """frente pra +x. tipo: seda, hatch ou perua (None sorteia pelo lugar)"""
+    g = "fixo_v" if g == "fixo" else g
     s0 = int(abs(px * 7.3 + pz * 13.1) * 10); tipo = tipo or ("seda", "hatch", "seda", "perua")[s0 % 4]; estofo = estofo or ("couro", "borracha", "colcha", "couro_verde")[s0 // 4 % 4]
     Q = lambda M, p=(0, 0, 0), r=(0, 0, 0), e=1.: aplica(aplica(M, p, r, e), (px, 0, pz), (0, ry, 0)); pp = lambda mt, M, p=(0, 0, 0), r=(0, 0, 0), e=1.: por(mt, Q(M, p, r, e), grupo=g)
     traz = {"seda": -2.06, "hatch": -1.80, "perua": -2.06}[tipo]; RF, RT = 1.30, {"seda": -1.27, "hatch": -1.20, "perua": -1.27}[tipo]; RA, YR = .345, .315

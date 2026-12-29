@@ -224,7 +224,7 @@ def objetos(cores, quadra=None, prefixo=""):
         V = np.vstack(Vs); cel = {}
         for i, f in enumerate(F):
             k = (0, 0)
-            if quadra and g == "fixo":
+            if quadra and g.startswith("fixo"):
                 c = V[f].mean(0); k = (int(c[0] // quadra), int(c[2] // quadra))
             cel.setdefault(k, []).append(i)
         for k, ids in cel.items():

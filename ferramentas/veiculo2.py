@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------- onibus, perua de carga e cabine de caminhao: mesma lataria recortada do carro (veiculo.py)
 class _lataria:
     """Q = poe no mundo; zz(x, y) = meia largura do corpo naquela altura. Frente em +x."""
-    def __init__(s, Q, zz, g="fixo"): s.Q, s.zz, s.g = Q, zz, g
+    def __init__(s, Q, zz, g="fixo"): s.Q, s.zz, s.g = Q, zz, ("fixo_v" if g == "fixo" else g)
     def pp(s, mt, M, p=(0, 0, 0), r=(0, 0, 0), e=1.): por(mt, s.Q(aplica(M, p, r, e)), grupo=s.g)
     def dois(s, mt, M): s.pp(mt, M); s.pp(mt, aplica(M, esc=(1, 1, -1)))
     def lado(s, mt, cont, furos, l=0, passo=.22, esp=.03):

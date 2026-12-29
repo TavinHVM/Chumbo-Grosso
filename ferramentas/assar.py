@@ -12,6 +12,7 @@ print("objetos", len(obs), "faces", sum(len(o.data.polygons) for o in obs), "ver
 fixos = [o for o in obs if o.name.startswith("fixo")]; soltos = [o for o in obs if not o.name.startswith("fixo")]
 exec(open(AQUI + "/mapa_de_luz.py").read())   # mapear(), assa_mapa(), assa_chao(), assa_sondas()
 for o in obs:
+    if o.name.startswith("fixo_v"): continue
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.4), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={'UV', 'SHARP', 'MATERIAL'}); bm.to_mesh(o.data); bm.free()
 print("sem quadriculado: faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs), round(time.time() - t0), "s", flush=True)
 if fixos:   # as faces grandes e opacas tapam o que esta atras: o jogo nem desenha

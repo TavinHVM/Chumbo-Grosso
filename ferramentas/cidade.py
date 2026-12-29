@@ -65,7 +65,7 @@ def palmeira_real(x, z, alt=9., semente=0, folhas=15):
             for s_ in (-1, 1):
                 for j in (0, .5):
                     b = eixo[k] * (1 - j) + eixo[min(k + 1, 14)] * j; w = .62 * math.sin(pi * min(1, (k + j) / 14 * .9 + .12)) ** .7 * r.uniform(.85, 1.1); ta = eixo[min(k + 1, 14)] - eixo[k]; ta /= max(np.linalg.norm(ta), 1e-6); di = lat * s_ * .86 + ta * .52 - np.array([0, .42 + .25 * r.random(), 0]); di /= np.linalg.norm(di); m1 = b + di * w * .5 + [0, .03, 0]; p2 = b + di * w - [0, .07, 0]; la = ta * .028; V += [b - la * .6, b + la * .6, m1 + la, m1 - la, p2]; F += [[n, n + 1, n + 2, n + 3], [n + 3, n + 2, n + 4]]; n += 5
-    por("planta", dois_lados(np.array(V), F))
+    por("planta", dois_lados(np.array(V), F), grupo="fixo_v")
 def bananeira(x, z, alt, seed):
     """touceira: tronco de bainha marrom e verde, folha larga rasgada pelo vento, folha seca caida"""
     r = np.random.default_rng(seed); th = [(.15, 0), (.135, alt * .2), (.115, alt * .55), (.085, alt * .9), (.05, alt + .12), (0, alt + .14)]; por("viga", torno(th[:3], 12), (x, 0, z)); por("planta", torno([(.112, alt * .5), *th[2:]], 12), (x, 0, z)); cil((x, .8, z), .18, 1.6)
@@ -78,7 +78,7 @@ def bananeira(x, z, alt, seed):
                 m2 = min(16, k + int(r.integers(1, 4))); cai = r.uniform(.12, .55); torc = r.normal(0, .05)      # cada tira rasgada cai do seu jeito
                 for u in range(k, m2): Q_ = [eixo[u] + [0, .012, 0], eixo[u + 1] + [0, .012, 0]]; pt = [eixo[v] + lat * s_ * lg[v] * .55 + [0, .045 - cai * lg[v] * .3 + torc * .3, 0] for v in (u + 1, u)]; pf = [eixo[v] + lat * s_ * lg[v] * (1 - cai * .22) + d * .05 + [0, -cai * lg[v] + torc, 0] for v in (u + 1, u)]; V += [*Q_, *pt, *pf]; F += [[n, n + 1, n + 2, n + 3], [n + 3, n + 2, n + 4, n + 5]]; n += 6
                 k = m2
-        por(mt, dois_lados(np.array(V), F))
+        por(mt, dois_lados(np.array(V), F), grupo="fixo_v")
 
 def banca(x, z, ry=0, y=0, mat="lata_verde", nome="REVISTAS", acesa=False):
     """banca de jornal fechada de noite: porta de enrolar com cadeado, testeira com letreiro, teto abaulado, vitrine lateral com capa desbotada"""

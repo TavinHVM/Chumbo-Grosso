@@ -24,7 +24,7 @@ def mapear(lista):
     kd = kdtree.KDTree(max(len(OLHOS), 1)); [kd.insert((p[0], -p[2], p[1]), i) for i, p in enumerate(OLHOS or [(0, 1, 0)])]; kd.balance()
     ret = []   # (w, h, objeto, [ (loop, u, v) ])
     for o in lista:
-        if o.name.split("|")[1] == "folhagem": continue   # folha leva a luz no vertice
+        if o.name.split("|")[1] == "folhagem" or o.name.startswith("fixo_v"): continue   # folha, lataria e pano levam a luz no vertice: superficie curva em retalho fica manchada
         me = o.data; P = me.polygons; nf = len(P); pai = list(range(nf))
         def raiz(a):
             while pai[a] != a: pai[a] = pai[pai[a]]; a = pai[a]
@@ -33,14 +33,17 @@ def mapear(lista):
         arestas = {}
         for i, p in enumerate(P):
             for e in p.edge_keys: arestas.setdefault(e, []).append(i)
+        curva = set()
         for l in arestas.values():
             for b in l[1:]:
-                if N[l[0]] @ N[b] > .99995: pai[raiz(b)] = raiz(l[0])
+                q_ = N[l[0]] @ N[b]
+                if q_ > .99995: pai[raiz(b)] = raiz(l[0])
+                elif q_ > .93: curva |= {l[0], b}
         grupos = {}
         for i in range(nf): grupos.setdefault(raiz(i), []).append(i)
         for g in grupos.values():
             loops = [k for i in g for k in P[i].loop_indices]; vs = [me.loops[k].vertex_index for k in loops]; Q = co[vs]; tam = Q.max(0) - Q.min(0)
-            if math.sqrt(float(tam @ tam)) < .35: continue
+            if math.sqrt(float(tam @ tam)) < (.95 if any(i in curva for i in g) else .35): continue      # pedaco pequeno de peca arredondada: vertice
             n = N[g[0]]; maior = max(g, key=lambda i: P[i].area); pv = co[list(P[maior].vertices)]; d = np.roll(pv, -1, 0) - pv; u = d[int(np.argmax((d * d).sum(1)))]; u = u - n * (u @ n); lu = np.linalg.norm(u)
             if lu < 1e-6: continue
             u = u / lu; v = np.cross(n, u); a, b = Q @ u, Q @ v; w, h = float(a.max() - a.min()), float(b.max() - b.min()); c = Q.mean(0)
