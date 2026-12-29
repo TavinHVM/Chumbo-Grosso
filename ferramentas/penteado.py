@@ -8,7 +8,7 @@ ESTILO = {
  "cido": dict(tipo="cacho", cor=(.080, .061, .050), luz=1.0, n=470, alto=.040, lado=.009, nuca=.030, testa=.002, raio=(.0034, .0058), passo=(.011, .017), larg=(.0044, .0070), semente=8),
  "quintela": dict(tipo="cacho", cor=(.120, .086, .062), luz=1.05, n=500, alto=.050, lado=.024, nuca=.022, testa=.008, raio=(.0045, .0085), passo=(.016, .026), larg=(.0050, .0084), semente=12),
  "capanga6": dict(tipo="cacho", encolhe=1, cor=(.080, .062, .052), luz=1.0, n=460, alto=.040, lado=.026, nuca=.022, testa=.006, raio=(.0034, .0056), passo=(.010, .015), larg=(.0044, .0070), semente=21),
- "capanga8": dict(tipo="curto", cor=(.215, .190, .168), luz=1.0, n=1900, comp=(.014, .024), sobe=.0036, frente=.6, limiar=.21, semente=31),
+ "capanga8": dict(tipo="curto", cor=(.135, .106, .088), luz=1.0, n=1900, comp=(.014, .024), sobe=.0036, frente=.6, limiar=.21, semente=31),
  "olimpio": dict(tipo="curto", cor=(.250, .226, .205), luz=1.0, n=1900, comp=(.015, .025), sobe=.0036, frente=-.8, limiar=.21, semente=32),
  "capanga9": dict(tipo="curto", cor=(.150, .114, .090), luz=1.0, n=2000, comp=(.013, .021), sobe=.0044, frente=.4, limiar=.155, semente=33),
  "professor": dict(tipo="curto", cor=(.300, .280, .260), luz=1.0, n=900, comp=(.015, .026), sobe=.0030, frente=-.7, cinza=1, semente=35),
