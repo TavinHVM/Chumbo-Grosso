@@ -42,7 +42,7 @@ for i in range(17):
     x = 1.0 + i * .52 + sorte() * .15; n_ = ("cartaz_baile", "cartaz_ouro", "cartaz_circo", "cartaz_baile")[i % 4]
     if 6.7 < x < 7.3: continue
     fig(n_, (x, 1.75 + sorte() * .35, 15.708 - i * .0012), .56, .82, (0, 180, sorte() * 7 - 3.5))
-pixo("fiado só pra defunto", .62, "branco", (-4.4, 1.75, 15.712), (0, 180, 3)); pixo("caroço mata", .7, "preto", (-10.6, 1.4, 15.715), (0, 180, -5))
+pixo("fiado só pra defunto", .44, "branco", (-5.25, 1.8, 15.712), (0, 180, 3)); pixo("caroço mata", .5, "preto", (-8.75, 1.35, 15.715), (0, 180, -5))
 # ---------------------------------------------------------------- poste, fios e transformador
 px, pz = -6.4, 8.3
 gira("concreto", [(.17, 0), (.165, 2.0), (.14, 5.0), (.12, 8.2), (0, 8.22)], (px, 0, pz), 14)
