@@ -40,7 +40,7 @@ def filme(clipe, de, ate, o):
     R0 = {}
     for b, k in BV.items():
         f = FILHO.get(b); R0[k] = arco(D0[f] - D0[b], o[IDX[MP[BV[f]]]] - o[IDX[MP[k]]]) if f else np.eye(3)
-    esc = o[IDX["Hips"]][1] / (D0["Hips"][1] - min(v[1] for v in D0.values())); n = max(2, round((ate - de) * QPS) + 1); fs = np.clip(np.round((de + np.arange(n) / QPS) / dt).astype(int), 0, len(D) - 1); chao = min(P["LeftToeBase"][:, 1].min(), P["RightToeBase"][:, 1].min())
+    esc = o[IDX["Hips"]][1] / (D0["Hips"][1] - min(v[1] for v in D0.values())); n = max(2, round((ate - de) * QPS) + 1); fs = np.clip(np.round((de + np.arange(n) / QPS) / dt).astype(int), 0, len(D) - 1); chao = np.percentile(np.minimum(P["LeftToeBase"][12:, 1], P["RightToeBase"][12:, 1]), 2) - .025 / esc      # o primeiro quadro e a pose em T, noutra altura
     rot = [{k: R[b][f] for b, k in BV.items()} for f in fs]; pel = np.array([(P["Hips"][f] - [0, chao, 0]) * esc for f in fs]); return R0, rot, pel, {"Pelvis": np.array([0, o[IDX["Hips"]][1], 0])}
 def vira(rot, pel, ang):
     """gira a cena inteira (um angulo, ou um por quadro)"""

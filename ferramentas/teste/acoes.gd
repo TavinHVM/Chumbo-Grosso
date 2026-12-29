@@ -55,7 +55,7 @@ func _initialize() -> void:
 func _comecar(a: Array) -> void:
 	for x: String in ["frente", "tras", "esquerda", "direita", "rolar", "mergulhar", "recarregar", "atirar"]:
 		Input.action_release(x)
-	j.position = Vector3(-16, 0.05, 10.5)
+	j.position = Vector3(0, 60.02, 0)
 	j.guinada = PI * 0.5
 	j.inclinacao = a[8]
 	j.velocity = Vector3.ZERO
@@ -92,6 +92,26 @@ func _process(_d: float) -> bool:
 		current_scene.tela.hide()
 		for c in get_nodes_in_group("capangas"):
 			c.sumir()
+		# um piso so pra isto, no alto, longe de poste e carro
+		var piso := StaticBody3D.new()
+		var cx := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(80, 1, 80)
+		cx.shape = bx
+		piso.add_child(cx)
+		var ms := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = bx.size
+		var mt := StandardMaterial3D.new()
+		mt.albedo_texture = load("res://assets/texturas/grao.jpg")
+		mt.albedo_color = Color(0.55, 0.52, 0.48)
+		mt.uv1_scale = Vector3(30, 30, 30)
+		mt.uv1_triplanar = true
+		bm.material = mt
+		ms.mesh = bm
+		piso.add_child(ms)
+		piso.position = Vector3(0, 59.5, 0)
+		current_scene.add_child(piso)
 		cam = Camera3D.new()
 		cam.fov = 36
 		current_scene.add_child(cam)

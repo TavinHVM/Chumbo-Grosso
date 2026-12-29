@@ -107,14 +107,15 @@ func _process_modification_with_delta(delta: float) -> void:
 	var dir := (a - sk.get_bone_global_pose(_braco[0]).origin).normalized()
 
 	if peso_tronco > 0.001:
-		var q := arco(FRENTE, dir)
-		var eixo := FRENTE.cross(dir).normalized()
+		# pro lado o tronco acompanha quase tudo; pra cima e pra baixo quem faz e o braco, senao ele se dobra feito corcunda
+		var giro := clampf(atan2(dir.x, dir.z), -1.75, 1.75) * peso_tronco
+		var sobe := asin(clampf(dir.y, -1.0, 1.0)) * peso_tronco
+		var eixo := Vector3.UP.cross(Vector3(dir.x, 0.0, dir.z)).normalized()
 		if not eixo.is_normalized():
-			eixo = Vector3.UP
-		var ang := minf(q.get_angle(), 1.75) * peso_tronco
+			eixo = Vector3.RIGHT
 		for b in _tronco:
-			_girar(sk, b, Quaternion(eixo, ang * 0.27))
-		_girar(sk, _cabeca, Quaternion(eixo, ang * 0.17))
+			_girar(sk, b, Quaternion(Vector3.UP, giro * 0.27) * Quaternion(eixo, -sobe * 0.17))
+		_girar(sk, _cabeca, Quaternion(Vector3.UP, giro * 0.17) * Quaternion(eixo, -sobe * 0.30))
 
 	if peso_braco > 0.001:
 		# arma comprida: o ombro direito vai pra tras e o esquerdo pra frente, senao a mao da frente nao alcanca sem esticar
