@@ -40,8 +40,11 @@ def filme(clipe, de, ate, o):
     R0 = {}
     for b, k in BV.items():
         f = FILHO.get(b); R0[k] = arco(D0[f] - D0[b], o[IDX[MP[BV[f]]]] - o[IDX[MP[k]]]) if f else np.eye(3)
-    esc = o[IDX["Hips"]][1] / (D0["Hips"][1] - min(v[1] for v in D0.values())); n = max(2, round((ate - de) * QPS) + 1); fs = np.clip(np.round((de + np.arange(n) / QPS) / dt).astype(int), 0, len(D) - 1); chao = np.percentile(np.minimum(P["LeftToeBase"][12:, 1], P["RightToeBase"][12:, 1]), 2) - .025 / esc      # o primeiro quadro e a pose em T, noutra altura
-    rot = [{k: R[b][f] for b, k in BV.items()} for f in fs]; pel = np.array([(P["Hips"][f] - [0, chao, 0]) * esc for f in fs]); return R0, rot, pel, {"Pelvis": np.array([0, o[IDX["Hips"]][1], 0])}
+    # escala pela perna; altura pelo tornozelo de quando ele esta de pe (o primeiro quadro e a pose em T, noutra altura)
+    d = lambda a, b: np.linalg.norm(o[IDX[a]] - o[IDX[b]]); e = lambda a, b: np.linalg.norm(D0[a] - D0[b]); esc = (d("UpperLeg.L", "LowerLeg.L") + d("LowerLeg.L", "Foot.L")) / (e("LeftUpLeg", "LeftLeg") + e("LeftLeg", "LeftFoot")); n = max(2, round((ate - de) * QPS) + 1); fs = np.clip(np.round((de + np.arange(n) / QPS) / dt).astype(int), 0, len(D) - 1)
+    torn = np.minimum(P["LeftFoot"][:, 1], P["RightFoot"][:, 1]); torn = torn[-max(8, len(torn) // 7):]      # todo clipe termina com ele de pe
+    chao = np.median(torn) - o[IDX["Foot.L"]][1] / esc
+    rot = [{k: R[b][f] for b, k in BV.items()} for f in fs]; quadril = o[IDX["Hips"]][1] - o[IDX["UpperLeg.L"]][1] - (D0["Hips"][1] - D0["LeftUpLeg"][1]) * esc; pel = np.array([(P["Hips"][f] - [0, chao, 0]) * esc + [0, quadril, 0] for f in fs]); return R0, rot, pel, {"Pelvis": np.array([0, o[IDX["Hips"]][1], 0])}
 def vira(rot, pel, ang):
     """gira a cena inteira (um angulo, ou um por quadro)"""
     ang = np.broadcast_to(ang, len(rot)); return [{k: Y(a) @ m for k, m in f.items()} for f, a in zip(rot, ang)], np.array([Y(a) @ p for p, a in zip(pel, ang)])
@@ -72,6 +75,7 @@ def de_lado(o):
 def levanta(clipe, de, ate, o, dura, curva=1.0):
     """do chao ate em pe, terminando de frente. dura = quanto leva no jogo"""
     R0, rot, pel, J = filme(clipe, de, ate, o); rot, pel = vira(rot, pel, -rumo(rot[-1]["Spine2"])); pel[:, [0, 2]] -= pel[-1, [0, 2]]
+    b = .14; pel[:, 1] = np.where(pel[:, 1] < 2 * b, b + pel[:, 1].clip(0) ** 2 / (4 * b), pel[:, 1])      # deitado, a bacia tem a grossura do corpo
     n = round(dura * QPS); u = np.linspace(0, 1, n + 1) ** curva; r, p = amostra(R0, rot, pel, u * (len(rot) - 1), None); return R0, r, p, J, np.linspace(0, dura, n + 1)
 def torce(rot, pel, quanto, de=.42, ate=.86):
     """deitado de lado a cabeca aponta pro lado em que ele se jogou; enquanto levanta, o corpo vai virando de frente"""
