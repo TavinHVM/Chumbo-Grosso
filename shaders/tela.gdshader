@@ -22,17 +22,7 @@ float ruido(vec2 p) {
 	return fract((q.x + q.y) * q.z);
 }
 
-// matriz de ponto agrupado (a trama de jornal, em 45 graus) e a de Bayer (a dos videogames velhos)
-const float PONTO[64] = float[](
-	24.0, 10.0, 12.0, 26.0, 35.0, 47.0, 49.0, 37.0,
-	8.0, 0.0, 2.0, 14.0, 45.0, 59.0, 61.0, 51.0,
-	22.0, 6.0, 4.0, 16.0, 43.0, 57.0, 63.0, 53.0,
-	30.0, 20.0, 18.0, 28.0, 33.0, 41.0, 55.0, 39.0,
-	34.0, 46.0, 48.0, 36.0, 25.0, 11.0, 13.0, 27.0,
-	44.0, 58.0, 60.0, 50.0, 9.0, 1.0, 3.0, 15.0,
-	42.0, 56.0, 62.0, 52.0, 23.0, 7.0, 5.0, 17.0,
-	32.0, 40.0, 54.0, 38.0, 31.0, 21.0, 19.0, 29.0);
-
+// a matriz de Bayer, o pontilhado dos videogames velhos
 float bayer(vec2 p) {
 	ivec2 q = ivec2(mod(p, 8.0));
 	int x = q.x ^ q.y;
@@ -40,9 +30,12 @@ float bayer(vec2 p) {
 	return (float(v) + 0.5) / 64.0;
 }
 
-float trama(vec2 p) {
-	ivec2 q = ivec2(mod(p, 8.0));
-	return (PONTO[q.y * 8 + q.x] + 0.5) / 64.0;
+// a trama de jornal: grade de ponto redondo inclinada, de 0 (centro do ponto) a 1 (meio do vao)
+float trama(vec2 p, float giro, float passo) {
+	float a = cos(giro);
+	float b = sin(giro);
+	vec2 q = vec2(a * p.x - b * p.y, b * p.x + a * p.y) * 3.14159 / passo;
+	return 0.5 + 0.5 * sin(q.x) * sin(q.y) * 1.0;
 }
 
 // mancha de papel: tres nuvens de ruido, paradas na tela
@@ -72,7 +65,7 @@ vec3 chumbo(float l) {
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	// linhas de imagem de cada cara; o limpo usa a tela inteira
-	float linhas = filtro == 1 ? 640.0 : filtro == 2 ? 486.0 : filtro == 3 ? 400.0 : tamanho.y;
+	float linhas = filtro == 2 ? 486.0 : filtro == 3 ? tamanho.y / max(2.0, floor(tamanho.y / 380.0)) : tamanho.y;
 	vec2 grade = vec2(linhas * tamanho.x / tamanho.y, linhas);
 	vec2 casa = floor(uv * grade);
 	if (filtro == 2) {
@@ -81,7 +74,7 @@ void fragment() {
 		float solto = smoothstep(0.965, 1.0, uv.y);
 		uv.x += (ruido(vec2(y, floor(relogio * 30.0))) - 0.5) * (0.0009 + 0.018 * solto) * forca;
 	}
-	if (filtro == 1 || filtro == 3) {
+	if (filtro == 3) {
 		uv = mix(uv, (casa + 0.5) / grade, step(0.01, forca));
 	}
 	vec2 c = uv - 0.5;
@@ -96,7 +89,7 @@ void fragment() {
 	cor.r = texture(tela, uv + desvio).r;
 	cor.g = texture(tela, uv).g;
 	cor.b = texture(tela, uv - desvio).b;
-	if (filtro == 1 || filtro == 3) {
+	if (filtro == 3) {
 		// a casa e maior que um ponto da tela: junta os vizinhos, senao a imagem ferve quando a camera anda
 		vec2 q = 0.25 / grade;
 		cor = (cor + texture(tela, uv + vec2(q.x, q.y)).rgb + texture(tela, uv + vec2(-q.x, q.y)).rgb + texture(tela, uv + vec2(q.x, -q.y)).rgb + texture(tela, uv - q).rgb) * 0.2;
@@ -150,25 +143,33 @@ void fragment() {
 	cor *= mix(0.61, 1.0, v);
 	vec3 pura = cor;
 	if (filtro == 1) {
-		// JORNAL: pagina policial. Tinta de chumbo em trama de ponto sobre papel barato, e uma segunda chapa so pro vermelho, um fio fora do lugar
+		// JORNAL: pagina policial. Tinta de chumbo em ponto redondo sobre papel barato, e uma segunda chapa so pro vermelho, um fio fora do lugar
+		vec2 px = SCREEN_UV * tamanho;
+		float passo = tamanho.y / 200.0;
 		float y = dot(cor, vec3(0.3, 0.59, 0.11));
-		y = pow(clamp(y * 1.10, 0.0, 1.0), 0.86);
-		y = mix(y, y * y * (3.0 - 2.0 * y), 0.35);
-		const float DEGRAU = 6.0;
-		float d = trama(casa) - 0.5;
-		float q = clamp(floor(y * DEGRAU + 0.5 + d * 0.92) / DEGRAU, 0.0, 1.0);
+		y = pow(clamp(y * 1.22, 0.0, 1.0), 0.76);
+		y = mix(y, y * y * (3.0 - 2.0 * y), 0.45);
+		const float DEGRAU = 4.0;
+		float d = trama(px, 0.7854, passo);
+		// entre um degrau e outro quem faz o meio tom e o tamanho do ponto, com a beirada macia
+		float e = y * DEGRAU;
+		float base = floor(e);
+		float q = (base + smoothstep(-0.16, 0.16, (e - base) - (0.10 + 0.80 * d))) / DEGRAU;
+		q = mix(q, y, 0.34);          // um pouco do tom liso por baixo: segura rosto e bicho no escuro
 		vec3 tinta = chumbo(q);
-		// sobra um terco da cor de verdade, chapada nos mesmos degraus
-		vec3 tom = cor / max(y, 0.04) * q;
-		tinta = mix(tinta, clamp(tom, 0.0, 1.0), 0.30 * cor_viva);
-		vec3 fora = texture(tela, uv + vec2(1.3, -0.8) / grade).rgb;
+		vec3 tom = clamp(cor / max(dot(cor, vec3(0.3, 0.59, 0.11)), 0.03) * dot(tinta, vec3(0.3, 0.59, 0.11)), 0.0, 1.0);
+		tinta = mix(tinta, tom, 0.36 * cor_viva);
+		vec2 fu = uv + vec2(1.6, -1.0) * (tamanho.y / 1080.0) / tamanho;
+		vec2 fb = 1.5 / tamanho;
+		vec3 fora = (texture(tela, fu).rgb * 2.0 + texture(tela, fu + fb).rgb + texture(tela, fu - fb).rgb + texture(tela, fu + vec2(fb.x, -fb.y)).rgb + texture(tela, fu + vec2(-fb.x, fb.y)).rgb) / 6.0;
 		float mx = max(fora.r, max(fora.g, fora.b)) + 0.001;
-		float verm = smoothstep(0.42, 0.72, (fora.r - max(fora.g, fora.b)) / mx) * smoothstep(0.05, 0.16, fora.r) * (1.0 - smoothstep(0.10, 0.30, (fora.g - fora.b) / mx));
-		float chapa = step(trama(casa.yx + 3.0), clamp(verm * 1.25, 0.0, 1.0));
-		tinta = mix(tinta, vec3(0.70, 0.055, 0.040) * mix(0.30, 1.25, clamp(fora.r * 1.3, 0.0, 1.0)), chapa * 0.92 * step(0.02, cor_viva));
-		float fibra = papel(SCREEN_UV * tamanho / 46.0);
-		tinta *= 0.90 + 0.20 * fibra;
-		tinta += vec3(0.020, 0.018, 0.014) * smoothstep(0.62, 0.80, papel(SCREEN_UV * tamanho / 9.0));
+		float verm = smoothstep(0.50, 0.80, (fora.r - max(fora.g, fora.b)) / mx) * smoothstep(0.045, 0.14, fora.r) * (1.0 - smoothstep(0.08, 0.26, (fora.g - fora.b) / mx));
+		float chapa = smoothstep(-0.14, 0.14, verm * 1.5 - 0.10 - trama(px, 0.2618, passo));
+		float cheio = clamp(pow(fora.r, 0.8) * 1.25, 0.16, 1.0);
+		tinta = mix(tinta, mix(vec3(0.17, 0.012, 0.012), vec3(0.84, 0.070, 0.045), cheio), chapa * 0.94 * step(0.02, cor_viva));
+		float fibra = papel(px / (tamanho.y / 24.0));
+		tinta *= 0.92 + 0.17 * fibra;
+		tinta += vec3(0.022, 0.020, 0.016) * smoothstep(0.62, 0.80, papel(px / (tamanho.y / 130.0)));
 		cor = mix(pura, tinta, forca);
 	} else if (filtro == 2) {
 		// FITA: linhas de varredura, preto lavado, chiado que corre
@@ -178,7 +179,7 @@ void fragment() {
 		float t = floor(relogio * 30.0);
 		float chia = ruido(vec2(floor(SCREEN_UV.x * grade.x * 0.33), casa.y) + t * 13.0) - 0.5;
 		cor += chia * 0.075 * forca;
-		float risco = step(0.9965, ruido(vec2(casa.y, t * 3.0))) * step(0.55, ruido(vec2(floor(SCREEN_UV.x * 36.0), casa.y + t)));
+		float risco = step(0.9988, ruido(vec2(casa.y * 1.7, t * 3.1))) * step(0.55, ruido(vec2(floor(SCREEN_UV.x * 36.0), casa.y + t)));
 		cor += risco * 0.30 * forca;
 		cor = mix(cor, vec3(ruido(vec2(casa.x * 0.2, casa.y) + t)) * 0.55, smoothstep(0.975, 1.0, SCREEN_UV.y) * 0.65 * forca);
 	} else if (filtro == 3) {

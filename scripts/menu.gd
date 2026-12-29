@@ -203,6 +203,9 @@ func _mudou(prop: String) -> void:
 		Ajustes.aplicar_janela()
 	Som.aplicar_volume()
 	Grafico.aplicar()
+	repintar()
+
+func repintar() -> void:
 	for p in _pintores:
 		p.call()
 

@@ -222,6 +222,12 @@ func _input(e: InputEvent) -> void:
 			_tecla_da_senha(e as InputEventKey)
 		get_viewport().set_input_as_handled()
 		return
+	if e is InputEventKey and e.is_pressed() and not e.is_echo() and (e as InputEventKey).keycode == KEY_F6:
+		Ajustes.filtro = posmod(Ajustes.filtro + 1, Ajustes.NOMES_FILTRO.size())
+		Ajustes.salvar()
+		recado("Cara da imagem: %s" % Ajustes.NOMES_FILTRO[Ajustes.filtro])
+		_menu.repintar()
+		return
 	if e.is_action_pressed("pausar") and (_abertura or _fim):
 		_menu.recuar()
 	elif e.is_action_pressed("pausar"):
@@ -421,7 +427,7 @@ func _process(delta: float) -> void:
 	_recado_vale = maxf(0.0, _recado_vale - real)
 	_filtro.set_shader_parameter("relogio", _relogio)
 	_filtro.set_shader_parameter("brilho", Ajustes.brilho)
-	_filtro.set_shader_parameter("granulado", Ajustes.granulado * (0.35 if Ajustes.filtro == 1 or Ajustes.filtro == 3 else 1.0))
+	_filtro.set_shader_parameter("granulado", Ajustes.granulado * (0.6 if Ajustes.filtro == 1 or Ajustes.filtro == 3 else 1.0))
 	_filtro.set_shader_parameter("filtro", Ajustes.filtro)
 	_filtro.set_shader_parameter("forca", Ajustes.filtro_forca)
 	_filtro.set_shader_parameter("tamanho", Vector2(get_window().size) if get_window().content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else Vector2(get_window().content_scale_size))
