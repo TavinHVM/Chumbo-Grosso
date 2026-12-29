@@ -11,9 +11,46 @@ t0 = time.time(); sc = bpy.context.scene; obs = objetos(cores, 8.0)
 print("objetos", len(obs), "faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs))
 fixos = [o for o in obs if o.name.startswith("fixo")]; soltos = [o for o in obs if not o.name.startswith("fixo")]
 exec(open(AQUI + "/mapa_de_luz.py").read())   # mapear(), assa_mapa(), assa_chao(), assa_sondas()
+def endireita(bm):
+    """Parede inteira vira um poligono so, e com janela no meio o Blender as vezes corta os triangulos por cima do vao: no jogo aparecia
+    uma cunha de reboco atravessada na janela (e um tapume invisivel no calculo da luz). Onde a conta de area nao bate, corta de novo com as beiradas presas."""
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+    bm.normal_update(); soma = {}
+    for t in bm.calc_loop_triangles():
+        f = t[0].face
+        if len(f.verts) > 4: a, b, c = (l.vert.co for l in t); soma[f] = soma.get(f, 0.) + (b - a).cross(c - a).length / 2
+    ruins = [f for f, a in soma.items() if a - f.calc_area() > max(2e-4, .001 * f.calc_area())]; area = 0.
+    for f in ruins:
+        n = f.normal.copy(); u = max((l.edge.verts[1].co - l.edge.verts[0].co for l in f.loops), key=lambda d: d.length).normalized(); w = n.cross(u); vs, ix, lup = [], {}, {}
+        for l in f.loops:
+            if l.vert not in ix: ix[l.vert] = len(vs); vs.append(l.vert); lup[l.vert] = l
+        anel = [ix[l.vert] for l in f.loops]; P = [Vector((v.co.dot(u), v.co.dot(w))) for v in vs]; q2, _, tri, onde, *_ = delaunay_2d_cdt(P, [(anel[i - 1], anel[i]) for i in range(len(anel)) if anel[i - 1] != anel[i]], [], 0, 1e-7)
+        novas = []
+        for t in tri:
+            g = (q2[t[0]] + q2[t[1]] + q2[t[2]]) / 3; d = False
+            for i in range(len(anel)):
+                a, b = P[anel[i - 1]], P[anel[i]]
+                if (a.y > g.y) != (b.y > g.y) and g.x < (b.x - a.x) * (g.y - a.y) / (b.y - a.y) + a.x: d = not d
+            if d and all(onde[i] for i in t): t = [onde[i][0] for i in t]; novas.append(t if (P[t[1]] - P[t[0]]).cross(P[t[2]] - P[t[0]]) > 0 else t[::-1])
+        tem = sum(abs((P[t[1]] - P[t[0]]).cross(P[t[2]] - P[t[0]])) / 2 for t in novas)
+        if abs(tem - f.calc_area()) > max(2e-4, .002 * f.calc_area()): print("nao endireitou: %.3f contra %.3f" % (tem, f.calc_area())); continue
+        area += soma[f] - f.calc_area(); feitas = []
+        for t in novas:
+            try: nf = bm.faces.new([vs[i] for i in t], f)
+            except ValueError: continue
+            for l in nf.loops: l.copy_from(lup[l.vert])
+            feitas.append(nf)
+        bm.faces.remove(f)
+        for nf in feitas: nf.smooth = True
+    return len(ruins), area
+tortos = []
 for o in obs:
     if o.name.startswith("fixo_v"): continue
-    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.4), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={'UV', 'SHARP', 'MATERIAL'}); bm.to_mesh(o.data); bm.free()
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(.4), use_dissolve_boundaries=False, verts=bm.verts, edges=bm.edges, delimit={'UV', 'SHARP', 'MATERIAL'}); r_ = endireita(bm); bm.to_mesh(o.data); bm.free()
+    if r_[0]: tortos.append((r_[1], r_[0], o.name))
+print("paredes endireitadas:", sum(t[1] for t in tortos), "| area que sobrava em cima de vao: %.2f m2" % sum(t[0] for t in tortos), [(n, round(a, 2)) for a, _, n in sorted(tortos, reverse=True)[:12]], flush=True)
+if "tortos" in sys.argv: sys.exit()
 print("sem quadriculado: faces", sum(len(o.data.polygons) for o in obs), "verts", sum(len(o.data.vertices) for o in obs), round(time.time() - t0), "s", flush=True)
 if fixos:   # as faces grandes e opacas tapam o que esta atras: o jogo nem desenha
     tapa = []

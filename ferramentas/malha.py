@@ -109,7 +109,38 @@ def placa(contorno, esp, furos=(), ch=.01, seg=1):
     for c in [contorno, *furos]:
         s = cu.splines.new('POLY'); s.points.add(len(c) - 1); s.use_cyclic_u = True
         for p, q in zip(s.points, c): p.co = (q[0], q[1], 0, 1)
-    r = _curva_malha(cu); bpy.data.curves.remove(cu); return r
+    r = _curva_malha(cu); bpy.data.curves.remove(cu)
+    # O preenchimento do Blender as vezes se perde quando o furo passa rente a beirada e deixa um triangulo atravessado no vao
+    # (a janela do bar ficou assim desde o comeco). Confere a area da frente e, se nao bater, corta de um jeito que nao falha.
+    ar = lambda c: abs(sum(c[i - 1][0] * c[i][1] - c[i][0] * c[i - 1][1] for i in range(len(c)))) / 2; pe = lambda c: sum(math.dist(c[i - 1][:2], c[i][:2]) for i in range(len(c)))
+    V, F, _ = r; V = np.asarray(V); z = V[:, 2].max(); quer = ar(contorno) - sum(ar(f) for f in furos); tem = sum(ar([V[i] for i in f]) for f in F if all(V[i][2] > z - 1e-5 for i in f))
+    if abs(tem - quer) > quer * .01 + 1.6 * ch * sum(pe(c) for c in [contorno, *furos]): print("placa torta: frente %.2f m2, era pra ter %.2f; cortada de novo" % (tem, quer), [tuple(round(float(q), 2) for q in p[:2]) for p in contorno][:6], flush=True); return _placa_reta(contorno, esp, furos)
+    return r
+
+def _dentro(p, c):
+    d = False
+    for i in range(len(c)):
+        (x0, y0), (x1, y1) = c[i - 1][:2], c[i][:2]
+        if (y0 > p[1]) != (y1 > p[1]) and p[0] < (x1 - x0) * (p[1] - y0) / (y1 - y0) + x0: d = not d
+    return d
+
+def _placa_reta(contorno, esp, furos=()):
+    """a mesma chapa por triangulacao com as beiradas presas, sem chanfro"""
+    from mathutils import Vector
+    from mathutils.geometry import delaunay_2d_cdt
+    P, A = [], []
+    for c in [contorno, *furos]:
+        c = [q for i, q in enumerate(c) if math.dist(q[:2], c[i - 1][:2]) > 1e-6]; b = len(P); P += [Vector((float(q[0]), float(q[1]))) for q in c]; A += [(b + i, b + (i + 1) % len(c)) for i in range(len(c))]
+    v, a, f, *_ = delaunay_2d_cdt(P, A, [], 0, 1e-6); T = []
+    for t in f:
+        g = sum((v[i] for i in t), Vector((0., 0.))) / len(t)
+        if _dentro(g, contorno) and not any(_dentro(g, q) for q in furos): T.append(list(t))
+    n = len(v); V = np.array([(q.x, q.y, s * esp / 2) for s in (1, -1) for q in v]); lado = {}
+    T = [t if (v[t[1]] - v[t[0]]).cross(v[t[2]] - v[t[0]]) > 0 else t[::-1] for t in T]; F = T + [[i + n for i in t[::-1]] for t in T]
+    for t in T:
+        for i in range(3): lado[(t[i], t[(i + 1) % 3])] = 1
+    F += [[j, i, i + n, j + n] for i, j in lado if (j, i) not in lado]
+    return V, F, None
 
 @functools.lru_cache(None)
 def texto(t, fonte, tam, esp=.02, ch=.003, res=4, alinha='CENTER', gordo=0.):
