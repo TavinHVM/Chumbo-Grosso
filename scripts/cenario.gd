@@ -132,6 +132,24 @@ static func tapar(pai: Node3D, nome: String) -> void:
 	no.occluder = o
 	pai.add_child(no)
 
+## Cerca que so a camera sente, feita das paredes, lajes e vigas de verdade (ferramentas/cerca_da_camera.py)
+const SO_CAMERA := 1 << 9
+static func cercar(pai: Node3D, nome: String) -> void:
+	var p := PASTA + "luz/%s_camera.bin" % nome
+	if not FileAccess.file_exists(p):
+		return
+	var f := ConcavePolygonShape3D.new()
+	f.backface_collision = true
+	f.set_faces(FileAccess.get_file_as_bytes(p).to_vector3_array())
+	var c := CollisionShape3D.new()
+	c.shape = f
+	var b := StaticBody3D.new()
+	b.name = "CercaDaCamera"
+	b.collision_layer = SO_CAMERA
+	b.collision_mask = 0
+	b.add_child(c)
+	pai.add_child(b)
+
 ## Liga os mapas de luz da fase: parede, chao e a grade de sondas que ilumina gente e coisa solta
 static func ligar_luz(nome: String, d: Dictionary) -> bool:
 	var p := PASTA + "luz/" + nome

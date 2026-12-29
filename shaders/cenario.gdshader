@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode cull_disabled;   // parede nunca e transparente por tras
 #include "res://shaders/cenario.gdshaderinc"
 
 uniform float reboco = 0.0;
@@ -22,6 +23,7 @@ void fragment() {
 	vec2 uv = UV / metros;
 	vec3 d; float ao;
 	vec3 luz = luz_assada(UV2, COLOR, d, ao);
+	if (!FRONT_FACING) { luz = luz_da_sonda(mundo, -frente, -frente, d); }
 	vec3 a; float r; float m;
 	acabar(texture(cor_tex, uv).rgb * tinta, aspereza * mix(0.7, 1.25, texture(aspereza_tex, uv).r), metal, verniz, ao, a, r, m);
 	if (reboco > 0.5) {

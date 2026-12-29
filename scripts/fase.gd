@@ -494,6 +494,7 @@ func carregar(nome: String) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Cenario.PASTA + nome + ".json"))
 	_tem_sonda = Cenario.ligar_luz(nome, d)
 	Cenario.tapar(self, nome)
+	Cenario.cercar(self, nome)
 	for s: Array in d["solidos"]:
 		var b := solido(Vector3(s[3], s[4], s[5]), Vector3(s[0], s[1], s[2]), s[6])
 		# guarda-corpo vazado: segura gente, mas a bala passa entre as barras

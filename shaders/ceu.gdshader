@@ -8,6 +8,7 @@ uniform sampler2D nuvem : repeat_enable, filter_linear_mipmap;
 uniform vec3 lua = vec3(0.25, 0.42, 0.87);
 uniform float giro = 0.0;           // vira a cidade em volta da fase
 uniform float brilho = 1.7;
+uniform float chao_fundo = 0.6;     // quanto o chao de longe fica abaixo do zero da fase
 uniform float raio = 0.0;           // clarao de relampago, 0 a 1
 
 varying vec3 v_dir;
@@ -53,6 +54,20 @@ void fragment() {
 	dy.x -= round(dy.x);
 	vec4 h = textureGrad(horizonte, vec2(uv.x, clamp(uv.y, 0.002, 0.998)), dx, dy);
 	h.a *= step(0.0, uv.y);
+	// embaixo do horizonte: telhado e quintal escuro ate sumir na bruma, pra nunca se ver o vazio por cima de um muro
+	if (d.y < -0.004) {
+		vec2 q = CAMERA_POSITION_WORLD.xz + d.xz * ((CAMERA_POSITION_WORLD.y + chao_fundo) / -d.y);
+		float longe = length(q - CAMERA_POSITION_WORLD.xz);
+		vec2 lote = floor(q / vec2(9.0, 14.0));
+		vec2 dentro = fract(q / vec2(9.0, 14.0));
+		float sorte = fract(sin(dot(lote, vec2(12.9898, 78.233))) * 43758.5453);
+		float telha = 0.75 + 0.25 * sin(dentro.x * 9.0 * 26.0) * smoothstep(26.0, 6.0, longe);
+		float cumeeira = mix(0.72, 1.15, step(0.5, dentro.y));
+		float beira = step(0.05, dentro.x) * step(dentro.x, 0.95) * step(0.12, dentro.y) * step(dentro.y, 0.9);
+		float gasto = texture(nuvem, q * 0.045).r * 0.8 + texture(nuvem, q * 0.21).g * 0.5;
+		vec3 solo = mix(vec3(0.016, 0.017, 0.018), mix(vec3(0.034, 0.024, 0.019), vec3(0.028, 0.028, 0.029), step(0.62, sorte)) * telha * cumeeira, beira) * (0.45 + gasto);
+		c = mix(solo, vec3(0.040, 0.037, 0.037), 1.0 - exp(-longe * 0.022)) + vec3(0.05, 0.055, 0.075) * raio;
+	}
 	c = mix(c * brilho, h.rgb * (0.42 + 1.2 * smoothstep(0.12, 0.45, h.r)) + vec3(0.05, 0.06, 0.09) * raio, h.a);
 	ALBEDO = c;
 }

@@ -887,7 +887,9 @@ func _mover_camera(real: float) -> void:
 	# de costas pra parede nao cabe a camera atras: ela sobe, abre pro lado do ombro e a lente abre junto, em vez de entrar no boneco
 	var aperto := _perto_da_parede
 	var ombro := _foco + rot.x * lerpf(CAMERA_OMBRO, 0.62, aperto) * _ombro_suave + Vector3.UP * 0.16 * aperto
-	ombro = _parar_na_parede(espaco, _foco, ombro)
+	# no pulo o olho passaria da laje: sobe do peito ate onde der
+	var olho_ate := _parar_na_parede(espaco, Vector3(_foco.x, pos.y + minf(0.95, altura), _foco.z), _foco)
+	ombro = _parar_na_parede(espaco, olho_ate, ombro + olho_ate - _foco)
 	var longe := CAMERA_DIST + (0.6 if estado == Estado.MORTO else 0.0)
 	var fundo := _parar_na_parede(espaco, ombro, ombro + rot.z * longe)
 	var dist := ombro.distance_to(fundo)
@@ -954,7 +956,7 @@ func _parar_na_parede(espaco: PhysicsDirectSpaceState3D, de: Vector3, ate: Vecto
 	q.shape = e
 	q.transform = Transform3D(Basis.IDENTITY, de)
 	q.motion = ate - de
-	q.collision_mask = 1
+	q.collision_mask = 1 | Cenario.SO_CAMERA
 	var r := espaco.cast_motion(q)
 	return de.lerp(ate, r[0])
 
