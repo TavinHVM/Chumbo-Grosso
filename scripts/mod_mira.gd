@@ -252,12 +252,23 @@ func _dois_ossos(sk: Skeleton3D, sup: int, ant: int, pul: int, quer: Vector3, po
 	var l1 := o.distance_to(cot)
 	var l2 := cot.distance_to(mao)
 	quer = mao.lerp(quer, peso)
+	if peso > 0.05 and not por_dentro:
+		quer = quer.lerp(fora_do_corpo(sk, quer, 0.045), peso)
 	var d := clampf(o.distance_to(quer), 0.08, l1 + l2 - 0.004)
 	var n := (quer - o).normalized()
 	quer = o + n * d
 	polo = (polo - n * polo.dot(n)).normalized()
 	var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
-	var novo := o + n * x + polo * sqrt(maxf(0.0, l1 * l1 - x * x))
+	var abre := sqrt(maxf(0.0, l1 * l1 - x * x))
+	var novo := o + n * x + polo * abre
+	if peso > 0.05 and not por_dentro:
+		# cotovelo dentro da costela: gira ele em volta da linha ombro-mao ate sair
+		var livre := fora_do_corpo(sk, novo, 0.05)
+		if livre.distance_squared_to(novo) > 0.000004:
+			var p2 := livre - (o + n * x)
+			p2 -= n * p2.dot(n)
+			if p2.length() > 0.01:
+				novo = o + n * x + polo.lerp(p2.normalized(), minf(1.0, peso * 1.0)).normalized() * abre
 	_girar(sk, sup, arco((cot - o).normalized(), (novo - o).normalized()))
 	cot = sk.get_bone_global_pose(ant).origin
 	mao = sk.get_bone_global_pose(pul).origin
@@ -275,3 +286,39 @@ func _apoiar_mao(sk: Skeleton3D, q: Quaternion) -> void:
 	var orientacao := (Quaternion(arma.y, -0.12) * q * Quaternion(_ref[_pulso_e] as Basis)).normalized()
 	mao.basis = Basis(Quaternion(mao.basis.orthonormalized()).slerp(orientacao, peso))
 	sk.set_bone_global_pose(_pulso_e, mao)
+
+var por_dentro := false          ## guardando a arma no casaco a mao entra mesmo
+var _bacia := -1
+var _rep_bacia := Basis.IDENTITY
+var _rep_peito := Basis.IDENTITY
+
+## O tronco e um cilindro oval da bacia ao pescoco. Ponto que cair dentro sai pela frente ou pelo lado mais perto
+func fora_do_corpo(sk: Skeleton3D, p: Vector3, folga: float) -> Vector3:
+	if _bacia < 0:
+		_bacia = sk.find_bone("Hips")
+		_rep_bacia = sk.get_bone_global_rest(_bacia).basis.orthonormalized().inverse()
+		_rep_peito = sk.get_bone_global_rest(_tronco[2]).basis.orthonormalized().inverse()
+	var b := sk.get_bone_global_pose(_bacia)
+	var c := sk.get_bone_global_pose(_tronco[2])
+	var rc := c.basis.orthonormalized() * _rep_peito
+	var rb := b.basis.orthonormalized() * _rep_bacia
+	var de := b.origin
+	var ate := c.origin + rc.y * 0.13
+	var eixo := ate - de
+	var t := (p - de).dot(eixo) / eixo.length_squared()
+	if t < -0.12 or t > 1.0:
+		return p
+	var r := Basis(Quaternion(rb).slerp(Quaternion(rc), clampf(t, 0.0, 1.0)))
+	var d := p - (de + eixo * t)
+	var x := d.dot(r.x)
+	var z := d.dot(r.z)
+	var larg := 0.175 + folga
+	var prof := 0.145 + folga
+	var e := (x * x) / (larg * larg) + (z * z) / (prof * prof)
+	if e >= 1.0:
+		return p
+	# de costas nunca: quem esta no miolo sai pela frente
+	z = maxf(z, -0.02) + 0.03
+	e = maxf(0.02, (x * x) / (larg * larg) + (z * z) / (prof * prof))
+	var k := 1.0 / sqrt(e)
+	return p + r.x * (x * k - d.dot(r.x)) + r.z * (z * k - d.dot(r.z))

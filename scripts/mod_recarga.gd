@@ -2,7 +2,8 @@ class_name ModRecarga
 extends SkeletonModifier3D
 ## Recarga montada na mao: roda depois da mira. A arma vem pro peito e inclina, a esquerda tira o pente velho (que cai de verdade),
 ## busca outro no cinto, encaixa com um tapa e puxa o ferrolho. Em camera lenta vira um giro: o pente vazio sai voando,
-## o novo sobe no ar, o corpo da a volta e a arma apanha ele na descida.
+## o novo sobe no ar, o corpo da a volta e a arma apanha ele na descida. Com duas armas, os dois pentes caem juntos, as maos descem
+## ate os pentes presos no cinto, encaixam uma de cada vez e soltam os ferrolhos na subida.
 
 signal som(nome: String, volume: float, tom: float)
 
@@ -14,6 +15,8 @@ var peso := 0.0
 var pausa := false               ## no meio de um rolamento a mao larga tudo
 var giro := false                ## a versao de camera lenta
 var volta := 0.0                 ## quanto o corpo ja girou, em radianos
+var no_ar := false               ## pulando: quem gira e o corpo inteiro (jogador.gd), nao o quadril em pe
+var duas := false
 var agacha := 0.0
 var _tipo := ""
 var _ficha: Dictionary = {}
@@ -25,8 +28,9 @@ var _tapa := 0.0
 var _mao := Vector3.ZERO         ## onde a palma esquerda esta
 var _vel_velho := Vector3.ZERO
 
-func comecar(tipo: String, com_giro: bool) -> void:
+func comecar(tipo: String, com_giro: bool, dupla := false) -> void:
 	parar()
+	duas = dupla
 	_tipo = tipo
 	_ficha = Armas.T[tipo]
 	giro = com_giro and _ficha["jeito"] == "pente"
@@ -35,12 +39,20 @@ func comecar(tipo: String, com_giro: bool) -> void:
 	_antes = 0.0
 	if _solto:
 		_solto.queue_free()
+	_solto = null
+	if duas:
+		return
 	_solto = Arma.municao(tipo)
 	_solto.visible = false
 	get_skeleton().add_child(_solto)
 
 func parar() -> void:
 	ativa = false
+	no_ar = false
+	if is_instance_valid(boneco.pistola_e):
+		boneco.pistola_e.mostrar_pente(true)
+		boneco.pistola_e.puxado = 0.0
+		boneco.pistola_e.aberto = 0.0
 	volta = 0.0
 	if _solto:
 		_solto.queue_free()
@@ -69,10 +81,15 @@ static func _pulso(a: float, b: float, x: float) -> float:
 func _process(delta: float) -> void:
 	peso = move_toward(peso, 1.0 if ativa and not pausa else 0.0, delta * (9.0 if ativa else 5.5))
 	_tapa = move_toward(_tapa, 0.0, delta * 7.0)
-	agacha = move_toward(agacha, _pulso(0.12, 0.78, u) if ativa and giro else 0.0, delta * 6.0)
-	volta = TAU * _entre(0.20, 0.72, u) if ativa and giro else 0.0
+	agacha = move_toward(agacha, _pulso(0.05, 0.88, u) if ativa and giro and not no_ar else 0.0, delta * 4.0)
+	# a volta ocupa quase a recarga toda: comeca devagar, embala no meio e para macio
+	volta = TAU * _gira(clampf((u - 0.08) / 0.74, 0.0, 1.0)) if ativa and giro and not no_ar else 0.0
 	var a := boneco.pistola
 	if not ativa or not is_instance_valid(a):
+		return
+	if duas:
+		_eventos_duas(a)
+		_antes = u
 		return
 	match _ficha["jeito"]:
 		"pente":
@@ -115,6 +132,80 @@ func _process(delta: float) -> void:
 				som.emit("cartucho", -2.0, randf_range(0.94, 1.06))
 	_antes = u
 
+static func _gira(x: float) -> float:
+	return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+## Duas armas: direita encaixa em 0.56, esquerda em 0.63
+func _eventos_duas(a: Arma) -> void:
+	var b := boneco.pistola_e
+	if not is_instance_valid(b):
+		return
+	if _ficha["jeito"] == "tambor":
+		a.aberto = _entre(0.06, 0.14, u) * (1.0 - _entre(0.70, 0.75, u))
+		b.aberto = _entre(0.06, 0.14, u) * (1.0 - _entre(0.76, 0.81, u))
+		if _passou(0.22):
+			for t: Transform3D in [a.global_transform, b.global_transform]:
+				for i in 6:
+					Efeitos.capsula(t * Vector3(-0.03, 0.03, -0.03), (-t.basis.x * 0.6 + t.basis.z * randf_range(-0.5, 0.5)).normalized() * 0.5)
+	else:
+		if _passou(0.13):
+			a.mostrar_pente(false)
+			b.mostrar_pente(false)
+			_largar_velho(a)
+			_largar_velho(b)
+		if _passou(0.56):
+			a.mostrar_pente(true)
+		if _passou(0.63):
+			b.mostrar_pente(true)
+		a.puxado = 1.0 - _entre(0.845, 0.86, u) if u > 0.10 else 0.0
+		b.puxado = 1.0 - _entre(0.885, 0.90, u) if u > 0.10 else 0.0
+	if _passou(0.13):
+		som.emit("pente_sai", -4.0, 1.0)
+	if _passou(0.56):
+		_tapa = 1.0
+		som.emit("pente_entra", -1.0, 1.0)
+	if _passou(0.63):
+		_tapa = 1.0
+		som.emit("pente_entra", -1.0, 1.08)
+	if _passou(0.85):
+		a.recarregou()
+		b.recarregou()
+		som.emit("ferrolho", -4.0, 1.1)
+
+## As duas maos fazem o mesmo caminho, espelhado: vira a arma pra fora e o pente cai, desce ate o cinto, soca, sobe
+func _posar_duas(sk: Skeleton3D) -> void:
+	var quadril := sk.get_bone_global_pose(sk.find_bone("Hips")).origin
+	var alvo := sk.global_transform.affine_inverse() * mira.alvo
+	for i in 2:
+		var braco: Array[int] = mira._braco if i == 0 else mira._braco_e
+		var s := 1.0 if i == 0 else -1.0                      # +1 = direita (x negativo)
+		var ombro := sk.get_bone_global_pose(braco[0]).origin
+		var dir := (alvo - ombro).normalized()
+		dir.y *= 0.3
+		dir = dir.normalized()
+		var lado := dir.cross(Vector3.UP).normalized() * s      # pra fora do corpo
+		var solta := _entre(0.02, 0.12, u) * (1.0 - _entre(0.18, 0.34, u))
+		var bate := 0.56 + 0.07 * i
+		var baixo := _entre(0.20, 0.44, u) * (1.0 - _entre(bate + 0.05, bate + 0.24, u))
+		var soco := _pulso(bate - 0.07, bate + 0.05, u)
+		var punho := ombro + dir * 0.36 - Vector3.UP * 0.16 - lado * 0.03
+		punho = punho.lerp(quadril + Vector3(-0.245 * s, 0.155, 0.075), baixo)
+		punho += lado * 0.09 * solta + Vector3.UP * (0.05 * solta - 0.045 * soco) + Vector3.UP * 0.02 * _entre(0.80, 0.85, u) * (1.0 - _entre(0.88, 0.96, u))
+		# cano: na soltura sobe e tomba pra fora; no cinto aponta pra baixo e pra frente; na subida volta reto
+		var arfa := 0.55 * solta - 0.85 * baixo + 0.18 * _pulso(0.80, 0.95, u)
+		var rola := 0.75 * solta
+		var cano_ref := mira._cano_ref if i == 0 else Vector3(-mira._cano_ref.x, mira._cano_ref.y, mira._cano_ref.z)
+		var reto := ModMira.arco(cano_ref, dir) * Quaternion(mira._ref[braco[2]] as Basis)
+		var eixo := dir.cross(Vector3.UP).normalized()
+		var vira := Quaternion(eixo, arfa) * Quaternion(dir, rola * s)
+		mira._dois_ossos(sk, braco[0], braco[1], braco[2], punho, -Vector3.UP * 0.55 + lado * 0.8 - dir * 0.55, peso)
+		var g := sk.get_bone_global_pose(braco[2])
+		g.basis = Basis(Quaternion(g.basis.orthonormalized()).slerp((vira * reto).normalized(), peso))
+		sk.set_bone_global_pose(braco[2], g)
+	mira.fechar_dedos(sk, peso)
+	for q: int in [mira._braco[0], mira._braco[1], mira._braco[2], mira.osso_arma, mira._sup_e, mira._ant_e, mira._braco_e[2], mira._mao_e]:
+		mira.poses[q] = sk.get_bone_global_pose(q)
+
 ## bomba ou ferrolho no fim do tubo
 func fechar() -> void:
 	_tapa = 0.8
@@ -152,6 +243,9 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if peso < 0.002 or boneco == null or not is_instance_valid(boneco.pistola) or _ficha.is_empty():
 		return
 	var sk := get_skeleton()
+	if duas:
+		_posar_duas(sk)
+		return
 	var braco := mira._braco
 	var ombro := sk.get_bone_global_pose(braco[0]).origin
 	# pra onde a arma apontava antes de mexer

@@ -12,15 +12,17 @@ const CORRIDA := 5.2
 const ACELERACAO := 48.0
 const FREADA := 58.0
 const GRAVIDADE := 13.0
-const MERGULHO_VEL := 8.0
-const MERGULHO_PULO := 5.4
+const DE_LADO := 0.76           ## quanto da corrida ele anda de lado, com a perna cruzando
+const MERGULHO_VEL := 6.6
+const MERGULHO_PULO := 4.3
 const MERGULHO_PESO := 11.5     ## gravidade durante o mergulho
 const PULO := 4.7               ## espaco parado: pula reto pra cima
-const LEVANTAR_TEMPO := 1.12
+const PULO_ENCOLHE := 0.15      ## dobra o joelho antes de sair do chao
+const LEVANTAR_TEMPO := 1.65
 const DESCANSO_MERGULHO := 0.55  ## depois de ficar em pe, quanto espera ate poder mergulhar de novo
 const AGACHADO := 0.42           ## quanto da corrida sobra agachado
-const ROLAR_VEL := 7.4
-const ROLAR_TEMPO := 0.68
+const ROLAR_VEL := 6.4
+const ROLAR_TEMPO := 0.80
 const FOLEGO_LIVRE := 15.0      ## % de camera lenta gasta por segundo real
 const FOLEGO_MERGULHO := 9.0    ## % gasta por mergulho
 ## Camera: longe, acima da cabeca e presa no boneco, que fica quase centrado e sempre no mesmo ponto da tela.
@@ -53,6 +55,16 @@ var _tombo := 0.0               ## 0 em pe, 1 deitado
 var _afunda := 0.0              ## 0 no ar, 1 encostado no chao
 var _amassa := 0.0              ## a dobrada de joelho de quem cai do pulo
 var _pulou := false
+var _encolhe := 0.0             ## contando pra sair do chao
+var _pulo_t := 0.0              ## ponto do clipe do pulo, em segundos
+var _pulo_peso := 0.0
+var _no_ar := 0.0
+var _v_antes := 1.0
+var _queda_lado := "frente"     ## como ele caiu: de brucos, de costas, de lado
+var _rola_vira := 0.0
+var _parafuso := 0.0            ## recarga no ar: 0 a 1 da volta em torno do proprio corpo
+var _parafuso_de := 0.0
+var _parafuso_ate := 0.0
 var _tempo_estado := 0.0
 var _espera_tiro := 0.0
 var _recarregando := 0.0
@@ -113,10 +125,14 @@ func _ready() -> void:
 	add_child(_forma)
 
 	boneco = Boneco.new()
+	boneco.completo = true
 	add_child(boneco)
 	boneco.som_da_recarga = func(n: String, vol: float, tom: float) -> void: Som.em(n, global_position + Vector3.UP * 1.2, vol, tom)
 	boneco.montar({"guto": "heroi", "celine": "celine"}[quem], self, 1 << 5)
 	boneco.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	# a fase pode comecar com outra arma na mao: o boneco tem que segurar a que a tela diz
+	boneco.empunhar(na_mao, dupla)
+	arrumar_costas()
 
 	camera = Camera3D.new()
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -154,6 +170,10 @@ func _physics_process(delta: float) -> void:
 	if estado == Estado.MORTO:
 		return
 	var v := Tempo.vantagem()
+	# a camera lenta entrou ou saiu no meio do pulo: a velocidade acompanha, senao ele dispara pra cima quando ela acaba
+	if not is_equal_approx(v, _v_antes):
+		velocity *= v / _v_antes
+		_v_antes = v
 	var d := delta * v
 	_tempo_estado += d
 	_espera_tiro -= d
@@ -214,10 +234,8 @@ func _ler_acoes(quer: Vector2) -> void:
 	elif Input.is_action_just_pressed("rolar") and (estado == Estado.NORMAL or estado == Estado.CHAO and _tempo_estado > 0.3):
 		if quer.length() > 0.1:
 			_comecar_rolar(quer)
-		elif estado == Estado.NORMAL and is_on_floor():
-			_pulou = true
-			velocity.y = PULO * Tempo.vantagem()
-			Som.em("mergulho", global_position, -14.0, 1.4)
+		elif estado == Estado.NORMAL and is_on_floor() and _encolhe <= 0.0 and not _pulou:
+			_encolhe = PULO_ENCOLHE
 	if Input.is_action_just_pressed("camera_lenta"):
 		_lento_livre = not _lento_livre and folego > 4.0
 	if Input.is_action_just_pressed("recarregar"):
@@ -273,6 +291,15 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 			alvo = pra * clampf(falta / maxf(_golpe_vale, 0.05), 0.0, 6.5 if falta < 5.0 else 1.6)
 	if quer.y < -0.1:
 		alvo *= 0.86
+	elif absf(quer.y) < 0.3 and absf(quer.x) > 0.5:
+		alvo *= DE_LADO
+	if _encolhe > 0.0:
+		_encolhe -= d
+		alvo *= 0.4
+		if _encolhe <= 0.0:
+			_pulou = true
+			velocity.y = PULO * v
+			Som.em("mergulho", global_position, -14.0, 1.4)
 	var h := Vector3(velocity.x, 0, velocity.z) / v
 	h = h.move_toward(alvo, (ACELERACAO if quer.length() > 0.1 else FREADA) * d)
 	var y := velocity.y / v
@@ -282,10 +309,15 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 		h = Vector3(sobe.x, 0, sobe.z)
 		y = sobe.y
 	_mover(h + Vector3.UP * y, v)
-	if _pulou and is_on_floor() and y < 0.0:
+	if is_on_floor() and y < 0.0:
+		if _pulou or _no_ar > 0.3:
+			_amassa = 1.0
+			_pulo_t = PULO_CHAO
+			Som.em("passo", global_position, -4.0, 0.8)
 		_pulou = false
-		_amassa = 1.0
-		Som.em("passo", global_position, -4.0, 0.8)
+		_no_ar = 0.0
+	else:
+		_no_ar += d
 	if is_on_floor() and h.length() > 1.0:
 		_passada += h.length() * d
 		if _passada > (1.78 if not agachado else 1.2):   # o som cai junto com o pe
@@ -323,15 +355,42 @@ func _comecar_mergulho(quer: Vector2) -> void:
 	velocity = (_dir_acao * MERGULHO_VEL + Vector3.UP * MERGULHO_PULO) * v
 	_tamanho(0.62)
 	boneco.parar_rolar()
+	boneco.liga.ligar(0.16 / v)
+	_encolhe = 0.0
+	_pulou = false
+	_pulo_peso = 0.0
+	# pra que lado do corpo ele se jogou: e assim que ele cai, e e dali que ele levanta
+	var q := quer.normalized() if quer.length() > 0.1 else Vector2(0, 1)
+	_queda_lado = "frente" if q.y > 0.6 else "costas" if q.y < -0.6 else "dir" if q.x > 0.0 else "esq"
+	_parafuso = 0.0
+	_parafuso_ate = 0.0
+	if _recarregando > 0.0 and _giro_recarga:
+		_comecar_parafuso()
 	Som.tocar("mergulho", -4.0)
 	if folego >= FOLEGO_MERGULHO:
 		folego -= FOLEGO_MERGULHO
 		_lento_ate = INF
 		_som_lento()
 
+## Recarregar voando: em vez de girar em pe, o corpo da uma volta so em torno dele mesmo, no compasso do voo, e chega no chao desvirado
+func _comecar_parafuso() -> void:
+	boneco.recarga.no_ar = true
+	var vy := velocity.y / Tempo.vantagem()
+	var chao := 0.55
+	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.3, global_position + Vector3.DOWN * 6.0, 1))
+	if not r.is_empty():
+		chao = global_position.y - (r["position"] as Vector3).y
+	var falta := (vy + sqrt(maxf(0.0, vy * vy + 2.0 * MERGULHO_PESO * maxf(chao, 0.0)))) / MERGULHO_PESO
+	if falta < 0.34:
+		return            # ja esta quase no chao: so recarrega
+	_parafuso_de = _tempo_estado
+	_parafuso_ate = _tempo_estado + falta * 0.94
+
 func _mergulhar(d: float, v: float) -> void:
 	var vel := velocity / v
 	vel.y -= MERGULHO_PESO * d
+	if _parafuso_ate > 0.0:
+		_parafuso = smoothstep(0.0, 1.0, clampf(inverse_lerp(_parafuso_de, _parafuso_ate, _tempo_estado), 0.0, 1.0))
 	_mover(vel, v)
 	if is_on_wall() and _tempo_estado > 0.05:
 		# bateu na parede: escorrega em vez de grudar
@@ -341,6 +400,11 @@ func _mergulhar(d: float, v: float) -> void:
 	_entalado = _entalado + d if get_real_velocity().length() < 0.9 * v else 0.0
 	if _tempo_estado > 0.12 and (is_on_floor() or _entalado > 0.16 or _tempo_estado > 2.6):
 		_entalado = 0.0
+		if _parafuso > 0.02 and _parafuso < 0.98:
+			boneco.liga.ligar(0.22 / v)
+		_parafuso = 0.0
+		_parafuso_ate = 0.0
+		boneco.recarga.no_ar = false
 		estado = Estado.CHAO
 		_tempo_estado = 0.0
 		_lento_ate = _relogio + 0.45
@@ -356,9 +420,8 @@ func _no_chao(quer: Vector2, d: float, v: float) -> void:
 		return
 	if Input.is_action_pressed("mergulhar"):
 		return      # segurando: fica deitado atirando
-	if quer.length() > 0.1:
-		_comecar_rolar(quer)
-	elif not Input.is_action_pressed("atirar") and _tempo_estado > 0.55:
+	# andar nao rola mais sozinho: quem quer sair rolando aperta espaco. O resto levanta, no tempo de quem caiu no chao
+	if not Input.is_action_pressed("atirar") and _recarregando <= 0.0 and _tempo_estado > (0.40 if quer.length() > 0.1 else 0.62):
 		_comecar_a_levantar()
 
 ## Tem espaco pra um corpo deste tamanho aqui?
@@ -390,7 +453,7 @@ func _lugar_pra_levantar() -> Vector3:
 						return chao["position"] if _cabe(chao["position"], 1.7) else q
 	return Vector3.INF
 
-## Do chao pra em pe: junta o joelho, apoia e sobe. O comeco e rapido, o fim pesa
+## Do chao pra em pe, do jeito que ele caiu: de brucos empurra o chao, de costas senta primeiro, de lado apoia o braco
 func _comecar_a_levantar() -> void:
 	estado = Estado.LEVANTANDO
 	_tempo_estado = 0.0
@@ -398,7 +461,10 @@ func _comecar_a_levantar() -> void:
 	_sair_pra = _lugar_pra_levantar()
 	if _sair_pra == Vector3.INF:
 		_tamanho(1.7)
-	boneco.levantar(LEVANTAR_TEMPO / Tempo.vantagem())
+	boneco.liga.ligar(0.30 / Tempo.vantagem())
+	_tombo = 0.0
+	_afunda = 0.0
+	boneco.levantar(LEVANTAR_TEMPO / Tempo.vantagem(), _queda_lado)
 	Som.em("mergulho", global_position, -16.0, 0.8)
 
 func _levantando(quer: Vector2, d: float, v: float) -> void:
@@ -412,8 +478,12 @@ func _levantando(quer: Vector2, d: float, v: float) -> void:
 			_sair_pra = Vector3.INF
 			_tamanho(1.7)
 		return
-	var alvo := _dir_mundo(quer) * CORRIDA * smoothstep(0.45, 1.0, p) * 0.7
-	var h := (Vector3(velocity.x, 0, velocity.z) / v).move_toward(alvo, 26.0 * d)
+	# enquanto apoia a mao e o joelho o corpo anda o que o clipe anda; no fim ja sai pro lado que a pessoa quer
+	var agora := Boneco.andou_levantando(_queda_lado, p)
+	var antes := Boneco.andou_levantando(_queda_lado, p - d / LEVANTAR_TEMPO)
+	var alvo := _dir_mundo((agora - antes) / maxf(d, 0.0001)).limit_length(2.5)
+	alvo = alvo.lerp(_dir_mundo(quer) * CORRIDA * 0.75, smoothstep(0.74, 1.0, p))
+	var h := (Vector3(velocity.x, 0, velocity.z) / v).move_toward(alvo, 40.0 * d)
 	_mover(h + Vector3.UP * (-0.5 if is_on_floor() else velocity.y / v - GRAVIDADE * d), v)
 	if p >= 1.0:
 		_espera_mergulho = DESCANSO_MERGULHO
@@ -427,12 +497,23 @@ func _levantar() -> void:
 
 func _comecar_rolar(quer: Vector2) -> void:
 	agachado = false
-	_dir_acao = _dir_mundo(quer if quer.length() > 0.1 else Vector2(0, 1)).normalized()
+	_encolhe = 0.0
+	_pulou = false
+	_pulo_peso = 0.0
+	var q := quer.normalized() if quer.length() > 0.1 else Vector2(0, 1)
+	_dir_acao = _dir_mundo(q).normalized()
+	# quatro rolamentos: de frente, de costas e um pra cada lado. Na diagonal o corpo vira so o que falta
+	var a := atan2(q.x, q.y)
+	var pra := "frente" if absf(a) < 0.95 else "tras" if absf(a) > 2.2 else "dir" if a > 0.0 else "esq"
+	_rola_vira = -angle_difference({"frente": 0.0, "tras": PI, "dir": PI * 0.5, "esq": -PI * 0.5}[pra], a)
+	boneco.liga.ligar(0.14 / Tempo.vantagem())
+	_tombo = 0.0
+	_afunda = 0.0
 	estado = Estado.ROLANDO
 	_tempo_estado = 0.0
 	_lento_ate = 0.0
 	_tamanho(0.9)
-	boneco.rolar(ROLAR_TEMPO / Tempo.vantagem())
+	boneco.rolar(ROLAR_TEMPO / Tempo.vantagem(), pra)
 	Som.em("mergulho", global_position, -8.0, 1.25)
 
 func _rolar(d: float, v: float) -> void:
@@ -458,14 +539,14 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	_tombo = move_toward(_tombo, deitado, d * (4.4 if deitado > 0.0 else 3.4))
 	# no ar o corpo fica na altura do pulo; so encosta no chao quando cai
 	_afunda = move_toward(_afunda, 1.0 if estado == Estado.CHAO else 0.0, d * (9.0 if estado == Estado.CHAO else 3.4))
-	_amassa = move_toward(_amassa, 0.0, d * 4.5)
+	_amassa = move_toward(_amassa, 0.0, d * 1.9)
 	if estado == Estado.ROLANDO:
 		_tombo = move_toward(_tombo, 0.0, d * 7.0)
 
 	# o modelo olha pra +Z, por isso o PI
 	var giro := guinada + PI
 	if estado == Estado.ROLANDO:
-		giro = atan2(_dir_acao.x, _dir_acao.z)
+		giro += _rola_vira
 	if _espera_golpe > 0.0 and is_instance_valid(_vitima):
 		var pra := _vitima.global_position - global_position
 		if Vector2(pra.x, pra.z).length() > 0.2:
@@ -478,27 +559,36 @@ func _atualizar_corpo(quer: Vector2, d: float) -> void:
 	if t > 0.001:
 		var ang := 1.45
 		if estado == Estado.MERGULHO:
-			ang += clampf(-velocity.y * 0.055, -0.34, 0.2)
+			ang += clampf(-velocity.y / Tempo.vantagem() * 0.055, -0.34, 0.2)
 		base = Basis(Vector3.UP.cross(_dir_acao).normalized(), ang * t) * base
+		if _parafuso > 0.0:
+			base = Basis(base.y.normalized(), TAU * _parafuso) * base
 	# gira em torno do quadril, e desce ate encostar no chao
 	var quadril := Vector3(0, 0.9, 0)
-	boneco.transform = Transform3D(base, quadril - base * quadril + Vector3.DOWN * (lerpf(0.30, 0.66, _afunda) * t + 0.13 * boneco.recarga.agacha + 0.10 * sin(_amassa * PI) * float(estado == Estado.NORMAL) ))
+	boneco.transform = Transform3D(base, quadril - base * quadril + Vector3.DOWN * (lerpf(0.30, 0.66, _afunda) * t + 0.13 * boneco.recarga.agacha))
 
-	boneco.voar(clampf(_tombo * 1.3, 0.0, 1.0) if estado != Estado.NORMAL or not _pulou else 0.55)
+	boneco.voar(clampf(_tombo * 1.3, 0.0, 1.0))
+	boneco.pernas.solta = estado in [Estado.ROLANDO, Estado.LEVANTANDO]
+	_pose_do_pulo(d)
 	var local := Vector2(velocity.dot(Vector3(cos(guinada), 0, -sin(guinada))), velocity.dot(Vector3(-sin(guinada), 0, -cos(guinada)))) / (CORRIDA * Tempo.vantagem())
 	_abaixa = move_toward(_abaixa, 1.0 if agachado else 0.0, d * 5.0)
 	boneco.abaixado = _abaixa
+	# girando na recarga o pe acompanha: passinho cruzado em vez de rodar feito boneco em cima de prato
+	if boneco.recarga.volta > 0.02 and boneco.recarga.volta < TAU - 0.02 and local.length() < 0.2:
+		local = Vector2(-0.22, 0.0)
 	boneco.locomover(local.limit_length(1.05), Tempo.vantagem())
 
 	var m := boneco.mira
 	boneco.recarga.pausa = estado == Estado.ROLANDO or boneco.golpeando > 0.0
 	var braco := 1.0
-	if estado == Estado.ROLANDO or estado == Estado.LEVANTANDO and _tempo_estado < 0.34:
+	if boneco.saque.mexendo() and boneco.arma_tipo != "" and estado != Estado.ROLANDO:
+		braco = 1.0
+	elif estado == Estado.ROLANDO or estado == Estado.LEVANTANDO and _tempo_estado < LEVANTAR_TEMPO * (0.40 if Input.is_action_pressed("atirar") else 0.70):
 		braco = 0.0
 	elif na_mao == "" or Armas.lamina(na_mao) or boneco.golpeando > 0.08:
 		braco = 0.0
 	elif _recarregando > 0.0:
-		braco = 0.12 if dupla else 1.0
+		braco = 1.0
 	m.peso_braco = move_toward(m.peso_braco, braco, d * (9.0 if boneco.golpeando <= 0.0 else 26.0))
 	m.peso_tronco = move_toward(m.peso_tronco, 0.0 if estado == Estado.ROLANDO or _giro_recarga and _recarregando > 0.0 else 0.25 if boneco.golpeando > 0.0 else 1.0, d * 8.0)
 	# ninguem por perto e sem atirar faz tempo: a arma desce. Sobe no mesmo instante em que ele aperta o gatilho
@@ -542,6 +632,7 @@ func por_bagagem(b: Dictionary) -> void:
 	for t: String in b:
 		armas[t] = {"balas": Armas.T[t]["pente"], "reserva": Armas.T[t]["reserva"], "tem": b[t]}
 	na_mao = "pistola" if armas.has("pistola") else ("" if armas.is_empty() else String(armas.keys()[0]))
+	_usadas.clear()
 
 ## Tudo que ele carrega, pra passar de fase ou voltar do ultimo ponto
 func fechar_mochila() -> Array:
@@ -590,9 +681,8 @@ func trocar_arma(t: String, duas := false) -> void:
 		return
 	if na_mao != "":
 		_ultima = [na_mao, dupla]
-	_recarregando = 0.0
+	_parar_recarga()
 	_quer_luneta = false
-	_espera_tiro = 0.3
 	# guardou a segunda pistola: a municao que passa do pente volta pro bolso
 	na_mao = t
 	dupla = duas
@@ -605,9 +695,21 @@ func trocar_arma(t: String, duas := false) -> void:
 		elif duas and armas[t]["reserva"] < 0 and not armas[t].get("abriu", false):
 			armas[t]["abriu"] = true
 			balas = pente()
-	boneco.empunhar(t, duas)
-	boneco.mira.peso_braco = minf(boneco.mira.peso_braco, 0.25)
-	Som.em("pegar_arma", global_position + Vector3.UP, -8.0)
+	_usadas.erase(t)
+	if t != "":
+		_usadas.push_front(t)
+	_espera_tiro = boneco.saque.trocar(t, duas) + 0.05
+	arrumar_costas()
+
+var _usadas: Array[String] = []   ## da mais recente pra mais velha
+
+## As compridas que ele tem e nao estao na mao aparecem nas costas
+func arrumar_costas() -> void:
+	var l: Array[String] = []
+	for t: String in _usadas + Armas.ORDEM:
+		if t != "" and t != na_mao and t != boneco.arma_tipo and armas.has(t) and Armas.T[t].get("longa", false) and t not in l:
+			l.append(t)
+	boneco.saque.pendurar(l)
 
 ## Passou por cima de uma arma no chao: guarda, mas nao troca o que esta na mao. Devolve o que escrever na tela.
 func pegar_arma(t: String, balas_dela: int) -> String:
@@ -616,6 +718,7 @@ func pegar_arma(t: String, balas_dela: int) -> String:
 	var tecla: int = Armas.LUGAR[t]
 	if not armas.has(t):
 		armas[t] = {"balas": f["pente"], "reserva": f["reserva"], "tem": 1}
+		arrumar_costas()
 		return "%s   (%d)" % [(f["nome"] as String).to_upper(), tecla]
 	var a: Dictionary = armas[t]
 	if f["dupla"] and a["tem"] < 2:
@@ -809,7 +912,7 @@ func _atirar(d: float) -> void:
 		_recarregar()
 
 func _recarregar() -> void:
-	if na_mao == "" or _recarregando > 0.0 or balas >= pente():
+	if na_mao == "" or _recarregando > 0.0 or balas >= pente() or boneco.saque.mexendo():
 		return
 	if armas[na_mao]["reserva"] == 0:
 		# acabou de vez: volta pra pistola
@@ -818,15 +921,15 @@ func _recarregar() -> void:
 		return
 	_quer_luneta = false
 	# em camera lenta, de pe e com uma arma de pente: a recarga vira um giro
-	_giro_recarga = Tempo.lento and estado == Estado.NORMAL and is_on_floor() and not dupla and Armas.T[na_mao]["jeito"] == "pente"
+	var pente_so: bool = not dupla and Armas.T[na_mao]["jeito"] == "pente"
+	_giro_recarga = Tempo.lento and pente_so and (estado == Estado.NORMAL and is_on_floor() or estado == Estado.MERGULHO)
 	_recarregando = _duracao_recarga()
-	if dupla:
-		Som.em("recarga", global_position + Vector3.UP, -3.0)
-	else:
-		boneco.recarga.comecar(na_mao, _giro_recarga)
+	boneco.recarga.comecar(na_mao, _giro_recarga, dupla)
+	if _giro_recarga and estado == Estado.MERGULHO:
+		_comecar_parafuso()
 
 func _duracao_recarga() -> float:
-	return Armas.T[na_mao]["recarga"] * (1.3 if dupla else 0.92 if _giro_recarga else 1.0)
+	return Armas.T[na_mao]["recarga"] * (1.5 if dupla else 1.12 if _giro_recarga else 1.0)
 
 func _parar_recarga() -> void:
 	_recarregando = 0.0
@@ -976,6 +1079,29 @@ func _parar_na_parede(espaco: PhysicsDirectSpaceState3D, de: Vector3, ate: Vecto
 	return de.lerp(ate, r[0])
 
 # ------------------------------------------------------------------ dano e abates
+
+## Onde o clipe do pulo tira o pe do chao, passa pelo alto e encosta de novo (segundos)
+const PULO_SAI := 0.60
+const PULO_ALTO := 0.95
+const PULO_CHAO := 1.27
+const PULO_FIM := 1.80
+
+func _pose_do_pulo(d: float) -> void:
+	var quer := 0.0
+	if estado == Estado.NORMAL:
+		if _encolhe > 0.0:
+			_pulo_t = lerpf(0.24, PULO_SAI, 1.0 - _encolhe / PULO_ENCOLHE)
+			quer = 1.0
+		elif _pulou or _no_ar > 0.22:
+			var vy := velocity.y / Tempo.vantagem()
+			_pulo_t = lerpf(PULO_ALTO, PULO_SAI, clampf(vy / PULO, 0.0, 1.0)) if vy > 0.0 else lerpf(PULO_ALTO, PULO_CHAO - 0.02, clampf(-vy / PULO, 0.0, 1.0))
+			quer = 1.0
+		elif _amassa > 0.0:
+			# amortece: rapido na descida, com calma na volta. Quem ja saiu correndo larga antes
+			_pulo_t = lerpf(PULO_FIM, PULO_CHAO, _amassa)
+			quer = 1.0 - smoothstep(0.2, 2.5, Vector2(velocity.x, velocity.z).length())
+	_pulo_peso = move_toward(_pulo_peso, quer, d * (14.0 if quer > _pulo_peso else 6.0))
+	boneco.pular(_pulo_t, _pulo_peso)
 
 func levar_tiro(dano: float, _parte: String, osso: String, pos: Vector3, dir: Vector3) -> void:
 	if estado == Estado.MORTO or not ativo or _vitima_t > 0.0:

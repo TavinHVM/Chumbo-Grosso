@@ -16,7 +16,6 @@ const GOLPES := {
 	"corte": ["m/corte_a", 0.05, 0.43, 0.24, true], "corte_b": ["m/corte_b", 0.0, 0.53, 0.24, true], "corte_c": ["m/corte_c", 0.34, 1.34, 0.80, true],
 }
 const RITMO_GOLPE := 1.18
-const LEVANTA := [0.52, 1.50]        ## da metade de quem ja sentou: apoia o joelho, a mao, e sobe
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
@@ -42,7 +41,10 @@ var arvore: AnimationTree
 var mira: ModMira
 var pernas: ModPernas
 var recarga: ModRecarga
+var saque: ModSaque
+var liga: ModLiga
 var som_da_recarga := Callable()
+var completo := false          ## o jogador: guarda arma nas costas e emenda uma pose na outra (ligar antes de montar)
 var pistola: Arma              ## o que esta na mao direita
 var pistola_e: Arma            ## o que esta na esquerda, na dupla
 var arma_tipo := "pistola"
@@ -250,13 +252,14 @@ func _animar() -> void:
 	ap.stop()
 	if not ap.has_animation_library("m"):
 		ap.add_animation_library("m", _movimento())
+		ap.add_animation_library("c", _captura())
 	if not ap.has_animation("voo"):
 		var bib := ap.get_animation_library(ap.get_animation_library_list()[0])
 		bib.add_animation("voo", _congelar_pose(ap.get_animation("Run"), 0.13))
 		# as tres passadas ficam com a mesma duracao e o pe esquerdo na frente no instante zero: assim dao pra misturar sem embolar
 		for g: Array in PASSADAS:
 			bib.add_animation(g[0], _passada(ap.get_animation(g[1]), g[2]))
-		bib.add_animation("levanta", _recortar(ap.get_animation("m/levanta_costas"), LEVANTA[0], LEVANTA[1]))
+		bib.add_animation("rola_tras", _recortar(ap.get_animation("Roll"), ap.get_animation("Roll").length, 0.0))
 		for g: String in GOLPES:
 			if ap.has_animation(GOLPES[g][0]):
 				bib.add_animation(g, _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2]))
@@ -309,11 +312,31 @@ func _animar() -> void:
 	_no_repouso = _no("g/" + (REPOUSO_M if MULHERES.has(_nome) else REPOUSO_H)[0])
 	r.add_node("anim_repouso", _no_repouso)
 	r.add_node("repouso", AnimationNodeBlend2.new())
-	r.connect_node("repouso", 0, "ritmo")
+	# de lado: passo cruzado de verdade, um clipe pra cada lado
+	var lado := AnimationNodeBlendSpace1D.new()
+	lado.min_space = -1.0
+	lado.max_space = 1.0
+	lado.sync = true
+	lado.add_blend_point(_no("c/lado_e"), -1.0, -1, "esquerda")
+	lado.add_blend_point(_no("c/lado_d"), 1.0, -1, "direita")
+	r.add_node("lado", lado)
+	r.add_node("ritmo_lado", AnimationNodeTimeScale.new())
+	r.add_node("de_lado", AnimationNodeBlend2.new())
+	r.connect_node("ritmo_lado", 0, "lado")
+	r.connect_node("de_lado", 0, "ritmo")
+	r.connect_node("de_lado", 1, "ritmo_lado")
+	r.connect_node("repouso", 0, "de_lado")
 	r.connect_node("repouso", 1, "anim_repouso")
 	r.connect_node("abaixa", 0, "repouso")
 	r.connect_node("abaixa", 1, "ritmo_baixo")
-	r.connect_node("voo", 0, "abaixa")
+	# pulo parado: o jogo diz em que ponto do clipe o corpo esta (encolhe, estica, cai, amortece)
+	r.add_node("anim_pulo", _no("c/pulo"))
+	r.add_node("pulo_t", AnimationNodeTimeSeek.new())
+	r.add_node("pulo", AnimationNodeBlend2.new())
+	r.connect_node("pulo_t", 0, "anim_pulo")
+	r.connect_node("pulo", 0, "abaixa")
+	r.connect_node("pulo", 1, "pulo_t")
+	r.connect_node("voo", 0, "pulo")
 	r.connect_node("voo", 1, "pose_voo")
 	r.connect_node("ritmo_rolar", 0, "anim_rolar")
 	r.connect_node("rolar", 0, "voo")
@@ -360,10 +383,24 @@ func _animar() -> void:
 	if som_da_recarga.is_valid():
 		recarga.som.connect(som_da_recarga)
 	esqueleto.add_child(recarga)
+	if completo:
+		saque = ModSaque.new()
+		saque.mira = mira
+		saque.boneco = self
+		if som_da_recarga.is_valid():
+			saque.som.connect(som_da_recarga)
+		esqueleto.add_child(saque)
+		var corpo := esqueleto.get_node_or_null("Corpo") as MeshInstance3D
+		if corpo:
+			saque.preparar(corpo, _nome)
 	if esqueleto.find_bone("Aba0_0") >= 0:
 		aba = ModAba.new()
 		aba.preparar(esqueleto)
 		esqueleto.add_child(aba)
+	if completo:
+		liga = ModLiga.new()
+		liga.dono = get_parent() as Node3D
+		esqueleto.add_child(liga)
 
 const REPOUSO_H := ["espera1", "espera2", "espera3"]
 const REPOUSO_M := ["espera1", "ouve"]
@@ -401,6 +438,18 @@ static func _movimento() -> AnimationLibrary:
 		_gestos["m"] = b
 		n.free()
 	return _gestos["m"]
+
+## Passo de lado, levantar do chao, pulo e cambalhota de lado (ferramentas/gerar_captura.py)
+static func _captura() -> AnimationLibrary:
+	if not _gestos.has("c"):
+		var n := (load(PASTA + "captura.glb") as PackedScene).instantiate()
+		var ap := n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var b := ap.get_animation_library(ap.get_animation_library_list()[0])
+		for a: String in ["lado_e", "lado_d"]:
+			b.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		_gestos["c"] = b
+		n.free()
+	return _gestos["c"]
 
 static func _biblioteca(mulher: bool) -> AnimationLibrary:
 	var q := "gestos_m" if mulher else "gestos_h"
@@ -443,18 +492,20 @@ func _no(nome: String) -> AnimationNodeAnimation:
 
 static func _recortar(origem: Animation, de: float, ate: float) -> Animation:
 	var a := Animation.new()
-	a.length = ate - de
+	var dura := absf(ate - de)
+	a.length = dura
 	for i in origem.get_track_count():
 		var tipo := origem.track_get_type(i)
 		var j := a.add_track(tipo)
 		a.track_set_path(j, origem.track_get_path(i))
-		var n := maxi(2, roundi((ate - de) * 30.0))
+		var n := maxi(2, roundi(dura * 30.0))
 		for k in n + 1:
-			var t := (ate - de) * k / n
+			var t := dura * k / n
+			var o := lerpf(de, ate, float(k) / n)      # de maior que ate: o clipe sai de tras pra frente
 			match tipo:
-				Animation.TYPE_POSITION_3D: a.position_track_insert_key(j, t, origem.position_track_interpolate(i, de + t))
-				Animation.TYPE_ROTATION_3D: a.rotation_track_insert_key(j, t, origem.rotation_track_interpolate(i, de + t))
-				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, t, origem.scale_track_interpolate(i, de + t))
+				Animation.TYPE_POSITION_3D: a.position_track_insert_key(j, t, origem.position_track_interpolate(i, o))
+				Animation.TYPE_ROTATION_3D: a.rotation_track_insert_key(j, t, origem.rotation_track_interpolate(i, o))
+				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, t, origem.scale_track_interpolate(i, o))
 	return a
 
 ## Um ciclo de passada com 1 segundo, comecando em outro ponto do clipe
@@ -550,19 +601,31 @@ var _marcha := 0.0                ## -1 recuando, 0 parado, 1 correndo, ja suavi
 var abaixado := 0.0               ## 0 em pe, 1 agachado
 const VIRA := 1.22                ## o maximo que o quadril vira (70 graus); o resto quem faz e a passada
 
+const PASSO_LADO := 1.28          ## metros que o clipe de lado anda por ciclo
+const ABRE := 1.42                ## quanto a passada de lado abre a mais que a captada, que e de quem anda devagar
+var _lado := 0.0                  ## 1 = pernas no passo de lado
+var _lado_sinal := 1.0
+var _e_lado := false
+
 ## v: velocidade local (x direita, y frente; 1 = correndo); ritmo: pressa do relogio de quem se mexe.
-## O corpo vira pro lado em que anda e so a cintura pra cima continua olhando pra mira. Andando pra tras, vira ao contrario e recua
+## Pra frente e na diagonal o quadril vira pra onde ele vai. De lado o corpo fica de frente e a perna cruza. Pra tras, vira ao contrario e recua
 func locomover(v: Vector2, ritmo := 1.0) -> void:
 	var d := get_process_delta_time() * ritmo
 	var q := v.length()
 	var alvo := 0.0
+	var a := atan2(v.x, v.y)
 	if q > 0.06:
-		var a := atan2(v.x, v.y)
 		_pra_tras = absf(a) > (1.85 if not _pra_tras else 1.40)
-		alvo = clampf(a - signf(a) * PI if _pra_tras else a, -VIRA, VIRA)
+		_e_lado = abaixado < 0.5 and absf(absf(a) - PI * 0.5) < (0.62 if _e_lado else 0.52)
+		if _e_lado:
+			_lado_sinal = signf(a)
+			alvo = clampf(a - signf(a) * PI * 0.5, -0.6, 0.6)
+		else:
+			alvo = clampf(a - signf(a) * PI if _pra_tras else a, -VIRA, VIRA)
 	_giro_passo = lerpf(_giro_passo, alvo, 1.0 - exp(-12.0 * d))
+	_lado = move_toward(_lado, 1.0 if _e_lado and q > 0.06 else 0.0, d * 7.0)
 	# trocar de frente pra re passa pelo parado, nunca de um quadro pro outro
-	_marcha = lerpf(_marcha, -q if _pra_tras else q, 1.0 - exp(-16.0 * d))
+	_marcha = lerpf(_marcha, -q if _pra_tras and not _e_lado else q, 1.0 - exp(-16.0 * d))
 	var m := absf(_marcha)
 	modelo.rotation.y = -_giro_passo
 	arvore.set("parameters/corrida/blend_position", _marcha)
@@ -571,6 +634,13 @@ func locomover(v: Vector2, ritmo := 1.0) -> void:
 	arvore.set("parameters/baixo/blend_position", clampf(m * 6.0, 0.0, 1.0))
 	arvore.set("parameters/ritmo_baixo/scale", ritmo * clampf(m * 5.2 / 0.85, 1.0, 2.3) * (-1.0 if _marcha < 0.0 else 1.0))
 	arvore.set("parameters/abaixa/blend_amount", smoothstep(0.0, 1.0, abaixado))
+	var peso_lado := smoothstep(0.0, 1.0, _lado) * smoothstep(0.03, 0.22, m)
+	var abre := lerpf(1.0, ABRE, smoothstep(0.25, 0.70, m))
+	arvore.set("parameters/de_lado/blend_amount", peso_lado)
+	arvore.set("parameters/lado/blend_position", move_toward(float(arvore.get("parameters/lado/blend_position")), _lado_sinal, d * 9.0))
+	arvore.set("parameters/ritmo_lado/scale", ritmo * maxf(0.55, m * 5.2 / (PASSO_LADO * abre)))
+	pernas.cruza = peso_lado
+	pernas.abre = lerpf(1.0, abre, peso_lado)
 
 const CAMADA_GENTE := 1 << 6         ## so a mancha de sangue da ferida enxerga esta camada visual
 var _sumico := 0.0
@@ -589,19 +659,38 @@ func sumico(q: float) -> void:
 func voar(peso: float) -> void:
 	arvore.set("parameters/voo/blend_amount", peso)
 
-func rolar(duracao: float) -> void:
-	_no_rolar.animation = "Roll"
-	_filtro_rolar.fadein_time = 0.08
-	_filtro_rolar.fadeout_time = 0.16
-	arvore.set("parameters/ritmo_rolar/scale", 1.333 / duracao)
+const ROLA := {"frente": "Roll", "tras": "rola_tras", "dir": "c/rola_dir", "esq": "c/rola_esq"}
+func rolar(duracao: float, pra := "frente") -> void:
+	_acao(ROLA[pra], 1.333 / duracao, 0.10, 0.20)
+
+const LEVANTA := {"frente": 1.75, "costas": 1.9, "dir": 1.9, "esq": 1.9}
+## pra = como ele esta caido: de brucos (frente), de costas, ou deitado sobre o lado direito ou esquerdo
+func levantar(duracao: float, pra := "costas") -> void:
+	_acao("c/levanta_" + pra, float(LEVANTA[pra]) / duracao, 0.02, 0.32)
+
+func _acao(clipe: String, pressa: float, entra: float, sai: float) -> void:
+	_no_rolar.animation = clipe
+	_filtro_rolar.fadein_time = entra
+	_filtro_rolar.fadeout_time = sai
+	arvore.set("parameters/ritmo_rolar/scale", pressa)
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
-func levantar(duracao: float) -> void:
-	_no_rolar.animation = "levanta"
-	_filtro_rolar.fadein_time = 0.24
-	_filtro_rolar.fadeout_time = 0.30
-	arvore.set("parameters/ritmo_rolar/scale", (LEVANTA[1] - LEVANTA[0]) / duracao)
-	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+## Pulo: t = ponto do clipe em segundos, peso = quanto dele aparece
+func pular(t: float, peso: float) -> void:
+	arvore.set("parameters/pulo/blend_amount", peso)
+	if peso > 0.001:
+		arvore.set("parameters/pulo_t/seek_request", t)
+
+static var _anda := {}
+## Quanto o corpo ja andou (x direita, z frente, em metros) nessa altura do levantar
+static func andou_levantando(pra: String, u: float) -> Vector2:
+	if _anda.is_empty():
+		_anda = JSON.parse_string(FileAccess.get_file_as_string(PASTA + "captura.json"))
+	var l: Array = _anda["levanta_" + pra]
+	var x := clampf(u, 0.0, 1.0) * (l.size() - 1)
+	var i := mini(int(x), l.size() - 2)
+	var a := Vector2(l[i][0], l[i][1])
+	return a.lerp(Vector2(l[i + 1][0], l[i + 1][1]), x - i) * Vector2(-1, 1)
 
 func parar_rolar() -> void:
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
