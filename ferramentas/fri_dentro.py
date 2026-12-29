@@ -54,10 +54,20 @@ def pia(x, z, ry, n=3):
     for i in range(n): a = -w / 2 + .36 + i * .72; por("inox", cano([q(a, 1.25, -.22), q(a, 1.42, -.2), q(a, 1.44, -.06), q(a, 1.32, .0)], .013, 7)); por("inox", caixa(.1, .02, .2, .006), q(a, .16, .2), (12, ry, 0)); por("inox", cano([q(a, .16, .1), q(a, .7, -.1)], .01, 6)); por("branco", caixa(.12, .2, .09, .02, 2), q(a + .28, 1.42, -.19), (0, ry, 0))
     for s_ in (-1, 1): por("inox", cano([q(s_ * (w / 2 - .06), 0, .2), q(s_ * (w / 2 - .06), .72, .2)], .02, 7)); por("inox", cano([q(s_ * (w / 2 - .06), 0, -.2), q(s_ * (w / 2 - .06), .72, -.2)], .02, 7))
     metal((x, .55, z), (w, 1.1, .56), ry)
+_PN = np.load(AQUI + "/materia/panos.npz"); _PANO = {"branco": "pano_branco", "azul": "pano_azul", "lona": "pano_lona", "plastico": "plastico"}
+def _alisa(V, F):   # tira o serrilhado da simulacao sem comer a dobra
+    viz = [set() for _ in V]
+    for f in F: [viz[f[i]].update((f[i - 1], f[(i + 1) % len(f)])) for i in range(len(f))]
+    for k in (.45, .3): V = np.array([v * (1 - k) + V[list(z)].mean(0) * k if z else v for v, z in zip(V, viz)])
+    return V
+PANO_ = {n: (_alisa(_PN[n + "_v"], _PN[n + "_f"]), [list(f) for f in _PN[n + "_f"]], _PN[n + "_u"]) for n in ("jaleco0", "jaleco1", "jaleco2", "avental0", "avental1")}
 def avental(p, ry, mat="branco", alt=1.05, larg=.5, k=0.):
-    """pano grosso pendurado num gancho"""
-    n, m_ = 6, 7; V = np.array([((i / n - .5) * larg * (.35 + .65 * min(1, j / 2.2)) + .02 * math.sin(j + k), -alt * j / m_, .03 + .035 * math.sin(i * 1.9 + k) * (j / m_) + .02) for j in range(m_ + 1) for i in range(n + 1)]); w = n + 1; F = [[j * w + i, (j + 1) * w + i, (j + 1) * w + i + 1, j * w + i + 1] for j in range(m_) for i in range(n)]
-    por(mat, dois_lados(V, F), p, (0, ry, 0)); q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("inox", cano([q(0, .05, 0), q(0, .05, .07), q(0, .0, .09), q(0, -.02, .06)], .007, 5))
+    """jaleco ou avental de verdade (pano.py), pendurado num gancho"""
+    q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("inox", cano([q(0, .05, 0), q(0, .05, .07), q(0, .0, .09), q(0, -.02, .06)], .007, 5))
+    if larg < .4: V, F, U = PANO_["avental%d" % (int(k) % 2)]; V = V * np.array([larg / .5, alt / 1.15, .6])
+    elif mat == "plastico" or (mat == "lona" and int(k) % 2): V, F, U = PANO_["avental%d" % (int(k) % 2)]; V = V * np.array([1, alt / 1.1, 1]); tubo(_PANO[mat], [q(-.16, -.17, .05), q(-.06, -.03, .05), q(0, -.005, .06), q(.06, -.03, .05), q(.16, -.17, .05)], .006, 5, suaviza=5)
+    else: V, F, U = PANO_["jaleco%d" % (int(k) % 3)]; V = V * np.array([1, alt / 1.1, 1]); por("branco", texto("BOI SERENO", "bebas", .035, .002, 0), q(.07, -.36, .2), (0, ry, 0)) if False else None
+    por(_PANO.get(mat, mat), dois_lados(V, F, [[tuple(U[i]) for i in f] for f in F]), p, (0, ry, 0), grupo="fixo_v")
 def armario(x, z, ry, n, aberto=(), nomes=True, alt=1.9, mat="pint_g", colide=True):
     """fileira de armario de aco de vestiario, com veneziana, cadeado e fita com nome"""
     q = Q3(x, z, ry); L = n * .4; por(mat, caixa(L, alt - .1, .46, .008), q(0, .1 + (alt - .1) / 2, -.01), (0, ry, 0), divide=PASSO); por("ferro", caixa(L - .04, .1, .4, .004), q(0, .05, 0), (0, ry, 0))
@@ -74,19 +84,32 @@ def bota(x, y, z, ry, mat="branco"): q = Q3(x, z, ry, y); por(mat, torno([(0, 0)
 def fluor(x, y, z, ry=0, acesa=True, L=1.3):
     """calha de fluorescente vedada, dessas de area molhada"""
     por("branco", placa([(-.09, .02), (.09, .02), (.05, .075), (-.05, .075)], L, ch=.004), (x, y, z), (0, ry, 0)); por("luz_fria" if acesa else "plastico", torno([(0, -L / 2 + .04), (.022, -L / 2 + .04), (.022, L / 2 - .04), (0, L / 2 - .04)], 8), (x, y - .01, z), (90, ry, 0))
+_CY = np.array([0, -.10, -.22, -.36, -.52, -.70, -.88, -1.06, -1.26, -1.46, -1.64, -1.80, -1.94, -2.06]); _CL = np.array([.03, .042, .07, .15, .235, .25, .19, .165, .215, .255, .25, .185, .125, .05]); _CP = np.array([.03, .04, .06, .10, .135, .14, .105, .095, .135, .155, .15, .12, .09, .04]); _CX = np.array([0, 0, .01, .04, .07, .06, .02, .0, -.02, -.035, -.02, .04, .09, .11])
+def _curva(y, T):   # hermite pelas estacoes do contorno: sem quina de poligono
+    i = int(np.clip(np.searchsorted(-_CY, -y) - 1, 0, len(_CY) - 2)); m = np.gradient(T, _CY); h = _CY[i + 1] - _CY[i]; t = (y - _CY[i]) / h; return (2 * t ** 3 - 3 * t ** 2 + 1) * T[i] + (t ** 3 - 2 * t ** 2 + t) * h * m[i] + (-2 * t ** 3 + 3 * t ** 2) * T[i + 1] + (t ** 3 - t ** 2) * h * m[i + 1]
+AMARRA = (-.30, -.60, -.93, -1.17, -1.45, -1.72)
 def carcaca(p, ry=0, g="fixo", k=1., sem_pano=False):
-    """meia carcaca de boi pendurada pelo jarrete, embrulhada em pano de algodao. p = ponta de baixo do gancho"""
-    ys = np.array([0, -.10, -.22, -.36, -.52, -.70, -.88, -1.06, -1.26, -1.46, -1.64, -1.80, -1.94, -2.06]) * k; la = np.array([.03, .042, .07, .15, .235, .25, .19, .165, .215, .255, .25, .185, .125, .05]); pr = np.array([.03, .04, .06, .10, .135, .14, .105, .095, .135, .155, .15, .12, .09, .04]); cxs = np.array([0, 0, .01, .04, .07, .06, .02, .0, -.02, -.035, -.02, .04, .09, .11]); n = 16; V = []
-    for i, (y, a, b, c) in enumerate(zip(ys, la, pr, cxs)):
-        for t in np.linspace(0, 2 * pi, n + 1): f = 1 + .035 * math.sin(3 * t + i * .9 + p[0] * 3) + (.045 * math.cos(8 * t + 1.7 * math.sin(i * .8)) if 3 < i < 12 else 0); V.append((c + a * math.cos(t) * f, y, b * math.sin(t) * f * (.55 if math.sin(t) < 0 else 1.12)))
+    """meia carcaca de boi pendurada pelo jarrete, embrulhada em morim e amarrada com barbante. p = ponta de baixo do gancho"""
+    s = p[0] * 3.1 + p[2] * 1.7; Y = np.concatenate([[0, -.05], np.linspace(-.10, -1.94, 47), [-2.0, -2.05]]); n = 40; V = []
+    for y in Y:
+        a, b, c = _curva(y, _CL), _curva(y, _CP), _curva(y, _CX); d = min(abs(y - q) for q in AMARRA); cinto = math.exp(-(d / .022) ** 2); fofo = math.exp(-((d - .075) / .05) ** 2); ligado = .10 < -y < 1.96
+        for t in np.linspace(0, 2 * pi, n + 1):
+            f = 1 + .02 * math.sin(3 * t + y * 7 + s)
+            if ligado:
+                prega = (.5 + .5 * math.cos(8 * t + 2.2 * math.sin(y * 3 + s) + s + .8 * math.sin(3 * t))) ** 2; f += .075 * (prega - .3) * (.30 + math.exp(-(d / .09) ** 2)) + .040 * fofo - .075 * cinto   # prega converge no barbante, pano estufa entre um e outro
+                if -1.72 < y < -.95 and math.sin(t) > .1: f += .012 * math.sin(y * 62)   # costela por baixo do pano
+            V.append((c + a * math.cos(t) * f, y * k, b * math.sin(t) * f * (.55 if math.sin(t) < 0 else 1.12)))
     V = np.array(V); w = n + 1; F, U, F2 = [], [], []
-    for i in range(len(ys) - 1):
+    for i in range(len(Y) - 1):
         for j in range(n):
             q = [i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j]
-            if 2 <= i <= 11: F.append(q); U.append([(((j + d) / n + p[0] * .37 + p[2] * .21), min(.99, (i + e - 2) / 10)) for d, e in ((0, 0), (1, 0), (1, 1), (0, 1))])
+            if 2 <= i <= len(Y) - 4: F.append(q); U.append([((j + d) / n + p[0] * .37 + p[2] * .21, min(.995, max(.005, (-Y[i + e] - .10) / 1.86))) for d, e in ((0, 0), (1, 0), (1, 1), (0, 1))])
             else: F2.append(q)
-    por("fig_fri_pano", (V, F, U), p, (0, ry, 0), grupo=g); por("osso", (V, F2[:n], None), p, (0, ry, 0), grupo=g); M_ = cano([(-.17, -1.5 * k, .03), (-.27, -1.66 * k, .05), (-.29, -1.86 * k, .05), (-.27, -1.98 * k, .04)], [.075, .062, .045, .03], 9); por("fig_fri_pano", (M_[0], M_[1], [[(.3 + u * .8, .55 + v * .4) for u, v in f] for f in M_[2]]), p, (0, ry, 0), grupo=g); por("couro", (V, F2[n:], None), p, (0, ry, 0), grupo=g)
-    q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("aco", cano([q(0, .34, 0), q(0, .12, 0), q(.05, .03, 0), q(.05, -.06, 0), q(-.01, -.09, 0), q(-.045, -.03, 0)], .011, 7), grupo=g)
+    por("fig_fri_pano", (V, F, U), p, (0, ry, 0), grupo=g); por("osso", (V, F2[:2 * n], None), p, (0, ry, 0), grupo=g); por("couro", (V, F2[2 * n:], None), p, (0, ry, 0), grupo=g)
+    for q_ in AMARRA:   # barbante em volta
+        a, b, c = _curva(q_, _CL), _curva(q_, _CP), _curva(q_, _CX); por("barbante", cano([(c + a * math.cos(t) * .972, (q_ + .012 * math.sin(t * 2 + s)) * k, b * math.sin(t) * .972 * (.55 if math.sin(t) < 0 else 1.12)) for t in np.linspace(0, 2 * pi, 19)], .0055, 4), p, (0, ry, 0), grupo=g)
+    M_ = cano(suave([(-.15, -1.46 * k, .03), (-.25, -1.62 * k, .05), (-.285, -1.84 * k, .05), (-.265, -1.97 * k, .04)], 4), np.interp(np.linspace(0, 1, 13), [0, .35, .7, 1], [.085, .066, .046, .028])[:len(suave([(-.15, -1.46 * k, .03), (-.25, -1.62 * k, .05), (-.285, -1.84 * k, .05), (-.265, -1.97 * k, .04)], 4))], 12); por("fig_fri_pano", (M_[0], M_[1], [[(.3 + u * .8, .55 + v * .4) for u, v in f] for f in M_[2]]), p, (0, ry, 0), grupo=g)
+    q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("aco", cano([q(0, .34, 0), q(0, .12, 0), q(.05, .03, 0), q(.05, -.06, 0), q(-.01, -.09, 0), q(-.045, -.03, 0)], .011, 8), grupo=g)
 def roldana(p, ry=0, g="fixo"): [por("aco_velho", torno([(0, 0), (.055, 0), (.065, .008), (.055, .02), (0, .02)], 14), tuple(np.array(p) + rot(0, ry, 0) @ np.array((0, .02, s_ * .035 - .01))), (90, ry, 0), grupo=g) for s_ in (-1, 1)]; por("aco_velho", caixa(.03, .2, .085, .006), tuple(np.array(p) + np.array((0, -.06, 0))), (0, ry, 0), grupo=g)
 def trilho(pts, y, teto_, passo=2.2, fechado=False, mao=1):
     """viga I pendurada, com caibro ate o teto"""
