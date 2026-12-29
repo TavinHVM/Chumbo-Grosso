@@ -73,28 +73,7 @@ for x, z, s, y in ((-7.5, 7.0, 1, 0), (-7.0, 7.3, .85, 0), (-7.35, 7.6, .9, 0), 
 for x, z in ((12.4, 14.9), (11.75, 15.1)): gira("lata_v" if x > 12 else "lata_azul", [(0, .02), (.27, .02), (.28, 0), (.285, .03), (.28, .3), (.295, .31), (.28, .33), (.28, .58), (.295, .6), (.28, .62), (.28, .86), (.295, .88), (.28, .9), (.26, .87), (0, .87)], (x, 0, z), 24)
 cc = [(-1.5, .25), (1.5, .25), (1.85, 1.25), (-1.85, 1.25)]; por("lata_a", placa(cc, 1.5, ch=.03), (9.6, 0, 14.7)); por("lata_a", cano([(9.6 + x, 1.25, 14.7 + z) for x, z in ((-1.87, -.77), (1.87, -.77), (1.87, .77), (-1.87, .77))], .04, 6, True)); [cx("lata_a", (9.6 + d, .74, 13.93), (.07, 1.0, .05), .01) for d in (-1.2, -.4, .4, 1.2)]
 for i in range(46): por(("concreto", "tijolo", "ocre")[i % 3], caixa(.16 + round(sorte(), 1) * .2, .1 + round(sorte(), 1) * .12, .14 + round(sorte(), 1) * .14, .015), (9.6 + (sorte() - .5) * 3.2, 1.2 + sorte() * .22 - .1, 14.7 + (sorte() - .5) * 1.2), (sorte() * 90, sorte() * 90, sorte() * 90))
-# ---------------------------------------------------------------- carro parado: sedã quadradão dos anos 80, sem marca
-def carro(px, pz, ry, mat, g="fixo"):
-    X = np.array([-2.12, -2.1, -1.98, -1.4, -.9, -.62, 0, .55, 1.15, 1.45, 1.95, 2.1, 2.13]); topo_ = np.array([.62, .72, .82, .9, .94, .95, .95, .945, .93, .92, .88, .72, .6]); base = np.array([.46, .34, .28, .25, .24, .24, .24, .24, .24, .25, .28, .36, .46]); lar = np.array([.72, .77, .8, .825, .83, .83, .83, .83, .83, .825, .8, .76, .7])
-    xs = np.linspace(-2.13, 2.13, 40); tp, bs, lg = (np.interp(xs, X, q) for q in (topo_, base, lar)); k = 28; V = []
-    for x, t, b, w in zip(xs, tp, bs, lg):
-        for a in np.linspace(0, 2 * pi, k, endpoint=False):
-            c, s_ = math.cos(a), math.sin(a); e = .34; y = (t + b) / 2 + (t - b) / 2 * math.copysign(abs(s_) ** e, s_); zz = w * math.copysign(abs(c) ** (e if s_ < 0 else e * .9), c); zz *= 1 + .035 * math.exp(-((y - .68) / .05) ** 2) - .02 * max(0, y - .7) / .25; V.append((x, y, zz))
-    F = [[i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j] for i in range(39) for j in range(k)] + [list(range(k))[::-1], [39 * k + j for j in range(k)]]
-    Q = lambda M, p=(0, 0, 0), r=(0, 0, 0), e=1.: aplica(aplica(M, p, r, e), (px, 0, pz), (0, ry, 0)); pp = lambda mt, M, p=(0, 0, 0), r=(0, 0, 0), e=1.: por(mt, Q(M, p, r, e), grupo=g)
-    V = np.array(V); vol = sum(np.dot(V[f[0]], np.cross(V[f[1]], V[f[2]])) for f in F[:-2]); F = F if vol > 0 else [f[::-1] for f in F]; pp(mat, (V, F, None))
-    # cabine: vidro escuro com teto e colunas da cor do carro
-    pf = [(-1.42, .9), (-.95, 1.34), (.42, 1.37), (1.0, .92)]; V = []
-    for x, y in pf: w = .74 if y < 1 else .6; V += [(x, y, -w), (x, y, w)]
-    pp("preto", (np.array(V), [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 7, 6], [0, 2, 4, 6], [1, 7, 5, 3]], None)); pp(mat, placa(suave([(-1.0, -.56), (-1.0, .56), (.42, .57), (.46, 0), (.42, -.57)], 3, True), .05, ch=.022, seg=2), (0, 1.355, 0), (-90, 0, 0))
-    for l in (-1, 1):
-        for a, b in ((0, 1), (3, 2)): pp(mat, cano([(pf[a][0], pf[a][1], l * .745), (pf[b][0], pf[b][1] + .01, l * .605)], .034, 6))
-        pp(mat, cano([(-.32, .92, l * .75), (-.3, 1.36, l * .605)], .03, 6)); pp("inox", cano([(-1.45, .935, l * .775), (1.0, .945, l * .775)], .009, 5)); pp("borracha", cano([(-1.95, .56, l * .845), (1.95, .56, l * .845)], .022, 5)); pp("ferro", caixa(.13, .025, .02, .006), (-.15, .8, l * .85)); pp("ferro", caixa(.13, .025, .02, .006), (-1.0, .8, l * .845)); pp("preto", caixa(.05, .1, .16, .02, 2), (.78, 1.0, l * .86))
-        for x in (-1.3, 1.32):
-            pp("borracha", torno([(0, 0), (.365, 0), (.365, .012), (0, .012)], 28), (x, .33, l * .822), (90 * l, 0, 0)); pp("borracha", torno([(.19, 0), (.27, -.01), (.3, .02), (.3, .15), (.27, .18), (.19, .17)], 26), (x, .3, l * .68), (90 * l, 0, 0)); pp("inox", torno([(0, .13), (.05, .14), (.06, .16), (.09, .13), (.17, .14), (.2, .17), (.2, .1)], 22), (x, .3, l * .68), (90 * l, 0, 0)); pp(mat, cano([(x + .385 * math.cos(a), .32 + .385 * math.sin(a), l * .838) for a in np.linspace(-.15, pi + .15, 16)], .02, 6))
-        pp("branco", caixa(.06, .15, .3, .02, 2), (2.09, .69, l * .52)); pp("amarelo", caixa(.05, .13, .1, .015), (2.07, .69, l * .72)); pp("vermelho", caixa(.05, .17, .36, .02, 2), (-2.1, .68, l * .5)); 
-    pp("preto", caixa(.05, .13, .72, .01), (2.1, .69, 0)); [pp("inox", caixa(.02, .008, .72, 0), (2.128, .64 + i * .025, 0)) for i in range(5)]; pp("inox", caixa(.12, .11, 1.62, .035, 2), (2.16, .43, 0)); pp("inox", caixa(.12, .11, 1.62, .035, 2), (-2.16, .43, 0)); pp("branco", caixa(.012, .11, .36, .004), (2.225, .43, 0)); pp("preto", texto("KDA 1994", "bebas", .085, .003, 0), (2.233, .43, 0), (0, 90, 0))
-    pp("preto", cano([(.98, .975, -.1), (.6, 1.24, -.42)], .008, 4)); pp("preto", cano([(.98, .975, .5), (.62, 1.23, .15)], .008, 4))
+exec(open(f"{AQUI}/veiculo.py").read())
 carro(-9.4, 14.45, 2, "lata_azul"); carro(4.6, 14.55, 180, "pint_v" if "pint_v" in MAT else "lata_a")
 # ---------------------------------------------------------------- arvore de calçada
 def arvore(x, z, alt, seed, copa=2.2, folhas=520, g="fixo"):

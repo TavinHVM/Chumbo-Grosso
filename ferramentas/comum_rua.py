@@ -4,7 +4,7 @@ def _empresta(arq, nomes):
     t = ast.parse(open(f"{AQUI}/{arq}.py").read())
     for no in t.body:
         if isinstance(no, ast.FunctionDef) and no.name in nomes: exec(compile(ast.Module([no], []), arq, "exec"), globals())
-_empresta("bar_rua", ("saco", "carro", "arvore")); _empresta("bar_dentro", ("catenaria", "engradado", "copo_lagoinha")); _empresta("bar_pecas", ("mesa", "cadeira"))
+_empresta("bar_rua", ("saco", "arvore")); exec(open(f"{AQUI}/veiculo.py").read()); _empresta("bar_dentro", ("catenaria", "engradado", "copo_lagoinha")); _empresta("bar_pecas", ("mesa", "cadeira"))
 def predios(lista):
     for x, z, w, d, h_, t in lista:
         V, F, _ = caixa(w, h_, d, 0); uv = []

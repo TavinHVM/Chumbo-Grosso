@@ -107,4 +107,5 @@ def faz(f, pts):
             quer = int(round(b.get(g, 0) * fator * min(1., frac * 3))); t = 0; lim = 900 * max(1, quer) ** .8
             while quer > 0 and t < lim and conta[(g, dentro)] < quer: t += 1; pressa[0] = 1 if t < lim * .6 else 0; conta[(g, dentro)] += tenta(g, dentro)
     print(f, 'luz', np.percentile(med, [25, 50, 75, 90]).round(3)); sai.sort(key=lambda s: ORD.index(TAM[s[0]]["g"])); open(f"{A}/{f}_marcas.json", "w").write("[\n" + ",\n".join(json.dumps(s) for s in sai) + "\n]\n"); print(f, len(sai), "| fora", {g: c for (g, d), c in conta.items() if not d}, "| dentro", {g: c for (g, d), c in conta.items() if d})
-for f in sys.argv[2:] or JEITO: faz(f, json.load(open(f"{sys.argv[1]}/pontos_{f}.json")))
+if __name__ == "__main__":
+  for f in sys.argv[2:] or JEITO: faz(f, json.load(open(f"{sys.argv[1]}/pontos_{f}.json")))
