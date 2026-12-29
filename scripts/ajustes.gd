@@ -149,8 +149,9 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	aplicar_janela()
 
-## O motor congela de vez se o jogo fecha enquanto a placa ainda compila shader em segundo plano: na primeira abertura ou logo
-## depois de mexer na qualidade. Por isso ninguem chama quit() direto; todo mundo passa por fechar(), que espera assentar.
+## O quit() do motor congela de vez quando a placa ainda compila shader em segundo plano: na primeira abertura ou logo depois de
+## mexer na qualidade (medido: 3 s depois trava, 12 s depois nao). Por isso ninguem chama quit() direto; todo mundo passa por
+## fechar(). Nada se perde: ajuste e progresso ja foram gravados quando mudaram.
 const CONTAS := [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
 	RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]
 var _compilados := 0
@@ -173,20 +174,9 @@ func fechar() -> void:
 	if _fechando:
 		return
 	_fechando = true
-	AudioServer.set_bus_mute(0, true)
-	var folha := CanvasLayer.new()
-	folha.layer = 128
-	var preto := ColorRect.new()
-	preto.color = Color.BLACK
-	preto.set_anchors_preset(Control.PRESET_FULL_RECT)
-	folha.add_child(preto)
-	add_child(folha)
-	get_tree().paused = true
-	var comeco := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - _mudou < 2500:
-		if Time.get_ticks_msec() - comeco > 20000:
-			OS.kill(OS.get_process_id())      # vinte segundos e a placa nao parou: fecha na marra, sem congelar a tela do sujeito
-		await get_tree().process_frame
+	if Time.get_ticks_msec() - _mudou < 45000:
+		OS.kill(OS.get_process_id())
+		return
 	get_tree().quit()
 
 func aplicar_janela() -> void:
