@@ -63,7 +63,7 @@ def _alisa(V, F):   # tira o serrilhado da simulacao sem comer a dobra
 PANO_ = {n: (_alisa(_PN[n + "_v"], _PN[n + "_f"]), [list(f) for f in _PN[n + "_f"]], _PN[n + "_u"]) for n in ("jaleco0", "jaleco1", "jaleco2", "avental0", "avental1")}
 def avental(p, ry, mat="branco", alt=1.05, larg=.5, k=0.):
     """jaleco ou avental de verdade (pano.py), pendurado num gancho"""
-    q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("inox", cano([q(0, .05, 0), q(0, .05, .07), q(0, .0, .09), q(0, -.02, .06)], .007, 5))
+    p = tuple(np.array(p, float) + rot(0, ry, 0) @ np.array((0, 0, .025))); q = lambda a, b, c: tuple(np.array(p) + rot(0, ry, 0) @ np.array((a, b, c))); por("inox", cano([q(0, .05, -.03), q(0, .05, .07), q(0, .0, .09), q(0, -.02, .06)], .007, 5))
     if larg < .4: V, F, U = PANO_["avental%d" % (int(k) % 2)]; V = V * np.array([larg / .5, alt / 1.15, .6])
     elif mat == "plastico" or (mat == "lona" and int(k) % 2): V, F, U = PANO_["avental%d" % (int(k) % 2)]; V = V * np.array([1, alt / 1.1, 1]); tubo(_PANO[mat], [q(-.16, -.17, .05), q(-.06, -.03, .05), q(0, -.005, .06), q(.06, -.03, .05), q(.16, -.17, .05)], .006, 5, suaviza=5)
     else: V, F, U = PANO_["jaleco%d" % (int(k) % 3)]; V = V * np.array([1, alt / 1.1, 1]); por("branco", texto("BOI SERENO", "bebas", .035, .002, 0), q(.07, -.36, .2), (0, ry, 0)) if False else None
