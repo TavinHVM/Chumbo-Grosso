@@ -6,7 +6,7 @@ from penteado import Glb
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "cenario"); TAM = json.load(open(f"{A}/marcas/marcas.json"))
 GRUPO = collections.defaultdict(list); [GRUPO[d["g"]].append(n) for n, d in TAM.items()]
 MALHA = {"boteco": "bar"}
-MASSA = ("desc_", "ocre", "creme", "parede", "papel", "teto"); DURO = ("tijolo", "concreto"); LISO = ("azulejo", "pastilha", "painel", "granilite"); LATA = ("lata_", "zinco", "vagao_", "aco_velho", "chapa")
+MASSA = ("desc_", "trinca_", "massa_", "lasca_", "mofo_", "ocre", "creme", "parede", "papel", "teto"); DURO = ("tijolo", "concreto", "laje"); LISO = ("azulejo", "pastilha", "painel", "granilite"); LATA = ("lata_", "zinco", "vagao_", "aco_velho", "chapa")
 def tipo(m):
     if m.startswith("papelao"): return ""
     return "massa" if m.startswith(MASSA) else "duro" if m.startswith(DURO) else "liso" if m.startswith(LISO) else "lata" if m.startswith(LATA) else ""
@@ -16,12 +16,17 @@ FORA = {"tag": 34, "frase": 13, "bomb": 7, "rolo": 5, "apagado": 9, "reboco": 20
 DENTRO = {"tag": 0, "frase": 1, "reboco": 10, "trinca": 14, "agua": 14, "ferrugem": 5, "umidade": 18, "mofo": 22, "oleo": 2}
 JEITO = {"boteco": (1.0, .35, {}), "estacao": (1., 1., {"tag": 12, "frase": 6, "bomb": 2, "molde": 1}), "hotel": (.7, 1.5, {}), "frigorifico": (.7, 1.0, {"reboco": 3, "oleo": 6}), "praca": (1.8, .8, {"tag": 12, "frase": 3}), "secretaria": (.8, .9, {}), "galeria": (1., 1.6, {"tag": 16, "frase": 6, "bomb": 4, "apagado": 2, "molde": 1})}
 
+JA = []
 def cena(f):
+    JA.clear()
     g = Glb(f"{A}/{MALHA.get(f, f)}.glb"); V, T, M, nomes = [], [], [], [m["name"] for m in g.g["materials"]]; k = 0
     for n in g.g["nodes"]:
         if "mesh" not in n: continue
         for p in g.g["meshes"][n["mesh"]]["primitives"]:
             m = p["material"]
+            if nomes[m].startswith(("pixo_", "fig_")):   # o que ja foi pintado ou pregado de proposito: ninguem escreve por cima
+                v = g.le(p["attributes"]["POSITION"]).astype(np.float64); e = np.ptp(v, 0); c = (v.max(0) + v.min(0)) / 2; i = int(np.argmin(e))
+                if e[i] < .12 and i != 1 and e.max() < 9: nn = np.zeros(3); nn[i] = 1; JA.append((c, nn, float(e[2 if i == 0 else 0]), float(e[1])))
             if nomes[m].startswith(("tela_predio", "vidro", "folhagem", "pixo_", "carimbo")): continue
             v = g.le(p["attributes"]["POSITION"]).astype(np.float64); t = g.le(p["indices"]).reshape(-1, 3).astype(np.int64); V.append(v); T.append(t + k); M.append(np.full(len(t), m)); k += len(v)
     me = trimesh.Trimesh(np.vstack(V), np.vstack(T), process=False); return me, np.concatenate(M), nomes, trimesh.ray.ray_pyembree.RayMeshIntersector(me)
@@ -52,6 +57,7 @@ class Olho:
 def faz(f, pts):
     ol = Olho(f); r = np.random.default_rng(sum(map(ord, f))); sai = []; postos = []; uso = collections.Counter(); med = []; pressa = [1.]; pts = np.array(pts, float); up = np.array([0, 1., 0]); ceu, _ = ol.tiro(pts + up * .5, np.repeat(up[None], len(pts), 0)); fora = ceu > 30; kf, kd, mais = JEITO[f]
     def livre(p, n, w, h, g):
+        if g in ("tag", "frase", "bomb", "rolo", "molde", "cartaz", "apagado", "reboco") and any(abs(n @ m) > .9 and abs((q - p) @ n) < .35 and abs((q - p) @ np.cross(up, n)) < (w + W) * .5 and abs((q - p)[1]) < (h + H) * .5 for q, m, W, H in JA): return False
         for q, m, W, H, G in postos:
             if n @ m < .9 or abs((q - p) @ n) > .3: continue
             d = q - p; du = abs(d @ np.cross(up, n)) if abs(n[1]) < .5 else abs(d[0]); dv = abs(d[1]) if abs(n[1]) < .5 else abs(d[2]); perto = du < (w + W) * .5 * .92 and dv < (h + H) * .5 * .92

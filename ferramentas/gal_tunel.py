@@ -25,7 +25,7 @@ def arco(P0, P1, w, h1, h2, mat=TIJ, cx0=0., passo=None, furos=(), ceu=None):
             if any(l == f[0] and min(f[1:]) < zc < max(f[1:]) for f in furos): continue
             q = i * k + j
             if ceu and l == 0 and math.hypot((V[q][0] + V[q + 1][0]) / 2, zc - ceu[0]) < ceu[1]: continue
-            F.append([q, q + 1, q + k + 1, q + k]); UV.append([(s_[j], V[q][2]), (s_[j + 1], V[q][2]), (s_[j + 1], V[q + k][2]), (s_[j], V[q + k][2])])
+            F.append([q, q + 1, q + k + 1, q + k]); UV.append([(V[q][2], -s_[j]), (V[q][2], -s_[j + 1]), (V[q + k][2], -s_[j + 1]), (V[q + k][2], -s_[j])])   # tijolo deitado ao longo do tunel
     V = np.array(V); f = F[0]; nn = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])
     if nn[0] * (cx0 - V[f[0]][0]) < 0: F = [q[::-1] for q in F]; UV = [q[::-1] for q in UV]
     por(mat, (V, F, UV)); L = z0 - z1
