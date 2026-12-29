@@ -20,10 +20,10 @@ def grava(nome, rgb, a, larg, alt, grupo, n=None, rug=None):
 def grava_pixo(nome, im, alt, grupo): H, W = im.shape[:2]; grava(nome, im[..., 2::-1] / 255., im[..., 3] / 255., alt * W / H, alt, grupo)
 
 def pichacoes():
-    C = pixo.CORES
+    C = {k: tuple(int(x * (.74 if sum(v) > 400 else 1)) for x in v) for k, v in pixo.CORES.items()}
     for i, (t, c) in enumerate((("ZÓIO", "preto"), ("KBÇA", "preto"), ("GNOMO", "azul"), ("PRAGA", "preto"), ("KOISA RUIM", "vermelho"), ("XIRÚ", "preto"), ("MUDO 93", "prata"), ("LOKIM", "preto"), ("OS FEIO", "verde"), ("TRAÍRA", "vinho"), ("BICHO", "preto"), ("DUENDE", "branco"))): grava_pixo(f"tag_{i}", pixo.desenha(t, "reto", C[c], altura=400, semente=40 + i), 1.25, "tag")
     for i, (t, c) in enumerate((("cadê o Bira?", "preto"), ("Deus tá vendo", "branco"), ("Cleide volta", "vermelho"), ("AQUI NÃO É\nBANHEIRO", "preto"), ("fiado só ontem", "azul"), ("quem dorme\nnão paga", "preto"), ("CAROÇO MATA", "vermelho"), ("saudade é trem ruim", "branco"), ("NÃO SOBROU NADA", "preto"), ("chove que lava", "verde"))): im = pixo.desenha(t, "mao", C[c], altura=300 if "\n" not in t else 480, semente=70 + i); grava_pixo(f"frase_{i}", im, .62 if "\n" not in t else 1.0, "frase")
-    for i, (t, d, f) in enumerate((("ZÓI", (150, 152, 156), (14, 13, 16)), ("KBÇ", (196, 188, 170), (110, 20, 20)), ("PRG", (70, 96, 120), (12, 14, 22)), ("GNO", (176, 150, 60), (24, 18, 14)))): grava_pixo(f"bomb_{i}", pixo.desenha(t, "bomb", d, altura=520, semente=90 + i, fora=f), 1.55, "bomb")
+    for i, (t, d, f) in enumerate((("ZÓI", (116, 118, 122), (14, 13, 16)), ("KBÇ", (142, 135, 120), (110, 20, 20)), ("PRG", (70, 96, 120), (12, 14, 22)), ("GNO", (140, 116, 44), (24, 18, 14)))): grava_pixo(f"bomb_{i}", pixo.desenha(t, "bomb", d, altura=520, semente=90 + i, fora=f), 1.55, "bomb")
     for i, (t, c) in enumerate((("MUDO", "preto"), ("KBÇA", "branco"), ("PRAGA", "vinho"))): grava_pixo(f"rolo_{i}", pixo.desenha(t, "rolo", C[c], altura=560, semente=110 + i), 1.9, "rolo")
 
 def apagados():
@@ -33,7 +33,7 @@ def apagados():
         for k in range(n + 1):
             y = .15 * D * .7 + k * h * D * .7 / n; x0, x1 = .15 * D * .7 + r.normal(0, .05) * D, W - .15 * D * .7 + r.normal(0, .06) * D; a = np.maximum(a, pixo.rolinho([(np.array([[x0, y + r.normal(0, 3)], [(x0 + x1) / 2, y + r.normal(0, 4)], [x1, y + r.normal(0, 3)]]), 1)], W, H, r, pw))
         for k in range(3): x = r.uniform(.2, .8) * W; a = np.maximum(a, pixo.rolinho([(np.array([[x, .1 * H], [x + r.normal(0, 8), .9 * H]]), 1)], W, H, r, pw))
-        t = onda(r, H, W, 50); grava(f"apagado_{i}", np.array(c, np.float32) * (.84 + .28 * t)[..., None], a * (.78 + .2 * t), W / (D * .7), H / (D * .7), "apagado")
+        t = onda(r, H, W, 50); grava(f"apagado_{i}", np.array(c, np.float32) * .66 * (.84 + .28 * t)[..., None], a * (.78 + .2 * t), W / (D * .7), H / (D * .7), "apagado")
 
 def rebocos():
     tj, tn = ler(f"{A}/texturas/tijolo.jpg"), ler(f"{A}/texturas/tijolo_n.jpg"); m = tj.shape[0] / 2.4
