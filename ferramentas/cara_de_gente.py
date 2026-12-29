@@ -9,7 +9,7 @@ PX = 2048
 PRETO, CASTANHO, RUIVO, GRISALHO = (.030, .024, .021), (.060, .040, .028), (.10, .058, .034), (.36, .34, .32)
 # pele = cor da bochecha depois do sol. barba = sombra da barba feita, 0 a 1. fio = cor do pelo
 GENTE = {
- "capanga1": dict(barba=.30, fio=PRETO, espinha=.5, olheira=.4, suor=.7, sobr=.2, corrente=dict(cai=.150, r=.0024)),
+ "capanga1": dict(barba=.30, fio=PRETO, espinha=.5, olheira=.4, suor=.7, sobr=.2, corrente=dict(cai=.150, r=.0026, lim=26)),
  "capanga2": dict(barba=.25, fio=PRETO, espinha=.6, olheira=.6, suor=.5, palito=1),
  "capanga3": dict(pele=(140, 91, 65), barba=.55, fio=CASTANHO, espinha=.7, olheira=.6, sol=1., sobr=.9, bigode="cheio", mullet=1),
  "capanga4": dict(barba=0, fio=PRETO, espinha=.4, olheira=.6, sol=.5, sobr=.5),
@@ -125,7 +125,8 @@ def pinta(nome, de, para, c):
     # olho: iris castanha com anel escuro, branco do olho menos branco e a sombra da palpebra de cima
     ex, ey = (.1896, .7168) if nome == "capanga2" else (.264, .932); q = np.hypot(uu - ex, vv - ey); fora_ = np.clip((.060 - q) * 60, 0, 1); ir = np.clip((.0178 - q) * 420, 0, 1); an = np.exp(-((q - .0158) / .0022) ** 2); pal = np.clip((ey - .0015 - vv) * 95, 0, 1) * fora_
     im *= 1 - (fora_ * (1 - ir))[..., None] * np.array([.10, .16, .20], np.float32); g_ = im.mean(2, keepdims=True); luzinha = np.clip((g_ - .62) * 5, 0, 1); im = im * (1 - ir[..., None]) + ir[..., None] * (np.clip(g_ * 1.05, 0, .55) * np.array([1.02, .62, .36], np.float32) * (1 - luzinha) + g_ * luzinha); im *= 1 - (an * .55 + pal * .34)[..., None].clip(0, .85)
-    orm[..., 0] *= 1 - .92 * cv2.resize((np.clip((.212 - uu) * 90, 0, 1) * np.clip((vv - .60) * 60, 0, 1) * (1 - fora_)).astype(np.float32), (1024, 1024)); orm[..., 0] *= 1 - .8 * cv2.resize(poli(curva([(.449, .411), (.5, .4115), (.551, .411)]), .0012, 4), (1024, 1024))
+    orm[..., 0] *= 1 - .92 * cv2.resize((np.clip((.212 - uu) * 90, 0, 1) * np.clip((vv - .60) * 60, 0, 1) * (1 - fora_)).astype(np.float32), (1024, 1024)); orm[..., 0] *= 1 - .9 * cv2.resize(np.clip(poli(curva([(.447, .411), (.5, .4115), (.553, .411)]), .0010, 7) * 1.6, 0, 1), (1024, 1024)); im *= 1 - (np.clip(poli(curva([(.449, .411), (.5, .4115), (.551, .411)]), .0009, 5) * 1.3, 0, 1) * .75)[..., None]
+    if c.get('bigode'): orm[..., 0] *= 1 - .8 * cv2.resize(poli(BIGODE[c['bigode']], .002), (1024, 1024))
     if c.get("mullet"): k = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 12) * 1.5, 0, 1)[..., None] * (.55 + .45 * nuvem(r, 90, 2)[..., None]); im = im * (1 - k * .96) + fio * 1.7 * k * .96; bri += k[..., 0] * .3
     # suor e gordura: testa, nariz e bochecha brilham mais que o resto
     ge = np.clip(verm - .55 * poli([(.484, .28), (.516, .28), (.522, .35), (.478, .35)], .008), 0, 1) * (.05 + .13 * c.get("suor", .2)) * (.5 + nuvem(r, 60, 2)); bri -= ge * pele
@@ -150,6 +151,15 @@ class Boneco3D:
         if no: g.g["meshes"][no["mesh"]]["primitives"] = [f]; return
         g.g["meshes"].append(dict(name=nome, primitives=[f])); b = g.malha("Cabeca"); k = g.g["nodes"].index(b); g.g["nodes"].append(dict(b, name=nome, mesh=len(g.g["meshes"]) - 1)); pai = next((x for x in g.g["nodes"] if k in x.get("children", [])), None); (pai["children"] if pai else g.g["scenes"][0]["nodes"]).append(len(g.g["nodes"]) - 1)
 
+def macia(b, nome):
+    """divide cada triangulo em quatro e poe o ponto do meio na curva que as normais pedem: some a quina da cabeca e do ombro, sem mudar o molde nem a folha"""
+    g = b.g; d = b.malha(nome); V, N, U, T, J, W = d["V"], nrm(d["N"]), d["U"], d["T"], d["J"].astype(int), d["W"]; _, dono = np.unique(np.round(V, 5), axis=0, return_inverse=True); dono = dono.ravel(); M = np.zeros((dono.max() + 1, 3)); np.add.at(M, dono, N); M = nrm(M)[dono]      # ponto repetido na emenda da folha usa a mesma normal, senao abre fresta
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = np.sort(E, 1); E, iv = np.unique(E, axis=0, return_inverse=True); iv = iv.ravel(); a, c = E[:, 0], E[:, 1]; e = V[c] - V[a]; de = -((e * M[a]).sum(1)[:, None] * M[a] - (e * M[c]).sum(1)[:, None] * M[c]) / 8; ab = (M[a] * M[c]).sum(1); de *= np.clip((ab - .15) / .35, 0, 1)[:, None]; t = np.linalg.norm(de, axis=1); lim = np.minimum(.16 * np.linalg.norm(e, axis=1), .006); de *= np.minimum(1, lim / np.maximum(t, 1e-9))[:, None]
+    n = len(V); V2 = np.vstack([V, (V[a] + V[c]) / 2 + de]); N2 = np.vstack([N, nrm(N[a] + N[c])]); U2 = np.vstack([U, (U[a] + U[c]) / 2]); nj = J.max() + 1; Wm = np.zeros((len(E), nj)); i = np.arange(len(E))
+    for q in (a, c):
+        for k in range(J.shape[1]): np.add.at(Wm, (i, J[q, k]), W[q, k] / 2)
+    Jm = np.argsort(-Wm, 1)[:, :4]; Wk = np.take_along_axis(Wm, Jm, 1); Wk /= Wk.sum(1, keepdims=True); J2 = np.vstack([J, Jm]).astype(np.uint8); W2 = np.vstack([W, Wk]); m = len(T); x, y, z = iv[:m] + n, iv[m:2 * m] + n, iv[2 * m:] + n; T2 = np.concatenate([np.stack(q, 1) for q in ((T[:, 0], x, z), (x, T[:, 1], y), (z, y, T[:, 2]), (x, y, z))])
+    mt = d["p"].get("material", 0); b.poe(nome, V2, N2, U2, T2, J2, W2); g.g["meshes"][g.malha(nome)["mesh"]]["primitives"][0]["material"] = mt; return len(T2)
 def dentro(L, U): m = poli(L); q = np.clip((U * PX).astype(int), 0, PX - 1); return m[q[:, 1], q[:, 0]] > .5
 def subdivide(V, U, T, n=3):
     for _ in range(n):
@@ -160,10 +170,10 @@ def bigode(b, tipo, r):
     """placas de fio nascendo no labio de cima, caindo pros lados"""
     h = b.h; c0 = b.em(.5, .385)[0]; perto = (np.abs(h["U"][h["T"]].mean(1) - [.5, .41]) < [.11, .075]).all(1); V, U, T = subdivide(h["V"], h["U"], h["T"][perto], 3); ok = dentro(BIGODE[tipo], U[T].mean(1)); T3, U3 = V[T[ok]], U[T[ok]]
     from scipy.spatial import cKDTree
-    K = cKDTree(h["V"]); tela = Tela(); n = {"cheio": 420, "ferradura": 560, "fino": 210}[tipo]; comp, sobe = {"cheio": ((.0085, .0135), .0034), "ferradura": ((.0085, .0135), .0036), "fino": ((.0045, .0075), .0014)}[tipo]
+    K = cKDTree(h["V"]); tela = Tela(); n = {"cheio": 420, "ferradura": 560, "fino": 300}[tipo]; comp, sobe = {"cheio": ((.0085, .0135), .0034), "ferradura": ((.0085, .0135), .0036), "fino": ((.0040, .0062), .0005)}[tipo]
     for p in raizes(T3, n, r):
         _, i = K.query(p, k=4); nn = nrm(h["N"][i].mean(0)); x = (p[0] - c0[0]) / .026; baixo = np.clip((c0[1] - p[1] - .016) / .012, 0, 1); f = np.array([np.clip(x * 1.25, -1.05, 1.05) * (1 - .92 * baixo) + r.normal(0, .14), -.62 - .5 * abs(x) - .8 * baixo, 0.]); f -= nn * (f @ nn); f = nrm(f); C = r.uniform(*comp) * (.8 + .35 * min(abs(x), 1)); s = np.linspace(0, 1, 6)[:, None]
-        P = p - nn * .0006 + f * C * s + nn * sobe * r.uniform(.5, 1.2) * np.sin(np.minimum(s * 2.1, 2.5)); l = nrm(np.cross(f, nn)); gi = r.normal(0, .30); l = l * math.cos(gi) + nn * math.sin(gi); tela.fita(P, np.repeat(l[None], 6, 0), np.repeat(nrm(nn + r.normal(0, .15, 3) + [0, .25, 0])[None], 6, 0), r.uniform(.0040, .0068) * np.array([.85, 1, 1, .95, .8, .55]), r.integers(8), 8, r.random() < .5, r.uniform(0, .25), 1.)
+        P = p - nn * .0006 + f * C * s + nn * sobe * r.uniform(.5, 1.2) * np.sin(np.minimum(s * 2.1, 2.5)); l = nrm(np.cross(f, nn)); gi = r.normal(0, .30 if tipo != 'fino' else .12); l = l * math.cos(gi) + nn * math.sin(gi); tela.fita(P, np.repeat(l[None], 6, 0), np.repeat(nrm(nn + r.normal(0, .15, 3) + [0, .25, 0])[None], 6, 0), (r.uniform(.0040, .0068) if tipo != 'fino' else r.uniform(.0026, .0040)) * np.array([.85, 1, 1, .95, .8, .55]), r.integers(8), 8, r.random() < .5, r.uniform(0, .25), 1.)
     b.poe("Bigode", *tela.fecha())
 def mullet(b, nome, para, r, cor):
     """curto em cima e do lado, comprido na nuca"""
@@ -257,7 +267,7 @@ if __name__ == "__main__":
     for nome in nomes:
         c = GENTE[nome]; r = np.random.default_rng(len(nome) * 100 + ord(nome[-1])); razao, _ = pinta(nome, de, para, c)
         if os.path.abspath(de) != os.path.abspath(para): shutil.copy(f"{de}/{nome}.glb", f"{para}/{nome}.glb")
-        b = Boneco3D(f"{para}/{nome}.glb")
+        b = Boneco3D(f"{para}/{nome}.glb"); macia(b, "Cabeca"); macia(b, "Corpo"); b.h, b.c = b.malha("Cabeca"), b.malha("Corpo")
         if "pele" in c: corpo(b, nome, de, para, razao)
         if c.get("bigode"): bigode(b, c["bigode"], r)
         if c.get("mullet"): mullet(b, nome, para, r, (.112, .084, .066))
