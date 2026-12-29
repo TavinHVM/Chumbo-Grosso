@@ -154,7 +154,7 @@ void fragment() {
 		vec3 vista = normalize(CAMERA_POSITION_WORLD - mundo);
 		EMISSION += brilho_assado(luz, np, vista, d, ROUGHNESS, mix(vec3(0.038), ALBEDO, METALLIC)) * AO;
 		// contraluz: a beirada do corpo acende com a luz que vem de tras, na cor do lugar
-		EMISSION += luz_da_sonda(mundo, normalize(-vista + nm * 0.6 + vec3(0.0, 0.35, 0.0)), nm, d) * borda * 0.42 * (0.4 + ALBEDO);
+		EMISSION += luz_da_sonda(mundo, normalize(-vista + nm * 0.6 + vec3(0.0, 0.35, 0.0)), nm, d) * borda * 0.26 * (0.4 + ALBEDO);
 	} else {
 		EMISSION += cor_contorno * borda * contorno * (0.35 + 0.65 * clamp(NORMAL.y + 0.4, 0.0, 1.0));
 	}
