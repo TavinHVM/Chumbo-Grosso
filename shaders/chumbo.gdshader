@@ -191,13 +191,17 @@ void fragment() {
 		vec3 f = textureLod(tela, uv + vec2(1.4, -0.8) * px, nivel).rgb * 0.6 + pinta * 0.4;
 		float maior = max(f.r, max(f.g, f.b)) + 0.001;
 		float sat = (f.r - max(f.g, f.b)) / maior;
-		float quente = smoothstep(0.50, 0.72, sat) * smoothstep(0.035, 0.10, f.r);
-		float fogo = smoothstep(0.62, 0.82, (f.r - f.b) / maior) * smoothstep(0.55, 0.85, f.r) * smoothstep(0.14, 0.26, sat);
-		float chapa = max(quente, fogo);
+		// inimigo vem marcado em magenta (personagem.gdshader). Sangue e vermelho pequeno; parede inteira vermelha e luz do lugar, e essa fica cinza
+		float gente = smoothstep(0.10, 0.22, (f.b - f.g) / maior) * step(f.b, f.r + 0.02) * smoothstep(0.03, 0.08, f.r);
+		float maior_volta = max(volta.r, max(volta.g, volta.b)) + 0.001;
+		float inundado = smoothstep(0.24, 0.46, (volta.r - max(volta.g, volta.b)) / maior_volta);
+		float quente = smoothstep(0.50, 0.72, sat) * smoothstep(0.035, 0.10, f.r) * (1.0 - inundado);
+		float fogo = smoothstep(0.62, 0.82, (f.r - f.b) / maior) * smoothstep(0.55, 0.85, f.r) * smoothstep(0.14, 0.26, sat) * (1.0 - inundado);
+		float chapa = max(gente, max(quente, fogo));
 		if (chapa > ponto(ivec2(casa.y + 3, casa.x)) * 0.8 + 0.08) {
-			float tv = clamp(pow(f.r, 0.75) * 1.15 + 0.10, 0.0, 1.0);
-			vec3 verm = tv < 0.34 ? vec3(0.361, 0.039, 0.055) : tv < 0.62 ? vec3(0.702, 0.082, 0.059) : vec3(0.910, 0.188, 0.110);
-			folha = nanquim > 0.75 && tv < 0.5 ? CINZA[0] : verm;
+			float tv = f.r + (ponto(casa) - 0.5) * 0.16;
+			vec3 verm = tv < 0.36 ? vec3(0.361, 0.039, 0.055) : tv < 0.56 ? vec3(0.702, 0.082, 0.059) : vec3(0.910, 0.188, 0.110);
+			folha = nanquim > 0.6 ? CINZA[0] : verm;
 		}
 		// a troca de pagina acontece ponto a ponto
 		saida = lento * 1.15 > ponto(casa.yx + ivec2(5)) ? folha : saida;

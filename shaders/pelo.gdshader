@@ -59,9 +59,12 @@ void fragment() {
 	EMISSION = (sonda_n.x > 0.5 ? 0.3 : 1.0) * cor_contorno * borda * contorno * 0.72 * (0.35 + 0.65 * clamp(NORMAL.y + 0.4, 0.0, 1.0)) + vec3(0.9, 0.12, 0.05) * dor * 0.025;
 	float alvo = perigo * camera_lenta;
 	if (alvo > 0.0) {
-		float cinza = dot(ALBEDO, vec3(0.3, 0.59, 0.11));
-		ALBEDO = mix(ALBEDO, vec3(0.20 + cinza * 0.85, 0.0, 0.0), alvo);
-		EMISSION = mix(EMISSION, vec3(dot(EMISSION, vec3(0.34)) + 0.016 + 0.20 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0), 0.0, 0.0), alvo);
+		// magenta puro e so um recado pro chumbo.gdshader: nada no cenario tem essa cor, entao o vermelho da chapa e dele e de mais ninguem
+		vec3 pra_cima = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		float volume = 0.06 + 0.17 * clamp(pra_cima.y * 0.6 + 0.35 * dot(NORMAL, normalize(vec3(-0.5, 0.4, 0.75))) + 0.1, 0.0, 1.0) + 0.16 * dot(ALBEDO, vec3(0.3, 0.59, 0.11));
+		volume += 0.25 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+		ALBEDO *= 1.0 - alvo;
+		EMISSION = mix(EMISSION, vec3(1.0, 0.0, 0.75) * volume, alvo);
 		SPECULAR *= 1.0 - alvo;
 		METALLIC *= 1.0 - alvo;
 	} else {
