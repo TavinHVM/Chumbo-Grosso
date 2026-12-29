@@ -58,7 +58,14 @@ def caixas(V, F, alvo=11):
         if melhor[1] is None or melhor[0] < max(1, .012 * total): break
         i, j = melhor[1]; falta[i[0]:j[0], i[1]:j[1], i[2]:j[2]] = False; p, q_ = a + i * c, a + j * c; out.append([round(float(x), 3) for x in (*(p + q_) / 2, *np.maximum(q_ - p, .012))])
     return out
-REDONDO = {"tambor_v", "bombona", "tambor_a", "tambor_fogo", "lata_ferrugem", "spray", "spray_b", "vinho_a", "vinho_b", "vinho_c", "champanhe", "lata_lixo", "lata_lixo_b", "botijao", "balde", "jarra"}
+# assento: caixa do chao ate a altura do assento e outra no encosto, pra nao tombar sozinha. bloco: uma caixa so
+ASSENTO = {"cadeira_plastico": .43, "cadeira_branca": .46, "cadeira_azul": .44, "cadeira_escola": .43, "banco_ferro": .44, "cadeira_rodas": .5, "poltrona": .42, "sofa_couro": .40, "escada_mao": .12, "banco_v": .45}
+BLOCO = {"caixa_papelao", "caixote", "engradado", "engradado_v", "mala", "mala_b", "criado", "livro_a", "livros", "prancheta", "saco_lixo", "caixa_ferramenta", "bau_ferramenta", "caixa_medica", "armario_branco"}
+def assento(V, h):
+    pe = V[V[:, 1] < max(.06, h * .25)]; a, b = pe.min(0), pe.max(0); c = [[(a[0] + b[0]) / 2, h / 2, (a[2] + b[2]) / 2, b[0] - a[0], h, b[2] - a[2]]]; al = V[V[:, 1] > h + .06]
+    if len(al): a, b = np.percentile(al, 2, 0), np.percentile(al, 98, 0); c.append([(a[0] + b[0]) / 2, (h + b[1]) / 2, (a[2] + b[2]) / 2, b[0] - a[0], b[1] - h, b[2] - a[2]])
+    return [[round(float(max(x, .02) if i > 2 else x), 3) for i, x in enumerate(q)] for q in c]
+REDONDO = {"banco_alto", "banco_alto_b", "banco_roda", "tambor_v", "bombona", "tambor_a", "tambor_fogo", "lata_ferrugem", "spray", "spray_b", "vinho_a", "vinho_b", "vinho_c", "champanhe", "lata_lixo", "lata_lixo_b", "botijao", "balde", "jarra"}
 ficha = json.load(open(P + "objetos.json")) if os.path.exists(P + "objetos.json") else {}
 for nome, (mod, pecas, tri, px, kg, som, esc) in O.items():
     if SO and nome not in SO: continue
@@ -99,6 +106,8 @@ for nome, (mod, pecas, tri, px, kg, som, esc) in O.items():
     a, b = V.min(0), V.max(0); t = b - a
     if nome == "bola": col = [["bola", round(float(t[1] / 2), 3)]]
     elif nome in REDONDO: col = [["cilindro", round(float(min(t[0], t[2]) / 2 * .97), 3), round(float(t[1]), 3)]]
+    elif nome in ASSENTO: col = assento(V, ASSENTO[nome])
+    elif nome in BLOCO: col = [[0, round(float(t[1] / 2), 3), 0, *[round(float(x), 3) for x in t]]]
     else: col = caixas(V, np.concatenate(Fs))
     ficha[nome] = dict(tam=[round(float(x), 3) for x in t], kg=kg, som=som, mat=M, col=col); print(nome, "tri", sum(len(q[3]) for q in L), "de", tot, "tam", ficha[nome]["tam"], "caixas", len(col), M, flush=True)
 json.dump(ficha, open(P + "objetos.json", "w"), separators=(",", ":"))

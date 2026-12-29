@@ -95,8 +95,10 @@ func _por_objetos() -> void:
 	var arq := Cenario.PASTA + scene_file_path.get_file().get_basename() + "_objetos.json"
 	if not FileAccess.file_exists(arq):
 		return
+	var linha := 0
 	for o: Array in JSON.parse_string(FileAccess.get_file_as_string(arq)):
-		por_objeto(o[0], Vector3(o[1], o[2], o[3]), Vector3(o[4], o[5], o[6]), int(o[7]), Color(o[8]) if o.size() > 8 else Color.WHITE)
+		linha += 1
+		por_objeto(o[0], Vector3(o[1], o[2], o[3]), Vector3(o[4], o[5], o[6]), int(o[7]), Color(o[8]) if o.size() > 8 else Color.WHITE).set_meta("linha", linha)
 
 func por_objeto(nome: String, pos: Vector3, giro := Vector3.ZERO, modo := Objeto.Modo.SOLTO, cor := Color.WHITE) -> Objeto:
 	var o := Objeto.novo(nome, Transform3D(Basis.from_euler(giro * PI / 180.0), pos), modo as Objeto.Modo, cor)

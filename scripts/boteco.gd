@@ -529,7 +529,7 @@ func _moveis() -> void:
 		for i in 3:
 			var a: float = m[1] + i * 90.0 + randf_range(-14, 14)
 			var d := Vector3(sin(deg_to_rad(a)), 0, cos(deg_to_rad(a)))
-			_cadeira(m[0] + d * randf_range(0.62, 0.78), a + 180.0, m[2])
+			_cadeira(m[0] + d * randf_range(0.84, 0.98), a + 180.0, m[2])
 	for i in 4:
 		por_objeto("banco_alto", Vector3(-3.6 + i * 1.35, 0, -2.85), Vector3(0, i * 37.0, 0))
 

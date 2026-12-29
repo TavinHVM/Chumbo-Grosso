@@ -14,7 +14,7 @@ func _initialize() -> void:
 		root.add_child(v)
 		var a: Node3D = load("res://scripts/arma.gd").nova(t)
 		v.add_child(a)
-		var larg: float = {"pistola": 0.31, "revolver": 0.34, "doze": 0.92, "metralha": 0.56,
+		var larg: float = {"pistola": 0.36, "revolver": 0.39, "doze": 0.92, "metralha": 0.56,
 			"aguia": 0.47, "ak": 0.94, "spas": 1.08, "thompson": 0.86, "m4": 0.89, "awm": 1.32, "scar": 0.94, "machete": 0.70}[t]
 		var c := Camera3D.new()
 		c.projection = Camera3D.PROJECTION_ORTHOGONAL
