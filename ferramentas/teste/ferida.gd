@@ -50,12 +50,12 @@ func _process(_d) -> bool:
 			livre += 0.8 * dir.dot(g.global_basis.z)
 			if livre > melhor:
 				melhor = livre
-				de = alvo + dir * (minf(livre, 2.2) - 0.25)
+				de = alvo + dir * (minf(livre, 1.9) - 0.25)
 		cam.fov = 62
 		cam.global_transform = Transform3D(Basis.looking_at((alvo - de).normalized()), de)
 		if current_scene.has_method("nada"): pass
 		var l := OmniLight3D.new()
-		l.light_energy = 0.6
+		l.light_energy = 1.6
 		l.position = de + Vector3.UP * 0.5
 		current_scene.add_child(l)
 	k += 1
@@ -83,4 +83,4 @@ func foto(l: String) -> void:
 	var n := "t%d%s" % [quem[i], l]
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OS.get_environment("SAIDA") + "/%s.png" % n)
-	print(n)
+	print(n, " vida ", gente[quem[mini(i, quem.size() - 1)]].vida)
