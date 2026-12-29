@@ -15,6 +15,7 @@
   python ferramentas/teste/rodar.py pernas                                   mede pe torto e perna cruzada e tira a tira de fotos
   python ferramentas/teste/rodar.py som                                      mede musica e chuva no menu, na rua, dentro e na pausa
   python ferramentas/teste/rodar.py armas "pistola,spas" "lado,perto"        fotos de estudio das armas
+  python ferramentas/teste/rodar.py pegada "pistola,ak" mira                como o boneco segura cada arma. jeito: mira, andando, dupla, baixo
   python ferramentas/teste/rodar.py exporta                                  gera build/ChumboGrosso.exe
 
 O Godot vem da variavel GODOT ou do PATH. As fotos saem em build/teste (fora do git).
@@ -150,9 +151,10 @@ def main():
     elif t == "pernas": print("\n".join(l for l in limpo(roda(["--rendering-method", "gl_compatibility", "--audio-driver", "Dummy", "--windowed", "--resolution", "190x190", *s("pernas")], True, a.tempo)).splitlines() if "torto" in l or "ERROR" in l))
     elif t == "som": print("\n".join(l for l in roda(s("som"), tempo=300).splitlines() if re.match(r"menu|depois|dentro|pausa|SCRIPT", l)))
     elif t == "armas": print(limpo(roda(["--rendering-method", "gl_compatibility" if a.leve else "forward_plus", "--audio-driver", "Dummy", "--windowed", "--resolution", "640x480", *s("fotos_armas")], True, a.tempo, ARMAS=r[0] if r else "", VISTAS=r[1] if len(r) > 1 else "")))
+    elif t == "pegada": print(limpo(roda([*modo, *s("pegada")], True, a.tempo, ARMAS=r[0] if r else "", JEITO=r[1] if len(r) > 1 else "")))
     elif t == "exporta":
         exe = RAIZ / "build" / "ChumboGrosso.exe"; exe.unlink(missing_ok=True); saiu = roda(["--export-release", "Windows", str(exe)], tempo=1800)
         print(f"pronto: {exe} ({exe.stat().st_size / 1e6:.0f} MB)" if exe.exists() else limpo(saiu))
     else: p.error("teste desconhecido")
-    if t in ("foto", "camera", "pernas", "armas"): print("fotos em", SAIDA)
+    if t in ("foto", "camera", "pernas", "armas", "pegada"): print("fotos em", SAIDA)
 main()
