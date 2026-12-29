@@ -76,6 +76,8 @@ const T := {
 	"porao": {"tambores": 3, "bombonas": 3, "faxina": 3, "pneus2": 2, "papelao": 3, "caixotes": 2, "carga": 1, "oficina": 2, "prateleira": 3, "escada": 1, "tv_morta": 2, "cadeira_caida": 2, "gas": 1, "arquivo_morto": 1},
 	"frigorifico": {"bombonas": 5, "engradados": 5, "engradados2": 4, "carrinho": 2, "prateleira": 2, "faxina": 4, "tambores2": 2, "gas": 2, "oficina": 1, "compressor": 1, "papelao2": 1, "caixotes": 1},
 	"escritorio": {"arquivo_morto": 5, "escola": 4, "estante": 3, "cadeiras": 1, "faxina": 1, "criado": 1, "mesa_aco": 3, "papelao": 2, "estante_v": 2, "hospital": 1},
+	"diretoria": {"poltrona": 3, "estante": 3, "estante_v": 3, "criado": 2, "arquivo_morto": 1, "sofa": 1},
+	"predio": {"arquivo_morto": 4, "papelao": 3, "cadeira_tombo": 3, "escola": 2, "estante": 2, "criado": 2, "garrafas": 2, "faxina": 3, "tv_morta": 1, "malas2": 1, "cadeiras": 2, "estante_v": 2},
 	"esgoto": {"lixo": 3, "pneus": 3, "pneus2": 3, "tambores2": 2, "garrafas": 3, "spray": 3, "bola": 1, "engradados2": 2, "fogo": 3, "cadeira_caida": 2, "tv_morta": 2, "papelao2": 1, "malas2": 1},
 	"obra": {"tambores": 2, "caixotes": 3, "carga": 2, "escada": 2, "oficina": 2, "lixo": 1, "papelao": 2, "pneus2": 1, "garrafas": 2, "compressor": 1, "solda": 1, "spray": 2},
 	"praca": {"lixo2": 3, "lixo3": 3, "lixo": 3, "garrafas": 3, "engradados2": 3, "papelao": 2, "papelao2": 2, "calcada": 2, "cadeira_caida": 1, "bola": 1, "spray": 2, "armario_rua": 1, "fogo": 1},
@@ -89,8 +91,8 @@ func tema(p: Vector3, dentro: bool) -> String:
 		"boteco": return "bar" if dentro else "beco"
 		"estacao": return "estacao" if dentro else "beco"
 		"hotel": return "beco" if not dentro else "porao" if p.y < -1.5 else "saguao" if p.y < 1.5 else "corredor"
-		"frigorifico": return "frigorifico" if dentro else "beco"
-		"praca": return "obra" if dentro or p.y > 1.0 else "praca"
+		"frigorifico": return "beco" if not dentro else "diretoria" if p.x > 13.0 and p.y > 3.0 else "frigorifico"
+		"praca": return "predio" if dentro and p.x > 45.0 else "diretoria" if dentro and p.y > 6.0 else "obra" if dentro or p.y > 1.0 else "praca"
 		"secretaria": return "porao" if p.y < -1.0 else "escritorio"
 		"galeria": return "esgoto"
 	return "beco"
