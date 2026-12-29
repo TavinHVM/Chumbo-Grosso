@@ -12,6 +12,7 @@
 | Texturas de parede, piso, madeira, metal e móveis escaneados | [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com) | CC0 |
 | Agachar, correr, socos e golpes de facão | Universal Animation Library 1 e 2, [Quaternius](https://quaternius.com) | CC0 |
 | Chuva, portas e lâminas | gravações do [OpenGameArt](https://opengameart.org), só as CC0 | CC0 |
+| Impressos, letreiros, distintivos, silhuetas do mural público, desenhos gravados nas armas, miudezas dos cenários e céu da abertura | originais do Chumbo Grosso, com as fontes já listadas acima | do projeto |
 | Armas, cenário, quadrinhos, efeitos, demais sons, trilha e demais texturas | feitos para este jogo | do projeto |
 
 As marcas que aparecem no cenário (Bar do Tonho, cerveja Tamanduá) são inventadas.
