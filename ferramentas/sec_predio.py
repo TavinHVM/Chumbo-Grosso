@@ -25,7 +25,10 @@ for a, b, c, d in JF + JF2:
 for s_ in (-1, 1): q = loc(s_ * 2.0, .1, s_ * 72); por("lata_verde", caixa(1.9, 3.3, .07, .01), q(-s_ * .95, 1.68, 0), (0, s_ * 72, 0)); por("latao", caixa(.06, .9, .07, .01), q(-s_ * 1.7, 1.4, .06), (0, s_ * 72, 0)); sol((s_ * 2.35, 1.7, .95), (.5, 3.4, 1.8)); cx("lata_verde", (s_ * 1.95, 1.7, .12), (.14, 3.4, .42), 0)
 piso_(-9, 9, .2, 5, .02, "granilite"); [cx("granilite", (0, -.06 - i * .14, 5.1 + i * .32), (14, .14, .34), .01, div=PASSO) for i in range(3)]; sol((0, 1.5, 3.6), (18, 3, .3))   # ninguem volta pra praca
 [arvore(x, z, 7.5, 400 + i, 3.0, 420) for i, (x, z) in enumerate(((-9, 17), (10, 19), (-2, 30), (18, 28)))]; predios([(-40, 60, 13, 12, 62, 0), (-16, 72, 12, 11, 84, 1), (12, 66, 14, 12, 70, 2), (36, 74, 12, 12, 92, 0)])
-for x, z in ((-5, 12), (6, 13), (0, 22), (14, 21)): gira("ferro", [(.2, 0), (.1, .5), (.05, 4), (0, 4.1)], (x, 0, z), 10); por("branco", esfera(.22, 12, 8), (x, 4.2, z))
+for x, z, on in ((-7.6, 8.2, 1), (7.6, 8.2, 0), (-1, 25, 1), (14, 21, 1)):
+    gira("ferro", [(.2, 0), (.2, .12), (.12, .3), (.085, .6), (.06, 1.2), (.05, 3.8), (.09, 3.86), (.05, 3.95), (.07, 4.0), (0, 4.02)], (x, 0, z), 14); por("luz_globo" if on else "branco", esfera(.21, 16, 10), (x, 4.2, z)); (lamp((x, 4.2, z), "ffd49a", 5.0, 13, gente=.5) if on else None)
+exec(open(f"{AQUI}/fachada.py").read())   # do outro lado da rua: a cidade que ele acabou de atravessar
+fachadao((24, 37), (2, 37), 3, "desc_creme", 5, vit={1: 2}); fachadao((2, 37), (-21, 37), 4, "desc_azul", 9, vit={2: 1}); fachadao((-21, 37), (-33, 30), 2, "ocre", 2)
 _INF = np.load(AQUI + "/materia/inflavel.npz"); MAT["fig_inflavel"] = ["fig", 1, "inflavel", .42, 0, .12, 0]; _MU = _INF["m"].astype(float) if "m" in _INF else _INF["v"] * [1, .2, 1]; por("fig_inflavel", (_MU - [0, _MU[:, 1].min(), _MU[:, 2].mean()], _INF["f"].tolist(), [[(u, 1 - v) for u, v in f] for f in _INF["uv"].reshape(-1, 4, 2).tolist()]), (-1.0, .02, 13.5), (0, 150, 0))   # o tamandua da praca, murcho, com o focinho virado pra porta
 # ---------------------------------------------------------------- saguao
 piso_(-9, 9, -12, 0, .0, "granilite"); [por("preto", caixa(.3, .008, 11.6, 0), (x, .004, -6)) for x in (-8.4, 8.4)]; [por("preto", caixa(16.5, .008, .3, 0), (0, .004, z)) for z in (-.5, -11.5)]

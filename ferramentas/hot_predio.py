@@ -115,7 +115,7 @@ for l in (-1, 1):
     for a, b, ww, hh in ((.03, 1.24, .06, 2.48), (.71, 1.24, .06, 2.48), (.37, .06, .74, .12), (.37, 2.44, .74, .08), (.37, 1.2, .74, .06)): por("tabua_verde", caixa(ww, hh, .035, 0), q(a, b, 0), r_)
     for i in range(16): por("tabua_verde", caixa(.64, .1, .008, 0), q(.37, .2 + i * .145, 0), (28, r_[1], 0))
 cx("creme", (SACADA, y + 2.6, .19), (1.75, .12, .16), .02, seg=2)
-for c, h0, h1 in ((SACADA, 0., 2.5), (-11.3, .9, 2.5)): por("luz_janela", quadro(1.5, h1 - h0), (c, y + (h0 + h1) / 2, -.31))      # so se ve da rua
+for c, h0, h1 in ((SACADA, 0., 2.5), (-11.3, .9, 2.5)): por(*vidraca(1.5, h1 - h0, True, np.random.default_rng(int(y * 10 + c * 7) & 255)), (c, y + (h0 + h1) / 2, -.31))      # so se ve da rua
 # canos de descida e fiacao
 for x in (-9.9, 7.95): tubo("lata_cinza", [(x, 15.6, .3), (x, .3, .3), (x + .1, .1, .42)], .055, 8); [cx("ferro", (x, y, .24), (.17, .04, .16), .004) for y in (2, 5, 9, 13)]
 
