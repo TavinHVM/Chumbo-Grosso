@@ -136,6 +136,41 @@ def pinta(nome, de, para, c):
     bri = cv2.resize(bri, (1024, 1024), interpolation=cv2.INTER_AREA); la1 = cv2.resize(la, (1024, 1024)); orm[..., 1] = np.clip(orm[..., 1] + bri, .30, 1); orm[..., 1] = orm[..., 1] * (1 - la1) + np.maximum(orm[..., 1], .58) * la1
     grava(b + ".jpg", im); grava(b + "_n.jpg", nn * .5 + .5, 92); grava(b + "_r.jpg", orm, 92); return razao, boch
 
+# Os quatro principais (arquivos privados, so no PC): a foto fica, entra por cima o que a foto nao tem. Uso: python cara_de_gente.py retrato <originais> <saida> <pasta com cabeca_capanga1.jpg original>
+RETRATO = {
+ "heroi": dict(olheira=.45, barba=.16, ruga=.12, tira=[[(.392, .216), (.432, .216), (.432, .240), (.392, .236)], [(.478, .222), (.494, .222), (.494, .242), (.478, .242)]]),
+ "cido": dict(olheira=.35, barba=.18, ruga=.12, tira=[[(.494, .150), (.506, .150), (.506, .206), (.494, .206)]]),
+ "quintela": dict(olheira=.45, barba=.34, ruga=.18, tira=[]),
+ "celine": dict(olheira=.06, barba=0, ruga=0, tira=[], mulher=1),
+}
+def retoca(nome, de, para, olho, c):
+    r = np.random.default_rng(sum(map(ord, nome))); a, b = f"{de}/tex/cabeca_{nome}", f"{para}/tex/cabeca_{nome}"; im = cv2.resize(le(a + ".jpg"), (PX, PX)); nn = cv2.resize(le(a + "_n.jpg"), (PX, PX)) * 2 - 1; orm = cv2.resize(le(a + "_r.jpg"), (1024, 1024)); orm[..., 0] = np.maximum(orm[..., 0], .30); mu = c.get("mulher"); z = lambda m: cv2.resize(np.asarray(m, np.float32), (1024, 1024), interpolation=cv2.INTER_AREA)
+    for q in c["tira"]:      # fio de cabelo que veio na foto
+        m = poli(q) > .5; g = im.mean(2); esc = (cv2.GaussianBlur(g, (0, 0), 14) - g > .022) & m; im = cv2.inpaint((im * 255).astype(np.uint8), cv2.dilate(esc.astype(np.uint8), np.ones((7, 7), np.uint8)), 7, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    im = np.clip(im + (im - cv2.GaussianBlur(im, (0, 0), 2.4)) * .40, 0, 1); alt = np.zeros((PX, PX), np.float32); bri = np.zeros((PX, PX), np.float32); boch = np.concatenate([im[int(.31 * PX):int(.35 * PX), int(x0 * PX):int((x0 + .045) * PX)].reshape(-1, 3) for x0 in (.385, .57)]).mean(0); lum = float(boch.mean()); lab = cv2.cvtColor(im, cv2.COLOR_RGB2LAB); lb = cv2.cvtColor(boch[None, None].astype(np.float32), cv2.COLOR_RGB2LAB)[0, 0]; dc = np.hypot(lab[..., 1] - lb[1], lab[..., 2] - lb[2])
+    pele = cv2.GaussianBlur(np.clip(1.6 - dc / 11, 0, 1) * np.clip((lab[..., 0] - lb[0] * .45) / (lb[0] * .25), 0, 1) * (1 - np.clip((vv - .70) * 40, 0, 1)), (0, 0), 4); rosto = poli(FRENTE, .02); escuro = cv2.GaussianBlur(im.mean(2), (0, 0), 3.5) / lum
+    k = .45 if mu else 1.; im *= 1 + pele[..., None] * ((nuvem(r, 9) - .5) * .16 * k + (nuvem(r, 30) - .5) * .10 * k)[..., None] * np.array([.7, 1., 1.15], np.float32); verm = poli([(.476, .30), (.524, .30), (.532, .352), (.468, .352)], .010) * .8 + .7 * sum(poli([(x - .034, .315), (x + .034, .315), (x + .03, .352), (x - .03, .352)], .016) for x in (.408, .592)); im *= 1 + (verm * .30 * pele)[..., None] * np.array([.05, -.13, -.15], np.float32)
+    por = cv2.GaussianBlur((r.random((PX, PX)) > .986).astype(np.float32), (0, 0), 1.25) * 6; alt -= por * (.10 if mu else .22) * pele * rosto; im *= 1 - (por * (.022 if mu else .055) * pele * rosto)[..., None]
+    if not mu:
+        f = np.zeros((PX, PX), np.float32); [cv2.circle(f, (int((.5 + r.choice((-1, 1)) * r.uniform(.05, .15)) * PX), int(r.uniform(.19, .46) * PX)), int(r.integers(2, 5)), float(r.uniform(.2, .8)), -1, cv2.LINE_AA) for _ in range(38)]; f = cv2.GaussianBlur(f, (0, 0), 1.5) * pele; im *= 1 - f[..., None] * np.array([.16, .24, .26], np.float32)
+    for s in (0, 1):
+        q = [(.400, .2935), (.418, .3015), (.440, .3035), (.462, .298), (.468, .306), (.448, .3165), (.424, .3155), (.404, .306)]; q = esp_(q) if s else q; im *= 1 - (poli(q, .0050) * .45 * c["olheira"] * pele)[..., None] * np.array([.42, .52, .44], np.float32)
+    if c["ruga"]:
+        for L in [curva([(.425, y + .004), (.455, y - .002), (.5, y + .003), (.545, y - .002), (.575, y + .004)]) + r.normal(0, .0007, (40, 2)) for y in (.2095, .2235)] + [curva(q) for F in ([(.4655, .353), (.449, .371), (.4385, .391), (.434, .410)], [(.388, .283), (.372, .278)], [(.388, .287), (.370, .290)]) for q in (F, esp_(F))]: g = poli(L, .0011, 2) * c["ruga"]; alt -= g * 3.; im *= 1 - (g * .5 * pele)[..., None]
+    # barba: onde a foto ja e escura nasce fio de verdade
+    fio = np.array([.050, .038, .031], np.float32); perto_b = poli([(u + (u - .5) * .10, v + (.003 if v > .41 else -.001)) for u, v in LABIO], .0025)
+    if not mu:
+        reg = poli([(.42, .362), (.47, .355), (.5, .362), (.53, .355), (.58, .362), (.592, .43), (.575, .50), (.5, .53), (.425, .50), (.408, .43)], .006) * (1 - perto_b); D = np.clip((.86 - escuro) / .40, 0, 1) * reg; n = int(9e5 * D.mean())
+        if n > 200: A, C = riscos(r, D, n, (9, 21), fio, 1, (.35, .9), 1.6, .30); im = im * (1 - A[..., None]) + C * A[..., None]; alt += cv2.GaussianBlur(A, (0, 0), .7) * 1.6; orm[..., 0] *= 1 - .55 * z(np.clip(D * 1.5, 0, 1))
+        D = poli(BARBA, .010) * (1 - perto_b) * (.55 + .9 * nuvem(r, 22, 3)); k = np.clip(D * c["barba"], 0, 1)[..., None]; im = im * (1 - k * .35) + k * .35 * (np.array([.07, .07, .075], np.float32) * .5 + boch * .4); A, C = riscos(r, D * (pele > .3), int(9000 * (.35 + c["barba"])), (3, 7), fio * 1.2, 1, (.18, .50)); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * .9
+    for q in (SOBR, esp_(SOBR)):
+        q = np.array(q); m = q.mean(0); D = poli((q - m) * [1.12, 2.0] + m, .004) * np.clip((.90 - escuro) / .35, 0, 1); n = int((3.2e5 if mu else 4.5e5) * D.mean())
+        if n > 40: A, C = riscos(r, D, n, (9, 17), fio * 1.1, 1, (.3, .8), 0, .25); im = im * (1 - A[..., None]) + C * A[..., None]; alt += A * 1.2
+    # globo do olho: a foto tinha posto pele em cima dele
+    ex, ey = .264, .932; q = np.hypot(uu - ex, (vv - ey)); m = np.clip((.0585 - q) * 130, 0, 1)[..., None]; g = cv2.resize(le(olho), (PX, PX), interpolation=cv2.INTER_CUBIC); im = im * (1 - m) + g * m; ir = np.clip((.0182 - q) * 420, 0, 1); an = np.exp(-((q - .0160) / .0022) ** 2); fora_ = m[..., 0]; pal = np.clip((ey - .0015 - vv) * 95, 0, 1) * fora_; im *= 1 - (fora_ * (1 - ir))[..., None] * np.array([.06, .11, .15], np.float32); g_ = im.mean(2, keepdims=True); lz = np.clip((g_ - .62) * 5, 0, 1); im = im * (1 - ir[..., None]) + ir[..., None] * (np.clip(g_ * .85, 0, .45) * np.array([1.02, .60, .36], np.float32) * (1 - lz) + g_ * lz); im *= 1 - (an * .60 + pal * .32)[..., None].clip(0, .85)
+    vi = np.clip(poli(curva([(.445, .4115), (.458, .4085), (.478, .4055), (.5, .4045), (.522, .4055), (.542, .4085), (.555, .4115)]), .0009, 7) * 1.5, 0, 1); im *= 1 - (vi * (.70 if mu else .80))[..., None]; orm[..., 0] *= 1 - .95 * z(vi); orm[..., 0] *= 1 - .92 * z(np.clip((.212 - uu) * 90, 0, 1) * np.clip((vv - .60) * 60, 0, 1) * (1 - fora_)); la = z(poli(LABIO, .0024)); orm[..., 1] = orm[..., 1] * (1 - la) + np.maximum(orm[..., 1], .46 if mu else .56) * la
+    ca = np.clip(cv2.GaussianBlur(cabelo(), (0, 0), 6), 0, 1) * np.clip((.70 - escuro) * 4, 0, 1) * np.clip((.45 - vv) * 40, 0, 1); orm[..., 0] *= 1 - .62 * z(ca); orm[..., 1] = np.clip(orm[..., 1] + z(ca) * .2 - z(verm * pele) * (.04 if mu else .07), .30, 1)
+    gx, gy = cv2.Sobel(alt, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(alt, cv2.CV_32F, 0, 1, ksize=3) / 8; nn[..., 0] -= gx * .62; nn[..., 1] += gy * .62; nn = nrm(np.dstack([nn[..., :2], np.maximum(nn[..., 2:], .2)])); grava(b + ".jpg", im); grava(b + "_n.jpg", nn * .5 + .5, 92); grava(b + "_r.jpg", orm, 92)
 class Boneco3D:
     def __init__(s, arq):
         s.g = g = Glb(arq); sk = g.g["skins"][0]; ibm = g.le(sk["inverseBindMatrices"]).reshape(-1, 4, 4); nos = [g.g["nodes"][j]["name"] for j in sk["joints"]]; s.J = {n: np.linalg.inv(ibm[i].T.astype(float))[:3, 3] for i, n in enumerate(nos)}; s.ix = {n: i for i, n in enumerate(nos)}; s.cab = s.J["Head"]
@@ -266,6 +301,11 @@ def corpo(b, nome, de, para, razao):
     grava(f"{para}/tex/corpo_{nome}.jpg", im * (1 + k * (razao * (1 + (q - .5) * .12) - 1)))
 
 if __name__ == "__main__":
+    if sys.argv[1] == "retrato":
+        de, para, gen = sys.argv[2:5]
+        for nome in sys.argv[5:] or RETRATO:
+            retoca(nome, de, para, f"{gen}/cabeca_capanga1.jpg", RETRATO[nome]); shutil.copy(f"{de}/{nome}.glb", f"{para}/{nome}.glb"); b = Boneco3D(f"{para}/{nome}.glb"); macia(b, "Cabeca"); nome != "heroi" and macia(b, "Corpo"); b.g.salva(); print(nome, "retocado", flush=True)
+        sys.exit()
     de, para = sys.argv[1:3]; nomes = sys.argv[3:] or list(GENTE); os.makedirs(para + "/tex", exist_ok=True)
     a, e = folha_curta((.42, .37, .34), 1., 1024, 8, 9); cv2.imwrite(f"{para}/tex/fio_bigode.png", cv2.cvtColor((a * 255).astype(np.uint8), cv2.COLOR_RGBA2BGRA)); cv2.imwrite(f"{para}/tex/fio_bigode_n.jpg", cv2.cvtColor((e * 255).astype(np.uint8), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 92])
     for nome in nomes:
