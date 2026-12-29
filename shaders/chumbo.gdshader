@@ -36,12 +36,12 @@ const float PONTO[64] = float[](
 	32.0, 40.0, 54.0, 38.0, 31.0, 21.0, 19.0, 29.0);
 
 float ponto(ivec2 p) {
-	ivec2 q = p & 7;
+	ivec2 q = p & ivec2(7);
 	return (PONTO[q.y * 8 + q.x] + 0.5) / 64.0;
 }
 
 float bayer(ivec2 p) {
-	ivec2 q = p & 7;
+	ivec2 q = p & ivec2(7);
 	int x = q.x ^ q.y;
 	int v = ((x & 1) << 5) | ((q.y & 1) << 4) | ((x & 2) << 2) | ((q.y & 2) << 1) | ((x & 4) >> 1) | ((q.y & 4) >> 2);
 	return (float(v) + 0.5) / 64.0;
@@ -190,7 +190,7 @@ void fragment() {
 			folha = nanquim > 0.75 && tv < 0.5 ? CINZA[0] : verm;
 		}
 		// a troca de pagina acontece ponto a ponto
-		saida = lento * 1.15 > ponto(casa.yx + 5) ? folha : saida;
+		saida = lento * 1.15 > ponto(casa.yx + ivec2(5)) ? folha : saida;
 	}
 	saida = mix(filme(meio) * mix(0.7, 1.0, v), saida, forca);
 	saida *= smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, uv.y) * smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, 1.0 - uv.y);
