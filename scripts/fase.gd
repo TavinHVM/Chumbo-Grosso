@@ -130,6 +130,8 @@ func _ready() -> void:
 	if scene_file_path == FASES[0][1]:
 		mochila.clear()
 	montar()
+	if not _tem_sonda:
+		push_error("a fase subiu sem o mapa de luz")     # o boteco ficou assim um dia inteiro sem ninguem notar
 	_por_objetos()
 	_por_marcas()
 	_malha_de_caminho(area_de_andar())
