@@ -225,7 +225,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.is_pressed() and not e.is_echo() and (e as InputEventKey).keycode == KEY_F6:
 		Ajustes.filtro = posmod(Ajustes.filtro + 1, Ajustes.NOMES_FILTRO.size())
 		Ajustes.salvar()
-		recado("Cara da imagem: %s" % Ajustes.NOMES_FILTRO[Ajustes.filtro])
+		recado("Filtro: %s" % Ajustes.NOMES_FILTRO[Ajustes.filtro])
 		_menu.repintar()
 		return
 	if e.is_action_pressed("pausar") and (_abertura or _fim):
