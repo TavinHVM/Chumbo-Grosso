@@ -18,4 +18,12 @@ func _process(_d) -> bool:
 func _fim() -> void:
 	if OS.get_environment("CENA2") != "":
 		diz("trocando"); change_scene_to_file(OS.get_environment("CENA2")); await create_timer(3.0, true, false, true).timeout; diz("trocou")
-	diz("fechando"); root.get_node("Ajustes").fechar()
+	match OS.get_environment("SO"):       # uma acao por vez, pra achar o que congela
+		"pausa": paused = true
+		"mudo": AudioServer.set_bus_mute(0, true)
+		"preto":
+			var c := CanvasLayer.new(); c.layer = 128; var r := ColorRect.new(); r.color = Color.BLACK; r.set_anchors_preset(Control.PRESET_FULL_RECT); c.add_child(r); root.add_child(c)
+		"descarrega": unload_current_scene()
+		"nada": pass
+		"": diz("fechando"); root.get_node("Ajustes").fechar(); return
+	diz("fez " + OS.get_environment("SO")); await create_timer(12.0, true, false, true).timeout; diz("vivo, fechando"); root.get_node("Ajustes").fechar()
