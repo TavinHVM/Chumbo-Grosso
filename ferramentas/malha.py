@@ -238,5 +238,5 @@ def objetos(cores, quadra=None, prefixo=""):
                 if len(c) > 3: bs.inputs["Emission Color"].default_value = (*c[4:7], 1); bs.inputs["Emission Strength"].default_value = c[3]
             me.materials.append(m); me.validate(clean_customdata=False)
             for p in me.polygons: p.use_smooth = True
-            me.set_sharp_from_angle(angle=math.radians(38)); ob = bpy.data.objects.new(f"{prefixo}{g}|{mat}|{k[0]}_{k[1]}", me); bpy.context.scene.collection.objects.link(ob); obs.append(ob)
+            me.set_sharp_from_angle(angle=math.radians(85 if mat.startswith(("pano_", "lencol", "colcha", "fig_fri_pano")) else 38)); ob = bpy.data.objects.new(f"{prefixo}{g}|{mat}|{k[0]}_{k[1]}", me); bpy.context.scene.collection.objects.link(ob); obs.append(ob)
     return obs

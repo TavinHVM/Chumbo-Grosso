@@ -95,7 +95,7 @@ def alisa(o, C, voltas=2):
     return C
 if fixos: cor_j = {n: alisa(junto, cor_j[n], 1) for n in ("luz", "ao")}
 if fixos:   # pano: a dobra encostada na parede nascia preta e a beira ficava serrilhada; luz mais macia e um pouco que atravessa o tecido
-    pn = np.concatenate([np.full(len(o.data.vertices), o.name.split("|")[-1].split(".")[0].startswith(("pano_", "lencol", "colcha", "fig_fri_pano")) or (o.name.startswith("fixo_v") and "|plastico" in o.name)) for o in obs if o in fixos])
+    pn = np.concatenate([np.full(len(o.data.vertices), o.name.split("|")[1].startswith(("pano_", "lencol", "colcha", "fig_fri_pano")) or (o.name.startswith("fixo_v") and "|plastico" in o.name)) for o in obs if o in fixos])
     if pn.any(): m2 = alisa(junto, cor_j["luz"], 5); m9 = alisa(junto, m2, 24); cor_j["luz"] = np.where(pn[:, None], np.maximum(m2, m9 * .55), cor_j["luz"]); cor_j["ao"] = np.where(pn[:, None], np.maximum(alisa(junto, cor_j["ao"], 4), .35), cor_j["ao"])
 tot, pos = [], 0
 for o in obs:
