@@ -30,7 +30,7 @@ var granulado := 1.0
 var cor_viva := 0.75
 var visao := 62.0
 
-var filtro := 0              ## a cara do jogo: ver Grafico.FILTROS
+var filtro := 1              ## a cara do jogo, na ordem de NOMES_FILTRO
 var filtro_forca := 1.0
 ## Por dificuldade: vida deles, dano deles, erro na mira, pressa pra mirar, quanto adiantam o tiro em quem corre, espera antes da rajada, folga entre tiros andando
 const DUREZA := [
