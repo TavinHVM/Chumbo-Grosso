@@ -35,7 +35,7 @@ float trama(vec2 p, float giro, float passo) {
 	float a = cos(giro);
 	float b = sin(giro);
 	vec2 q = vec2(a * p.x - b * p.y, b * p.x + a * p.y) * 3.14159 / passo;
-	return 0.5 + 0.5 * sin(q.x) * sin(q.y) * 1.0;
+	return 0.5 + 0.5 * sin(q.x) * sin(q.y);
 }
 
 // mancha de papel: tres nuvens de ruido, paradas na tela
@@ -145,12 +145,12 @@ void fragment() {
 	if (filtro == 1) {
 		// JORNAL: pagina policial. Tinta de chumbo em ponto redondo sobre papel barato, e uma segunda chapa so pro vermelho, um fio fora do lugar
 		vec2 px = SCREEN_UV * tamanho;
-		float passo = tamanho.y / 200.0;
+		float passo = tamanho.y / 180.0;
 		float y = dot(cor, vec3(0.3, 0.59, 0.11));
 		y = pow(clamp(y * 1.22, 0.0, 1.0), 0.76);
 		y = mix(y, y * y * (3.0 - 2.0 * y), 0.45);
 		const float DEGRAU = 4.0;
-		float d = trama(px, 0.7854, passo);
+		float d = trama(px, 0.0, passo);
 		// entre um degrau e outro quem faz o meio tom e o tamanho do ponto, com a beirada macia
 		float e = y * DEGRAU;
 		float base = floor(e);
@@ -164,7 +164,7 @@ void fragment() {
 		vec3 fora = (texture(tela, fu).rgb * 2.0 + texture(tela, fu + fb).rgb + texture(tela, fu - fb).rgb + texture(tela, fu + vec2(fb.x, -fb.y)).rgb + texture(tela, fu + vec2(-fb.x, fb.y)).rgb) / 6.0;
 		float mx = max(fora.r, max(fora.g, fora.b)) + 0.001;
 		float verm = smoothstep(0.50, 0.80, (fora.r - max(fora.g, fora.b)) / mx) * smoothstep(0.045, 0.14, fora.r) * (1.0 - smoothstep(0.08, 0.26, (fora.g - fora.b) / mx));
-		float chapa = smoothstep(-0.14, 0.14, verm * 1.5 - 0.10 - trama(px, 0.2618, passo));
+		float chapa = smoothstep(-0.14, 0.14, verm * 1.5 - 0.10 - trama(px, 0.5236, passo));
 		float cheio = clamp(pow(fora.r, 0.8) * 1.25, 0.16, 1.0);
 		tinta = mix(tinta, mix(vec3(0.17, 0.012, 0.012), vec3(0.84, 0.070, 0.045), cheio), chapa * 0.94 * step(0.02, cor_viva));
 		float fibra = papel(px / (tamanho.y / 24.0));
