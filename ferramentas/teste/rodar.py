@@ -7,6 +7,7 @@
   python ferramentas/teste/rodar.py foto boteco "rua:0,9:0:0;bar:0,0:180:-3"   foto da camera do jogo. nome:x,z[,y]:guinada:inclinacao[:arma]
   python ferramentas/teste/rodar.py camera boteco "a:2,1.7,6:0,1,0:50"       foto com camera solta. nome:x,y,z:olha x,y,z:lente
   python ferramentas/teste/rodar.py robo hotel "x,y,z;x,y,z,e" --marco 1     robo anda pela rota, atira e aperta E onde tem ,e
+  python ferramentas/teste/rodar.py voltas                                    pausa e recomeca de cada ponto das sete fases
   python ferramentas/teste/rodar.py campanha                                  testa cada fase ate o quadrinho
   python ferramentas/teste/rodar.py partida                                  mede a fase 1 jogada em 1080p
   python ferramentas/teste/rodar.py robo_bar                                 joga a fase 1 inteira sozinho
@@ -117,6 +118,12 @@ def main():
     elif t == "foto": print(limpo(roda([*modo, *s("foto_jogador")], True, a.tempo, CENA=cena(r[0]), POSES=r[1], MARCO=a.marco)))
     elif t == "camera": print(limpo(roda([*modo, *s("foto_livre")], True, a.tempo, CENA=cena(r[0]), FOTOS=r[1], SEMHUD=1, MARCO=a.marco)))
     elif t == "robo": print(limpo(roda(s("robo"), tempo=a.tempo, CENA=cena(r[0]), ROTA=r[1], MARCO=a.marco)))
+    elif t == "voltas":
+        dados = roda(s("voltas"), tempo=a.tempo)
+        (SAIDA / "voltas.log").write_text(dados, encoding="utf-8")
+        print("\n".join(l for l in limpo(dados).splitlines() if "REVER" in l or "SCRIPT ERROR" in l or "FALHA" in l))
+        if not re.search(r"PONTOS [1-9]\d* REVER 0", dados) or "SCRIPT ERROR" in dados or "FALHA" in dados:
+            sys.exit(1)
     elif t == "campanha":
         falhas = []
         for f in r or FASES:
