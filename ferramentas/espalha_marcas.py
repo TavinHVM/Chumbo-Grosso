@@ -27,7 +27,22 @@ def cena(f):
     me = trimesh.Trimesh(np.vstack(V), np.vstack(T), process=False); return me, np.concatenate(M), nomes, trimesh.ray.ray_pyembree.RayMeshIntersector(me)
 
 class Olho:
-    def __init__(s, f): s.me, s.mat, s.nomes, s.ray = cena(f); s.nf = s.me.face_normals
+    def __init__(s, f): s.f = MALHA.get(f, f); s.me, s.mat, s.nomes, s.ray = cena(f); s.nf = s.me.face_normals
+    def luz(s, p, n):
+        """quanta luz das lampadas da fase chega naquele pedaco de parede, com sombra"""
+        if not hasattr(s, "lz"): s.lz = [(np.array(l["p"], float), l["forca"], l["alcance"], (np.array(l["alvo"], float), l.get("angulo", 60)) if "alvo" in l else None) for l in json.load(open(f"{A}/{s.f}.json"))["luzes"]]
+        e = 0.
+        for q, fo, al, alvo in s.lz:
+            d = q - p; k = np.linalg.norm(d)
+            if k > al or k < .05: continue
+            c = d @ n / k
+            if c <= 0: continue
+            if alvo is not None:
+                v = alvo[0] - q; v = v / max(np.linalg.norm(v), 1e-6); a = math.degrees(math.acos(np.clip(-(d / k) @ v, -1, 1)))
+                if a > alvo[1]: continue
+            v = fo * c * (1 - (k / al) ** 4) ** 2 / (1 + k * k * .6)
+            if v > .02 and s.tiro(p, d)[0][0] > k - .25: e += v
+        return e
     def tiro(s, o, d, alc=60.):
         """primeira batida de cada raio: distancia (inf se nada) e face"""
         o = np.atleast_2d(o).astype(float); d = np.atleast_2d(d).astype(float); d = d / np.linalg.norm(d, axis=1, keepdims=True); D = np.full(len(o), np.inf); F = np.full(len(o), -1); P, R, T = s.ray.intersects_location(o, d, multiple_hits=False) if False else (None, None, None); tri, ri, loc = s.ray.intersects_id(o, d, multiple_hits=False, return_locations=True)
@@ -35,7 +50,7 @@ class Olho:
         D[D > alc] = np.inf; return D, F
 
 def faz(f, pts):
-    ol = Olho(f); r = np.random.default_rng(sum(map(ord, f))); sai = []; postos = []; pts = np.array(pts, float); up = np.array([0, 1., 0]); ceu, _ = ol.tiro(pts + up * .5, np.repeat(up[None], len(pts), 0)); fora = ceu > 30; kf, kd, mais = JEITO[f]
+    ol = Olho(f); r = np.random.default_rng(sum(map(ord, f))); sai = []; postos = []; uso = collections.Counter(); med = []; pressa = [1.]; pts = np.array(pts, float); up = np.array([0, 1., 0]); ceu, _ = ol.tiro(pts + up * .5, np.repeat(up[None], len(pts), 0)); fora = ceu > 30; kf, kd, mais = JEITO[f]
     def livre(p, n, w, h, g):
         for q, m, W, H, G in postos:
             if n @ m < .9 or abs((q - p) @ n) > .3: continue
@@ -47,21 +62,24 @@ def faz(f, pts):
             return False
         return True
     def tenta(g, dentro, alvo=None):
-        onde, folga, alt = REGRA[g]; nome = GRUPO[g][r.integers(len(GRUPO[g]))]; d = TAM[nome]; esc = r.uniform(.8, 1.15) * (1 if g not in ("tag",) else r.uniform(.6, 1.1)); w, h = d["l"] * esc, d["a"] * esc
+        onde, folga, alt = REGRA[g]; nome = min(GRUPO[g], key=lambda x: uso[x] + r.random() * .9); d = TAM[nome]; esc = r.uniform(.8, 1.15) * (1 if g not in ("tag",) else r.uniform(.6, 1.1)); w, h = d["l"] * esc, d["a"] * esc
         op = np.where(fora != dentro)[0]
         if not len(op): return False
         p = pts[op[r.integers(len(op))]]
         if alt == "piso":
             c = p + [r.normal(0, .8), 0, r.normal(0, .8)]; G = np.array([[a * w * .42, 1.2, b * w * .42] for a in (-1, 0, 1) for b in (-1, 0, 1)]) + c; D, F = ol.tiro(G, np.repeat(-up[None], 9, 0)); y = np.where(np.isfinite(D), G[:, 1] - D, p[1])
             if np.abs(y - p[1]).max() > .02 or not livre(c, up, w, w, g): return False
-            postos.append((c, up, w, w, g)); sai.append([nome, *np.round([c[0], p[1], c[2]], 3).tolist(), 0, 1, 0, round(float(r.uniform(0, 360)), 1), round(float(esc), 3), round(float(r.uniform(.75, 1)), 2)]); return True
+            uso[nome] += 1; postos.append((c, up, w, w, g)); sai.append([nome, *np.round([c[0], p[1], c[2]], 3).tolist(), 0, 1, 0, round(float(r.uniform(0, 360)), 1), round(float(esc), 3), round(float(r.uniform(.75, 1)), 2)]); return True
         an = r.uniform(0, 2 * math.pi); dr = np.array([math.cos(an), 0, math.sin(an)]); hh = {"mao": r.uniform(1.0, 1.75), "olho": r.uniform(1.2, 1.85), "alto": r.uniform(2.4, 3.6), "qualquer": r.uniform(.5, 2.9), "chao": .3, "topo": 1.6}[alt]; o = p + up * hh; D, F = ol.tiro(o, dr)
         if not np.isfinite(D[0]) or D[0] > (16 if not dentro else 9) or D[0] < .25: return False
         n = ol.nf[F[0]].copy(); n = -n if n @ dr > 0 else n
         if abs(n[1]) > .04 or tipo(ol.nomes[ol.mat[F[0]]]) not in onde: return False
         n[1] = 0; n /= np.linalg.norm(n); q = o + dr * D[0]; u = np.cross(up, n)
-        if D[0] > 3:       # do outro lado da rua o piso pode ser outro (calcada)
-            e, _ = ol.tiro(q + n * .35 + up * .3, -up); 
+        lu = ol.luz(q + n * .12, n); med.append(lu)
+        if g not in ("agua", "umidade", "mofo") and lu < .16 * pressa[0] * r.random(): return False       # no breu ninguem ve: prefere parede com luz
+        if g in ("tag", "frase", "bomb", "cartaz", "molde", "rolo"):       # altura que da pra alcancar do chao dali
+            e, _ = ol.tiro(q + n * .40, -up); ch = q[1] - e[0] if np.isfinite(e[0]) else p[1]
+            if q[1] - ch > (4.2 if g == "rolo" else 2.4): return False
         if alt == "chao": q = q.copy(); q[1] = p[1] + h / 2 - .01
         elif alt == "topo":
             # sobe ate achar o fim da parede (ou o forro)
@@ -78,7 +96,7 @@ def faz(f, pts):
         if cheio.mean() < exige: return False
         if not dentro and ol.tiro(q + n * .5, up)[0][0] < 30 and g not in ("tag", "frase", "umidade", "trinca", "cartaz", "molde"): return False
         if not livre(q, n, w, h, g): return False
-        postos.append((q, n, w, h, g)); gi = {"tag": r.normal(0, 3), "frase": r.normal(0, 3), "bomb": r.normal(0, 3), "cartaz": r.normal(0, .8), "apagado": r.normal(0, 1)}.get(g, 0.); fo = {"tag": r.uniform(.45, 1), "frase": r.uniform(.6, 1), "agua": r.uniform(.5, 1), "umidade": r.uniform(.55, 1), "mofo": r.uniform(.6, 1), "bomb": r.uniform(.7, 1), "rolo": r.uniform(.6, .95), "molde": r.uniform(.6, .95)}.get(g, 1.)
+        uso[nome] += 1; postos.append((q, n, w, h, g)); gi = {"tag": r.normal(0, 3), "frase": r.normal(0, 3), "bomb": r.normal(0, 3), "cartaz": r.normal(0, .8), "apagado": r.normal(0, 1)}.get(g, 0.); fo = {"tag": r.uniform(.45, 1), "frase": r.uniform(.6, 1), "agua": r.uniform(.5, 1), "umidade": r.uniform(.55, 1), "mofo": r.uniform(.6, 1), "bomb": r.uniform(.7, 1), "rolo": r.uniform(.6, .95), "molde": r.uniform(.6, .95)}.get(g, 1.)
         sai.append([nome, *np.round(q, 3).tolist(), *np.round(n, 4).tolist(), round(float(gi), 1), round(float(esc), 3), round(float(fo), 2)]); return True
     conta = collections.Counter()
     ORD = ["apagado", "reboco", "cartaz", "rolo", "bomb", "molde", "tag", "frase", "trinca", "agua", "umidade", "mofo", "ferrugem", "oleo", "folhas"]
@@ -86,7 +104,7 @@ def faz(f, pts):
         frac = (fora != dentro).mean(); b = dict(base)
         if dentro: b.update(mais)
         for g in ORD:
-            quer = int(round(b.get(g, 0) * fator * min(1., frac * 3))); t = 0
-            while quer > 0 and t < 900 * max(1, quer) ** .8 and conta[(g, dentro)] < quer: t += 1; conta[(g, dentro)] += tenta(g, dentro)
-    sai.sort(key=lambda s: ORD.index(TAM[s[0]]["g"])); open(f"{A}/{f}_marcas.json", "w").write("[\n" + ",\n".join(json.dumps(s) for s in sai) + "\n]\n"); print(f, len(sai), "| fora", {g: c for (g, d), c in conta.items() if not d}, "| dentro", {g: c for (g, d), c in conta.items() if d})
+            quer = int(round(b.get(g, 0) * fator * min(1., frac * 3))); t = 0; lim = 900 * max(1, quer) ** .8
+            while quer > 0 and t < lim and conta[(g, dentro)] < quer: t += 1; pressa[0] = 1 if t < lim * .6 else 0; conta[(g, dentro)] += tenta(g, dentro)
+    print(f, 'luz', np.percentile(med, [25, 50, 75, 90]).round(3)); sai.sort(key=lambda s: ORD.index(TAM[s[0]]["g"])); open(f"{A}/{f}_marcas.json", "w").write("[\n" + ",\n".join(json.dumps(s) for s in sai) + "\n]\n"); print(f, len(sai), "| fora", {g: c for (g, d), c in conta.items() if not d}, "| dentro", {g: c for (g, d), c in conta.items() if d})
 for f in sys.argv[2:] or JEITO: faz(f, json.load(open(f"{sys.argv[1]}/pontos_{f}.json")))
