@@ -66,6 +66,8 @@ void fragment() {
 		float beira = step(0.05, dentro.x) * step(dentro.x, 0.95) * step(0.12, dentro.y) * step(dentro.y, 0.9);
 		float gasto = texture(nuvem, q * 0.045).r * 0.8 + texture(nuvem, q * 0.21).g * 0.5;
 		vec3 solo = mix(vec3(0.016, 0.017, 0.018), mix(vec3(0.034, 0.024, 0.019), vec3(0.028, 0.028, 0.029), step(0.62, sorte)) * telha * cumeeira, beira) * (0.45 + gasto);
+		// perto da camera e so terra e mato baixo; telhado comeca mais longe
+		solo = mix(vec3(0.021, 0.021, 0.019) * (0.35 + gasto), solo, smoothstep(13.0, 24.0, longe));
 		c = mix(solo, vec3(0.040, 0.037, 0.037), 1.0 - exp(-longe * 0.022)) + vec3(0.05, 0.055, 0.075) * raio;
 	}
 	c = mix(c * brilho, h.rgb * (0.42 + 1.2 * smoothstep(0.12, 0.45, h.r)) + vec3(0.05, 0.06, 0.09) * raio, h.a);
