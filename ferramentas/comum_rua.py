@@ -49,22 +49,4 @@ def entulho(x, z, w, d, n=30, alt=.25):
     for i in range(n):
         g = r_ent.normal(0, .33, 2); q = math.exp(-(g[0] ** 2 + g[1] ** 2) * 3); por(("concreto", "tijolo", "desc_creme", "concreto")[i % 4], caixa(*[round(v, 2) for v in (.08 + sorte() * .22, .05 + sorte() * .12, .08 + sorte() * .2)], .012), (x + g[0] * w, alt * q * sorte() + .03, z + g[1] * d), (sorte() * 50, sorte() * 180, sorte() * 50))
 r_ent = np.random.default_rng(12)
-def onibus(x, z, ry=0, linha="EIXO ANHANGUERA", mat="vagao_c", faixa="vagao_v"):
-    """onibus urbano dos anos 80, quadradao, pintura inventada"""
-    L, W, H = 10.6, 2.45, 2.95; P = lambda a, b, c: tuple(np.array((x, 0, z)) + rot(0, ry, 0) @ np.array((a, b, c))); pp = lambda m_, M, a, b, c, r=(0, 0, 0): por(m_, aplica(M, r=r), P(a, b, c), (0, ry, 0))
-    lat = lambda l: [arred(-L / 2 + 1.75 + i * 1.32, 1.5, -L / 2 + 2.9 + i * 1.32, 2.42, .09, 3) for i in range(6)]
-    cont = arred(-L / 2, .42, L / 2, H, .22, 5, (.4, .4, 1, 1)); rodas = [(-L / 2 + 2.35), (L / 2 - 2.9)]
-    for l in (-1, 1):
-        furo = lat(l) + ([arred(-L / 2 + .45, .55, -L / 2 + 1.4, 2.4, .06, 3), arred(L / 2 - 1.5, .55, L / 2 - .5, 2.4, .06, 3)] if l > 0 else [arred(-L / 2 + .45, 1.5, -L / 2 + 1.55, 2.42, .09, 3), arred(L / 2 - 1.45, 1.5, L / 2 - .35, 2.42, .09, 3)])
-        pp(mat, grade(placa(cont, .05, furo, ch=.008), PASSO), 0, 0, l * W / 2); pp(faixa, caixa(L - .5, .3, .012, .003), 0, 1.12, l * (W / 2 + .03)); pp(faixa, caixa(L - .5, .05, .012, .003), 0, .9, l * (W / 2 + .03)); pp("preto", caixa(L - .3, 1.0, .01, 0), 0, 1.96, l * (W / 2 - .1))
-        for f in furo: cq = [(a, b, l * (W / 2 + .012)) for a, b in f]; por("ferro", cano([P(*c) for c in cq], .022, 6, True))
-        if l > 0:
-            for a in (-L / 2 + .925, L / 2 - 1.0): pp("lata_cinza", caixa(.9, 1.84, .02, .005), a, 1.47, W / 2 - .03); pp("preto", caixa(.34, 1.4, .01, 0), a - .21, 1.55, W / 2 - .015); pp("preto", caixa(.34, 1.4, .01, 0), a + .21, 1.55, W / 2 - .015)
-        for a in rodas:
-            pp("borracha", torno([(0, 0), (.56, 0), (.56, .02), (0, .02)], 26), a, .52, l * (W / 2 + .015), (90 * l, 0, 0)); pp("borracha", torno([(.28, 0), (.42, -.01), (.48, .03), (.48, .22), (.42, .26), (.28, .24)], 26), a, .48, l * (W / 2 - .2), (90 * l, 0, 0)); pp("branco", torno([(0, .1), (.09, .1), (.1, .15), (.14, .12), (.27, .18), (.29, .24)], 22), a, .48, l * (W / 2 - .2), (90 * l, 0, 0))
-    for f, l in ((1, -1), (-1, 1)):   # frente em -x
-        pp(mat, placa(arred(-W / 2, .42, W / 2, H, .16, 4, (.4, .4, 1, 1)), .06, ch=.02), l * L / 2, 0, 0, (0, 90 * l, 0)); pp("preto", placa(arred(-W / 2 + .14, 1.42, W / 2 - .14, 2.36, .12, 4), .012, ch=.003), l * (L / 2 + .032), 0, 0, (0, 90 * l, 0)); pp(faixa, caixa(.012, .3, W - .3, .003), l * (L / 2 + .032), 1.12, 0); pp("inox", caixa(.14, .2, W - .1, .05, 2), l * (L / 2 + .05), .52, 0)
-        for s_ in (-1, 1): pp("branco" if l < 0 else "vermelho", torno([(0, 0), (.11, 0), (.115, .02), (.09, .04), (0, .05)], 16), l * (L / 2 + .03), .86, s_ * .88, (0, 0, -90 * l)); pp("amarelo", caixa(.03, .1, .16, .01), l * (L / 2 + .035), .86, s_ * 1.08)
-    pp("preto", caixa(.012, .26, 1.5, .003), -L / 2 - .034, 2.6, 0); pp("branco", aplica(texto(linha, "bebas", .19, .003, 0), r=(0, -90, 0)), -L / 2 - .042, 2.6, 0)
-    pp(mat, caixa(L - .1, .06, W - .1, .02), 0, H - .03, 0); pp("lata_branca", caixa(.7, .14, .7, .04, 2), -1.8, H + .04, 0); pp("lata_branca", caixa(.7, .14, .7, .04, 2), 2.2, H + .04, 0); pp("ferro", caixa(L - .3, .1, W - .3, 0), 0, .45, 0)
-    pp("preto", caixa(.012, .16, .42, .002), L / 2 + .035, .8, 0); sol(P(0, 1.5, 0), (L, 3, W), ry)
+exec(open(f"{AQUI}/veiculo2.py").read())      # onibus, kombi, cabine

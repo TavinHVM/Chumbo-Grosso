@@ -160,10 +160,10 @@ def denso(P, passo):
         n = max(1, round(math.dist(a, b) / passo)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
     return out
 ALT = 3.5
-PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_quarteirao", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "fri_luz"]}
+PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_quarteirao", "cidade", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "cidade", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "cidade", "fri_luz"]}
 PARTES["armas"] = ["obj_pecas", "obj_armas", "obj_armas_2", "obj_armas_3"]
-PARTES["hotel"] = ["comum_rua", "hot_predio", "hot_terreo", "hot_andares", "hot_porao", "hot_rua", "hot_pecas", "hot_luz"]
-PARTES["praca"] = ["comum_rua", "pra_praca", "pra_predios", "pra_pecas", "pra_luz"]
+PARTES["hotel"] = ["comum_rua", "hot_predio", "hot_terreo", "hot_andares", "hot_porao", "hot_rua", "hot_pecas", "cidade", "hot_luz"]
+PARTES["praca"] = ["comum_rua", "pra_praca", "pra_predios", "pra_pecas", "cidade", "pra_luz"]
 PARTES["galeria"] = ["comum_rua", "gal_tunel", "gal_luz"]
 PARTES["secretaria"] = ["comum_rua", "sec_predio", "sec_sub", "sec_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []

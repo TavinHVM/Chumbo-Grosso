@@ -1,24 +1,4 @@
 # ================================================================ pecas soltas da praca: Kombi, tamanduá cheio e murcho, cabos, estojo
-def kombi(g):
-    """perua de carga dos anos 70, sem marca nenhuma"""
-    pp = lambda m_, M, p=(0, 0, 0), r=(0, 0, 0): por(m_, aplica(M, r=r), p, grupo=g); W = 1.7
-    lado = suave([(-2.1, .42), (-2.16, 1.0), (-2.0, 1.5), (-1.72, 1.86), (-1.3, 1.95), (1.7, 1.95), (2.02, 1.86), (2.12, 1.4), (2.12, .5), (1.9, .38), (-1.9, .36)], 5, True)
-    xs = np.linspace(-1, 1, 11); V = []; P = np.array(lado); c = P.mean(0); k = len(P)
-    for s_ in xs:
-        e = 1 - .10 * abs(s_) ** 6; V += [((x - c[0]) * (1 - .03 * abs(s_) ** 6) + c[0], (y - c[1]) * e + c[1], s_ * W / 2 * (1 - .07 * max(0, (y - 1.1)) ** 1)) for x, y in P]
-    F = [[i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j] for i in range(10) for j in range(k)] + [list(range(k))[::-1], [10 * k + j for j in range(k)]]
-    V = np.array(V); vol = sum(np.dot(V[f[0]], np.cross(V[f[1]], V[f[2]])) for f in F[:-2]); F = F if vol > 0 else [f[::-1] for f in F]; pp("lata_branca", (V, F, None))
-    for l in (-1, 1):
-        g_ = (0, 0 if l > 0 else 180, 0); pp("lata_azul", caixa(4.1, .5, .015, .004), (0, .72, l * .852))
-        for x, w in ((-1.42, .72), (-.45, .95), (.6, .95), (1.55, .7)): pp("preto", placa(arred(-w / 2, -.25, w / 2, .25, .08, 4), .02, ch=.004), (x, 1.46, l * .832), (-4 * l, 0, 0) if l > 0 else (4, 180, 0)); pp("borracha", cano([(x + a, 1.46 + b, l * .845) for a, b in arred(-w / 2, -.25, w / 2, .25, .08, 4)], .014, 5, True))
-        pp("preto", texto("RECOLHIMENTO MUNICIPAL", "bebas", .2, .003, 0), (0, 1.02, l * .862), g_); pp("ferro", caixa(.14, .025, .03, .006), (-.95, 1.08, l * .87))
-        for x in (-1.32, 1.3):
-            pp("preto", torno([(0, 0), (.4, 0), (.4, .012), (0, .012)], 26), (x, .38, l * .842), (90 * l, 0, 0)); pp("borracha", torno([(.19, 0), (.29, -.01), (.33, .03), (.33, .16), (.29, .2), (.19, .18)], 24), (x, .33, l * .7), (90 * l, 0, 0)); pp("branco", torno([(0, .15), (.06, .16), (.12, .12), (.2, .16)], 20), (x, .33, l * .7), (90 * l, 0, 0))
-    pp("preto", placa(arred(-.68, 1.28, .68, 1.76, .12, 5), .03, ch=.006), (-2.02, 0, 0), (0, -90, 0)) if False else None
-    for z in (-.36, .36): pp("preto", placa(arred(-.32, -.24, .32, .24, .08, 4), .02, ch=.004), (-2.0, 1.56, z), (0, -90, 0) if False else (0, 270, 0)); pp("preto", placa(arred(-.3, -.2, .3, .2, .08, 4), .02, ch=.004), (2.1, 1.5, z), (0, 90, 0))
-    for z in (-.58, .58): pp("luz_quente", torno([(0, 0), (.1, 0), (.09, .03), (0, .05)], 18), (-2.13, .86, z), (0, 0, 90)); pp("inox", torno([(.1, 0), (.125, .01), (.12, .03), (.1, .03)], 18), (-2.13, .86, z), (0, 0, 90)); pp("luz_vermelha", caixa(.03, .2, .1, .01), (2.13, .82, z * 1.2))
-    for x in (-2.18, 2.18): pp("lata_branca", caixa(.1, .13, 1.7, .04, 2), (x, .46, 0))
-    pp("vermelho", caixa(.3, .16, .3, .04, 2), (-.9, 2.03, 0)); pp("luz_vermelha", esfera(.09, 10, 7), (-.9, 2.14, 0)); [pp("lata_cinza", cano([(-1.0, 2.02, z), (1.7, 2.02, z)], .02, 6)) for z in (-.6, .6)]
 kombi("kombi")
 def tub(mat, P, R, g, n=18, suaviza=6):
     P = suave(P, suaviza); R = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(R)), R); por(mat, cano(P, R, n), grupo=g)

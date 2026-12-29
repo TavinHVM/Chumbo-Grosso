@@ -54,7 +54,7 @@ fach(-44, -32.4, 5.6, "ocre", [(-43.0, -39.4, 0, 3.5), (-37.8, -34.2, 0, 3.5)]);
 for x0, x1, h_ in ((-44, -32.4, 5.6), (-24.6, -16.4, 7.3)): sol(((x0 + x1) / 2, h_ / 2, ZF - .3), (x1 - x0, h_, .7))
 # ponta oeste: onibus velho atravessado e cavalete
 def _onib(): pass
-_empresta("comum_rua", ("onibus",)); onibus(-45.6, 11.6, 88, "GARAGEM", "vagao_c", "vagao_a"); sol((-44.4, 2, 7.0), (.5, 4, 2.4)); sol((-44.4, 2, 11.5), (.4, 4, 10)); cx("tijolo", (-44.4, 1.6, 7.3), (.3, 3.2, 2.6), .02, div=PASSO)
+exec(open(f"{AQUI}/veiculo2.py").read()); onibus(-45.6, 11.6, 88, "GARAGEM", "vagao_c", "vagao_a"); sol((-44.4, 2, 7.0), (.5, 4, 2.4)); sol((-44.4, 2, 11.5), (.4, 4, 10)); cx("tijolo", (-44.4, 1.6, 7.3), (.3, 3.2, 2.6), .02, div=PASSO)
 for z in (8.9, 12.6): q = loc(-42.6, z, 88 + z); [por("lata_a", caixa(1.5, .16, .03, .006), q(0, y, 0), (0, 88 + z, 0)) for y in (.95, .65)]; [tubo("ferro", [q(a, 0, b), q(a, 1.05, 0)], .016, 5) for a in (-.6, .6) for b in (-.25, .25)]; por("luz_vermelha", esfera(.05, 9, 6), q(-.6, 1.12, 0)); sol((-42.6, .5, z), (1.5, 1, .4), 88 + z)
 # muro do lado de la, com portao e um predio baixo
 cx("tijolo", (-18.2, 1.55, 15.9), (8.0, 3.1, .36), .02, div=PASSO); cx("concreto", (-18.2, 3.14, 15.9), (8, .1, .5), .04, seg=2); [cx("concreto", (x, 1.6, 15.84), (.34, 3.2, .5), .04, seg=2, div=PASSO) for x in (-18, -22)]
@@ -127,12 +127,7 @@ GX_, GZ_ = -10.6, -18.6
 [tubo("viga", [(GX_ + a, 0, GZ_ + b), (GX_ + a, 1.7, GZ_ + b)], .04, 5) for a in (-1.6, 0, 1.6) for b in (-1.0, 1.0)]; por("zinco", caixa(3.6, .04, 2.5, .005), (GX_, 1.75, GZ_), (6, 0, 0), divide=.8); [tubo("ferro", [(GX_ - 1.6 + k * .2, 0, GZ_ + 1.0), (GX_ - 1.6 + k * .2, 1.65, GZ_ + 1.0)], .004, 3) for k in range(17)]; [tubo("ferro", [(GX_ - 1.6, .15 + k * .2, GZ_ + 1.0), (GX_ + 1.6, .15 + k * .2, GZ_ + 1.0)], .004, 3) for k in range(8)]; cx("tabua_crua", (GX_, .8, GZ_ - .5), (3.0, .05, .3), .006); por("palha", caixa(3.1, .08, 1.9, .03), (GX_, .04, GZ_)); sol((GX_, .9, GZ_), (3.4, 1.8, 2.2))
 for i in range(5):   # galinha dormindo
     x = GX_ - 1.2 + i * .55; por(("branco", "terra", "caixote")[i % 3], aplica(esfera(.13, 12, 8, .9), esc=(1.25, 1, 1)), (x, .95, GZ_ - .5)); por(("branco", "terra", "caixote")[i % 3], esfera(.055, 9, 6), (x + .12, 1.06, GZ_ - .45)); por("vermelho", esfera(.02, 6, 4), (x + .13, 1.12, GZ_ - .45))
-def bananeira(x, z, alt, seed):
-    r = np.random.default_rng(seed); gira("planta", [(.13, 0), (.1, alt * .5), (.07, alt), (0, alt + .05)], (x, 0, z), 12); cil((x, .8, z), .15, 1.6)
-    for i in range(9):
-        a = i * 2.4 + r.random(); L = 1.5 + r.random() * .5; d = np.array([math.cos(a), 0, math.sin(a)]); b = np.array([x, alt, z]); pts = suave([b, b + d * L * .4 + [0, .75, 0], b + d * L * .8 + [0, .55, 0], b + d * L * 1.1 + [0, -.25, 0]], 4); lat = np.cross(d, [0, 1, 0]); w = np.interp(np.linspace(0, 1, len(pts)), [0, .15, .5, .85, 1], [.02, .12, .24, .16, .01]); V = []
-        for q, ww in zip(pts, w): V += [q - lat * ww + [0, .05, 0], q, q + lat * ww + [0, .05, 0]]
-        F = [f for j in range(len(pts) - 1) for f in ([j * 3, j * 3 + 1, j * 3 + 4, j * 3 + 3], [j * 3 + 1, j * 3 + 2, j * 3 + 5, j * 3 + 4])]; por("planta", dois_lados(np.array(V), F))
+SO_DEFINE = 1; exec(open(f"{AQUI}/cidade.py").read()); del SO_DEFINE
 bananeira(-4.6, -18.9, 2.3, 1); bananeira(-3.4, -19.2, 2.8, 2); bananeira(5.8, -18.8, 2.5, 3); por("terra", caixa(5, .06, 2.2, .02), (-4, .01, -18.9)); por("terra", caixa(3.4, .06, 2.2, .02), (6, .01, -18.9)); arvore(1.4, -21.8, 7.4, 67, 3.2, 700); caixote(1.6, 0, -18.6, (1.2, 1.0, .9), 12); caixote(2.7, 0, -18.9, (.9, .8, .8), -18); caixote(1.8, 1.0, -18.6, (.7, .5, .6), 30); caixote(-2.0, 0, -16.9, (1.1, .9, .8), 25); caixote(-8.4, 0, -14.6, (1.2, .95, .9), -14)
 # o cordao de lampadas que acende de uma vez
 for z in (-13.0, -16.6): tubo("fio", catenaria((-13.9, 3.3, z), (8.1, 3.3, z), .5, 24), .008, 4)

@@ -2,17 +2,10 @@
 def caminhao(px, pz, ry, cor="pint_b", bau=True, boiadeiro=False, aberto=False, L=7.2, farol=False):
     """caminhao medio dos anos 80, cabine quadrada inventada; frente em +x. carroceria de bau frio ou gaiola de boi. fundo do bau em x=-L-.2"""
     Q = lambda M, p=(0, 0, 0), r=(0, 0, 0): aplica(aplica(M, p, r), (px, 0, pz), (0, ry, 0)); pp = lambda mt, M, p=(0, 0, 0), r=(0, 0, 0): por(mt, Q(M, p, r))
-    # cabine: perfil de lado extrudado
-    lado = [(.35, .62), (2.02, .62), (2.12, .8), (2.12, 1.5), (2.02, 1.62), (1.62, 2.62), (1.5, 2.72), (.42, 2.72), (.35, 2.64)]
-    pp(cor, grade(placa(lado, 2.2, ch=.05, seg=2), .5)); jan = [(.62, 1.62), (1.82, 1.62), (1.5, 2.42), (.62, 2.42)]
-    for l in (-1, 1): pp("preto", placa(jan, .02, ch=.004), (0, 0, l * 1.1)); pp("inox", cano([(a, b, l * 1.115) for a, b in jan], .016, 5, True)); pp("ferro", caixa(.16, .03, .03, .006), (.75, 1.42, l * 1.12)); pp("borracha", cano([(.52, .7, l * 1.112), (.52, 2.5, l * 1.112)], .008, 4)); pp("ferro", cano([(1.9, 1.7, l * 1.1), (2.05, 1.8, l * 1.38), (2.05, 2.2, l * 1.38)], .012, 5)); pp("preto", caixa(.05, .36, .2, .02, 2), (2.05, 2.02, l * 1.38))
-    a = math.degrees(math.atan2(.4, 1.0)); pp("preto", caixa(.02, .86, 1.94, .01), (1.86, 2.1, 0), (0, 0, a)); [pp("ferro", cano([(2.06, 1.68, z), (1.82, 2.24, z + .3)], .01, 4)) for z in (-.6, .2)]
-    pp("preto", caixa(.04, .42, 1.5, .02), (2.13, 1.12, 0)); [pp("inox", caixa(.03, .02, 1.44, 0), (2.155, .98 + i * .07, 0)) for i in range(5)]; pp("lata_cinza", caixa(.3, .26, 2.3, .06, 2), (2.2, .62, 0))
-    for l in (-1, 1): pp("luz_lampada" if farol else "branco", torno([(0, 0), (.12, 0), (.1, .03), (0, .04)], 16), (2.14, 1.12, l * .92), (0, 0, -90)); pp("amarelo", caixa(.04, .1, .16, .01), (2.14, .9, l * .95))
-    pp("preto", caixa(.012, .13, .42, .003), (2.36, .62, 0)); pp("ferro", caixa(L + 2.0, .2, .2, .02), (-L / 2 + .6, .78, .42)); pp("ferro", caixa(L + 2.0, .2, .2, .02), (-L / 2 + .6, .78, -.42))
-    for x in (1.25, -L + 1.4, -L + 2.45):
-        for l in (-1, 1): pp("borracha", torno([(.24, -.02), (.44, -.03), (.5, .02), (.5, .22), (.44, .27), (.24, .26)], 24), (x, .5, l * (.86 if x > 0 else .78)), (90 * l, 0, 0)); pp("lata_cinza", torno([(0, .16), (.08, .18), (.1, .1), (.2, .08), (.25, .2)], 18), (x, .5, l * (.86 if x > 0 else .78)), (90 * l, 0, 0)); 
-    for l in (-1, 1): pp("borracha", caixa(2.2, .04, .5, .01), (-L + 1.9, 1.08, l * .95)); pp("lata_cinza", torno([(0, -.4), (.24, -.4), (.26, -.36), (.26, .36), (.24, .4), (0, .4)], 16), (-1.0, .72, l * .82), (0, 0, 90))
+    L_ = _lataria(lambda M: aplica(M, (px, 0, pz), (0, ry, 0)), lambda a, b: 1.10 - np.interp(b, [.6, .8, 1.5, 1.6, 2.5, 2.62, 2.72], [.03, .005, 0, .012, .06, .085, .14])); cabine(L_, cor, farol)
+    for l in (-1, 1): L_.roda(1.25, 1.09, .50, .25, l, 10); [L_.roda(x, 1.17, .50, .25, l, 10, duplo=True) for x in (-L + 1.4, -L + 2.45)]
+    [pp("ferro", caixa(L + 1.2, .2, .1, .01), (-L / 2 + .2, .80, z)) for z in (-.42, .42)]; [pp("ferro", caixa(.1, .16, .9, .01), (x, .80, 0)) for x in np.linspace(.2, -L + .2, 6)]
+    for l in (-1, 1): pp("borracha", caixa(2.3, .03, .56, .008), (-L + 1.92, 1.07, l * .92)); pp("borracha", caixa(.03, .5, .56, .006), (-L + .74, .80, l * .92)); pp("lata_cinza", torno([(0, -.4), (.24, -.4), (.26, -.36), (.26, .36), (.24, .4), (0, .4)], 20), (-1.0, .72, l * .82), (0, 0, 90)); [pp("ferro", cano([(-1.0 + d, .72 + .27 * math.sin(a), l * .82 + .27 * math.cos(a)) for a in np.linspace(0, 2 * pi, 18, endpoint=False)], .012, 4, True)) for d in (-.25, .25)]
     if bau:
         y0, h_ = 1.1, 2.3; xc = -L / 2 + .1 - .2
         for (w, hh, d), p in (((L, .06, 2.4), (xc, y0, 0)), ((L, .06, 2.4), (xc, y0 + h_, 0)), ((.06, h_, 2.4), (xc + L / 2, y0 + h_ / 2, 0)), ((L, h_, .06), (xc, y0 + h_ / 2, 1.17)), ((L, h_, .06), (xc, y0 + h_ / 2, -1.17))): pp("painel", caixa(w, hh, d, .01), p) if hh < .1 or w < .1 else pp("painel", grade(caixa(w, hh, d, .01), .6), p)
