@@ -50,6 +50,9 @@ sol((0, 4, 52), (1.6, 8, 1.6))
 # ---------------------------------------------------------------- palacio apagado, atras da grade (oeste)
 muro((-62, 18), (-62, -30), 0, 13, .5, [(u, u + 2.2, y, y + 3.0) for u in np.arange(2, 46, 4.4) for y in (1.6, 7.0)], [(1.2, "granilite"), (None, "desc_branco")], (), colide=False); [cx("preto", (-62.3, y + 1.5, 18 - u - 1.1), (.05, 3.0, 2.2), 0) for u in np.arange(2, 46, 4.4) for y in (1.6, 7.0)]
 cx("creme", (-61.6, 13.1, -6), (1.0, .5, 48.6), .05, div=2.); cx("creme", (-61.4, 14.6, -6), (.8, 2.8, 14), .1, div=1.5); [gira("creme", [(.6, 0), (.6, .3), (.45, .5), (.42, 11.6), (.6, 12.2), (.6, 12.6)], (-59.6, 0, z), 18) for z in (-13, -8.4, -3.6, 1.0)]; por("grama", caixa(14, .1, 60, 0), (-54, .02, -6), divide=2.6)
+# o corpo do palacio: sem isto a fachada era uma parede em pe sozinha
+por("desc_branco", caixa(11.5, 13, 48.4, 0), (-68.3, 6.5, -6), divide=2.6); por("concreto", caixa(12.4, .3, 49.2, .02), (-68.0, 13.35, -6), divide=2.6); por("creme", caixa(4.5, 2.6, 14, .05), (-64.0, 14.6, -6), divide=2.); [cx("creme", (-68.3, 12.6, z), (12.2, .5, .5), .04, div=2.) for z in (18.2, -30.2)]
+for z, l in ((18.24, 1), (-30.24, -1)): [(por("preto", caixa(1.5, 2.6, .04, 0), (x, y, z)), por("creme", caixa(1.9, .16, .22, .02), (x, y - 1.4, z + l * .06)), por("creme", caixa(1.8, .14, .16, .02), (x, y + 1.38, z + l * .04))) for x in (-64.6, -68.2, -71.8) for y in (3.1, 8.5)]
 [arvore(-55, z, 7.5, 360 + i, 3.0, 420) for i, z in enumerate((14, -20, -28))]; sol((-46.4, 2, -2), (.4, 5, 22)); sol((-42, 2, -24), (.4, 5, 26), 27)
 def gradil(a, b):
     a, b = np.array(a, float), np.array(b, float); L = math.dist(a, b); d = (b - a) / L; ry = math.degrees(math.atan2(-d[1], d[0]))
