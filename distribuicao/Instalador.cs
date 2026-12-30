@@ -38,7 +38,7 @@ namespace ChumboGrosso
         [STAThread]
         static int Main(string[] args)
         {
-            bool procurar = false, silencioso = false, tirar = false; string baseLocal = null, raiz = null; int esperar = 0;
+            bool procurar = false, silencioso = false, tirar = false; string baseLocal = null, raiz = null; int esperar = 0, escala = 0;
             for (int i = 0; i < args.Length; i++)
             {
                 string a = args[i], prox = i + 1 < args.Length ? args[i + 1] : "";
@@ -48,6 +48,7 @@ namespace ChumboGrosso
                 else if (a == "--esperar") { int.TryParse(prox, out esperar); i++; }
                 else if (a == "--base") { baseLocal = prox; i++; }          // so pros testes, e so aceita 127.0.0.1
                 else if (a == "--raiz") { raiz = prox; i++; }
+                else if (a == "--escala") { int.TryParse(prox, out escala); i++; }     // 125 ou 150, pra ver a janela em outra escala
             }
             try { Rede = new Rede(baseLocal); } catch (Falha f) { Console.Error.WriteLine(f.Message); return 2; }
             Teste = baseLocal != null;
@@ -68,7 +69,7 @@ namespace ChumboGrosso
                     if (silencioso) return tirar ? Quieto(delegate { Sistema.Desinstalar(Raiz, false); }) : Quieto(delegate { Servico.Atualizar(o, null, null); });
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
-                    Application.Run(new Janela(o, procurar, tirar));
+                    Application.Run(new Janela(o, procurar, tirar, Teste ? escala : 0));
                     return 0;
                 }
                 finally { so1.ReleaseMutex(); }
@@ -182,16 +183,13 @@ namespace ChumboGrosso
             if (string.Equals(Path.GetFullPath(fonte), Path.GetFullPath(alvo), StringComparison.OrdinalIgnoreCase)) return;
             Directory.CreateDirectory(raiz);
             string t = alvo + ".tmp";
-            File.Copy(fonte, t, true);
+            // le e escreve em vez de copiar: a copia levaria junto a marca de "veio da internet", e o Windows perguntaria de novo no atalho
+            File.WriteAllBytes(t, File.ReadAllBytes(fonte));
             bool tinha = File.Exists(alvo);
             if (tinha) { if (File.Exists(velho)) Util.Insiste(delegate { File.Delete(velho); }, 5); Util.Insiste(delegate { File.Move(alvo, velho); }, 5); }
             try { Util.Insiste(delegate { File.Move(t, alvo); }, 5); }
             catch (Exception) { if (tinha) File.Move(velho, alvo); throw; }
-            // o instalador baixado pelo navegador vem marcado como da internet; o Windows ja perguntou uma vez, o atalho nao precisa perguntar de novo
-            if (Programa.NoWindows) DeleteFile(alvo + ":Zone.Identifier");
         }
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "DeleteFileW")]
-        static extern bool DeleteFile(string p);
 
         public static void Registrar(string raiz, Manifesto m)
         {
@@ -363,6 +361,28 @@ namespace ChumboGrosso
         }
     }
 
+    class Marca : CheckBox
+    {
+        public Marca()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent; Cursor = Cursors.Hand;
+        }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics; float s = Letra.Escala, q = 16 * s, y = (Height - q) / 2;
+            InvokePaintBackground(this, e);
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            using (Pen p = new Pen(Focused ? Color.White : Cor.Fraco, Math.Max(1, (int)s))) g.DrawRectangle(p, s, y, q, q);
+            if (Checked) using (SolidBrush b = new SolidBrush(Cor.Vivo)) g.FillRectangle(b, 5 * s, y + 4 * s, q - 8 * s + 1, q - 8 * s + 1);
+            using (StringFormat f = new StringFormat()) using (SolidBrush b = new SolidBrush(Cor.Papel))
+            {
+                f.LineAlignment = StringAlignment.Center;
+                g.DrawString(Text, Letra.De(false, 16), b, new RectangleF(26 * s, 0, Width - 26 * s, Height), f);
+            }
+        }
+    }
+
     class Janela : Form
     {
         enum Tela { Procurando, Instalar, Novidade, EmDia, Codigo, Trabalho, Pronto, Erro, Tirar, Tirado }
@@ -373,7 +393,7 @@ namespace ChumboGrosso
         Andamento _and = new Andamento(); readonly object _trava = new object();
         Action _depoisDoErro;
         readonly Botao _b1 = new Botao(), _b2 = new Botao(), _b3 = new Botao(), _x = new Botao();
-        readonly TextBox _campo = new TextBox(); readonly CheckBox _marca = new CheckBox();
+        readonly TextBox _campo = new TextBox(); readonly Marca _marca = new Marca();
         readonly System.Windows.Forms.Timer _rel = new System.Windows.Forms.Timer();
         Action _f1, _f2, _f3; Image _logo, _fundo; bool _fechando, _ocupado;
         readonly float _e;
@@ -383,10 +403,10 @@ namespace ChumboGrosso
 
         protected override CreateParams CreateParams { get { CreateParams c = base.CreateParams; c.ClassStyle |= 0x20000; c.Style |= 0x20000; return c; } }     // sombra e minimizar pela barra
 
-        public Janela(Obra o, bool procurar, bool tirar)
+        public Janela(Obra o, bool procurar, bool tirar, int escala)
         {
             _o = o; _pedida = procurar;
-            using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) _e = Math.Max(1f, g.DpiX / 96f);
+            using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) _e = escala > 0 ? escala / 100f : Math.Max(1f, g.DpiX / 96f);
             Rectangle tela = Screen.PrimaryScreen.WorkingArea;
             _e = Math.Min(_e, Math.Min(tela.Width / (float)L, tela.Height / (float)A));
             Letra.Escala = _e; Letra.Abrir();
@@ -396,7 +416,7 @@ namespace ChumboGrosso
             ClientSize = new Size(P(L), P(A));
             BackColor = Cor.Fundo; DoubleBuffered = true; Text = "Chumbo Grosso"; KeyPreview = true;
             try { Icon = Icon.ExtractAssociatedIcon(Programa.Eu); } catch (Exception) { }
-            using (Stream s = Letra.Recurso("titulo.png")) using (Image i = Image.FromStream(s)) _logo = Encolhe(i, P(316), P(316f * i.Height / i.Width));
+            using (Stream s = Letra.Recurso("titulo.png")) using (Image i = Image.FromStream(s)) _logo = Encolhe(i, P(276), P(276f * i.Height / i.Width));
             using (Stream s = Letra.Recurso("fundo.jpg")) using (Image i = Image.FromStream(s)) _fundo = Encolhe(i, P(L), P(A));
 
             _x.Text = "X"; _x.SetBounds(P(L - 46), P(12), P(34), P(28)); _x.Click += delegate { Close(); }; _x.TabStop = false; _x.AccessibleName = "Fechar";
@@ -404,9 +424,9 @@ namespace ChumboGrosso
             _b2.Click += delegate { if (_f2 != null) _f2(); };
             _b3.Click += delegate { if (_f3 != null) _f3(); };
             _campo.BorderStyle = BorderStyle.None; _campo.BackColor = Color.FromArgb(22, 22, 23); _campo.ForeColor = Cor.Papel; _campo.Font = new Font("Consolas", 21 * _e, GraphicsUnit.Pixel);      // caixa de texto do Windows nao enxerga letra carregada da memoria
-            _campo.CharacterCasing = CharacterCasing.Upper; _campo.MaxLength = 60; _campo.SetBounds(P(M + 10), P(316), P(430), P(28)); _campo.AccessibleName = "Código";
-            _marca.FlatStyle = FlatStyle.Flat; _marca.BackColor = Cor.Fundo; _marca.ForeColor = Cor.Papel; _marca.Font = new Font("Segoe UI", 15 * _e, GraphicsUnit.Pixel); _marca.Text = "Apagar também as partidas salvas e os ajustes";
-            _marca.SetBounds(P(M), P(318), P(500), P(28)); _marca.UseCompatibleTextRendering = true;
+            _campo.CharacterCasing = CharacterCasing.Upper; _campo.MaxLength = 60; _campo.SetBounds(P(M + 10), P(324), P(430), P(28)); _campo.AccessibleName = "Código";
+            _marca.Text = "Apagar também as partidas salvas e os ajustes";
+            _marca.SetBounds(P(M), P(300), P(560), P(30));
             Controls.AddRange(new Control[] { _campo, _marca, _b1, _b2, _b3, _x });
             _rel.Interval = 120; _rel.Tick += delegate { if (_t == Tela.Trabalho || _t == Tela.Procurando) Invalidate(new Rectangle(0, P(230), P(L), P(A - 230))); };
             _rel.Start();
@@ -620,7 +640,7 @@ namespace ChumboGrosso
             t = (t ?? "").Replace("\r", "");
             int i = t.IndexOf("\nPra jogar:");
             if (i >= 0) t = t.Substring(0, i);
-            t = Regex.Replace(t, @"^\s*#+\s*", "", RegexOptions.Multiline);
+            t = Regex.Replace(t, @"^\s*#.*$", "", RegexOptions.Multiline);
             t = Regex.Replace(t, @"^\s*[-*]\s+", "", RegexOptions.Multiline).Replace("**", "").Replace("`", "");
             return Regex.Replace(t, @"\n{2,}", "\n").Trim();
         }
@@ -657,6 +677,24 @@ namespace ChumboGrosso
             base.OnMouseDown(e);
         }
 
+        /// Quebra na mao, porque o Windows nao deixa escolher o espaco entre as linhas. Se nao couber, termina em reticencias
+        void Paragrafo(Graphics g, string t, float tam, Color c, float y, float l, int max)
+        {
+            List<string> linhas = new List<string>();
+            foreach (string par in t.Split('\n'))
+            {
+                string s = "";
+                foreach (string w in par.Split(' '))
+                {
+                    string k = s == "" ? w : s + " " + w;
+                    if (s != "" && g.MeasureString(k, Letra.De(false, tam), int.MaxValue, StringFormat.GenericTypographic).Width > l * _e) { linhas.Add(s); s = w; } else s = k;
+                }
+                linhas.Add(s);
+            }
+            for (int i = 0; i < linhas.Count && i < max; i++, y += linhas[i - 1] == "" ? 10 : tam * 1.42f)
+                Escreve(g, i == max - 1 && linhas.Count > max ? linhas[i].TrimEnd('.', ',') + "..." : linhas[i], false, tam, c, M, y, L - M, 40);
+        }
+
         void Escreve(Graphics g, string t, bool titulo, float tam, Color c, float x, float y, float l, float a)
         {
             using (SolidBrush b = new SolidBrush(c))
@@ -672,22 +710,22 @@ namespace ChumboGrosso
             Graphics g = e.Graphics;
             g.DrawImageUnscaled(_fundo, 0, 0);
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.DrawImageUnscaled(_logo, P(M - 2), P(36));
+            g.DrawImageUnscaled(_logo, P(M - 2), P(38));
             if (_t == Tela.Trabalho) PintaAndamento(g);
             else if (_t == Tela.Procurando)
-                Escreve(g, _texto + new string('.', 1 + (Environment.TickCount / 400 & 0x7fffffff) % 3), false, 17, Cor.Papel, M, 292, 600, 30);
+                Escreve(g, _texto + new string('.', 1 + (Environment.TickCount / 400 & 0x7fffffff) % 3), false, 17, Cor.Papel, M, 262, 600, 40);
             else
             {
-                Escreve(g, _titulo.ToUpper(), true, 34, Cor.Papel, M, 236, 660, 60);
-                Escreve(g, _texto, false, 16, Color.FromArgb(200, 193, 177), M, 280, _t == Tela.Novidade ? 640 : 600, _t == Tela.Codigo || _t == Tela.Tirar ? 40 : 94);
+                Escreve(g, _titulo.ToUpper(), true, 34, Cor.Papel, M, 214, 660, 60);
+                Paragrafo(g, _texto, 16, Color.FromArgb(200, 193, 177), 260, 650, 5);
                 if (_t == Tela.Codigo)
                 {
-                    using (SolidBrush b = new SolidBrush(_campo.BackColor)) g.FillRectangle(b, P(M), P(318) - P(8), P(450), P(42));
-                    _campo.Top = P(318);
-                    using (SolidBrush b = new SolidBrush(Cor.Fraco)) g.FillRectangle(b, P(M), P(352), P(450), Math.Max(1, P(1)));
+                    using (SolidBrush b = new SolidBrush(_campo.BackColor)) g.FillRectangle(b, P(M), P(316), P(450), P(40));
+                    _campo.Top = P(324);
+                    using (SolidBrush b = new SolidBrush(Cor.Fraco)) g.FillRectangle(b, P(M), P(356), P(450), Math.Max(1, P(1)));
                 }
-                if (_aviso != "") Escreve(g, _aviso, false, 15, Color.FromArgb(214, 160, 110), M, 372, 660, 22);
-                else if (_t == Tela.Novidade && _peso != "") Escreve(g, _peso, false, 15, Cor.Fraco, M, 376, 500, 20);
+                if (_aviso != "") Escreve(g, _aviso, false, 15, Color.FromArgb(214, 160, 110), M, 370, 660, 30);
+                else if (_t == Tela.Novidade && _peso != "") Escreve(g, _peso, false, 15, Cor.Fraco, M, 374, 500, 30);
             }
             if (_t != Tela.Trabalho) Escreve(g, "instalador " + Programa.VERSAO, false, 11, Color.FromArgb(84, 82, 78), 638, 456, 110, 16);
         }

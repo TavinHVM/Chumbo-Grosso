@@ -26,9 +26,9 @@ class GitHub(http.server.BaseHTTPRequestHandler):
         if m: return self.manda(302, Location=f"/cdn/{m[1] or G.ultimo}/{m[2]}")
         a = G.pasta / p.removeprefix("/cdn/"); sumiu = "sumiu" in d and a.name.startswith("bloco")
         if not a.is_file() or sumiu: return self.manda(404)
-        b = a.read_bytes(); n = len(b); r = re.fullmatch(r"bytes=(\d+)-(\d+)", self.headers.get("Range") or "") if "semrange" not in d else None
-        if r: b = b[int(r[1]):int(r[2]) + 1]
-        self.send_response(206 if r else 200); self.send_header("Content-Length", str(len(b))); r and self.send_header("Content-Range", f"bytes {r[1]}-{r[2]}/{n}"); self.end_headers()
+        n = a.stat().st_size; r = re.fullmatch(r"bytes=(\d+)-(\d+)", self.headers.get("Range") or "") if "semrange" not in d else None
+        with open(a, "rb") as f: r and f.seek(int(r[1])); b = b"" if self.command == "HEAD" else f.read(int(r[2]) + 1 - int(r[1]) if r else n)
+        self.send_response(206 if r else 200); self.send_header("Content-Length", str(int(r[2]) + 1 - int(r[1]) if r else n)); r and self.send_header("Content-Range", f"bytes {r[1]}-{r[2]}/{n}"); self.end_headers()
         if self.command == "HEAD": return
         if d.get("estraga", 0) > 0 and a.name.startswith("bloco"): d["estraga"] -= 1; b = bytearray(b); b[len(b) // 2] ^= 1
         if d.get("corta", 0) > 0 and a.name.startswith("bloco") and len(b) > 9000: d["corta"] -= 1; b = b[:random.randrange(1000, len(b))]; self.close_connection = True
