@@ -741,7 +741,7 @@ func doutor(p: Vector3, giro: float, na_chuva := false) -> Array[Boneco]:
 		add_child(b)
 		b.montar(["quintela", "secretario"][i], self, 0)
 		b.empunhar("")
-		b.position = p + eixo * (Vector3.ZERO if i == 0 else Vector3(-0.62, 0, -0.18))
+		b.position = p + eixo * (Vector3.ZERO if i == 0 else Vector3(-0.54, 0, -0.16))
 		b.rotation_degrees.y = giro
 		b.gesto("espera1" if i == 0 else "telefone" if na_chuva else "espera2", 0.02)
 		l.append(b)

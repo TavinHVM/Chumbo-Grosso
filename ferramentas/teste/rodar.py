@@ -167,7 +167,7 @@ def main():
         for f in r or FASES:
             onde = SAIDA / "grava" / f; shutil.rmtree(onde, ignore_errors=True); onde.mkdir(parents=True)
             dados = roda([*modo, "--disable-vsync", *s("robo_bar" if f == "boteco" else "robo_frigorifico")], True, a.tempo, CENA=cena(f), MARCO=a.marco, CAMPANHA=1,
-                         ROTA=PERCURSOS.get(f, ROTA_FRI), CODIGO="0715" if f == "estacao" else "", GRAVA=onde.as_posix())
+                         ROTA=os.environ.get("SO_ESTA_ROTA") or PERCURSOS.get(f, ROTA_FRI), CODIGO="0715" if f == "estacao" else "", GRAVA=onde.as_posix())
             (onde / "robo.log").write_text(dados, encoding="utf-8"); n = folha(str(onde), str(SAIDA / "grava" / f"{f}.jpg"), 72, 6)
             fim = re.search(r"SAIU DA FASE quadro (\d+) quadrinho (\w+)", dados); achou = (onde / "achados.txt").read_text(encoding="utf-8") if (onde / "achados.txt").exists() else ""
             print(f"== {f}: {n} fotos, " + (f"chegou a {fim[2]}" if fim else "NAO CHEGOU AO FIM " + limpo(dados)[-300:])); print(achou, flush=True)

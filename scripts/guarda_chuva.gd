@@ -70,6 +70,6 @@ func _process(_d: float) -> void:
 		return
 	var mao := de.posicao("Middle1.R")
 	var alvo := cobre.global_position
-	var pende := Vector3(alvo.x - mao.x, 0, alvo.z - mao.z).limit_length(1.0) * 0.34
+	var pende := Vector3(alvo.x - mao.x, 0, alvo.z - mao.z).limit_length(1.0) * 0.62
 	var sobe := (Vector3.UP + pende).normalized()
 	global_transform = Transform3D(Basis(Quaternion(Vector3.UP, sobe)), mao + sobe * 0.79)
