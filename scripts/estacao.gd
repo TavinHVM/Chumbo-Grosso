@@ -5,9 +5,9 @@ const VOLTA := [
 	[Vector3(4.6, 0.05, 11.2), 0.42],         # comeco, na praca
 	[Vector3(0.0, 0.05, 2.0), 0.0],           # porta do saguao
 	[Vector3(-8.4, 0.05, -8.5), 1.2],         # chefia
-	[Vector3(-12.2, 0.05, -13.0), 0.3],       # plataforma, antes do trem
-	[Vector3(3.2, 0.05, -15.6), -1.57],       # saiu do trem
-	[Vector3(21.7, 0.05, -12.6), 3.14],       # portao do armazem
+	[Vector3(-12.2, 0.05, -14.4), 0.3],       # plataforma, antes do trem
+	[Vector3(3.2, 0.05, -17.0), -1.57],       # saiu do trem
+	[Vector3(23.3, 0.05, -12.6), 3.14],       # portao do armazem
 ]
 const VERDE := "porta_verde"
 
@@ -22,7 +22,7 @@ func nascimento() -> Array:
 	return VOLTA[mini(marco, VOLTA.size() - 1)]
 
 func area_de_andar() -> AABB:
-	return AABB(Vector3(-16, -0.5, -20.2), Vector3(47.5, 6.0, 33.5))
+	return AABB(Vector3(-16, -0.5, -21.6), Vector3(50.7, 6.0, 34.9))
 
 func aviso_de_espera() -> String:
 	return "O próximo trem não vem..."
@@ -39,16 +39,16 @@ func montar() -> void:
 	luz(Vector3(-1.72, 2.25, 1.86), Color("efcc92"), 1.1, 4.3, false)
 	luz(Vector3(-1.85, 2.56, -9.4), Color("efd097"), 0.82, 4.8, false)
 	luz(Vector3(0.45, 3.1, -2.1), Color("8fb3da"), 1.55, 6.3, false)
-	luz(Vector3(-12.09, 2.55, -14.56), Color("ddbe90"), 1.06, 4.7, false)
+	luz(Vector3(-12.09, 2.55, -15.96), Color("ddbe90"), 1.06, 4.7, false)
 	_pisos()
 	_portas()
 	_gente()
 	_roteiro()
 	chuva(Vector3(-0.5, 0, 7.4), Vector3(15, 0, 6.6), 3000)
-	chuva(Vector3(8, -1.0, -25.5), Vector3(24, 0, 4.6), 1500)
+	chuva(Vector3(8, -1.0, -26.9), Vector3(24, 0, 4.6), 1500)
 	sonda(Vector3(0, 2.4, -5.5), Vector3(14.2, 6.8, 11.2), true)
-	sonda(Vector3(8.2, 1.8, -14.2), Vector3(45.4, 4.4, 6.2), true)
-	sonda(Vector3(22.4, 2.4, -4), Vector3(17.2, 8.0, 14.2), true)
+	sonda(Vector3(9.8, 1.8, -14.9), Vector3(48.6, 4.4, 7.6), true)
+	sonda(Vector3(24.0, 2.4, -4), Vector3(20.4, 8.0, 14.2), true)
 	sonda(Vector3(-10.6, 1.8, -5.5), Vector3(7, 4, 11.2), true)
 	sonda(Vector3(0, 3.0, 8.6), Vector3(31, 9, 16), false)
 
@@ -59,13 +59,13 @@ func _pisos() -> void:
 	piso(-7.3, 7.3, -11.3, 0.4, lad)
 	piso(-14.3, -7.3, -11.3, 0.4, taco)
 	piso(7.3, 13.8, -8.3, 0.4, lad)
-	piso(-14.6, 31.2, -17.02, -11.3, cim)
-	piso(13.8, 31.2, -11.3, 3.4, cim)
+	piso(-14.6, 34.4, -18.42, -11.3, cim)
+	piso(13.8, 34.4, -11.3, 3.4, cim)
 	piso(-16, 14.8, 0.4, 10.3, Obra.chao("concreto", 1.9, Color("6f6e6d"), 0.8, 0.85, 1.0))
 	piso(-16, 15, 10.3, 17.2, Obra.chao("asfalto_ruim", 4.2, Color(0.95, 0.96, 1.0), 1.0, 0.95, 1.0))
 	# o carro de passageiro ja tem o assoalho desenhado
-	solido(Vector3(19, 0.4, 3.0), Vector3(-4.8, -0.2, -18.5))
-	solido(Vector3(11, 0.4, 3.0), Vector3(11, -0.2, -18.5))
+	solido(Vector3(19, 0.4, 3.0), Vector3(-4.8, -0.2, -19.9))
+	solido(Vector3(11, 0.4, 3.0), Vector3(11, -0.2, -19.9))
 	# ninguem desce pro asfalto alem do onibus
 	solido(Vector3(31, 5, 0.3), Vector3(-0.5, 2.5, 12.55)).collision_layer = 1 << 7
 
@@ -74,17 +74,17 @@ func _portas() -> void:
 	porta(Vector3(-10.16, 0, -5.15), 0, false, "porta_clara")         # chefia > bilheteria
 	porta(Vector3(-12.86, 0, -11.15), 0, marco < 3 and not resolvidos.has("Abrir a gaveta das chaves"), VERDE)           # chefia > plataforma
 	_corpo_portao = StaticBody3D.new()
-	_corpo_portao.position = Vector3(21.75, 0, -11.38)
+	_corpo_portao.position = Vector3(23.35, 0, -11.38)
 	add_child(_corpo_portao)
 	Obra.colisor(_corpo_portao, Vector3(3.3, 3.6, 0.1), Vector3(0, 1.8, 0))
 	Cenario.por_peca(_corpo_portao, "portao", Transform3D.IDENTITY, "estacao_pecas")
 	if marco >= 5:
-		_corpo_portao.position.x = 25.1
+		_corpo_portao.position.x = 26.7
 
 func _abrir_portao() -> void:
 	Som.em("portao", _corpo_portao.position + Vector3.UP * 1.5, 2.0)
 	var t := create_tween()
-	t.tween_property(_corpo_portao, "position:x", 25.1, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(_corpo_portao, "position:x", 26.7, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 ## Os travados e o Professor
 func _gente() -> void:
@@ -100,7 +100,7 @@ func _gente() -> void:
 	travado(Vector3(12.1, 0, -1.9), 250, 2, j.EM_PE, "trava1")
 	travado(Vector3(9.4, 0, -3.8), 90, 5, j.SENTADO, "professor",
 		"O Professor tinha escutado seis meses de conversa.\nNinguém mais ia poder contar.")
-	travado(Vector3(-13.9, 0, -14.6), 90, 1, j.SENTADO, "trava2")
+	travado(Vector3(-13.9, 0, -16.0), 90, 1, j.SENTADO, "trava2")
 	travado(Vector3(10.0, 0, -11.75), 180, 2, j.SENTADO)
 
 func abertura() -> void:
@@ -143,9 +143,9 @@ func _ocupar_plataforma() -> void:
 		return
 	var anterior := _etapa
 	_plataforma = _turma("plataforma", [
-		[Vector3(13.6, 0, -13.6), 60, 9, "pistola"], [Vector3(14.6, 0, -13.0), -120, 11, "pistola"], [Vector3(16.4, 0, -15.6), -100, 12, "revolver", "olha2"],
-		[Vector3(21.8, 0, -14.4), -90, 10, "metralha"], [Vector3(25.6, 0, -13.0), -90, 9, "pistola"]])
-	_plataforma[3].ronda = [Vector3(21.8, 0, -14.4), Vector3(26.4, 0, -14.8)]
+		[Vector3(13.6, 0, -15.0), 60, 9, "pistola"], [Vector3(14.6, 0, -14.4), -120, 11, "pistola"], [Vector3(16.4, 0, -17.0), -100, 12, "revolver", "olha2"],
+		[Vector3(23.4, 0, -15.8), -90, 10, "metralha"], [Vector3(27.2, 0, -14.4), -90, 9, "pistola"]])
+	_plataforma[3].ronda = [Vector3(23.4, 0, -15.8), Vector3(29.6, 0, -16.2)]
 	for c in _plataforma:
 		c.aguarda_entrada = true
 	_etapa = anterior
@@ -203,12 +203,12 @@ func _roteiro() -> void:
 		_tarefa("Atravessar o vagão")
 		tela.narrar("Fecharam a plataforma com caixote.\nDava pra passar por dentro do vagão.", 3.4)
 		_ocupar_plataforma()
-		_contar(_turma("trem", [[Vector3(-8.0, 0, -18.5), -90, 10, "pistola"], [Vector3(-3.0, 0, -18.4), -90, 9, "revolver"], [Vector3(1.4, 0, -18.6), -90, 12, "metralha", "espera3"]]))
+		_contar(_turma("trem", [[Vector3(-8.0, 0, -19.9), -90, 10, "pistola"], [Vector3(-3.0, 0, -19.8), -90, 9, "revolver"], [Vector3(1.4, 0, -20.0), -90, 12, "metralha", "espera3"]]))
 		if not jogador.armas.has("metralha"):
-			arma_no_chao("metralha", Vector3(1.9, 0.55, -17.8), 20), 3)
-	gatilho(Vector3(1.4, 1, -18.2), Vector3(1.6, 3, 2.4), func() -> void:
+			arma_no_chao("metralha", Vector3(1.9, 0.55, -19.2), 20), 3)
+	gatilho(Vector3(1.4, 1, -19.6), Vector3(1.6, 3, 2.4), func() -> void:
 		conversa([["Metralhadora dentro de engradado de guaraná.\nPassava em qualquer posto. Passava no meu.", 2.8]]))
-	gatilho(Vector3(2.8, 1, -16.0), Vector3(2.6, 3, 1.8), func() -> void:
+	gatilho(Vector3(2.8, 1, -17.4), Vector3(2.6, 3, 1.8), func() -> void:
 		_tarefa("Chegar no armazém 2")
 		_ocupar_plataforma()
 		_etapa = "plataforma"
@@ -218,7 +218,7 @@ func _roteiro() -> void:
 				c.aguarda_entrada = false
 		if is_instance_valid(t[0]) and is_instance_valid(t[1]):
 			papo([t[0], t[1]], [["CRACHÁ: Esse povo parado aí não te incomoda?", 0.8], ["BONÉ: Acostuma. Aquele da ponta é meu vizinho de porta.", 1.2], ["CRACHÁ: E cê falou pra mulher dele?", 0.7], ["BONÉ: Falei que não tinha visto.", 1.4]], 13.0), 4)
-	gatilho(Vector3(21.75, 1, -13.0), Vector3(4.6, 3, 2.4), _chegar_no_armazem, 5)
+	gatilho(Vector3(23.35, 1, -13.0), Vector3(4.6, 3, 2.4), _chegar_no_armazem, 5)
 	if marco >= 5:
 		depois.call_deferred(0.1, _dentro_do_armazem)
 	bilhete(Vector3(-9.1, 0.83, -7.34), "CARGAS", "14/12.  Arm. 2.  24 vol.\nBoi Sereno.  Conferido.\n\n                         Finado", 12, func() -> void:
@@ -262,8 +262,8 @@ func _chegar_no_armazem() -> void:
 func _dentro_do_armazem() -> void:
 	_tarefa("Armazém 2")
 	_contar(_turma("armazem", [
-		[Vector3(23.6, 0, -2.4), 180, 10, "pistola"], [Vector3(18.6, 0, -2.6), 170, 12, "metralha", "anota"], [Vector3(27.6, 0, -5.6), 190, 9, "pistola"],
-		[Vector3(20.8, 0, 0.6), 180, 11, "spas"]]))
+		[Vector3(25.2, 0, -2.4), 180, 10, "pistola"], [Vector3(18.6, 0, -2.6), 170, 12, "metralha", "anota"], [Vector3(30.8, 0, -5.6), 190, 9, "pistola"],
+		[Vector3(22.4, 0, 0.6), 180, 11, "spas"]]))
 
 func _segunda_leva() -> void:
 	tela.narrar("Um caminhão parou lá fora.\nNão desligaram o motor.", 2.6)
@@ -271,7 +271,7 @@ func _segunda_leva() -> void:
 	depois(3.2, func() -> void:
 		_restam = 7  # seis do caminhão e o alvo do disparo de longe
 		armas_da_turma = ["pistola", "metralha", "pistola", "spas"]
-		chegando([Vector3(21.75, 0, -13.6), Vector3(24.6, 0, -14.8), Vector3(18.8, 0, -14.6)], 6, T, _baixa.bind("final"))
+		chegando([Vector3(23.35, 0, -15.0), Vector3(26.2, 0, -16.2), Vector3(18.8, 0, -16.0)], 6, T, _baixa.bind("final"))
 		depois(6.0, _tiro_de_longe))
 
 ## Um deles aparece nas costas do Guto e cai antes de atirar. O tiro nao foi nosso
@@ -279,7 +279,7 @@ func _tiro_de_longe() -> void:
 	var frente := jogador._dir_mundo(Vector2(0, 1))
 	var p := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, jogador.global_position - frente * 5.0)
 	if a_vista(p) or p.distance_to(jogador.global_position) < 2.5:
-		p = Vector3(28.4, 0, 1.6)
+		p = Vector3(31.6, 0, 1.6)
 	var c := por_capanga(p, 0.0, 11, true, "pistola", 40.0)
 	c.caiu.connect(_baixa.bind("final"))
 	c.gesto_fixo = "espera1"
@@ -287,8 +287,8 @@ func _tiro_de_longe() -> void:
 	depois(0.7, func() -> void:
 		if not is_instance_valid(c) or c.estado == Capanga.Estado.MORTO:
 			return
-		Som.em("tiro_awm", Vector3(6.5, 9.0, -30.0), 6.0, 0.9)
-		var dir := (c.global_position - Vector3(6.5, 9.0, -30.0)).normalized()
+		Som.em("tiro_awm", Vector3(6.5, 9.0, -31.4), 6.0, 0.9)
+		var dir := (c.global_position - Vector3(6.5, 9.0, -31.4)).normalized()
 		Balas.disparar(c.global_position + Vector3.UP * 1.6 - dir * 9.0, c.global_position + Vector3.UP * 1.6 - dir * 9.0, dir, 300.0, 0.0, false)
 		Balas.tipo = "awm"
 		Balas.andou = 30.0
@@ -335,7 +335,7 @@ func _telefone_da_chefia() -> void:
 
 func _fim_da_fase() -> void:
 	_tarefa("Abrir o freezer")
-	gatilho(Vector3(22.7, 1, 1.2), Vector3(2.8, 3, 1.8), func() -> void:
+	gatilho(Vector3(24.3, 1, 1.2), Vector3(2.8, 3, 1.8), func() -> void:
 		jogador.ativo = false
 		tela.narrar("Caroço pra travar o Centro inteiro.\nE em cada saco um lacre dos meus.", 1.4)
 		await get_tree().create_timer(3.1, false, false, true).timeout

@@ -183,25 +183,20 @@ static func ligar_luz(nome: String, d: Dictionary) -> bool:
 ## Poe o cenario parado na cena
 static func montar(pai: Node3D, arquivo: String) -> void:
 	var raiz: Node3D = (load(PASTA + arquivo + ".glb") as PackedScene).instantiate()
-	var juntas := {}
+	var sombra := _abrir_sombra(arquivo)
+	var feitos: Array = sombra.get("mats", [])
 	for mi: MeshInstance3D in raiz.find_children("*", "MeshInstance3D", true, false):
 		var nome := (mi.mesh.surface_get_material(0) as Material).resource_name
 		mi.material_override = material(nome)
-		var sm := mi.material_override as ShaderMaterial
-		if sm and mi.mesh.get_surface_count() == 1 and sm.shader.resource_path.get_file() in ["cenario.gdshader", "cenario_liso.gdshader"]:
-			var meio := mi.transform * mi.mesh.get_aabb().get_center()
-			var k := "%s_sombra_%d_%d" % [String(mi.name).trim_prefix("fixo_").trim_prefix("v_").split("_")[0], floori(meio.x / RETALHO), floori(meio.z / RETALHO)]
-			if not juntas.has(k):
-				juntas[k] = SurfaceTool.new()
-			(juntas[k] as SurfaceTool).append_from(mi.mesh, 0, mi.transform)
+		if nome in feitos and String(mi.name).begins_with("fixo"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = CAMADA
 		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_") or nome == "carimbo" or nome.begins_with("pixo_"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	for k: String in juntas:
+	for r: Array in sombra.get("retalhos", []):
 		var s := MeshInstance3D.new()
-		s.name = "fixo_" + k
-		s.mesh = (juntas[k] as SurfaceTool).commit()
+		s.name = "fixo_%s_sombra" % r[0]
+		s.mesh = r[1]
 		s.material_override = _so_sombra()
 		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		s.layers = CAMADA
@@ -210,7 +205,23 @@ static func montar(pai: Node3D, arquivo: String) -> void:
 	pai.add_child(raiz)
 
 ## A sombra do cenario sai de poucas malhas grandes, um retalho a cada tantos metros: peca por peca eram milhares de desenhos por quadro
-const RETALHO := 14.0
+static func _abrir_sombra(nome: String) -> Dictionary:
+	var p := PASTA + "luz/%s_sombra.bin" % nome
+	if not FileAccess.file_exists(p):
+		return {}
+	var f := FileAccess.open(p, FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_buffer(f.get_32()).get_string_from_utf8())
+	var sai := []
+	for r: Array in d["retalhos"]:
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = f.get_buffer(int(r[1]) * 12).to_vector3_array()
+		a[Mesh.ARRAY_INDEX] = f.get_buffer(int(r[2]) * 4).to_int32_array()
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		sai.append([r[0], m])
+	return {"mats": d["mats"], "retalhos": sai}
+
 static var _ms: StandardMaterial3D
 static func _so_sombra() -> StandardMaterial3D:
 	if _ms == null:

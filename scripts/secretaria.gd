@@ -432,11 +432,11 @@ func _roteiro() -> void:
 		ir_para_fase("quadrinho:galeria"), 2.3)
 	usavel(Vector3(19.3, 1.5, -5.0), "Ler o mural", func() -> void:
 		tela.ler("MURAL", "Faltam 40 freezers no inventário.\n\nO setor responsável tem até sexta\npra justificar ou baixar como quebrados."), 1.6, true)
-	bilhete(Vector3(-14.2, H1 + 0.8, -20.7), "MEMORANDO 31", "Retirar os elementos parados da praça\nantes da cerimônia e acondicionar\nem local adequado.\n\nCumpra-se.", 6)
+	bilhete(Vector3(-12.6, H1 + 0.8, -23.9), "MEMORANDO 31", "Retirar os elementos parados da praça\nantes da cerimônia e acondicionar\nem local adequado.\n\nCumpra-se.", 6)
 	cafezinho(Vector3(15.4, 0.8, -18.4))
 	cafezinho(Vector3(15.55, H1 + 0.8, -16.0))
 	cafezinho(Vector3(12.6, HS + 0.8, -19.1))
-	cafezinho(Vector3(-7.8, H1 + 0.8, -30.2))
+	cafezinho(Vector3(-8.5, H1 + 0.8, -30.2))
 
 # O corredor e a escada deixam ver o próximo combate antes do gatilho.
 var _em_espera: Array[Capanga] = []

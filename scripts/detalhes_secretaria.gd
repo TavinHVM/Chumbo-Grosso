@@ -38,10 +38,10 @@ static func montar(fase: Node3D) -> void:
 		if i % 2 == 0:
 			_pasta(m, Vector3(x + 0.55, 1.13, -12.905), 7.0, 0.123, "8e3d30")
 	# Tracos do expediente: senhas, jornais e pastas nas cadeiras.
-	for p: Vector3 in [Vector3(11.83, 0.472, -3.04), Vector3(17.14, 0.472, -5.21), Vector3(12.37, 0.472, -7.40), Vector3(16.23, 0.472, -9.65)]:
+	for p: Vector3 in [Vector3(11.63, 0.472, -2.94), Vector3(16.3, 0.472, -2.9), Vector3(12.17, 0.472, -6.0), Vector3(16.43, 0.472, -9.25)]:
 		m.folha(2 if p.x < 12 else 9, p, 0.254, Vector3(-90, 15.0 * sin(p.z), 0))
-	_pasta(m, Vector3(17.38, 0.468, -3.0), 9.0, 0.16, "62342d")
-	_pasta(m, Vector3(17.34, 0.636, -3.01), -11.0, 0.118, "4e6655")
+	_pasta(m, Vector3(17.58, 0.468, -2.9), 9.0, 0.16, "62342d")
+	_pasta(m, Vector3(17.54, 0.636, -2.91), -11.0, 0.118, "4e6655")
 	for i in 47:
 		var p := Vector3(14.55 + 0.64 * sin(i * 2.7), 0.008 + 0.001 * (i % 3), -10.64 + 1.42 * cos(i * 1.5))
 		m.caixa(p, Vector3(0.091, 0.003, 0.056), "caba91" if i % 4 else "bf7e5b", Vector3(0, i * 70, 0))
