@@ -177,16 +177,16 @@ Fase 6. Secretaria do Frio
 6034  Alguém ficou seis anos debaixo do nome do meu irmão. Eu levei flor.
 
 Fase 7. Galeria do Botafogo
-7001  O eixo estava lá. O volante, não.
-7002  Uma vez na vida eu ia fechar a porta certa.
-7003  Um deles tossiu. Foi a melhor notícia da semana.
-7006  Rifle novo, com etiqueta. Alguém ia trocar no Natal.
+7001  O eixo estava ali. Faltava o volante.
+7002  Essa eu sabia por que estava fechando.
+7003  A água foi baixando. Um deles tossiu.
+7006  Rifle novo, ainda com a etiqueta de importação.
 7007  Depois do último tiro sobrou a bomba batendo. E, mais longe, uma corrente.
-7008  A galeria leva a água da praça pro córrego. A água e o que mais jogarem.
-7009  No escuro, quem atira primeiro mostra a cara.
-7010  Três capacetes, três marmitas, ninguém. A obra parou e esqueceu de avisar o almoço.
-7011  O homem pediu demissão e deixou a ferramenta. Nunca vi carta melhor.
-7012  Três comportas e nenhum volante. Alguém levou. Ou guardou.
+7008  A galeria leva a água da praça pro córrego. Fazia dois dias que chovia.
+7009  Escuro fechado. Dava pra mirar nas lanternas.
+7010  Três capacetes e três marmitas cheias. Saíram dali correndo.
+7011  Ele deixou a ferramenta. O resto era comigo.
+7012  Três comportas e nenhum volante. Alguém tinha levado.
 7015  Eu vou ver isso pro senhor.
 7017  Do posto.
 7018  O Cido estava de costas. Ele sempre sentou assim, com um pé em cima do outro.
@@ -485,8 +485,8 @@ Fase 2. Estação
 2027  Tem uma moça em cima da caixa-d'água. Eu avisei os rapazes. Ninguém foi olhar.
 
 Fase 7. Galeria do Botafogo
-7013  Moço. O das sete e quinze tá atrasado.
-7014  Tá entrando água na estação.
+7013  Moço. O das sete e quinze está atrasado.
+7014  Está entrando água na estação.
 7016  Obrigado. O senhor é da Rede?
 
 =====================================================
@@ -654,7 +654,7 @@ Fase 4. Frigorífico
 4002  Chuva em Goiânia até domingo. Amanhã, às nove, o governo entrega a Merenda Gelada na Praça Cívica.
 
 Fase 7. Galeria do Botafogo
-7004  Garapa na escuta? Boleto na escuta? / Gente, alguém viu esses dois?
+7004  Garapa. Boleto. Responde. / Alguém viu esses dois hoje?
 7005  O magro foi pra grade. Segura quem vier.
 
 =====================================================

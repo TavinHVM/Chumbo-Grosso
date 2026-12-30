@@ -201,7 +201,7 @@ func _mexer(nome: String) -> void:
 			Som.em("cartucho", _na_comporta(nome, Vector3(2.2, 0.75, 0.5)), 2.0, 0.7)
 			tela.bonus("VOLANTE NA MÃO")
 		else:
-			tela.narrar("O eixo estava lá. O volante, não." if _onde_volante == "" else "O volante ficou na " + _onde_volante + ".", 2.2)
+			tela.narrar("O eixo estava ali. Faltava o volante." if _onde_volante == "" else "O volante ficou na " + _onde_volante + ".", 2.2)
 		return
 	_tem_volante = false
 	_onde_volante = nome
@@ -216,7 +216,7 @@ func _mexer(nome: String) -> void:
 		_desceu()
 	elif nome == "GOIÁS" or nome == "ARAGUAIA":
 		if not _aberta[nome]:
-			conversa([["Uma vez na vida eu ia fechar a porta certa.", 2.4]])
+			conversa([["Essa eu sabia por que estava fechando.", 2.4]])
 
 func _desceu() -> void:
 	_aguardar_bombas()
@@ -241,7 +241,7 @@ func _desceu() -> void:
 		_regiao.bake_navigation_mesh(true))
 	t.tween_callback(func() -> void:
 		_ronco.volume_db = -14.0
-		conversa([["Um deles tossiu.\nFoi a melhor notícia da semana.", 3.0]]))
+		conversa([["A água foi baixando.\nUm deles tossiu.", 3.0]]))
 
 func _process(delta: float) -> void:
 	super(delta)
@@ -252,7 +252,7 @@ func _process(delta: float) -> void:
 	if _nivel >= AFOGA:
 		_enchendo = false
 		jogador.ativo = false
-		tela.perder("A ÁGUA GANHOU", "Vinte e três pessoas e nenhuma sabia nadar parada.")
+		tela.perder("A ÁGUA SUBIU", "Eram vinte e três pessoas.\nNenhuma podia sair andando.")
 
 # ------------------------------------------------------------------ gente
 
@@ -271,7 +271,7 @@ func _gente() -> void:
 				p.x = 2.2 if p.x >= 0.0 else -2.2
 			travado(p, r.randf_range(0, 360), r.randi() % 6, j.EM_PE, corpos[n % 4])
 			n += 1
-	travado(MEIO + Vector3(0.5, FUNDO, 1.4), 8, 5, j.EM_PE, "professor", "O Professor esperou a vida inteira pelo trem.\nNão era você quem devia chegar.")
+	travado(MEIO + Vector3(0.5, FUNDO, 1.4), 8, 5, j.EM_PE, "professor", "O Professor ia contar tudo quando acordasse.\nNão vai acordar.")
 
 func _lanterna(c: Capanga) -> void:
 	var l := SpotLight3D.new()
@@ -308,7 +308,7 @@ func nova_onda() -> void:
 func onda_limpa() -> void:
 	match _etapa:
 		"reta":
-			tela.narrar("RÁDIO: Garapa na escuta? Boleto na escuta?\nRÁDIO: Gente, alguém viu esses dois?", 3.6)
+			tela.narrar("RÁDIO: Garapa. Boleto. Responde.\nRÁDIO: Alguém viu esses dois hoje?", 3.6)
 			_tarefa("Seguir o Cido")
 		"bombas":
 			_etapa = "chefe"
@@ -322,7 +322,7 @@ func onda_limpa() -> void:
 					lugar.x = 6.3
 				var c := por_capanga(lugar, 0.0, 13, false, "m4", 240.0)
 				c.acordar(0.4)
-				c.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Rifle novo, com etiqueta.\nAlguém ia trocar no Natal.", 2.6]])))
+				c.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Rifle novo, ainda com a etiqueta de importação.", 2.6]])))
 		"chefe":
 			_etapa = ""
 			_tarefa("Alcançar o Cido")
@@ -353,7 +353,7 @@ func abertura() -> void:
 	match marco:
 		0:
 			_tarefa("Seguir o Cido")
-			tela.narrar("A galeria leva a água da praça pro córrego.\nA água e o que mais jogarem.", 3.4)
+			tela.narrar("A galeria leva a água da praça pro córrego.\nFazia dois dias que chovia.", 3.4)
 		1: _tarefa("Seguir o Cido")
 		2: _tarefa("Procurar um jeito de passar pelo salão")
 		3:
@@ -369,22 +369,22 @@ func _encher() -> void:
 
 func _roteiro() -> void:
 	gatilho(Vector3(0, 1, -29.5), Vector3(7, 3, 2.4), func() -> void:
-		tela.narrar("No escuro, quem atira primeiro mostra a cara.", 2.6)
+		tela.narrar("Escuro fechado.\nDava pra mirar nas lanternas.", 2.6)
 		_liberar_guardas(), 1)
 	gatilho(Vector3(6.0, 1, -54.0), Vector3(3.0, 3, 4.0), func() -> void:
-		tela.narrar("Três capacetes, três marmitas, ninguém.\nA obra parou e esqueceu de avisar o almoço.", 3.0), 2)
+		tela.narrar("Três capacetes e três marmitas cheias.\nSaíram dali correndo.", 3.0), 2)
 	var k: Array = _mapa["carta"]
 	if marco < 3:
 		usavel(Vector3(k[0] - 0.5, 1.2, k[2]), "Ler a carta pregada na Kombi", func() -> void:
-			tela.ler("PESSO DEMISSÃO", "Carregar geladeira tudo bem. Gente não.\nO volante da comporta tá amarrado aqui,\nquem for homem roda.\nNão precisa pagar o consórcio.\n\n                    Fabrício (Boleto)\n                    O Garapa também.", func() -> void:
+			tela.ler("PEDIDO DE DEMISSÃO", "Geladeira eu carreguei seis anos. Gente eu não carrego.\nTem vinte e três no salão aí embaixo e a água tá subindo.\nO volante da comporta tá amarrado nesta carta.\nEu não tive coragem de descer. Quem ler, desce.\n\nO consórcio pode descontar.\n\n                    Fabrício (Boleto)\n                    O Garapa também.", func() -> void:
 				_tem_volante = true
 				tela.bonus("VOLANTE DA COMPORTA")
 				_tarefa("Baixar a água")
-				conversa([["O homem pediu demissão e deixou a ferramenta.\nNunca vi carta melhor.", 2.8]])), 1.8)
+				conversa([["Ele deixou a ferramenta.\nO resto era comigo.", 2.8]])), 1.8)
 	gatilho(Vector3(0, 0.6, -67.0), Vector3(3.4, 3, 2.2), func() -> void:
 		if not _tem_volante:
 			_tarefa("Achar o volante das comportas")
-			tela.narrar("Três comportas e nenhum volante.\nAlguém levou. Ou guardou.", 2.8)
+			tela.narrar("Três comportas e nenhum volante.\nAlguém tinha levado.", 2.8)
 			_encher_sem_pressa()
 			return
 		marco = 3
@@ -394,7 +394,7 @@ func _roteiro() -> void:
 	usavel(Vector3(m[0], 1.0, m[2]), "Olhar o mapa", func() -> void:
 		tela.ler("GALERIAS PLUVIAIS, SETOR CENTRAL", "GOIÁS ......... traz água da praça\nARAGUAIA ...... traz água da praça\nTOCANTINS ..... leva pro córrego\n\nEm caso de cheia: fecha quem traz,\nabre quem leva."), 2.0, true)
 	usavel(MEIO + Vector3(0.5, 0.6, 1.4), "Falar com o Professor", func() -> void:
-		conversa([["PROFESSOR: Moço. O das sete e quinze tá atrasado.", 1.2], ["PROFESSOR: Tá entrando água na estação.", 1.4], ["GUTO: Eu vou ver isso pro senhor.", 1.2], ["PROFESSOR: Obrigado. O senhor é da Rede?", 1.0], ["GUTO: Do posto.", 2.0]]), 1.9)
+		conversa([["PROFESSOR: Moço. O das sete e quinze está atrasado.", 1.2], ["PROFESSOR: Está entrando água na estação.", 1.4], ["GUTO: Eu vou ver isso pro senhor.", 1.2], ["PROFESSOR: Obrigado. O senhor é da Rede?", 1.0], ["GUTO: Do posto.", 2.0]]), 1.9)
 	gatilho(Vector3(0, 1, -100.8), Vector3(5, 3, 2.6), func() -> void:
 		_tarefa("Atravessar a casa de bombas")
 		_liberar_guardas())
