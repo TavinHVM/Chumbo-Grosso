@@ -128,6 +128,7 @@ def main():
             if dados.count("AMOSTRA ") != 3 or "FALHA" in dados or "SCRIPT ERROR" in dados: sys.exit(1)
     elif t == "engasgo":
         for f in r or ["frigorifico"]: print(f, limpo(roda([*modo, "--disable-vsync", "-s", str(AQUI / "engasgo.gd")], True, 120, FASE_MEDIR=f)), flush=True)
+    elif t == "cpu": print(limpo(roda([*modo, "--disable-vsync", "-s", str(AQUI / "cpu.gd")], True, 200, FASE_MEDIR=r[0])))
     elif t == "disseca": print(limpo(roda([*modo, "--disable-vsync", "-s", str(AQUI / "disseca.gd")], True, a.tempo, FASE_MEDIR=r[0], ONDE=r[1] if len(r) > 1 else "")))
     elif t == "fases":
         for f in r or FASES: print(f"{f}: " + ("\n".join(l for l in limpo(roda(["--quit-after", "200", cena(f)], tempo=300)).splitlines() if "ERROR" in l or "PASSOU" in l) or "ok"))
