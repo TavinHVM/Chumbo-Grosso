@@ -931,10 +931,14 @@ func _gerencia() -> void:
 		return
 	_valdivio.aguarda_entrada = false
 	conversa([["VALDÍVIO: Doutor Valdívio, prazer.\nLimpa o pé, que eu mandei lavar.", 2.2], ["VALDÍVIO: Seu irmão passou o dia aqui embaixo.\nEducado. Não contou onde guardou a pasta.", 2.2],
-		["GUTO: Pra onde levaram ele?", 1.3], ["VALDÍVIO: Isso é da Secretaria.\nEu só guardo o que me mandam guardar.", 1.4]], func() -> void:
-			if is_instance_valid(_valdivio) and _valdivio.de_paz:
-				_valdivio.de_paz = false
-				_valdivio.acordar())
+		["GUTO: Pra onde levaram ele?", 1.3], ["VALDÍVIO: Isso é da Secretaria.\nEu só guardo o que me mandam guardar.", 1.4]], _doutor_perde_a_paciencia)
+	# outra fala por cima corta a conversa no meio: sem isto ele ficava de pe na sala sem brigar
+	depois(16.0, _doutor_perde_a_paciencia)
+
+func _doutor_perde_a_paciencia() -> void:
+	if is_instance_valid(_valdivio) and _valdivio.estado == Capanga.Estado.FOLGADO:
+		_valdivio.de_paz = false
+		_valdivio.acordar()
 
 ## Quando o Guto se esconde atras de movel, o Valdivio atira no movel
 func _furar_movel(d: float) -> void:
