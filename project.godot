@@ -14,6 +14,7 @@ boot_splash/show_image=false
 
 [autoload]
 
+Versao="*res://scripts/versao.gd"
 Ajustes="*res://scripts/ajustes.gd"
 Grafico="*res://scripts/grafico.gd"
 Tempo="*res://scripts/tempo.gd"

@@ -51,6 +51,12 @@ func _ready() -> void:
 	rod.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	rod.offset_left = 92
 	rod.offset_top = -52
+	var ver := Estilo.rotulo(Versao.texto(), 14, Color(Estilo.PAPEL, 0.3))
+	add_child(ver)
+	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	ver.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ver.offset_right = -40
+	ver.offset_top = -52
 
 func _pagina(nome: String, com_logo := false) -> VBoxContainer:
 	var v := VBoxContainer.new()
@@ -104,6 +110,8 @@ func _inicio() -> void:
 	_item(v, "Opções", func() -> void: _ir_com_volta("opcoes", "inicio"))
 	_item(v, "Controles", func() -> void: _ir_com_volta("controles", "inicio"))
 	_item(v, "Créditos", func() -> void: _ir_com_volta("creditos", "inicio"))
+	if Versao.instalador() != "":
+		_item(v, "Procurar atualização", func() -> void: Versao.procurar_atualizacao())
 	if not OS.has_feature("web"):
 		_item(v, "Sair", func() -> void: Ajustes.fechar())
 
