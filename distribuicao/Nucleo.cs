@@ -888,31 +888,35 @@ namespace ChumboGrosso
                 int j = i + 1;
                 long fim = fila[i].Pos + fila[i].TamNoBloco;
                 while (j < fila.Count && fila[j].Bloco == fila[i].Bloco && fila[j].Pos == fim && fim - fila[i].Pos < LANCE) { fim += fila[j].TamNoBloco; j++; }
-                int antes = i;
+                int antes = i; long veio = marca.Tudo;
                 try { Lance(m, fila, ref i, j, fim, marca, grava); erros = 0; }
                 catch (Exception e)
                 {
                     Olha();
                     if (!(e is WebException || e is IOException || e is InvalidDataException || e is ObjectDisposedException) || Util.DiscoCheio(e)) throw;
-                    if (i > antes) erros = 0;
+                    if (e is InvalidDataException) _meio = 0;           // chegou errado: esse pedaco volta do comeco
+                    else if (i > antes || marca.Tudo > veio) erros = 0;
                     erros++;
                     WebException w = e as WebException;
                     HttpWebResponse r = w == null ? null : w.Response as HttpWebResponse;
                     if (r != null && (int)r.StatusCode == 404) throw new Falha("Falta um arquivo desta versão no GitHub. Avise o Gustavo.", e);
                     if (erros >= 7) throw new Falha("A internet caiu no meio do download. Tente de novo: continua de onde parou.", e);
-                    marca.Volta();
+                    marca.Volta(_meio);
                     Diz("A conexão caiu, tentando de novo", marca.Feito, total);
                     for (int k = 0; k < Math.Min(1 << erros, 20) * 5; k++) { Olha(); Thread.Sleep(EsperaCurta ? 10 : 200); }
                 }
             }
             Baixado += total;
         }
+        // pedaco que a conexao largou pela metade: o proximo pedido continua dele
+        byte[] _junto = new byte[0]; int _meio; string _meioSha;
         public bool EsperaCurta;            // so pros testes nao demorarem
 
         void Lance(Manifesto m, List<Pedaco> fila, ref int i, int j, long fim, Marcador marca, Action<Pedaco, byte[]> grava)
         {
             Bloco bl = m.Blocos[fila[i].Bloco];
-            long de = fila[i].Pos;
+            if (_meioSha != fila[i].Sha || _meio >= fila[i].TamNoBloco) { _meio = 0; _meioSha = fila[i].Sha; }
+            long de = fila[i].Pos + _meio;
             using (HttpWebResponse r = _rede.Abrir(_rede.Endereco(bl.Tag, bl.Nome), de, fim - 1, 30000, false))
             using (Stream s = r.GetResponseStream())
             {
@@ -924,30 +928,31 @@ namespace ChumboGrosso
                     while (pula > 0) { Olha(); int n = s.Read(b, 0, (int)Math.Min(b.Length, pula)); if (n <= 0) throw new EndOfStreamException(); pula -= n; }
                 }
                 else if (r.StatusCode != HttpStatusCode.PartialContent) throw new WebException("resposta " + (int)r.StatusCode);
-                byte[] junto = new byte[0], solto = new byte[0];
+                byte[] solto = new byte[0];
                 while (i < j)
                 {
                     Pedaco q = fila[i];
-                    if (junto.Length < q.TamNoBloco) junto = new byte[q.TamNoBloco];
-                    int k = 0;
-                    while (k < q.TamNoBloco)
+                    if (_junto.Length < q.TamNoBloco) Array.Resize(ref _junto, q.TamNoBloco);
+                    _meioSha = q.Sha;
+                    while (_meio < q.TamNoBloco)
                     {
                         Olha();
-                        int n = s.Read(junto, k, Math.Min(1 << 16, q.TamNoBloco - k));
+                        int n = s.Read(_junto, _meio, Math.Min(1 << 16, q.TamNoBloco - _meio));
                         if (n <= 0) throw new EndOfStreamException();
-                        k += n;
+                        _meio += n;
                         marca.Anda(n);
                     }
-                    byte[] cru = junto;
+                    byte[] cru = _junto;
                     if (q.TamNoBloco < q.Tam)
                     {
                         if (solto.Length < q.Tam) solto = new byte[q.Tam];
-                        using (DeflateStream z = new DeflateStream(new MemoryStream(junto, 0, q.TamNoBloco), CompressionMode.Decompress)) Cofre.Cheio(z, solto, q.Tam);
+                        using (DeflateStream z = new DeflateStream(new MemoryStream(_junto, 0, q.TamNoBloco), CompressionMode.Decompress)) Cofre.Cheio(z, solto, q.Tam);
                         cru = solto;
                     }
                     if (Util.ShaDe(cru, q.Tam) != q.Sha) throw new InvalidDataException("pedaço não confere");
                     grava(q, cru);
                     marca.Fecha(q.TamNoBloco);
+                    _meio = 0;
                     i++;
                 }
             }
@@ -963,7 +968,8 @@ namespace ChumboGrosso
             public long Feito { get { return _certo + _solto; } }
             public Marcador(Obra o, long total) { _o = o; _total = total; }
             public void Fecha(long n) { _certo += n; _solto -= n; }
-            public void Volta() { _solto = 0; _hist.Clear(); }
+            public long Tudo { get { return _tudo; } }
+            public void Volta(int meio) { _solto = meio; _hist.Clear(); }
             public void Anda(long n)
             {
                 _solto += n; _tudo += n;

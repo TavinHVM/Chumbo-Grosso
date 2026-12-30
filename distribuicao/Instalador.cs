@@ -397,9 +397,9 @@ namespace ChumboGrosso
             _b1.Click += delegate { if (_f1 != null) _f1(); };
             _b2.Click += delegate { if (_f2 != null) _f2(); };
             _b3.Click += delegate { if (_f3 != null) _f3(); };
-            _campo.BorderStyle = BorderStyle.None; _campo.BackColor = Color.FromArgb(22, 22, 23); _campo.ForeColor = Cor.Papel; _campo.Font = Letra.De(false, 22);
+            _campo.BorderStyle = BorderStyle.None; _campo.BackColor = Color.FromArgb(22, 22, 23); _campo.ForeColor = Cor.Papel; _campo.Font = new Font("Consolas", 21 * _e, GraphicsUnit.Pixel);      // caixa de texto do Windows nao enxerga letra carregada da memoria
             _campo.CharacterCasing = CharacterCasing.Upper; _campo.MaxLength = 60; _campo.SetBounds(P(M + 10), P(316), P(430), P(28)); _campo.AccessibleName = "Código";
-            _marca.FlatStyle = FlatStyle.Flat; _marca.BackColor = Cor.Fundo; _marca.ForeColor = Cor.Papel; _marca.Font = Letra.De(false, 15); _marca.Text = "Apagar também as partidas salvas e os ajustes";
+            _marca.FlatStyle = FlatStyle.Flat; _marca.BackColor = Cor.Fundo; _marca.ForeColor = Cor.Papel; _marca.Font = new Font("Segoe UI", 15 * _e, GraphicsUnit.Pixel); _marca.Text = "Apagar também as partidas salvas e os ajustes";
             _marca.SetBounds(P(M), P(318), P(500), P(28)); _marca.UseCompatibleTextRendering = true;
             Controls.AddRange(new Control[] { _campo, _marca, _b1, _b2, _b3, _x });
             _rel.Interval = 120; _rel.Tick += delegate { if (_t == Tela.Trabalho || _t == Tela.Procurando) Invalidate(new Rectangle(0, P(230), P(L), P(A - 230))); };

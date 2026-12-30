@@ -180,9 +180,9 @@ class Montagem:
         for i, ps in usa.items():
             b = velho["blocos"][i]
             if not existe(b): print(f"  {b['tag']}/{b['nome']} sumiu do GitHub, vou mandar de novo o que era de la"); continue
-            for sha, pos, tb in ps: self.onde[sha] = [b, pos, tb]
+            for sha, pos, tb in ps: self.onde[sha] = [dict(b), pos, tb]
     def _abre(self):
-        self.f = open(self.pasta / f"bloco-{sum(b['tag'] == self.tag for b in self.blocos) + 1:03d}.bin", "wb"); self.blocos.append({"tag": self.tag, "nome": pathlib.Path(self.f.name).name, "tamanho": 0})
+        self.f = open(self.pasta / f"bloco-{sum(b['tag'] == self.tag for b in self.blocos) + 1:03d}.bin", "wb"); self.novo = {"tag": self.tag, "nome": pathlib.Path(self.f.name).name, "tamanho": 0}; self.blocos.append(self.novo)
     def por(self, dados):
         """dados: iteravel de bytes. Devolve a lista de pedacos pro manifesto"""
         r = []
@@ -198,7 +198,7 @@ class Montagem:
                 sha, tam, c = fila.pop(0).result()
                 if sha not in self.onde:
                     if self.f is None or self.f.tell() + len(c) > BLOCO: self.f and self.f.close(); self._abre()
-                    self.onde[sha] = [self.blocos[-1], self.f.tell(), len(c)]; self.f.write(c); self.blocos[-1]["tamanho"] = self.f.tell(); self.novos += len(c)
+                    self.onde[sha] = [self.novo, self.f.tell(), len(c)]; self.f.write(c); self.novo["tamanho"] = self.f.tell(); self.novos += len(c)
                 bl, pos, tb = self.onde[sha]
                 if bl not in self.blocos: self.blocos.append(bl)
                 if bl["tag"] != self.tag: self.reusados += tb
@@ -321,17 +321,19 @@ def montar(pasta, versao, notas, exe, pck, rostos, codigo, velho, instalador):
          "instalador": {"versao": iv, "nome": INSTALADOR, "tamanho": os.path.getsize(instalador), "sha256": sha_do(instalador)}}
     texto = json.dumps(j, ensure_ascii=False, separators=(",", ":"))
     if codigo and (codigo in texto or arruma(codigo) in arruma(texto)): raise Barrado("BARRADO: o codigo dos rostos apareceu no manifesto ou nas notas")
-    (pasta / "manifesto.json").write_text(texto, encoding="utf-8"); reler(pasta, j)
+    (pasta / "manifesto.json").write_text(texto, encoding="utf-8"); reler(pasta, j, velho)
     print(f"{tag}: {sum(a['tamanho'] for a in arquivos) / 1e6:.0f} MB de jogo em {sum(len(a['pedacos']) for a in arquivos)} pedacos. Novo pra subir: {m.novos / 1e6:.1f} MB. Aproveitado de release antigo: {m.reusados / 1e6:.0f} MB. Rostos: {'sim, %.1f MB' % (r['tamanho'] / 1e6) if r else 'nao'}")
     return j
 
-def reler(pasta, j):
-    """le de volta o que vai subir, pra nunca publicar pedaco que nao abre"""
-    aberto = {}
+def reler(pasta, j, velho):
+    """le de volta o que vai subir, pra nunca publicar pedaco que nao abre. O que vem de release antigo tem que estar igual no manifesto de la"""
+    aberto = {}; la = {(p[0], velho["blocos"][p[2]]["tag"], velho["blocos"][p[2]]["nome"], p[3], p[4]) for a in [*velho["arquivos"], *([velho["rostos"]] if velho.get("rostos") else [])] for p in a["pedacos"]} if velho else set()
     for a in j["arquivos"] + ([j["rostos"]] if j["rostos"] else []):
         for sha, tam, b, pos, tb in a["pedacos"]:
             bl = j["blocos"][b]
-            if bl["tag"] != j["tag"]: continue
+            if bl["tag"] != j["tag"]:
+                if (sha, bl["tag"], bl["nome"], pos, tb) not in la: raise Barrado(f"referencia errada a {bl['tag']}/{bl['nome']}")
+                continue
             f = aberto.get(b) or aberto.setdefault(b, open(pasta / bl["nome"], "rb")); f.seek(pos); d = f.read(tb)
             if hashlib.sha256(d if tb == tam else zlib.decompress(d, -15)).hexdigest() != sha: raise Barrado(f"pedaco estragado em {bl['nome']}")
     for f in aberto.values(): f.close()
