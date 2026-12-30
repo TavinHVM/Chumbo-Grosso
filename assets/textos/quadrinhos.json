@@ -36,8 +36,8 @@
    "q": "a5",
    "azul": false,
    "t": [
-    "Ele pôs o casaco dele nas minhas costas. Disse que ia esfriar.",
-    "Na volta ele pegava."
+    "CIDO: Vai esfriar. Na volta eu pego.",
+    "Pôs o casaco nas minhas costas e foi embora."
    ]
   }
  ],
@@ -77,7 +77,7 @@
    "q": "a10",
    "azul": false,
    "t": [
-    "Em novembro, um dono de bar ligou pro compadre às três da manhã.",
+    "Em novembro, um dono de bar da Rua 8 ligou pro compadre de madrugada.",
     "Era isca. Acharam os dois na calçada."
    ]
   }
@@ -87,7 +87,7 @@
    "q": "a11",
    "azul": false,
    "t": [
-    "Eu larguei o posto. Vigio um silo de soja, de noite. Ela não foge.",
+    "Larguei o posto naquela semana. Hoje vigio um silo de soja, de noite.",
     "Quinta-feira, duas e meia da manhã. Fazia seis anos certos."
    ]
   },
@@ -153,7 +153,7 @@
    "azul": false,
    "t": [
     "Ele tinha o lacre do Cido e tinha usado o telefone do Tonho pra me chamar.",
-    "Errei a chave na ignição três vezes. Era raiva."
+    "Errei a chave na ignição três vezes."
    ]
   }
  ],
@@ -195,7 +195,7 @@
    "q": "c1",
    "azul": false,
    "t": [
-    "No armazém, um tiro que eu não dei tinha salvado as minhas costas.",
+    "No armazém, um tiro que não foi meu tinha salvado as minhas costas.",
     "Entrei no carro pensando nisso."
    ]
   },
@@ -203,7 +203,7 @@
    "q": "c2",
    "azul": false,
    "t": [
-    "CELINE: Mão no volante. O caderno, o senhor passa pra trás."
+    "CELINE: As duas mãos no volante. O caderno, passe pra trás."
    ]
   },
   {
@@ -219,21 +219,21 @@
    "azul": false,
    "t": [
     "Ela leu o número do lacre duas vezes. Depois olhou as minhas mãos.",
-    "Achei que ia atirar. Ela também achou."
+    "Achei que ela ia atirar."
    ]
   },
   {
    "q": "c5",
    "azul": false,
    "t": [
-    "Levou o caderno e me deixou vivo. Não explicou nenhum dos dois."
+    "Levou o caderno. Não disse quem era e não perguntou o meu nome."
    ]
   },
   {
    "q": "c6",
    "azul": false,
    "t": [
-    "Esqueceu a caixa de fósforo que marcava a página."
+    "Ficou no banco a caixa de fósforo que marcava a página."
    ]
   }
  ],
@@ -275,14 +275,14 @@
    "azul": false,
    "t": [
     "Acordei de tarde, algemado numa máquina de costura.",
-    "Ela tinha fechado o furo do casaco com linha azul."
+    "Alguém tinha fechado o furo do casaco com linha azul."
    ]
   },
   {
    "q": "d2",
    "azul": false,
    "t": [
-    "CELINE: Celine Villa Flores. Eu acho carga que some.",
+    "CELINE: Celine Villaflores. Eu acho carga que some.",
     "GUTO: Eu não sou carga."
    ]
   },
@@ -307,14 +307,14 @@
    "azul": false,
    "t": [
     "CELINE: Seu irmão entrou vivo no frigorífico. Às dez o turno vai embora.",
-    "GUTO: E eu entro por onde?"
+    "GUTO: E por que eu ia confiar em você?"
    ]
   },
   {
    "q": "d6",
    "azul": false,
    "t": [
-    "CELINE: Pela frente.",
+    "CELINE: Não confie. O senhor entra pela frente.",
     "CELINE: Eu entro enquanto atiram no senhor."
    ]
   }
@@ -333,7 +333,7 @@
    "azul": false,
    "t": [
     "AUTORIZO A ENTRADA, À 0H, DE CINCO SERVIDORES E UM DETIDO.",
-    "Praça Cívica, subsolo. Sequestro com carimbo e três vias."
+    "Praça Cívica, subsolo. Assinado, carimbado, em três vias."
    ]
   },
   {
@@ -395,7 +395,7 @@
    "q": "g5",
    "azul": false,
    "t": [
-    "Entrei numa repartição à meia-noite. Não tinha fila."
+    "Ela falou que não tinha visto ninguém. Eu entrei assim mesmo."
    ]
   }
  ],

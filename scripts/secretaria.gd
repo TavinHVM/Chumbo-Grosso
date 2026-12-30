@@ -167,7 +167,7 @@ func _painel() -> void:
 		if n == 88:
 			tela.narrar("Senha 88. Fiz que não vi.", 2.4)
 		elif n == 100:
-			tela.narrar("GUARDA: Cem! Quem é cem?", 1.8)
+			tela.narrar("GUARDA: Ele tá acertando o painel! Tá na fila dos guichês!", 1.8)
 
 # ------------------------------------------------------------------ estantes de volante
 
@@ -239,16 +239,16 @@ func _girar(i: int) -> void:
 	Som.em("portao", Vector3(_estantes[i + 1].position.x, HS + 1.0, -19.0), 0.0, 0.62)
 	match _voltas:
 		1:
-			depois(1.2, func() -> void: conversa([["CAPANGA: Fechou! Fechou comigo dentro!", 1.0], ["CAPANGA: Gira o outro, uai!", 0.9], ["CAPANGA: Que outro? Tem trinta!", 1.2]]))
+			depois(1.2, func() -> void: conversa([["CAPANGA: Fechou! Fechou comigo dentro!", 1.0], ["CAPANGA: Gira o outro, uai!", 0.9], ["CAPANGA: Qual? Não tô vendo nada!", 1.2]]))
 			_reforco()
 		4:
-			conversa([["CAPANGA: O Finado sumiu na letra F!", 1.6]])
+			conversa([["CAPANGA: O Finado sumiu foi aqui, perto do F!", 1.6]])
 	depois(2.3, func() -> void:
 		_girando = false
 		if _vaos[i] > PASSO_DO_VOLANTE * 1.5:
 			_abriu(i)
 		elif i == 4:
-			tela.narrar("Abriu um palmo. Dava pra ver, não dava pra passar.", 2.4))
+			tela.narrar("Abriu um palmo. Faltava mais uma volta.", 2.4))
 
 func _abriu(i: int) -> void:
 	if i == 4:
@@ -260,10 +260,10 @@ func _abriu(i: int) -> void:
 		_tarefa("Entrar no corredor F")
 		_regiao.bake_navigation_mesh(true)
 		if not _leu_ficha:
-			tela.narrar("Corredor F. Chutei. Funcionário público também chuta.", 2.8)
+			tela.narrar("Corredor F. Abri no palpite.", 2.8)
 		return
-	tela.narrar(["Alvarás de sorveteria. 1974.", "Convites de inauguração. Do que não inaugurou.", "Diárias. Três metros de diárias.", "Editais. Todos vencidos.", "", "Greves. Pasta fina, muito manuseada.",
-		"Homenagens. Metade é pra quem assinou.", "Isenções. Essa é grossa.", "Juninho. Tinha um corredor só dele.", "Kombis, aluguel de.", "Licitações. Vazio."][clampi(i, 0, 10)], 2.4)
+	tela.narrar(["Bares, alvará cassado. O da Rua 8 estava ali.", "Convênios. A Tamanduá aparecia em quase todos.", "Diárias. Viagem pra Santos, todo mês.", "Escolas. A lista tinha 412 nomes.", "", "Greves. Fotografias, com rosto marcado a caneta.",
+		"Hospitais. Uma ala inteira reservada, sem nome de doente.", "Isenções. Quintela, do começo ao fim.", "Jornais. Matéria paga, com o recibo junto.", "Kombis. Alugadas por noite, sem motorista.", "Licitações. Pasta vazia."][clampi(i, 0, 10)], 2.4)
 
 func _reforco() -> void:
 	armas_da_turma = ["ak", "metralha", "pistola", "spas"]
@@ -340,10 +340,10 @@ func onda_limpa() -> void:
 	match _etapa:
 		"protocolo":
 			if not _tem_chave:
-				tela.narrar("O chaveiro da escadaria ficava atrás dos guichês.\nServiço essencial não fecha.", 2.8)
+				tela.narrar("O chaveiro da escadaria ficava atrás dos guichês.", 2.8)
 		"reparticao":
 			_tarefa("Falar com o Carimbo")
-			tela.narrar("Quarenta mesas e nenhuma gaveta trancada.\nQuem ia querer aquilo?", 2.8)
+			tela.narrar("Quarenta mesas, quarenta máquinas de escrever.\nQuase nenhuma tinha fita.", 2.8)
 		"arquivo":
 			if _leu_ficha:
 				_tarefa("Abrir o corredor F")
@@ -363,7 +363,7 @@ func abertura() -> void:
 		0:
 			_preparar_protocolo()
 			_tarefa("Achar o arquivo")
-			tela.narrar("Secretaria Extraordinária do Frio.\nTrinta graus à meia-noite.", 3.0)
+			tela.narrar("Secretaria Extraordinária do Frio.\nO Cido estava em algum lugar embaixo daquele piso.", 3.0)
 		1: _tarefa("Achar a chave da escadaria")
 		2:
 			_preparar_reparticao()
@@ -376,17 +376,17 @@ func abertura() -> void:
 func _roteiro() -> void:
 	gatilho(Vector3(-3.0, 1, -5.0), Vector3(9.0, 3, 5.0), func() -> void:
 		if marco == 0:
-			conversa([["Dois tiros, dois homens. Ela economiza.", 2.4], ["Um operário de quatro metros segurando um picolé.\nPagaram por metro.", 2.8]]))
+			conversa([["A senhora já tinha passado por ali.\nDois tiros, dois homens.", 2.4], ["No mural, um operário segurava um picolé.\nA tinta ainda estava fresca.", 2.8]]))
 	var alca := usavel(Vector3(0, 1.1, -5.0), "Abrir o portão", func() -> void:
 		if not _tem_chave:
 			Som.em("tambor", Vector3(0, 1.1, -5.0), 0.0, 0.8)
-			tela.narrar("Trancado. Plaquinha: \"A chave fica no Protocolo\".", 2.4), 1.6, true)
+			tela.narrar("Trancado. Um aviso dizia que a chave ficava no Protocolo.", 2.4), 1.6, true)
 	if marco >= 2:
 		alca["ligado"] = false
 	gatilho(Vector3(10.6, 1, -4.4), Vector3(2.6, 3, 3.0), func() -> void:
 		_tarefa("Achar a chave da escadaria")
 		_liberar_turma("protocolo")
-		tela.narrar("Protocolo. Quatro guichês, uma cortina de renda,\nnenhum lugar pra reclamar.", 2.8), 1)
+		tela.narrar("Levei três manhãs numa fila dessas\npra dar baixa nos documentos do Cido.", 2.8), 1)
 	var c: Array = _mapa["chave"]
 	if marco < 2:
 		usavel(Vector3(c[0] + 0.9, 1.4, c[2]), "Pegar a chave da escadaria", func() -> void:
@@ -409,11 +409,11 @@ func _roteiro() -> void:
 		_atestado()
 	gatilho(Vector3(14.2, HS + 1, -25.6), Vector3(3.6, 2.6, 2.6), func() -> void:
 		_tarefa("Descobrir onde ele guardou a pasta")
-		tela.narrar("Estante de volante. Abre um corredor, fecha outro.\nAlguém sempre fica dentro.", 3.0)
+		tela.narrar("As estantes corriam em trilho, no volante.\nPra abrir um corredor tinha que fechar outro.", 3.0)
 		_turma("fichario", [[Vector3(9.4, HS, -18.0), 40, 11, "ak"], [Vector3(-3.0, HS, -22.0), 90, 9, "metralha"], [Vector3(-14.0, HS, -22.0), 90, 12, "pistola"]]), 4)
 	var f: Array = _mapa["fichario"]
 	usavel(Vector3(f[0], f[1] + 0.2, f[2]), "Mexer no fichário", func() -> void:
-		tela.ler("FICHÁRIO, LETRA F", "FERIADOS, justificativa de\nFILTRO de água, falta de\nFINADO, sr.: ver FINADOS\nFINADOS, ponto facultativo de\nFISCAIS, presentes aos\n\n(alguém riu com o lápis na margem)", func() -> void:
+		tela.ler("FICHÁRIO, LETRA F", "FERIADOS, justificativa de\nFILTRO de água, falta de\nFINADO, sr.: ver FINADOS\nFINADOS, ponto facultativo de\nFISCAIS, presentes aos\n\n(na margem, a lápis: Fui.)", func() -> void:
 			_leu_ficha = true
 			_tarefa("Abrir o corredor F")
 			conversa([["Finados, ponto facultativo de.\nSó podia ser ele.", 2.6]])), 1.9, true)
@@ -427,11 +427,11 @@ func _roteiro() -> void:
 	var a: Array = _mapa["alcapao"]
 	usavel(Vector3(a[0], HS + 0.9, a[2]), "Descer pela galeria", func() -> void:
 		jogador.ativo = false
-		tela.narrar("O Cido tinha pulado no escuro, algemado.\nPor mim? Não. De mim.", 3.0)
+		tela.narrar("O Cido tinha pulado no escuro, algemado.\nAchava que eu era um deles.", 3.0)
 		await get_tree().create_timer(4.4, false, false, true).timeout
 		ir_para_fase("quadrinho:galeria"), 2.3)
 	usavel(Vector3(19.3, 1.5, -5.0), "Ler o mural", func() -> void:
-		tela.ler("MURAL", "Quem pegou o grampeador do Protocolo\nfavor devolver.\n\nQuem pegou os 40 freezers também."), 1.6, true)
+		tela.ler("MURAL", "Faltam 40 freezers no inventário.\n\nO setor responsável tem até sexta\npra justificar ou baixar como quebrados."), 1.6, true)
 	bilhete(Vector3(-14.2, H1 + 0.8, -20.7), "MEMORANDO 31", "Retirar os elementos parados da praça\nantes da cerimônia e acondicionar\nem local adequado.\n\nCumpra-se.", 6)
 	cafezinho(Vector3(15.4, 0.8, -18.4))
 	cafezinho(Vector3(15.55, H1 + 0.8, -16.0))
@@ -474,15 +474,15 @@ func _papo_com_o_carimbo() -> void:
 	var vira := jogador.global_position - c.global_position
 	create_tween().tween_property(c, "rotation:y", c.rotation.y + angle_difference(c.rotation.y, atan2(vira.x, vira.z)), 0.5).set_trans(Tween.TRANS_SINE)
 	filmar([
-		{"de": Vector3(14.4, H1 + 1.55, -15.2), "ate": Vector3(14.7, H1 + 1.55, -15.4), "pra": c, "lente": [42, 40], "dur": 3.0, "fala": "CARIMBO: Chumbo! Veio dar entrada ou pedir vista?", "folga": 1.0},
+		{"de": Vector3(14.4, H1 + 1.55, -15.2), "ate": Vector3(14.7, H1 + 1.55, -15.4), "pra": c, "lente": [42, 40], "dur": 3.0, "fala": "CARIMBO: Chumbo. Quanto tempo, rapaz.\nSenta aí, tem café na garrafa.", "folga": 1.0},
 		{"de": c.position + Vector3(-0.6, 1.7, 0.5), "ate": c.position + Vector3(-0.8, 1.66, 0.3), "pra": jogador.boneco, "lente": [38, 34], "dur": 2.0, "fala": "GUTO: Cadê o meu irmão?", "folga": 0.8},
 		{"de": Vector3(15.7, H1 + 1.6, -15.5), "pra": c, "lente": 34, "dur": 2.6, "fala": "CARIMBO: Lá embaixo, com cinco. Eu ia te ligar.", "folga": 0.8},
 		{"de": c.position + Vector3(-0.7, 1.7, -0.4), "pra": jogador.boneco, "lente": 32, "dur": 2.4, "fala": "GUTO: Você ligou. Pro Quintela.", "folga": 0.8},
 		{"de": Vector3(15.9, H1 + 1.64, -16.0), "ate": Vector3(16.1, H1 + 1.64, -16.05), "pra": c, "lente": [30, 24], "dur": 2.0, "fala": "CARIMBO: Também.", "folga": 0.8},
 		{"de": Vector3(14.0, H1 + 1.9, -18.6), "pra": c, "lente": 46, "dur": 5.2, "fala": "CARIMBO: A pasta? Se eu soubesse, tinha vendido.\nO Cido passou uma tarde no fichário e saiu rindo.", "folga": 1.6},
-		{"de": Vector3(15.6, H1 + 1.58, -15.7), "ate": Vector3(16.0, H1 + 1.6, -15.9), "pra": c, "lente": [32, 26], "dur": 4.4, "fala": "CARIMBO: Ele me pediu um documento novo pra quinta.\nEu fiz. Ficou bom. Depois eu fiz uma ligação.", "folga": 1.4, "faz": g.bind("nervoso")},
+		{"de": Vector3(15.6, H1 + 1.58, -15.7), "ate": Vector3(16.0, H1 + 1.6, -15.9), "pra": c, "lente": [32, 26], "dur": 4.4, "fala": "CARIMBO: Ele me pediu um documento novo, pra sumir. Eu fiz.\nDepois avisei o homem. Eu tenho filha, Chumbo.", "folga": 1.4, "faz": g.bind("nervoso")},
 		{"de": c.position + Vector3(-0.8, 1.66, 0.35), "ate": c.position + Vector3(-1.0, 1.66, 0.25), "pra": jogador.boneco, "lente": [30, 22], "torce": [0.0, 0.35], "dur": 3.0, "fala": "GUTO: Eu enterrei um caixão, Wanderson.", "folga": 1.0},
-		{"de": Vector3(15.9, H1 + 1.6, -15.8), "pra": c, "lente": 26, "dur": 3.6, "fala": "CARIMBO: Enterrou. Um homem, uai.\nSó não era o seu.", "folga": 1.2},
+		{"de": Vector3(15.9, H1 + 1.6, -15.8), "pra": c, "lente": 26, "dur": 3.6, "fala": "CARIMBO: Enterrou. Tinha um homem dentro.\nSó não era o seu.", "folga": 1.2},
 		{"de": c.position + Vector3(-0.7, 1.68, 0.2), "pra": jogador.boneco, "lente": 22, "torce": 0.4, "dur": 1.8, "fala": "GUTO: Quem era?", "folga": 0.8},
 		{"de": Vector3(16.1, H1 + 1.62, -15.9), "pra": c, "lente": [26, 20], "dur": 3.4, "fala": "CARIMBO: Tava sem documento. Eu fiz um.", "folga": 1.4},
 	], func() -> void:

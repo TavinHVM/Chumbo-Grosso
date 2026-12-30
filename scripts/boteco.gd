@@ -4,10 +4,10 @@ extends Fase
 const ALT := 3.5
 const PISO_CIMA := 3.36
 const FALAS := [
-	"Eles iam mandar mais gente. Sempre mandam.",
+	"Esses não voltavam mais. Iam mandar outros.",
 	"Silêncio. Só a chuva e a geladeira.",
-	"Tonho nem saiu de trás do balcão. Passou mais um café.",
-	"O pastel já tinha esfriado. Eu também.",
+	"O Tonho não saiu de trás do balcão.\nPassou mais um café.",
+	"O Tonho pôs o pastel de volta na estufa.",
 ]
 const TAMANDUA := [9, 10, 11, 12]
 ## de onde recomeca quem morre: carro, salao, salao no escuro, quintal, janela do sobrado
@@ -52,7 +52,7 @@ func montar() -> void:
 	DetalhesBar.fachada(self)
 	DetalhesBar.salao(self)
 	_tonho = travado(Vector3(-0.9, 0, -4.75), 8, 0, Travado.Jeito.NORMAL, "tonho",
-		"O Tonho era o único que sabia por que me chamou.\nVinte anos de café fiado, pagos do jeito errado.")
+		"O Tonho era o único que sabia por que me chamou.\nAgora ninguém mais ia me contar.")
 	_tonho.boneco.gesto("trabalha")
 	porta(Vector3(4.2, 0, -7.9), 90).peca = "porta_verde"
 	chuva(Vector3(-15.0, 0, 11.4), Vector3(30, 0, 4.4), 6400)
@@ -100,7 +100,7 @@ func abertura() -> void:
 			_por_trio()
 			_calcada()
 			tela.onda("Ir até o bar do Tonho")
-			tela.narrar("Parei longe. Quem te chama de madrugada\npode esperar você andar.", 3.4)
+			tela.narrar("Parei longe e vim a pé.\nQueria ver quem estava na rua antes de entrar.", 3.4)
 		1:
 			etapa = Etapa.TRIO
 			_corpos_do_trio()
@@ -137,14 +137,14 @@ func _calcada() -> void:
 	travado(Vector3(-27.0, 0, 7.0), -30, 6, Travado.Jeito.EM_PE)
 	travado(Vector3(-15.5, 0, 3.2), 200, 2, Travado.Jeito.SENTADO)
 	gatilho(Vector3(-31.0, 1, 9.5), Vector3(5, 3, 7), func() -> void:
-		conversa([["O rapaz do ponto continuava lá.\nJá tinham posto um saco de pão no braço dele.", 2.6], ["Caroço. O freguês toma uma e trava.\nUm dia, dois. Alguns não voltam.", 2.8]]))
-	usavel(Vector3(-22.6, 1.3, 8.1), "Telefone", func() -> void: tela.narrar("Orelhão sem fone. Alguém precisou mais do que eu.", 2.2))
+		conversa([["O rapaz continuava no ponto.\nAlguém tinha amarrado um plástico nele por causa da chuva.", 2.6], ["Caroço. A pessoa usa e trava.\nFica um dia, dois. Tem quem não volta.", 2.8]]))
+	usavel(Vector3(-22.6, 1.3, 8.1), "Telefone", func() -> void: tela.narrar("Arrancaram o fone do orelhão.\nO corte no fio era de hoje.", 2.2))
 	gatilho(Vector3(-19.0, 1, 11), Vector3(3, 3, 9), func() -> void:
-		tela.narrar("Vinte anos de bar e o Tonho nunca me ligou.\nVim armado.", 2.6))
+		tela.narrar("O homem da Rua 8 também recebeu um telefonema.\nPor causa dele eu vim armado.", 2.6))
 	papo([_trio[0], _trio[1], _trio[2]], [
-		["QUIRINO: Como é que a gente vai saber que é ele?", 0.9], ["TIÃO: Diz que anda de sobretudo.", 0.7], ["QUIRINO: Em Goiânia?", 0.5], ["TIÃO: Em Goiânia.", 0.8],
-		["QUIRINO: E se ele vier armado?", 0.6], ["TIÃO: Ele vem armado. Por isso que a gente é três.", 1.0], ["LOURIVAL: O Finado falou o quê?", 0.7], ["TIÃO: Pra tratar bem.", 0.6],
-		["LOURIVAL: Tratar bem como?", 0.5], ["TIÃO: Uai, Lourival. Larga esse pastel.", 1.2]], 14.0)
+		["QUIRINO: Como é que a gente vai saber que é ele?", 0.9], ["TIÃO: Diz que anda de sobretudo.", 0.7], ["QUIRINO: Com esse calor?", 0.5], ["TIÃO: O Finado falou que ele não tira.", 0.8],
+		["QUIRINO: E se ele vier armado?", 0.6], ["TIÃO: Vem. Por isso eu chamei vocês dois.", 1.0], ["LOURIVAL: E se ele não quiser escutar?", 0.7], ["TIÃO: Aí eu mostro o que eu trouxe no bolso.", 0.6],
+		["LOURIVAL: Podia ter deixado pra depois do Natal.", 0.5], ["TIÃO: Tem que ser hoje. Larga esse pastel, Lourival.", 1.2]], 14.0)
 	gatilho(Vector3(3.75, 1, 5.0), Vector3(4.9, 3, 1.6), _estouro)
 
 ## Entrou: tres segundos de cinema e o mal-entendido
@@ -172,7 +172,7 @@ func _estouro() -> void:
 	filmar([
 		{"de": tiao.global_position + ate * 2.22 + lado * 0.78 + Vector3.UP * 1.51, "ate": tiao.global_position + ate * 0.85 + lado * 0.30 + Vector3.UP * 1.63, "pra": tiao.boneco, "lente": [52, 44], "torce": [0.0, 0.35], "rola": [0, 5], "dur": 1.7, "fala": "TIÃO: Ó ele aí! É o do casaco!", "folga": 0.5},
 		{"de": tiao.global_position + ate * 0.90 - lado * 0.48 + Vector3.UP * 1.12, "ate": tiao.global_position + ate * 0.68 - lado * 0.38 + Vector3.UP * 1.18, "pra": tiao.global_position + Vector3(0, 1.22, 0), "lente": [50, 38], "torce": [0.2, 0.5], "dur": 0.75, "tempo": 0.55, "faz": func() -> void: tiao.boneco.gesto("fala_nervosa", 0.15)},
-		{"de": g.global_position - ate * 1.5 + lado * 0.56 + Vector3.UP * 1.62, "ate": g.global_position - ate * 0.68 + lado * 0.24 + Vector3.UP * 1.68, "pra": g, "lente": [46, 42], "torce": [0.0, 0.24], "rola": [0, -8], "dur": 1.5, "tempo": 0.5, "fala": "Mão no paletó às três da manhã.\nO resto eu já sabia.", "folga": 1.4},
+		{"de": g.global_position - ate * 1.5 + lado * 0.56 + Vector3.UP * 1.62, "ate": g.global_position - ate * 0.68 + lado * 0.24 + Vector3.UP * 1.68, "pra": g, "lente": [46, 42], "torce": [0.0, 0.24], "rola": [0, -8], "dur": 1.5, "tempo": 0.5, "fala": "Ele pôs a mão no paletó.", "folga": 1.4},
 		{"de": quirino.global_position + ate_q * 1.7 + Vector3(0.2, 1.45, 0), "ate": quirino.global_position + ate_q * 0.86 + Vector3(0, 1.6, 0), "pra": quirino.boneco, "lente": [44, 42], "torce": [0.0, 0.22], "rola": [-6, 6], "dur": 0.8, "fala": "QUIRINO: Ele tá armado, Tião!", "folga": 0.8},
 	], _acorda_o_trio)
 
@@ -207,10 +207,10 @@ func onda_limpa() -> void:
 		Etapa.RUA, Etapa.TRIO:
 			etapa = Etapa.TRIO
 			_guardar(1)
-			conversa([["Três homens e quatro cafés.\nO Tonho já tinha passado o meu. Achei gentil.", 3.0]], _chega_a_tamandua)
+			conversa([["Três homens e quatro cafés no balcão.\nO quarto devia ser o meu.", 3.0]], _chega_a_tamandua)
 		Etapa.SALAO:
 			_guardar(2)
-			conversa([["Boné, crachá e macacão amarelo.\nPistoleiro de carteira assinada.", 2.6]], _cai_a_luz)
+			conversa([["Macacão e crachá da Tamanduá.\nO mesmo bicho da porta da geladeira.", 2.6]], _cai_a_luz)
 		Etapa.QUINTAL:
 			_limpou_o_quintal()
 		Etapa.SOBRADO:
@@ -239,7 +239,7 @@ func _cai_a_luz() -> void:
 	Som.em("porta", Vector3(-6, 2, -10), 3.0, 0.5)
 	apagao(true, _neon, 0.10)
 	tela.onda("Religar a luz")
-	conversa([["Cortaram a luz. Ficou o letreiro,\nque o Tonho não paga desde maio.", 2.6], ["TONHO: O quadro é lá no quintal. Levaram o fusível.", 1.4], ["TONHO: Tira o da geladeira. É emprestada mesmo.", 1.2], ["GUTO: E a cerveja?", 0.7], ["TONHO: Já era quente.", 1.4]])
+	conversa([["Cortaram a luz. Sobrou o letreiro,\nque é puxado do poste da rua.", 2.6], ["TONHO: O quadro é lá no quintal. Levaram o fusível.", 1.4], ["TONHO: Tira o da geladeira. É emprestada mesmo.", 1.2], ["GUTO: Quem é essa gente, Tonho?", 0.7], ["TONHO: Primeiro a luz. Depois eu te conto.", 1.4]])
 	# quatro deles ja esperam no quintal, quietos. So o relampago mostra
 	# cada um num canto, virado pra porta: e emboscada, nao fila. No breu so enxergam de perto
 	for e: Array in [[Vector3(-4.2, 0, -17.6), 0.4, "pistola"], [Vector3(-13.6, 0, -17.8), 0.9, "revolver"], [Vector3(-8.8, 0, -18.2), 0.6, "revolver"], [Vector3(-13.4, 0, -12.6), 1.6, "pistola"]]:
@@ -251,7 +251,7 @@ func _cai_a_luz() -> void:
 	var quadro := usavel(Vector3(-12.2, 1.4, -10.5), "Quadro de luz", Callable(), 1.6, true)
 	quadro["faz"] = func() -> void:
 		if not _tem_fusivel:
-			tela.narrar("Faltava um fusível. Levaram no bolso, com certeza.", 2.0)
+			tela.narrar("Sem fusível. O da geladeira servia.", 2.0)
 			return
 		quadro["ligado"] = false
 		_volta_a_luz()
@@ -259,7 +259,7 @@ func _cai_a_luz() -> void:
 		_tem_fusivel = true
 		Som.em("vazio", Vector3(7.2, 1, -4.2), 0.0, 0.6)
 		tela.onda("Levar o fusível até o quintal")
-		tela.narrar("O freezer parou de tremer.\nFoi o primeiro silêncio daquele bar em dez anos.", 3.0), 1.7)
+		tela.narrar("A geladeira parou de tremer.\nEu nunca tinha ouvido aquele bar quieto.", 3.0), 1.7)
 
 ## A luz volta com quatro homens no meio dela, tao assustados quanto ele
 func _volta_a_luz() -> void:
@@ -295,14 +295,14 @@ func _limpou_o_quintal() -> void:
 		_tonho.boneco.gesto("fala_nervosa")
 	tela.onda("Sair pelo sobrado do Tonho")
 	gatilho(Vector3(-0.6, 1, -12.4), Vector3(5.4, 3, 4.2), func() -> void:
-		conversa([["TONHO: Cê tá furado?", 0.6], ["GUTO: O casaco tá.", 0.8], ["TONHO: Guto, aqueles três ali...", 0.8], ["GUTO: Que que tem?", 0.7], ["TONHO: Vieram cobrar a mesa.", 0.9], ["GUTO: Três homens por causa de mesa?", 0.8], ["TONHO: Tem cadeira também. Sobe, sai pela janela.\nVai, que a polícia daqui come aqui.", 2.0],
+		conversa([["TONHO: Cê tá furado?", 0.6], ["GUTO: O casaco tá.", 0.8], ["TONHO: Guto, aqueles três ali...", 0.8], ["GUTO: Cê conhecia?", 0.7], ["TONHO: Não. Vieram cobrar a mesa.", 0.9], ["GUTO: E pediram quatro cafés?", 0.8], ["TONHO: Sobe e sai pela janela. Vai logo.\nO delegado que vem aí não é de ajudar a gente.", 2.0],
 			["No bolso do paletó do primeiro tinha um lacre de chumbo.\n4471. O último que eu fechei pro Cido.", 3.6], ["E um canhoto de carga: ESTAÇÃO, ARMAZÉM 2.", 2.6]]))
 	var a := por_capanga(Vector3(-11.6, PISO_CIMA, -3.0), 2.4, 10, true, "pistola")
 	var b := por_capanga(Vector3(-9.6, PISO_CIMA, -0.6), -2.0, 12, true, "revolver")
 	var c := por_capanga(Vector3(-10.4, PISO_CIMA, 3.6), 0.4, 11, false, "pistola")
 	c.gesto_fixo = "anota"
 	a.gesto_fixo = "coca"
-	papo([a, b], [["CRACHÁ: Procura direito. O homem dormiu aqui três noites.", 0.9], ["BONÉ: Procurar o quê?", 0.6], ["CRACHÁ: Papel. Mala. Qualquer trem do Finado.", 0.9], ["BONÉ: Tem um presépio.", 0.7], ["CRACHÁ: Presépio deixa.", 1.4]], 9.0)
+	papo([a, b], [["CRACHÁ: Procura direito. O homem dormiu aqui três noites.", 0.9], ["BONÉ: Procurar o quê?", 0.6], ["CRACHÁ: Papel. Mala. Qualquer trem do Finado.", 0.9], ["BONÉ: Aqui só tem roupa de mulher. Tudo dobrado.", 0.7], ["CRACHÁ: É da falecida. Nisso aí cê não mexe.", 1.4]], 9.0)
 	gatilho(Vector3(-11.1, PISO_CIMA + 1, -7.0), Vector3(5.0, 2.6, 2.2), func() -> void:
 		for k: Variant in [a, b]:
 			if is_instance_valid(k):
@@ -315,7 +315,7 @@ func _janela() -> void:
 		etapa = Etapa.FUGA
 		_chega_o_caminhao()
 		filmar([
-			{"de": Vector3(-9.75, PISO_CIMA + 1.5, 5.2), "ate": Vector3(-9.72, PISO_CIMA + 1.25, 7.0), "pra": Vector3(-18.0, 1.0, 11.6), "lente": [62, 40], "torce": [0.0, 0.2], "dur": 3.0, "fala": "O caminhão da Tamanduá fechou a rua.\nEntrega às três e meia da manhã, e sem nota.", "folga": 1.4},
+			{"de": Vector3(-9.75, PISO_CIMA + 1.5, 5.2), "ate": Vector3(-9.72, PISO_CIMA + 1.25, 7.0), "pra": Vector3(-18.0, 1.0, 11.6), "lente": [62, 40], "torce": [0.0, 0.2], "dur": 3.0, "fala": "O caminhão da Tamanduá fechou a rua.\nNinguém faz entrega às três e meia da manhã.", "folga": 1.4},
 			{"de": Vector3(-14.6, 1.0, 13.6), "ate": Vector3(-14.0, 1.2, 13.0), "pra": Vector3(-9.75, 4.5, 6.2), "lente": [54, 38], "dur": 1.7, "rola": [4, 0]},
 		], func() -> void:
 			tela.onda("Chegar no carro")
@@ -352,7 +352,7 @@ func _chega_o_caminhao() -> void:
 
 func _ate_o_carro() -> void:
 	tela.onda("Chegar no carro")
-	tela.narrar("A Estação fica a oito quadras.\nNinguém corre atrás de quem já vai pro lugar certo.", 3.0)
+	tela.narrar("A Estação fica a oito quadras.\nSe a carga saía de madrugada, ainda estava lá.", 3.0)
 	var farol := halo_no(Vector3(-39.0, 0.75, 14.3), Color(1.0, 0.85, 0.6, 0.5))
 	gatilho(Vector3(-38.6, 1, 13.0), Vector3(6.4, 3, 3.6), func() -> void:
 		farol.queue_free()
@@ -367,13 +367,13 @@ func _papeis() -> void:
 	usavel(Vector3(-0.2, 1.1, -3.5), "Tomar o café", func() -> void:
 		jogador.vida = minf(100.0, jogador.vida + 30.0)
 		Som.tocar("cafe", -4.0)
-		tela.narrar("Veio doce de doer o dente.\nO Tonho sabe que eu tomo puro.", 2.8), 1.2)
-	bilhete(Vector3(-15.0, 0.03, 2.6), "TAMANDUÁ BEBIDAS E FRIO", "Ficar de escuta no fio.\nQuando o Tonho chamar a visita do Finado, corta.\nEsperar a visita chegar. Aí entra e traz os dois.\n\nSe der, sem quebrar a geladeira.", 30, func() -> void:
-		tela.narrar("Corte limpo, de alicate. Conheço corte de alicate.", 2.6))
+		tela.narrar("Doce demais.\nO Tonho sabe que eu tomo puro.", 2.8), 1.2)
+	bilhete(Vector3(-15.0, 0.03, 2.6), "TAMANDUÁ BEBIDAS E FRIO", "Ficar de escuta no fio.\nQuando o Tonho chamar a visita do Finado, corta.\nEsperar a visita chegar. Aí entra e traz os dois.\n\nNo velho não mexe. Ele ainda tem que assinar a casa.", 30, func() -> void:
+		tela.narrar("Corte de alicate, sem rebarba.\nEscutaram a minha conversa inteira antes.", 2.6))
 	usavel(Vector3(-11.6, PISO_CIMA + 0.5, -2.0), "Caderno do fiado", func() -> void:
-		tela.narrar("A conta do meu irmão continua aberta. Seis anos, cinco moedas.\nNunca perguntei ao Tonho por quê.", 3.6), 1.5)
+		tela.narrar("A conta do meu irmão estava aberta fazia seis anos.\nNunca perguntei ao Tonho por quê.", 3.6), 1.5)
 	usavel(Vector3(-13.7, PISO_CIMA + 1.6, -2.2), "Retrato", func() -> void:
-		tela.narrar("Dona Lázara morreu em 91.\nO Tonho ainda põe dois pratos e janta um.", 3.2), 1.6)
+		tela.narrar("Dona Lázara morreu em 91.\nO Tonho ainda põe o prato dela.", 3.2), 1.6)
 
 func halo_no(p: Vector3, cor: Color) -> Node3D:
 	var n := Node3D.new()

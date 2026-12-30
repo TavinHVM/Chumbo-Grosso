@@ -1,5 +1,5 @@
 CHUMBO GROSSO: FALAS PRA GRAVAR
-Versão 2: as sete fases e os quadrinhos
+Versão 3: as sete fases e os quadrinhos, com os diálogos novos. O número é o mesmo da versão 2; o texto mudou em muita fala
 
 COMO GRAVAR
 1. Um áudio só por personagem. Pode ser no Audacity ou no celular, bem perto da boca, num quarto com cama e cortina (não faz eco).
@@ -10,148 +10,166 @@ COMO GRAVAR
 Não precisa gravar tudo de uma vez. O que tiver voz fala, o que não tiver continua só com a legenda.
 
 O JEITO
-Dublagem de filme de madrugada. Sério demais, com pausa onde não precisa. Ninguém ri da própria piada.
+Fala baixo, como quem está cansado e com gente dormindo no quarto do lado. Ninguém ali acha que está sendo engraçado.
 Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (230 falas)
+GUTO  (251 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
+1054  Esses não voltavam mais. Iam mandar outros.
+1055  Silêncio. Só a chuva e a geladeira.
+1056  O Tonho não saiu de trás do balcão. Passou mais um café.
+1057  O Tonho pôs o pastel de volta na estufa.
 1001  Hoje não fecha.
-1002  Parei longe. Quem te chama de madrugada pode esperar você andar.
-1003  O rapaz do ponto continuava lá. Já tinham posto um saco de pão no braço dele.
-1004  Caroço. O freguês toma uma e trava. Um dia, dois. Alguns não voltam.
-1005  Orelhão sem fone. Alguém precisou mais do que eu.
-1006  Vinte anos de bar e o Tonho nunca me ligou. Vim armado.
-1018  Mão no paletó às três da manhã. O resto eu já sabia.
-1020  Três homens e quatro cafés. O Tonho já tinha passado o meu. Achei gentil.
-1021  Boné, crachá e macacão amarelo. Pistoleiro de carteira assinada.
-1025  Cortaram a luz. Ficou o letreiro, que o Tonho não paga desde maio.
-1028  E a cerveja?
-1030  Faltava um fusível. Levaram no bolso, com certeza.
-1031  O freezer parou de tremer. Foi o primeiro silêncio daquele bar em dez anos.
+1002  Parei longe e vim a pé. Queria ver quem estava na rua antes de entrar.
+1003  O rapaz continuava no ponto. Alguém tinha amarrado um plástico nele por causa da chuva.
+1004  Caroço. A pessoa usa e trava. Fica um dia, dois. Tem quem não volta.
+1005  Arrancaram o fone do orelhão. O corte no fio era de hoje.
+1006  O homem da Rua 8 também recebeu um telefonema. Por causa dele eu vim armado.
+1018  Ele pôs a mão no paletó.
+1020  Três homens e quatro cafés no balcão. O quarto devia ser o meu.
+1021  Macacão e crachá da Tamanduá. O mesmo bicho da porta da geladeira.
+1025  Cortaram a luz. Sobrou o letreiro, que é puxado do poste da rua.
+1028  Quem é essa gente, Tonho?
+1030  Sem fusível. O da geladeira servia.
+1031  A geladeira parou de tremer. Eu nunca tinha ouvido aquele bar quieto.
 1033  O casaco tá.
-1035  Que que tem?
-1037  Três homens por causa de mesa?
+1035  Cê conhecia?
+1037  E pediram quatro cafés?
 1039  No bolso do paletó do primeiro tinha um lacre de chumbo. 4471. O último que eu fechei pro Cido.
 1040  E um canhoto de carga: ESTAÇÃO, ARMAZÉM 2.
-1046  O caminhão da Tamanduá fechou a rua. Entrega às três e meia da manhã, e sem nota.
-1047  A Estação fica a oito quadras. Ninguém corre atrás de quem já vai pro lugar certo.
+1046  O caminhão da Tamanduá fechou a rua. Ninguém faz entrega às três e meia da manhã.
+1047  A Estação fica a oito quadras. Se a carga saía de madrugada, ainda estava lá.
 1048  Torneira aberta, navalha na pia, janela escancarada. Alguém saiu no meio da barba.
 1049  Mudo. O fio saía pela parede e ia pros fundos.
-1050  Veio doce de doer o dente. O Tonho sabe que eu tomo puro.
-1051  Corte limpo, de alicate. Conheço corte de alicate.
-1052  A conta do meu irmão continua aberta. Seis anos, cinco moedas. Nunca perguntei ao Tonho por quê.
-1053  Dona Lázara morreu em 91. O Tonho ainda põe dois pratos e janta um.
+1050  Doce demais. O Tonho sabe que eu tomo puro.
+1051  Corte de alicate, sem rebarba. Escutaram a minha conversa inteira antes.
+1052  A conta do meu irmão estava aberta fazia seis anos. Nunca perguntei ao Tonho por quê.
+1053  Dona Lázara morreu em 91. O Tonho ainda põe o prato dela.
 
 Fase 2. Estação
-2001  A Estação Ferroviária de Goiânia é de 1950. O trem parou de vir faz tempo. Esqueceram de avisar os passageiros.
-2002  Quinze pessoas na chuva e nenhum guarda-chuva. Ninguém reclamava.
-2003  O canhoto dizia armazém 2. Do outro lado da plataforma. Por dentro, a Estação ainda era bonita.
-2009  Abriu a porta com uma 12. Eu tinha batido.
-2010  Fecharam a plataforma com caixote. Restava o trem. Segunda classe. Passei a vida nela, só nunca entrei atirando.
-2011  Metralhadora em engradado de guaraná. Vasilhame retornável.
-2016  O caderno do chefe parou em 88. O do Caroço estava em dia. Quem assinava embaixo era o Finado.
-2017  VIANÓPOLIS, 07:15. SUPRIMIDO. Faz cinco anos que ele está dez minutos atrasado.
+2001  Meu pai trouxe a gente aqui uma vez, pra ver o trem. O Cido perguntou se dava pra ir embora nele.
+2030  Fiquei ouvindo se vinha mais alguém. Só a chuva no teto do vagão.
+2002  Contei quinze travados na praça. Na semana passada eram seis.
+2003  O canhoto dizia armazém 2. Fica do outro lado da plataforma.
+2009  Esse atirou antes de olhar quem era. Fiquei com a 12 dele.
+2010  Fecharam a plataforma com caixote. Dava pra passar por dentro do vagão.
+2011  Metralhadora dentro de engradado de guaraná. Passava em qualquer posto. Passava no meu.
+2016  Caderno de carga, escrito à mão, tudo conferido. Quem assinava era o Finado.
+2017  VIANÓPOLIS, 07:15. SUPRIMIDO. Foi o último trem de passageiro que saiu daqui.
 2019  Já.
 2022  Lacre de quê?
-2025  Por quem?
-2028  As portas da plataforma estavam na corrente. Chave de estação fica com o chefe.
-2029  A porta da plataforma estava na chave. Chave de estação fica com o chefe.
-2030  O trem não andou um metro. Mesmo assim, teve gente que desceu.
+2025  Que trem?
+2028  As portas da plataforma estavam na corrente. A chave devia ficar na sala do chefe.
+2029  A porta da plataforma estava trancada. A chave tinha que estar naquela sala.
 2031  Armazém 2. Portão azul.
-2032  Um caminhão parou lá fora. Ninguém desliga o motor quando a visita é curta.
-2033  Esse eu não atirei.
+2032  Um caminhão parou lá fora. Não desligaram o motor.
+2033  Esse não fui eu.
 2034  Tinha alguém na caixa-d'água. No relâmpago seguinte, não tinha.
 2035  Quatro números. O chefe usou alguma coisa que não esquecia.
-2036  Sete e quinze. O velho só fala nisso.
+2036  O velho lá fora só fala do trem das sete e quinze.
 2037  Caroço pra travar o Centro inteiro. E em cada saco um lacre dos meus.
 
 Fase 3. Hotel Beira-Mar
-3001  Dois cafés, oito açúcares. Conheci uma pessoa que tomava assim.
-3002  Facão de abrir coco, no meio do Cerrado. Afiado todo dia. Fé é isso.
+3001  Dois cafés, oito açúcares. O Cido tomava com quatro.
+3002  Facão de abrir coco. Mais afiado do que precisava.
+3049  Vai esfriar.
 3004  Procuro um hóspede. Assina com F.
 3006  E se eu olhar o livro?
-3008  Três quartos sem nome. O porteiro disse que era gente tímida.
+3008  Três quartos sem nome: 12, 27 e 34. Um deles era o do Finado.
 3009  Trinta e quatro. A chave estava quente. Alguém tinha acabado de pendurar.
-3010  O dono foi pracinha. Trouxe da Itália uma medalha, uma tosse e uma Thompson.
-3012  O botão não acendia. Faltava saber pra onde.
-3013  Um deles estava com a chave a um palmo da fechadura.
-3020  Dois homens com um panetone. A gente se olhou. O elevador tinha mais o que fazer.
+3010  O dono do hotel foi pracinha. A medalha e a Thompson vieram da Itália com ele.
+3012  O botão não acendia sem a chave de um quarto.
+3013  Um deles travou com a chave na mão, a um palmo da fechadura.
+3020  Dois da Tamanduá, com um panetone. Um deles me deu bom dia.
 3021  O resto da folha estava em branco. No lixo tinha mais quatro iguais.
-3022  Eu, saindo do silo. Eu, no bar. Eu, levando flor. Seis anos de mim.
+3022  Era eu em todas. No silo, no bar, no cemitério. A mais antiga era do dia do enterro.
 3023  Todo 15 de dezembro marcado de caneta. Achei que era o dia de me matar.
-3024  Cama feita, lençol esticado. Quem dormia ali queria deixar tudo pronto.
+3024  Cama feita, lençol esticado. Tinha saído com pressa e deixado a luz acesa.
 3026  Quem tá no telefone?
 3028  Cido?
 3030  Cido.
 3032  A voz tinha ficado mais rouca. O resto era dele.
-3034  Desculpa, moço.
-3036  Hotel Beira-Mar. O mar mais perto fica a novecentos quilômetros. Ninguém corrigiu.
-3037  Uma luz só, no terceiro. Quem acorda às cinco ou trabalha ou deve.
-3038  A cozinha cheirava a gás e a coco. Tinha comanda pregada desde domingo.
+3034  Errei a porta, moço.
+3036  Hotel Beira-Mar, a novecentos quilômetros do mar. O dono era de Santos.
+3037  Uma janela acesa só, no terceiro andar. Ia dar cinco da manhã.
+3038  A cozinha cheirava a gás. As comandas de domingo ainda estavam pregadas.
 3039  Seis anos pondo flor pra um homem que pedia café pra dois.
-3042  Uma piscina no subsolo, sem água, com escada e trampolim. Pulei.
-3043  Tinham baixado a porta de aço. Hotel fechado pra balanço.
+3042  Uma piscina no subsolo, vazia. Quem estava na borda me via inteiro.
+3043  Tinham baixado a porta de aço. Eu ia ter que achar outra saída.
 3045  Por onde sai?
-3047  Tinha mais gente descendo. Hotel cheio, enfim.
-3048  A baleia do mural levou um pente inteiro. Continuou sorrindo.
+3047  Vinha mais gente pela escada.
+3048  Parou. Dava pra ouvir a chuva lá na garagem.
 
 Fase 4. Frigorífico
-4001  Câmara 2. Soldada. Alguém não queria nem lembrar.
-4003  Frigorífico Boi Sereno. No desenho da placa o boi sorri. Não contaram pra ele.
+4001  Câmara 2. Soldaram a porta pelo lado de fora.
+4003  Frigorífico Boi Sereno, saída pra Trindade. O Cido entrou ali de madrugada e não saiu.
 4015  Seis.
-4017  Tudo branco e lavado. Aqui eles limpam por ofício.
-4018  Cento e quatro quilos. Doze eram de arma.
-4019  O chefe da segurança guardava a escopeta com um desodorante. Levei uma das duas.
-4021  Onde a senhora tá?
+4017  Tinham acabado de lavar. O ralo ainda estava puxando.
+4018  Cento e quatro quilos, em número vermelho. Dava pra ler da estrada.
+4019  A escopeta do chefe da segurança. Limpa e carregada.
+4021  Onde cê tá, moça?
 4023  O nevoeiro baixou. Nenhum deles era o Cido. No fundo tinha uma luz amarela.
-4024  A carne começou a andar. Fui atrás dela.
+4024  O trilho começou a andar. Dava pra ir escondido atrás da carne.
 4025  A trava da câmara 3 era um bloco de gelo. Do lado, uma placa apontava a casa de máquinas.
-4026  Congelada. Vinte e cinco graus de teimosia.
-4027  Azul, espera, vermelho. Primeira ordem da noite que veio por escrito.
+4026  Congelada. No braço não ia.
+4027  Fechar o azul, esperar o ponteiro, abrir o vermelho. Estava escrito na parede.
 4028  O ponteiro começou a cair.
 4029  Já estava fechado.
+4047  Ordem errada. A placa explicava.
+4048  Primeiro o azul. Esperar o ponteiro zerar. Só depois o vermelho.
+4049  O verde era pra deixar quieto.
 4030  O ponteiro passou do zero. Lá na frente, o gelo largou a porta.
 4031  Vinte e cinco abaixo de zero. Falaram que ia esfriar.
-4034  Balança, saco, lacre. Era o meu serviço. Eles só tiraram a prancheta.
+4034  Balança, saco, lacre. Na mesma ordem em que eu fazia no posto.
 4035  O meu alicate. Ainda tinha a fita que eu enrolei no cabo em 79.
-4036  Fechada com lacre de chumbo. Número 4478. Na mão não abria. Eu que sei.
+4036  Fechada com lacre de chumbo. Número 4478. Sem alicate não abria.
 4037  Dezessete anos fechando. Foi o primeiro que eu cortei.
-4040  Doutor de quê?
-4042  A pistola custava mais que o meu carro. O carro também não pegava de primeira.
-4043  Diploma de doutor. O nome da faculdade ficou em branco, pra escolher depois.
+4040  Pra onde levaram ele?
+4042  A pistola custava mais que o meu carro.
+4043  Diploma de doutor. O nome da faculdade estava em branco.
 4044  Quatro sachês. Ele adoçou o café amarrado.
-4045  A senhora esqueceu uma caixa de fósforo no meu carro.
+4045  Cê esqueceu uma caixa de fósforo no meu carro.
 
 Fase 5. Praça Cívica
 5002  Moça, tá me ouvindo?
 5004  Senhora, tá me ouvindo?
 5006  Apagaram os postes.
 5013  Tá vendo ele?
-5025  Moça?
-5040  Tem um bicho de oito metros na minha frente.
+5025  Senhora?
+5040  Tem um tamanduá de oito metros na minha frente e um monte de homem embaixo.
 
 Fase 6. Secretaria do Frio
 6001  Senha 88. Fiz que não vi.
 6003  Já está aberto até onde dá.
-6008  Abriu um palmo. Dava pra ver, não dava pra passar.
-6009  Corredor F. Chutei. Funcionário público também chuta.
-6010  O chaveiro da escadaria ficava atrás dos guichês. Serviço essencial não fecha.
-6011  Quarenta mesas e nenhuma gaveta trancada. Quem ia querer aquilo?
-6012  Secretaria Extraordinária do Frio. Trinta graus à meia-noite.
-6013  Dois tiros, dois homens. Ela economiza.
-6014  Um operário de quatro metros segurando um picolé. Pagaram por metro.
-6015  Trancado. Plaquinha: "A chave fica no Protocolo".
-6016  Protocolo. Quatro guichês, uma cortina de renda, nenhum lugar pra reclamar.
-6017  Estante de volante. Abre um corredor, fecha outro. Alguém sempre fica dentro.
+6008  Abriu um palmo. Faltava mais uma volta.
+6009  Corredor F. Abri no palpite.
+6035  Bares, alvará cassado. O da Rua 8 estava ali.
+6036  Convênios. A Tamanduá aparecia em quase todos.
+6037  Diárias. Viagem pra Santos, todo mês.
+6038  Escolas. A lista tinha 412 nomes.
+6039  Greves. Fotografias, com rosto marcado a caneta.
+6040  Hospitais. Uma ala inteira reservada, sem nome de doente.
+6041  Isenções. Quintela, do começo ao fim.
+6042  Jornais. Matéria paga, com o recibo junto.
+6043  Kombis. Alugadas por noite, sem motorista.
+6044  Licitações. Pasta vazia.
+6010  O chaveiro da escadaria ficava atrás dos guichês.
+6011  Quarenta mesas, quarenta máquinas de escrever. Quase nenhuma tinha fita.
+6012  Secretaria Extraordinária do Frio. O Cido estava em algum lugar embaixo daquele piso.
+6013  A senhora já tinha passado por ali. Dois tiros, dois homens.
+6014  No mural, um operário segurava um picolé. A tinta ainda estava fresca.
+6015  Trancado. Um aviso dizia que a chave ficava no Protocolo.
+6016  Levei três manhãs numa fila dessas pra dar baixa nos documentos do Cido.
+6017  As estantes corriam em trilho, no volante. Pra abrir um corredor tinha que fechar outro.
 6018  Finados, ponto facultativo de. Só podia ser ele.
 6019  A caixa do F estava vazia. Ele já tinha passado.
 6020  Barulho de corrente e água.
 6021  A minha assinatura, mil e cem vezes. Eles faziam o G melhor que eu.
-6022  O Cido tinha pulado no escuro, algemado. Por mim? Não. De mim.
+6022  O Cido tinha pulado no escuro, algemado. Achava que eu era um deles.
 6024  Cadê o meu irmão?
 6026  Você ligou. Pro Quintela.
 6030  Eu enterrei um caixão, Wanderson.
@@ -159,16 +177,16 @@ Fase 6. Secretaria do Frio
 6034  Alguém ficou seis anos debaixo do nome do meu irmão. Eu levei flor.
 
 Fase 7. Galeria do Botafogo
-7001  O eixo estava lá. O volante, não.
-7002  Uma vez na vida eu ia fechar a porta certa.
-7003  Um deles tossiu. Foi a melhor notícia da semana.
-7006  Rifle novo, com etiqueta. Alguém ia trocar no Natal.
+7001  O eixo estava ali. Faltava o volante.
+7002  Essa eu sabia por que estava fechando.
+7003  A água foi baixando. Um deles tossiu.
+7006  Rifle novo, ainda com a etiqueta de importação.
 7007  Depois do último tiro sobrou a bomba batendo. E, mais longe, uma corrente.
-7008  A galeria leva a água da praça pro córrego. A água e o que mais jogarem.
-7009  No escuro, quem atira primeiro mostra a cara.
-7010  Três capacetes, três marmitas, ninguém. A obra parou e esqueceu de avisar o almoço.
-7011  O homem pediu demissão e deixou a ferramenta. Nunca vi carta melhor.
-7012  Três comportas e nenhum volante. Alguém levou. Ou guardou.
+7008  A galeria leva a água da praça pro córrego. Fazia dois dias que chovia.
+7009  Escuro fechado. Dava pra mirar nas lanternas.
+7010  Três capacetes e três marmitas cheias. Saíram dali correndo.
+7011  Ele deixou a ferramenta. O resto era comigo.
+7012  Três comportas e nenhum volante. Alguém tinha levado.
 7015  Eu vou ver isso pro senhor.
 7017  Do posto.
 7018  O Cido estava de costas. Ele sempre sentou assim, com um pé em cima do outro.
@@ -178,6 +196,12 @@ Fase 7. Galeria do Botafogo
 7027  Eu achei o lacre.
 7031  Ele pôs a mão no paletó.
 
+Qualquer fase, quando mata um travado
+8101  Esse podia ter voltado amanhã.
+8102  Ele não viu de onde veio. Eu vi.
+8103  Não estava armado. Não estava nem aqui.
+8104  Alguém devia estar esperando esse em casa.
+
 Quadrinho A1
 9001  Trabalhei dezessete anos num posto fiscal, na saída de Goiânia.
 9002  O caminhão parava, eu lacrava, o caminhão seguia.
@@ -186,8 +210,7 @@ Quadrinho A1
 9005  15 de dezembro de 1988. O motorista era o Cido, meu irmão caçula.
 9007  Chovia e tinha onze caminhões na fila.
 9008  Lacrei. Número 4471.
-9009  Ele pôs o casaco dele nas minhas costas. Disse que ia esfriar.
-9010  Na volta ele pegava.
+9009  Pôs o casaco nas minhas costas e foi embora.
 
 Quadrinho A2
 9011  Acharam o caminhão de manhã, no fundo de uma pedreira.
@@ -197,11 +220,11 @@ Quadrinho A2
 9015  Quem usa trava onde estiver. Tem um rapaz no ponto desde terça.
 9016  Os bares foram fechando. A cervejaria Tamanduá emprestava a geladeira.
 9017  Depois ficava com o bar.
-9018  Em novembro, um dono de bar ligou pro compadre às três da manhã.
+9018  Em novembro, um dono de bar da Rua 8 ligou pro compadre de madrugada.
 9019  Era isca. Acharam os dois na calçada.
 
 Quadrinho A3
-9020  Eu larguei o posto. Vigio um silo de soja, de noite. Ela não foge.
+9020  Larguei o posto naquela semana. Hoje vigio um silo de soja, de noite.
 9021  Quinta-feira, duas e meia da manhã. Fazia seis anos certos.
 9023  Que gente, Tonho?
 9024  A linha morreu. Vinte anos de bar e ele nunca tinha me ligado.
@@ -218,7 +241,7 @@ Quadrinho L
 9033  E o número no lacre era o meu. Quem ia ter que explicar era eu.
 9034  Sobrou um canhoto da Estação e um nome num bilhete. Finado.
 9035  Ele tinha o lacre do Cido e tinha usado o telefone do Tonho pra me chamar.
-9036  Errei a chave na ignição três vezes. Era raiva.
+9036  Errei a chave na ignição três vezes.
 
 Quadrinho F
 9037  Caroço em saco de quilo, com lacre de chumbo na boca.
@@ -226,17 +249,17 @@ Quadrinho F
 9039  O resto do rolo sumiu do posto na noite em que o Cido morreu.
 9040  Na época eu nem dei falta.
 9041  O Finado assinava as cargas com um F de perna comprida.
-9042  O Cido deixava bilhete na geladeira, com uma palavra só. "Fui.
+9042  O Cido deixava bilhete na geladeira, com uma palavra só. "Fui."
 9043  Era o mesmo F.
 
 Quadrinho C
-9044  No armazém, um tiro que eu não dei tinha salvado as minhas costas.
+9044  No armazém, um tiro que não foi meu tinha salvado as minhas costas.
 9045  Entrei no carro pensando nisso.
 9048  Vi muita gente hoje.
 9049  Ela leu o número do lacre duas vezes. Depois olhou as minhas mãos.
-9050  Achei que ia atirar. Ela também achou.
-9051  Levou o caderno e me deixou vivo. Não explicou nenhum dos dois.
-9052  Esqueceu a caixa de fósforo que marcava a página.
+9050  Achei que ela ia atirar.
+9051  Levou o caderno. Não disse quem era e não perguntou o meu nome.
+9052  Ficou no banco a caixa de fósforo que marcava a página.
 
 Quadrinho O
 9053  O fone ainda balançava.
@@ -247,22 +270,22 @@ Quadrinho O
 
 Quadrinho D
 9059  Acordei de tarde, algemado numa máquina de costura.
-9060  Ela tinha fechado o furo do casaco com linha azul.
+9060  Alguém tinha fechado o furo do casaco com linha azul.
 9062  Eu não sou carga.
 9065  O jornal falava em quadrilha. Três dos mortos eram motoristas, sem passagem.
 9066  Li essa parte uma vez só.
-9068  E eu entro por onde?
+9068  E por que eu ia confiar em você?
 
 Quadrinho E
 9071  Ele tinha saído dali fazia vinte minutos.
 9072  O café ainda estava morno.
 9073  AUTORIZO A ENTRADA, À 0H, DE CINCO SERVIDORES E UM DETIDO.
-9074  Praça Cívica, subsolo. Sequestro com carimbo e três vias.
+9074  Praça Cívica, subsolo. Assinado, carimbado, em três vias.
 9075  Ela passou por mim e parou num tambor velho.
 9077  Eu não soube o que dizer. Falei que estava bem feito.
 
 Quadrinho G
-9084  Entrei numa repartição à meia-noite. Não tinha fila.
+9084  Ela falou que não tinha visto ninguém. Eu entrei assim mesmo.
 
 Quadrinho H
 9085  Ele escondeu a prova na letra F, no feriado de Finados.
@@ -289,7 +312,7 @@ Quadrinho Z2
 9106  Desci sem ela.
 
 =====================================================
-CELINE  (56 falas)
+CELINE  (55 falas)
 =====================================================
 
 Fase 4. Frigorífico
@@ -300,51 +323,50 @@ Fase 4. Frigorífico
 4046  Não esqueci.
 
 Fase 5. Praça Cívica
-5001  O fusível aguenta duas chaves. São três. Brasil.
+5001  São três chaves. O fusível aguenta duas.
 5003  Senhora.
 5005  Agora estou.
-5007  Apaguei. Vá quando a água subir.
-5010  Quatro cabos. A seguradora vai pedir foto.
-5011  Atirador que fuma avisa onde está.
+5007  Fui eu. Ande quando ouvir a fonte.
+5010  Quatro tiros. Nenhum em gente.
+5011  Telhado da Secretaria. Uma brasa de cigarro.
 5012  Se eu contar, ele entra gritando.
 5014  Nada ainda.
-5015  Meu pai dizia que mentira pequena também ocupa porão.
+5015  O resto eu só não tinha contado. Isto foi mentira.
 5016  Sete meses olhando pra foto dele. Pessoalmente ele é mais cansado.
 5017  Ele não sabe o nome de nenhum dos três do bar. Também não perguntou.
 5018  Lourival, Tião, Quirino. Iam me encontrar às quatro. O jornal diz que nenhum saiu do bar.
-5019  Aristeu Vilarinho. A mesma assinatura liberou o navio em 88. Subiu na vida.
-5020  Aqui embaixo ninguém mais ia aplaudir de pé.
-5021  Aluguei em cima de um alfaiate. Ele mede todo mundo e nunca perguntou o meu tamanho.
+5019  Aristeu Vilarinho. A mesma assinatura liberou a carga do navio em 1988.
+5020  A praça ficou quieta. Faltava a janela do gabinete.
+5021  Aluguei este quarto em abril, em cima de um alfaiate. Paguei oito meses adiantados. Ele não perguntou nada.
 5022  Dezesseis postes, nove guardas. Dois dormindo.
-5023  De noite a praça é uma pergunta com lanterna. O quadro de luz fica na casinha da fonte.
-5024  Fuzil russo em segurança de cerveja. Anotado.
-5026  O Guto ia pelo porão, atrás do irmão. Eu ia pela janela, atrás de uma assinatura.
-5027  Terceiro andar. Carpete, bandeira e bombom. O dinheiro público tem cheiro de licor.
-5028  Ele mandou pintar o retrato antes da obra ficar pronta. A obra é o retrato.
-5029  Licor de cereja. Guardei dois. Um pra mim, um pra perícia.
+5023  Lanternas entre as árvores. Com os postes acesos não passo. O quadro de luz fica na casinha da fonte.
+5024  Fuzil russo na mão de segurança de cervejaria. Anotado.
+5026  O Guto entrava pelo porão, atrás do irmão. Eu ia pro terceiro andar. Não avisei.
+5027  O gabinete do secretário. O carpete ainda cheirava a cola.
+5028  Em 88 ele carimbava papel num balcão do porto. Agora tem retrato a óleo.
+5029  Bombom de licor de cereja. Meu pai trazia uma caixa igual, na volta de Hamburgo.
 5037  O velho da Estação. Ele me viu na caixa-d'água. Foi o único.
-5038  Edifício Alencastro. Dentista, contador, cartomante. Três jeitos de receber notícia ruim.
-5039  Todo mundo revista gaveta. Ninguém revista boia.
-5041  Vai deixar de ter.
-5042  Dez homens no palanque. Quatro cabos. Prefiro cabo.
-5043  5 pega o rifle. C olha pela luneta.
-5044  Embaixo da lona as lanternas andavam feito vaga-lume em saco de pão.
-5045  Bombom de licor em cima, onze desertores embaixo. A mesma gaveta.
-5046  O nome do meu pai era o quarto.
+5038  Edifício Alencastro. Só consultório, vazio de noite. Do terraço se vê a praça inteira.
+5039  Guardei aqui em maio. Ninguém abre caixa-d'água.
+5041  Estou vendo. Fique onde está.
+5042  Dez homens no palanque, quatro cabos no bicho. Fico com os cabos.
+5044  Embaixo da lona as lanternas ainda se mexiam. Eles iam achar a saída logo.
+5045  A gaveta não estava trancada. Ele nunca achou que viesse alguém.
+5046  Harlan Bay, dezembro de 1988.
 
 Quadrinho C
-9046  Mão no volante. O caderno, o senhor passa pra trás.
+9046  As duas mãos no volante. O caderno, passe pra trás.
 9047  Três homens iam me encontrar aqui às quatro. O senhor viu?
 
 Quadrinho O
 9058  O senhor não olha pra cima. Constatado.
 
 Quadrinho D
-9061  Celine Villa Flores. Eu acho carga que some.
+9061  Celine Villaflores. Eu acho carga que some.
 9063  Esta sumiu em 1988. A assinatura é do senhor.
 9064  Dezessete anos fechando baú. Já abriu algum?
 9067  Seu irmão entrou vivo no frigorífico. Às dez o turno vai embora.
-9069  Pela frente.
+9069  Não confie. O senhor entra pela frente.
 9070  Eu entro enquanto atiram no senhor.
 
 Quadrinho E
@@ -365,7 +387,7 @@ Quadrinho Z1
 9099  O senhor não perguntou.
 
 =====================================================
-CIDO  (11 falas)
+CIDO  (12 falas)
 =====================================================
 
 Fase 7. Galeria do Botafogo
@@ -382,70 +404,72 @@ Fase 7. Galeria do Botafogo
 
 Quadrinho A1
 9006  Tem um trem batendo aí atrás.
+9107  Vai esfriar. Na volta eu pego.
 
 =====================================================
 CAPANGAS (todo amigo grava todas)  (25 falas)
 =====================================================
 
 Viram o Guto
-8001  Olha ele ali, uai!
-8002  É o fiscal! Passa fogo!
-8003  Achei o homem!
-8004  Tá aqui! Tá aqui!
-8005  Sai daí, ô barnabé!
+8001  Ali! Tá ali!
+8002  Tá armado! Atira!
+8003  Achei! Aqui, ó!
+8004  Gente! Aqui!
+8005  Larga essa arma!
 
 Levaram tiro
-8006  Pegou ni mim!
-8007  Ai, carai!
-8008  Tô furado, sô!
-8009  Esse desgraçado atira!
+8006  Me acertou! Me acertou!
+8007  Ai, caralho!
+8008  Tô sangrando, gente!
+8009  Minha perna, ai!
 
 Caiu um deles
-8010  Ele derrubou o outro!
-8011  Perdemo mais um!
-8012  Fecha nele! Fecha!
-8013  Cê vai pagar, moço!
+8010  Caiu! Caiu mais um!
+8011  Levanta, rapaz! Levanta!
+8012  Fecha! Não deixa sair!
+8013  Cê vai pagar por isso!
 
 Recarregando
 8014  Carregando!
-8015  Segura aí, tô seco!
-8016  Cobre eu!
+8015  Segura aí, acabou a bala!
+8016  Me cobre aqui!
 
 Perderam de vista
-8017  Cadê o trem?
-8018  Sumiu. Olha atrás do balcão.
-8019  Foi pra onde, hein?
+8017  Perdi de vista.
+8018  Sumiu. Olha do outro lado.
+8019  Cês tão vendo alguma coisa?
 
 Dando a volta
 8020  Vou pela beirada!
-8021  Dá a volta nele!
-8022  Aperta, aperta!
+8021  Dá a volta! Por trás!
+8022  Vai, vai, vai!
 
 Sobrou um só
-8023  Ô moço... vamo conversar?
-8024  Sobrou eu. Que beleza.
-8025  Eu nem queria vir hoje.
+8023  Moço, eu tenho família.
+8024  Tem alguém aí ainda?
+8025  Hoje nem era o meu turno.
 
 =====================================================
-BOLETO  (11 falas)
+CAPANGA  (12 falas)
 =====================================================
 
-Fase 3. Hotel Beira-Mar
-3014  O Finado pede dois cafés todo domingo.
-3016  Ninguém. Esfria.
-3018  Uai. Dezembro.
-3019  Bom dia.
+Fase 1. Bar do Tonho
+1059  Uai.
+1060  Lá em cima! Na janela!
 
 Fase 4. Frigorífico
-4009  O Moacir.
-4011  Comprei uma toalha.
-4013  É. Combina.
+4004  Cê viu o homem que tá lá na doca?
+4005  Vi. Pediu café.
+4006  E cê deu?
+4007  Dei. Ele perguntou da minha mãe, que operou. Falou o nome dela.
+4032  Tá frio pra caralho, sô!
+4033  Por isso que o desgraçado veio de casaco!
 
-Fase 5. Praça Cívica
-5030  Esse aqui me deu aula.
-5032  História. Tirei seis.
-5034  O papel fala "local adequado".
-5036  É um buraco, Garapa.
+Fase 6. Secretaria do Frio
+6004  Fechou! Fechou comigo dentro!
+6005  Gira o outro, uai!
+6006  Qual? Não tô vendo nada!
+6007  O Finado sumiu foi aqui, perto do F!
 
 =====================================================
 PROFESSOR  (10 falas)
@@ -453,64 +477,66 @@ PROFESSOR  (10 falas)
 
 Fase 2. Estação
 2018  Moço. O das sete e quinze já passou?
-2020  Eu dava aula de História no Liceu. Agora eu espero ela passar.
-2021  As geladeiras saem do armazém 2, de madrugada. Tudo lacrado, direitinho. Gente séria.
-2023  De chumbo, uai.
-2024  O chefe da estação marcava tudo por ele. Até o cofre.
-2026  Pelo das sete e quinze.
-2027  Tem uma moça na caixa-d'água. Eu falo, mas ninguém confere.
+2020  Minha mulher embarcou nele. Era só uma semana. Eu dava aula no Liceu, não pude ir.
+2021  As geladeiras saem lacradas do armazém 2. Eles conversam aqui do lado. Acham que eu não escuto.
+2023  De chumbo, moço. Numerado.
+2024  O chefe da estação acertava tudo por aquele trem. Até o segredo da gaveta.
+2026  O das sete e quinze.
+2027  Tem uma moça em cima da caixa-d'água. Eu avisei os rapazes. Ninguém foi olhar.
 
 Fase 7. Galeria do Botafogo
-7013  Moço. O das sete e quinze tá atrasado.
-7014  Tá entrando água na estação.
+7013  Moço. O das sete e quinze está atrasado.
+7014  Está entrando água na estação.
 7016  Obrigado. O senhor é da Rede?
 
 =====================================================
-CAPANGA  (10 falas)
+BOLETO  (10 falas)
 =====================================================
+
+Fase 3. Hotel Beira-Mar
+3014  O Finado pede dois cafés todo domingo.
+3016  Ninguém. Esfria.
+3019  Bom dia.
 
 Fase 4. Frigorífico
-4004  Cê viu o homem que tá lá na doca?
-4005  Vi. Pediu café.
-4006  E cê deu?
-4007  Dei. Pôs quatro açúcar. Agora o turno tá tomando amargo.
-4032  Tá frio pra caralho, sô!
-4033  Por isso que o desgraçado veio de casaco!
+4009  O Moacir.
+4011  Comprei uma toalha.
+4013  Precisa. Tá chovendo em cima dele.
 
-Fase 6. Secretaria do Frio
-6004  Fechou! Fechou comigo dentro!
-6005  Gira o outro, uai!
-6006  Que outro? Tem trinta!
-6007  O Finado sumiu na letra F!
+Fase 5. Praça Cívica
+5030  Esse aqui me deu aula.
+5032  História. Passei de ano por causa dele.
+5034  O papel fala "local adequado".
+5036  É um buraco, Garapa.
 
 =====================================================
-TONHO  (8 falas)
+TONHO  (9 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
+1058  Guto! Não!
 1026  O quadro é lá no quintal. Levaram o fusível.
 1027  Tira o da geladeira. É emprestada mesmo.
-1029  Já era quente.
+1029  Primeiro a luz. Depois eu te conto.
 1032  Cê tá furado?
 1034  Guto, aqueles três ali...
-1036  Vieram cobrar a mesa.
-1038  Tem cadeira também. Sobe, sai pela janela. Vai, que a polícia daqui come aqui.
+1036  Não. Vieram cobrar a mesa.
+1038  Sobe e sai pela janela. Vai logo. O delegado que vem aí não é de ajudar a gente.
 
 Quadrinho A3
 9022  Vem tomar um café, Guto. Tem gente aqui querendo te ver.
 
 =====================================================
-GARAPA  (8 falas)
+GARAPA  (7 falas)
 =====================================================
 
 Fase 3. Hotel Beira-Mar
 3015  E quem vem?
-3017  E você tá trazendo panetone por quê?
 
 Fase 4. Frigorífico
 4008  Cê tirou quem no amigo secreto?
-4010  O Moacir travou, Boleto. Tá em pé na garagem desde sexta.
-4012  Põe no ombro dele.
+4010  O Moacir travou, Boleto. Tá em pé lá na doca desde sexta.
+4012  Agora ele não precisa mais.
 
 Fase 5. Praça Cívica
 5031  Aula de quê?
@@ -522,12 +548,12 @@ CARIMBO  (7 falas)
 =====================================================
 
 Fase 6. Secretaria do Frio
-6023  Chumbo! Veio dar entrada ou pedir vista?
+6023  Chumbo. Quanto tempo, rapaz. Senta aí, tem café na garrafa.
 6025  Lá embaixo, com cinco. Eu ia te ligar.
 6027  Também.
 6028  A pasta? Se eu soubesse, tinha vendido. O Cido passou uma tarde no fichário e saiu rindo.
-6029  Ele me pediu um documento novo pra quinta. Eu fiz. Ficou bom. Depois eu fiz uma ligação.
-6031  Enterrou. Um homem, uai. Só não era o seu.
+6029  Ele me pediu um documento novo, pra sumir. Eu fiz. Depois avisei o homem. Eu tenho filha, Chumbo.
+6031  Enterrou. Tinha um homem dentro. Só não era o seu.
 6033  Tava sem documento. Eu fiz um.
 
 =====================================================
@@ -536,10 +562,10 @@ TIÃO  (6 falas)
 
 Fase 1. Bar do Tonho
 1008  Diz que anda de sobretudo.
-1010  Em Goiânia.
-1012  Ele vem armado. Por isso que a gente é três.
-1014  Pra tratar bem.
-1016  Uai, Lourival. Larga esse pastel.
+1010  O Finado falou que ele não tira.
+1012  Vem. Por isso eu chamei vocês dois.
+1014  Aí eu mostro o que eu trouxe no bolso.
+1016  Tem que ser hoje. Larga esse pastel, Lourival.
 1017  Ó ele aí! É o do casaco!
 
 =====================================================
@@ -547,12 +573,12 @@ OLÍMPIO  (6 falas)
 =====================================================
 
 Fase 3. Hotel Beira-Mar
-3003  Dezoito a diária. Com vista pro mar, vinte.
-3005  Hóspede aqui é sagrado, moço.
-3007  O livro não é hóspede.
-3011  Elevador é pra hóspede, moço. Hóspede tem chave.
+3003  Dezoito a diária, adiantado. O senhor não tá com calor, não?
+3005  De hóspede eu não falo, moço.
+3007  O livro fica aberto aí. Eu tô ouvindo o rádio.
+3011  Sem chave de quarto ele não sobe, moço.
 3044  Acabou, moço?
-3046  A da frente, só amanhã. Pela piscina o senhor cai na garagem.
+3046  Essa da frente não levanta mais hoje. Pela piscina o senhor cai na garagem.
 
 =====================================================
 CRACHÁ  (5 falas)
@@ -561,11 +587,11 @@ CRACHÁ  (5 falas)
 Fase 1. Bar do Tonho
 1041  Procura direito. O homem dormiu aqui três noites.
 1043  Papel. Mala. Qualquer trem do Finado.
-1045  Presépio deixa.
+1045  É da falecida. Nisso aí cê não mexe.
 
 Fase 2. Estação
-2012  E esse povo aí, não incomoda?
-2014  Riram?
+2012  Esse povo parado aí não te incomoda?
+2014  E cê falou pra mulher dele?
 
 =====================================================
 VOZ  (5 falas)
@@ -586,7 +612,7 @@ QUIRINO  (4 falas)
 
 Fase 1. Bar do Tonho
 1007  Como é que a gente vai saber que é ele?
-1009  Em Goiânia?
+1009  Com esse calor?
 1011  E se ele vier armado?
 1019  Ele tá armado, Tião!
 
@@ -596,11 +622,11 @@ BONÉ  (4 falas)
 
 Fase 1. Bar do Tonho
 1042  Procurar o quê?
-1044  Tem um presépio.
+1044  Aqui só tem roupa de mulher. Tudo dobrado.
 
 Fase 2. Estação
-2013  Travado? Melhor plateia que tem. Contei a do papagaio três vezes.
-2015  Um piscou.
+2013  Acostuma. Aquele da ponta é meu vizinho de porta.
+2015  Falei que não tinha visto.
 
 =====================================================
 VOZ NA RUA  (3 falas)
@@ -617,18 +643,18 @@ MARRECO  (3 falas)
 
 Fase 2. Estação
 2004  O homem do casaco passou no Tonho.
-2006  Ficou lá.
-2008  Ficou no chão, Canela.
+2006  Ninguém voltou.
+2008  Eu sei quem tava, Canela. Olha a porta.
 
 =====================================================
 RÁDIO  (3 falas)
 =====================================================
 
 Fase 4. Frigorífico
-4002  E atenção. Choveu em Trindade, choveu em Goiânia. Em Anápolis a gente ainda está confirmando.
+4002  Chuva em Goiânia até domingo. Amanhã, às nove, o governo entrega a Merenda Gelada na Praça Cívica.
 
 Fase 7. Galeria do Botafogo
-7004  Garapa na escuta? Boleto na escuta? RÁDIO: Gente, alguém viu esses dois?
+7004  Garapa. Boleto. Responde. / Alguém viu esses dois hoje?
 7005  O magro foi pra grade. Segura quem vier.
 
 =====================================================
@@ -636,9 +662,9 @@ VALDÍVIO  (3 falas)
 =====================================================
 
 Fase 4. Frigorífico
-4038  Doutor Valdívio, prazer. O senhor marcou hora?
-4039  Seu irmão é educado. Só não colabora.
-4041  Aqui dentro, de tudo.
+4038  Doutor Valdívio, prazer. Limpa o pé, que eu mandei lavar.
+4039  Seu irmão passou o dia aqui embaixo. Educado. Não contou onde guardou a pasta.
+4041  Isso é da Secretaria. Eu só guardo o que me mandam guardar.
 
 =====================================================
 GUARDA  (3 falas)
@@ -646,34 +672,34 @@ GUARDA  (3 falas)
 
 Fase 5. Praça Cívica
 5008  Ô, o coreto apagou! Vou lá ver.
-5009  Quem apagou? GUARDA: Foi o bicho, uai! O bicho deitou!
+5009  Caiu tudo em cima da gente! / Nélson! Cadê o Nélson?
 
 Fase 6. Secretaria do Frio
-6002  Cem! Quem é cem?
+6002  Ele tá acertando o painel! Tá na fila dos guichês!
 
 =====================================================
 LOURIVAL  (2 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
-1013  O Finado falou o quê?
-1015  Tratar bem como?
+1013  E se ele não quiser escutar?
+1015  Podia ter deixado pra depois do Natal.
 
 =====================================================
 CANELA  (2 falas)
 =====================================================
 
 Fase 2. Estação
-2005  E o pessoal?
-2007  Ficou bebendo?
+2005  E o pessoal que foi pra lá?
+2007  O Dirceu tava com eles.
 
 =====================================================
 VENDEDOR  (2 falas)
 =====================================================
 
 Fase 3. Hotel Beira-Mar
-3033  Enciclopédia em doze vezes. O senhor tem filho?
-3035  Volta em horário comercial.
+3033  Eu falei pro seu Olímpio. Sexta eu acerto.
+3035  Se perguntarem, eu tô viajando.
 
 =====================================================
 HÓSPEDE  (2 falas)
@@ -681,4 +707,4 @@ HÓSPEDE  (2 falas)
 
 Fase 3. Hotel Beira-Mar
 3040  Tem gente querendo dormir, porra!
-3041  Isso não vem na diária, não, né?
+3041  Sai de perto da porta, Neusa. Deita no chão!
