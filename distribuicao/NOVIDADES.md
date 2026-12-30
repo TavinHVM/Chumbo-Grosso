@@ -4,7 +4,7 @@ Aparece no instalador e no GitHub. Uma frase por linha, do jeito que você conta
 
 ## 0.10.1
 Os inimigos têm voz: gritam, avisam os outros e reclamam, cada um com a sua.
-O Guto, a Celine e o Cido estão de rosto novo, pra quem tem o código da turma.
+O Guto, a Celine, o Cido e o doutor estão de rosto novo, pra quem tem o código da turma.
 O instalador agora pergunta o código dos rostos logo no começo.
 
 ## 0.10.0

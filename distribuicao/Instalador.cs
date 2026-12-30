@@ -543,7 +543,7 @@ namespace ChumboGrosso
         void TelaDoCodigo(string sai)
         {
             _perguntou = true; _aviso = ""; _campo.Text = "";
-            Mostra(Tela.Codigo, "Os rostos da turma", "O Gustavo mandou um código? Cole aqui.\nSem ele, entra um boneco qualquer no lugar do Guto, da Celine e do resto da turma.", "Confirmar", ConferirCodigo, sai, VoltarDoCodigo, null, null);
+            Mostra(Tela.Codigo, "Os rostos da turma", "O Gustavo mandou um código? Cole aqui.\nSem ele, a turma aparece com bonecos genéricos.", "Confirmar", ConferirCodigo, sai, VoltarDoCodigo, null, null);
         }
 
         void VoltarDoCodigo()
