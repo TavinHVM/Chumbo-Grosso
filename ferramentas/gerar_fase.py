@@ -100,18 +100,20 @@ def cores(n):
 # letra de placa: em vez de recorte 3D liso (parecia plastico), tinta pintada a mao ou com molde, gasta (letreiro.py)
 import letreiro as _lt
 import regua as _rg
-ESTICA = {"muro", "friso", "chapa", "laje", "piso_", "forro_", "chao_", "corredor", "quarto", "patamar", "pat2", "chao_s", "teto_s", "par_b", "sanca", "_instala"}   # o que e parede, piso, forro e friso: a regua (regua.py) estica; movel anda inteiro
+ESTICA = {"muro", "friso", "chapa", "laje", "piso_", "forro_", "chao_", "corredor", "quarto", "patamar", "pat2", "chao_s", "teto_s", "par_b", "sanca", "_instala", "comodo", "rolo", "fach"}   # o que e parede, piso, forro e friso: a regua (regua.py) estica; movel anda inteiro
 def _jeito():
-    """de quem e a peca: "mole" estica, "duro" anda pelo proprio meio, (x, z) anda junto com o movel de que faz parte"""
-    f = sys._getframe(2)
-    for _ in range(9):
-        if f is None or f.f_code.co_name == "<module>": return None
-        c = f.f_code
-        if c.co_name in ESTICA: return "mole"
-        if c.co_name == "fig": return "duro"
-        a = c.co_varnames[:c.co_argcount]
-        if "x" in a: return (float(f.f_locals["x"]), float(f.f_locals["z"]) if "z" in a else None)
+    """de quem e a peca: "mole" estica, "duro" anda pelo proprio meio, (x, z) anda junto com o movel de que faz parte.
+    Vale a funcao mais de fora que recebe um lugar: a roda do onibus chama com medida do onibus, quem sabe onde ele esta e o onibus"""
+    f = sys._getframe(2); mole = so_x = None; ancora = None
+    while f is not None and f.f_code.co_name != "<module>":
+        c = f.f_code; a = c.co_varnames[:c.co_argcount]; l = f.f_locals
+        if c.co_name in ESTICA: mole = "mole"
+        elif c.co_name == "fig": mole = mole or "duro"
+        for u, v in (("x", "z"), ("px", "pz")):
+            if u in a and v in a: ancora = (float(l[u]), float(l[v]))
+        if "x" in a and "z" not in a: so_x = (float(l["x"]), None)
         f = f.f_back
+    return ancora or mole or so_x
 JEITO, SOLJ, CILJ = {}, {}, {}
 _por_0 = por
 def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), esc=1., grupo="fixo", divide=0.):
@@ -154,7 +156,7 @@ def _regua():
     for i, q in enumerate(JANELAS): p, t = _rg.estica(FASE, q[:3], q[3:6], False, True); JANELAS[i] = [round(float(v), 3) for v in (*p, *t)]
     for i, (p, n, d, w, e) in enumerate(PASSAGENS): PASSAGENS[i] = (L_(p), n, d, w, e)
     OLHOS[:] = [L_(p) for p in OLHOS]
-    for r in RAMPAS: c = ((r[0] + r[1]) / 2, (r[3] + r[5]) / 2, (r[2] + r[4]) / 2); X, Z = _rg.LINHAS[FASE](*c); r[0], r[1], r[2], r[4] = float(_rg.anda(r[0], X)), float(_rg.anda(r[1], X)), float(_rg.anda(r[2], Z)), float(_rg.anda(r[4], Z))
+    for r in globals().get("RAMPAS", []): c = ((r[0] + r[1]) / 2, (r[3] + r[5]) / 2, (r[2] + r[4]) / 2); X, Z = _rg.LINHAS[FASE](*c); r[0], r[1], r[2], r[4] = float(_rg.anda(r[0], X)), float(_rg.anda(r[1], X)), float(_rg.anda(r[2], Z)), float(_rg.anda(r[4], Z))
     print("regua:", nv, "pecas,", nm, "faces esticadas; movel em cima da linha:", len(avisa), flush=True)
     if "confere" in sys.argv or "mede" in sys.argv: [print("  em cima da linha", *q) for q in sorted(avisa, reverse=True)[:60]]
 class _Letra(tuple): pass
@@ -372,7 +374,7 @@ def denso(P, passo):
         n = max(1, round(math.dist(a, b) / passo)); out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
     return out
 ALT = 3.5
-PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_quarteirao", "cidade", "bar_luz"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "cidade", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "cidade", "fri_luz"]}
+PARTES = {"objetos": ["obj_pecas", "obj_armas", "obj_armas_2"], "bar": ["bar_predio", "bar_dentro", "bar_rua", "bar_pecas", "bar_quarteirao", "cidade", "bar_luz", "bar_folga"], "estacao": ["comum_rua", "est_predio", "est_dentro", "est_trem", "est_pecas", "cidade", "est_luz"], "frigorifico": ["comum_rua", "fri_predio", "fri_dentro", "fri_frio", "fri_patio", "fri_pecas", "cidade", "fri_luz"]}
 PARTES["armas"] = ["obj_pecas", "obj_armas", "obj_armas_2", "obj_armas_3"]
 PARTES["hotel"] = ["comum_rua", "hot_predio", "hot_terreo", "hot_andares", "hot_porao", "hot_rua", "hot_pecas", "cidade", "hot_luz"]
 PARTES["praca"] = ["comum_rua", "pra_praca", "fachada", "pra_predios", "pra_pecas", "cidade", "pra_luz"]
@@ -380,7 +382,7 @@ PARTES["galeria"] = ["comum_rua", "gal_tunel", "gal_luz"]
 PARTES["secretaria"] = ["comum_rua", "sec_predio", "sec_sub", "sec_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []
 # x0, x1, z0, z1 do piso que o jogo desenha (reflexo), pra ele tambem receber luz assada
-AREA_CHAO = {"bar": (-48, 18, -20.2, 15.8), "estacao": (-16, 31.2, -17.02, 17.2), "hotel": (-33.5, 36.5, -20.8, 14.9), "frigorifico": (-30.2, 30.2, -50.2, 36.3), "praca": (-48, 60, -44, 86), "secretaria": (-20, 20, 5.8, 40)}.get(FASE, (0, 1, 0, 1))
+AREA_CHAO = {"bar": (-49.4, 18, -20.2, 18.8), "estacao": (-16, 31.2, -17.02, 17.2), "hotel": (-33.5, 36.5, -20.8, 14.9), "frigorifico": (-30.2, 30.2, -50.2, 36.3), "praca": (-48, 60, -44, 86), "secretaria": (-20, 20, 5.8, 40)}.get(FASE, (0, 1, 0, 1))
 if FASE in ("secretaria", "frigorifico", "hotel", "estacao", "praca", "galeria"):
     _por_t = por
     def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), *a, **k):

@@ -33,7 +33,13 @@ def _hotel(x, y, z):
     elif nv == "T": Z = [(-7.35 if x < 7.05 else -6.6 if x > 14.6 else -7.8, -1.2)]
     else: Z = [(-8.95, -.6), (-8.85, -.6)]
     return X, Z
-LINHAS = {"hotel": _hotel}
+# Bar: a rua ganha 3 m do outro lado (os carros descolam do muro e nasce uma calcada la), e o sobrado do Tonho 1,4 m pro lado do beco.
+# Beco, alfaiataria, ponto e tudo mais a oeste vao junto
+def _bar(x, y, z):
+    X = [(-11.1 if z > 1.5 else -12.3 if z > -5.7 else -11.5 if z > -10.155 else -12.6, -1.4)]
+    Z = [(10., 3.)] if x < -44 else [(12., 1.2), (15.55 if 7.5 < x < 11.7 else 14.98, 1.8)]
+    return X, Z
+LINHAS = {"hotel": _hotel, "bar": _bar}
 
 def anda(v, cortes):
     """uma coordenada (ou vetor delas) depois dos cortes"""
