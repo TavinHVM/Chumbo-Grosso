@@ -755,7 +755,7 @@ func _filtrar_golpe(e_chute: bool) -> void:
 		if n.begins_with("Aba"):
 			continue
 		var perna := "Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips"]
-		var tronco := n in ["Abdomen", "Torso", "Chest", "Neck", "Head"]
+		var tronco := n in ["Abdomen", "Torso"]
 		_filtro_golpe.set_filter_path(NodePath("CharacterArmature/Skeleton3D:" + n), perna or tronco if e_chute else not perna)
 
 ## Comeca uma pancada. Devolve [quanto falta pro acerto, quanto dura]
