@@ -375,6 +375,7 @@ func _comecar_mergulho(quer: Vector2) -> void:
 		_som_lento()
 
 var _salto := {}
+var _sem_cerca := 0.0
 ## Mergulho por dentro de uma janela: vai de onde esta ate o vao, passa pro lado de fora e dali segue caindo sozinho, tudo em camera lenta
 func saltar(vao: Vector3, fora: Vector3, embalo: Vector3, olha: float) -> void:
 	_levantar()
@@ -383,6 +384,7 @@ func saltar(vao: Vector3, fora: Vector3, embalo: Vector3, olha: float) -> void:
 	_comecar_mergulho(Vector2(0, 1))
 	_dir_acao = Vector3(fora.x - vao.x, 0, fora.z - vao.z).normalized()
 	_forma.disabled = true
+	_sem_cerca = _relogio + 1.7
 	_lento_ate = INF
 	_som_lento()
 
@@ -1108,7 +1110,8 @@ func _parar_na_parede(espaco: PhysicsDirectSpaceState3D, de: Vector3, ate: Vecto
 	q.shape = e
 	q.transform = Transform3D(Basis.IDENTITY, de)
 	q.motion = ate - de
-	q.collision_mask = 1 | Cenario.SO_CAMERA
+	# pulando a janela a lente passa pelo vao junto com ele
+	q.collision_mask = 1 if _relogio < _sem_cerca else 1 | (1 << 7) | Cenario.SO_CAMERA
 	var r := espaco.cast_motion(q)
 	return de.lerp(ate, r[0])
 

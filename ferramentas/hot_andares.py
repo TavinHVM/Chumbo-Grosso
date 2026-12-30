@@ -86,7 +86,7 @@ for a, b, L_ in ((0., 5.2, [(.9, 2.02, 0, 2.15)]), (5.4, 10.6, []), (10.8, XE, [
 # 21, familia que saiu correndo
 cama(14.6, -1.5, 90, y, "colcha", False) if False else None; cama(14.85, -4.9, -90, y, "colcha", False); criado(15.5, -3.7, -90, y); abajur(15.5, y + .615, -3.7, True); cama(12.0, -1.5, 180, y, "lencol", False, .9); guarda_roupa(11.4, -6.9, 90, y, 1.3, aberto=True); mala(13.4, y, -3.1, 30); cx("lencol", (13.2, y + .03, -2.5), (.6, .05, .4), .02, (0, 40, 0)); cx("azul", (13.8, y + .03, -2.3), (.4, .05, .5), .02, (0, 10, 0)); cortina(12.2, "2", (.7, .2)); cortina(14.6, "2", (.4, .7)); tapete(12.2, 14.6, -4.4, -2.2, y); fig("marinha", (15.835, y + 1.8, -5.6), 1.0, .75, (0, -90, 0), borda="madeira_escura"); lampada(13.0, -3.9, "2", True, .5); papeis(11.4, 15, -7, -1, y, 5)
 # 22, banho pingando, jogo de carta interrompido
-cama(9.6, -6.6, 0, y, "colcha", False) if False else None; cama(6.45, -1.6, 180, y); criado(7.5, -.6, 180, y); abajur(7.5, y + .615, -.6, False); mesa_y = y
+cama(9.6, -6.6, 0, y, "colcha", False) if False else None; cama(8.55, -1.6, 180, y); criado(7.5, -.6, 180, y); abajur(7.5, y + .615, -.6, False); mesa_y = y
 gira("madeira", [(0, .7), (.5, .7), (.51, .72), (.5, .74), (0, .74)], (8.4, y, -4.2), 24); gira("madeira_escura", [(.24, 0), (.25, .03), (.05, .07), (.04, .6), (.2, .7)], (8.4, y, -4.2), 14); sol((8.4, y + .37, -4.2), (.86, .74, .86))
 for i in range(12): cx("papel", (8.4 + .3 * math.cos(i * 1.9), y + .744 + i * .0008, -4.2 + .28 * math.sin(i * 2.3)), (.06, .001, .09), 0, (0, i * 47, 0))
 def cad(x, z, ry, yy, cai=False):

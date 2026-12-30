@@ -56,7 +56,7 @@ def compressor(x, z, ry):
 compressor(-20.5, -35.0, 0); compressor(-20.5, -39.2, 0); compressor(-13.6, -42.6, 180)
 def vaso(x, z, ry, L=4.2, r=.62, y=1.25):
     """tanque deitado de liquido"""
-    q = Q3(x, z, ry); por("chapa", torno([(0, -L / 2 - .3), (r * .55, -L / 2 - .22), (r * .9, -L / 2 - .08), (r, -L / 2)] + [(r, v) for v in np.linspace(-L / 2, L / 2, 7)[1:]] + [(r * .9, L / 2 + .08), (r * .55, L / 2 + .22), (0, L / 2 + .3)], 24), q(0, y, 0), (0, ry, 90)); [por("concreto", caixa(.3, y - .2, 1.0, .03), q(a, (y - .2) / 2, 0), (0, ry, 0)) for a in (-L / 3, L / 3)]; por("branco", texto("LÍQUIDO", "bebas", .42, .004, 0), q(0, y + .05, r + .004), (0, ry, 0)); metal((x, y / 2 + .3, z), (L + .4, y + r, 1.1), ry)
+    q = Q3(x, z, ry); [por("aco_velho", torno([(r - .01, v - .035), (r + .012, v - .03), (r + .016, v), (r + .012, v + .03), (r - .01, v + .035)], 24), q(0, y, 0), (0, ry, 90)) for v in (-L / 2, -L / 6, L / 6, L / 2)]; por("vagao_c", torno([(0, -L / 2 - .3), (r * .55, -L / 2 - .22), (r * .9, -L / 2 - .08), (r, -L / 2)] + [(r, v) for v in np.linspace(-L / 2, L / 2, 7)[1:]] + [(r * .9, L / 2 + .08), (r * .55, L / 2 + .22), (0, L / 2 + .3)], 24), q(0, y, 0), (0, ry, 90)); [por("concreto", caixa(.3, y - .2, 1.0, .03), q(a, (y - .2) / 2, 0), (0, ry, 0)) for a in (-L / 3, L / 3)]; por("branco", texto("LÍQUIDO", "bebas", .42, .004, 0), q(0, y + .05, r + .004), (0, ry, 0)); metal((x, y / 2 + .3, z), (L + .4, y + r, 1.1), ry)
 vaso(-24.6, -41.6, 90, 4.6); vaso(-11.0, -29.7, 0, 4.0)
 # cavalete dos registros, encostado na parede da camara 3: o puzzle. as rodas e os ponteiros sao pecas soltas
 RX, RZ = -6.65, (-34.0, -35.2, -36.4)

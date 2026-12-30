@@ -142,14 +142,18 @@ func _ver_andares() -> void:
 	if p.y < -0.3:
 		v = "S"
 		c = "S"
+		if p.x < -8.0 and p.y > -2.2:
+			v += "T"
 		if escada and p.y > -4.2 or p.x < -7.9:
 			v += "TR"
 			c += "T" if escada else "R"
 	else:
 		v = "R" + ("T" if p.y < 7.6 else "") + ("1" if p.y < 9.4 else "") + ("2" if p.y < 12.4 else "") + "3"
-		if _desceu and escada and p.y < 0.8:
+		# a escada que desce pra piscina aparece da portaria inteira, e a garagem existe inteira pra quem esta na rampa dela
+		if p.y < 4.0 and p.z < 0.6 and p.x < 7.3:
 			v += "S"
-			c += "S"
+			if p.z < -4.0 or p.x < -8.0:
+				c += "S"
 		if p.y < 4.0:
 			c += "TR" + ("j" if p.z > 0.5 else "") + ("1" if p.z < -9.6 else "")
 		elif p.y < 7.2:
@@ -770,7 +774,7 @@ func _roteiro() -> void:
 	gatilho(Vector3(-10.9, Y3 + 1, -6.6), Vector3(2.4, 2.6, 1.6), func() -> void:
 		if marco < 3:
 			_entrou_no_34())
-	_ficha["portao"] = usavel(Vector3(-11.1, 0.5, -1.3), "Levantar o portão", _levantar_portao, 2.6)
+	_ficha["portao"] = usavel(Vector3(-13.2, 0.4, -0.1), "Levantar o portão", _levantar_portao, 3.0)
 	gatilho(Vector3(-13.4, 1, 11.9), Vector3(7.0, 3, 4.2), func() -> void:
 		if marco >= 3:
 			_fim_da_fase())

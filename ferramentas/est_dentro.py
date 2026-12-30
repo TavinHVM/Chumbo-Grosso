@@ -8,7 +8,7 @@ def banco(x, z, ry, L=2.6, mat="madeira", tomb=False):
     for u in (-L / 2 + .1, 0, L / 2 - .1):
         for l in (-1, 1): por("ferro", cano([q(u, .9, 0), q(u, .5, l * .1), q(u, .4, l * .4), q(u, .02, l * .44)], .018, 6)); por("ferro", cano([q(u, .4, l * .12), q(u, .02, l * .1)], .018, 6))
     por(mat, cano([q(-L / 2, .93, 0), q(L / 2, .93, 0)], .028, 8)); sol((x, .45, z), (L, .9, .8), ry)
-for x, z, ry in ((-1.9, -5.4, 90), (1.9, -5.6, 90), (5.4, -6.2, 0), (5.2, -1.6, 4), (-5.6, -6.4, 88)): banco(x, z, ry)
+for x, z, ry in ((-1.9, -5.4, 90), (1.9, -5.6, 90), (5.4, -6.2, 0), (5.95, -1.7, 4), (-5.6, -6.4, 88)): banco(x, z, ry)
 # balcao dos guiches, visto dos dois lados
 for a, b in G:
     c = (a + b) / 2; cx("madeira_escura", (-7.15, 1.03, c), (.62, .05, 1.16), .015, seg=2); moldura_g = [(-6.98, y, z) for z, y in [(a - .04, 1.05), (a - .04, 1.95)] + [(c - .54 * math.cos(t), 1.95 + .34 * math.sin(t)) for t in np.linspace(0, pi, 14)] + [(b + .04, 1.95), (b + .04, 1.05)]]; por("madeira_escura", cano(moldura_g, .045, 7))
@@ -87,7 +87,7 @@ def arquivo(x, z, ry, mat="lata_verde", aberta=-1):
     q = loc(x, z, ry); por(mat, caixa(.46, 1.32, .62, .012), q(0, .67, 0), (0, ry, 0))
     for k in range(4): f = .3 if k == aberta else 0; por(mat, caixa(.42, .29, .03 + f, .008), q(0, .2 + k * .315, .32 + f / 2), (0, ry, 0)); por("inox", caixa(.12, .02, .03, .005), q(0, .22 + k * .315, .345 + f), (0, ry, 0)); por("papel", caixa(.09, .045, .004, 0), q(0, .28 + k * .315, .337 + f), (0, ry, 0))
     sol((x, .67, z), (.46, 1.34, .66), ry)
-for i, z in enumerate((-9.9, -9.42, -8.94)): arquivo(-7.62, z, -90, ("lata_verde", "lata_cinza", "lata_verde")[i], (2, -1, 0)[i])
+for i, z in enumerate((-10.87, -10.39, -9.91)): arquivo(-7.62, z, -90, ("lata_verde", "lata_cinza", "lata_verde")[i], (2, -1, 0)[i])
 por("lata_verde", caixa(.8, 1.05, .7, .04, 3), (-13.55, .56, -10.5), (0, 90, 0)); por("latao", torno([(0, 0), (.06, 0), (.06, .03), (0, .035)], 18), (-13.19, .7, -10.4), (0, 0, -90)); por("inox", cano([(-13.14, .55 + .09 * math.cos(a), -10.62 + .09 * math.sin(a)) for a in np.linspace(0, 2 * pi, 14, endpoint=False)], .009, 6, True)); sol((-13.55, .56, -10.5), (.7, 1.1, .8))
 cx("madeira_escura", (-13.985, 2.15, -9.4), (.03, 1.3, 1.9), .008); fig("mapa", (-13.965, 2.15, -9.4), 1.8, 1.2, (0, 90, 0)); estante(-11.9, -5.6, 180, 1.5, 2.2)
 banco(-13.4, -6.9, 90, 1.5); pendente(-10.4, -8.2, HW, 2.45); fig("folhinha", (-8.1, 1.95, -5.31), .4, .6, (0, 180, 1))
@@ -95,14 +95,14 @@ for i in range(16): jornal(-13 + sorte() * 5, -5.9 - sorte() * 4.6, sorte() * 36
 for i in range(3): copo_lagoinha(-9.6 + i * .16, -6.95 - i * .06, .797, "cafe" if i else None)
 
 # ------------------------------- sala de espera (onde os travados ficam, e o Professor)
-banco(8.3, -2.6, 90, 2.2); banco(11.0, -6.7, 2, 2.4); banco(12.6, -3.4, 90, 2.4); colchao(8.2, -6.9, 8); colchao(9.6, -1.0, 88); colchao(12.4, -.95, 95, "papelao")
+banco(8.3, -2.6, 90, 2.2); banco(10.1, -6.7, 2, 2.4); banco(12.6, -3.4, 90, 2.4); colchao(8.2, -6.9, 8); colchao(9.6, -1.0, 88); colchao(12.4, -.95, 95, "papelao")
 for i in range(16): jornal(7.9 + sorte() * 5, -.7 - sorte() * 6.8, sorte() * 360)
 for i in range(14): lata_bebida(7.9 + sorte() * 5, -.7 - sorte() * 6.6, deitada=sorte() < .6)
 caixote(10.4, 0, -3.9, (.8, .55, .6), 20, marca=False); gira("luz_quente", [(0, 0), (.012, .0), (.008, .025), (0, .045)], (10.3, .66, -3.95), 8); gira("branco", [(0, 0), (.022, 0), (.02, .1), (0, .1)], (10.3, .555, -3.95), 10); gira("inox", [(0, 0), (.06, 0), (.065, .17), (.05, .2), (.03, .22), (.03, .27), (0, .275)], (10.6, .555, -3.85), 16); cx("couro", (10.35, .57, -3.72), (.2, .03, .27), .005, (0, 30, 0)); pendente(10.4, -4.0, HW, 2.7, "lata_cinza", False)
 por("branco", texto("AQUI SE ESPERA", "bebas", .3, .004, 0), (10.4, 3.05, -7.99)); fig("cartaz_circo", (13.485, 2.0, -5.5), .6, .86, (0, -90, 3)); fig("cartaz_baile", (13.485, 2.05, -6.4), .6, .86, (0, -90, -2))
 
 # ------------------------------- plataforma
-for x, ry in ((-10.2, 2), (-2.0, -3), (8.6, 1), (25.0, 0)): banco(x, -12.1, ry, 2.4)
+for x, ry in ((-10.2, 2), (-1.8, -3), (7.4, 1), (25.0, 0)): banco(x, -12.1, ry, 2.4)
 for x, t in ((-6.6, "GOIÂNIA"), (11.0, "GOIÂNIA"), (27.2, "GOIÂNIA")):
     for d in (-.9, .9): tubo("ferro", [(x + d, HP, -14.4), (x + d, 3.35, -14.4)], .012, 5)
     cx("lata_azul", (x, 3.1, -14.4), (2.4, .52, .06), .015, seg=2); [por("branco", texto(t, "bebas", .36, .004, 0), (x, 3.13, -14.4 + l * .033), (0, 0 if l > 0 else 180, 0)) for l in (-1, 1)]; [por("branco", texto("ALT. 749 M    KM 0", "bebas", .1, .003, 0), (x, 2.91, -14.4 + l * .033), (0, 0 if l > 0 else 180, 0)) for l in (-1, 1)]

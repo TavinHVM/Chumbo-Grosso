@@ -106,6 +106,7 @@ for i in range(160): a = r_q.random(); por("verde" if i % 3 else "branco", (np.a
 # sobrado por fora: costas (z -10) com porta la em cima, e a parede que sobe por cima do bar
 muro((-8.3, -10.0), (-14.0, -10.0), 0, 6.5, .3, [(.65, 1.8, YS_, YS_ + 2.15), (3.4, 4.5, YS_ + 1.0, YS_ + 2.1)], [(1.0, "concreto"), (None, "desc_verde")], (), topo="concreto"); cx("tabua_azul", (-8.93, YS_ + 1.06, -10.62), (.03, 2.08, 1.08), .006) ; [por("ferro", caixa(.02, 1.1, .02, 0), (-11.75 - .1 + d, YS_ + 1.55, -10.12)) for d in np.arange(-.45, .7, .15)]
 muro((-8.3, 5.9), (-8.3, -10.0), 3.5, 6.5, .3, (), [(None, "desc_verde")], (), topo="concreto"); por("telha", caixa(6.4, .09, 9.0, 0), (-11.15, 7.2, 1.6), (12, 0, 0), divide=1.2); por("telha", caixa(6.4, .09, 8.2, 0), (-11.15, 7.2, -6.6), (-12, 0, 0), divide=1.2)
+cx("concreto", (-8.3, 1.95, -10.36), (.42, 3.9, .86), .02, seg=2, div=PASSO)      # pilar no encontro das duas casas: ficava uma fresta preta ali embaixo do patamar
 # escada de concreto encostada nas costas do bar, subindo pra oeste
 EX0, EX1, EZ = -1.6, -7.2, -11.45; nE = 20
 for i in range(nE): x = EX0 + (EX1 - EX0) * (i + .5) / nE; yt = YS_ * (i + 1) / nE; cx("concreto", (x, yt / 2, EZ), (abs(EX1 - EX0) / nE + .01, yt, 1.3), .012)
@@ -118,9 +119,7 @@ cx("lata_cinza", (-12.2, 1.55, -10.22), (.62, .8, .16), .02, seg=2); cx("lata_ci
 cx("concreto", (7.45, .45, -11.4), (1.3, .9, .7), .04, seg=2); cx("preto", (7.45, .902, -11.4), (1.0, .01, .45), 0); sol((7.45, .45, -11.4), (1.3, .9, .7)); tubo("lata_cinza", [(7.45, 1.5, -10.78), (7.45, 1.5, -11.1), (7.45, 1.38, -11.12)], .016, 7)
 for z in (-14.2, -15.2): tubo("fio", catenaria((-6.5, 2.35, z), (3.6, 2.35, z), .22, 16), .006, 4)
 [tubo("ferro", [(x, 0, -14.7), (x, 2.4, -14.7)], .03, 8) for x in (-6.5, 3.6)]; [tubo("ferro", [(x, 2.35, -14.0), (x, 2.35, -15.4)], .02, 6) for x in (-6.5, 3.6)]; [cil((x, 1.2, -14.7), .1, 2.4) for x in (-6.5, 3.6)]
-def roupa(x, z, w, h_, mat):   # pano pendurado, com barriga e dobra
-    n, m_ = 14, 14; V = np.array([((i / n - .5) * w, -(j / m_) * h_, .05 * math.sin(i * 1.9 + x) * (j / m_) + .03 * math.sin(i * .8 + j * .5)) for j in range(m_ + 1) for i in range(n + 1)]); y = 2.2 + .02 * abs(x) * .3; F = [[j * (n + 1) + i, (j + 1) * (n + 1) + i, (j + 1) * (n + 1) + i + 1, j * (n + 1) + i + 1] for j in range(m_) for i in range(n)]; por(mat, dois_lados(V, F), (x, y - .05, z), grupo="fixo_v"); [cx("caixote", (x + d * w * .42, y - .03, z), (.02, .07, .02), .003) for d in (-1, 1)]
-for x, z, w, h_, mt in ((-5.2, -14.2, 1.5, 1.5, "lencol"), (-3.3, -14.2, .6, .8, "branco"), (-2.3, -15.2, 1.6, 1.6, "lencol"), (-.4, -14.2, .55, .75, "azul"), (.6, -15.2, .9, .9, "papel"), (2.0, -14.2, 1.4, 1.45, "colcha"), (-5.6, -15.2, .5, .8, "vermelho")): roupa(x, z, w, h_, mt)
+# a roupa do varal e pano de verdade, feito no jogo (scripts/varal.gd)
 for i, (x, z, n_) in enumerate(((7.3, -13.2, 4), (7.3, -13.75, 2), (6.75, -13.3, 1), (-1.9, -10.95 - .9, 0), (7.35, -14.3, 3), (3.6, -11.1, 3), (3.05, -11.1, 1))):
     if n_: [engradado(x, k * .302, z, ("lata_a", "vermelho", "lata_verde")[(i + k) % 3], 3 * math.sin(i * 5 + k)) for k in range(n_)]; sol((x, .151 * n_, z), (.52, .302 * n_, .42))
 cx("lata_branca", (-13.4, .85, -14.0), (.72, 1.7, .68), .06, seg=3); cx("ferro", (-13.02, 1.1, -13.78), (.03, .4, .03), .008); sol((-13.4, .85, -14.0), (.75, 1.7, .7)); tambor(-13.4, -15.2, "lata_azul"); tambor(-13.3, -16.0, "lata_v")

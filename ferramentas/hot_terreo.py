@@ -66,12 +66,12 @@ def palmeira(x, z, alt=1.9, y=0, seed=1, vaso="pastilha"):
             for l in (-1, 1): n = len(V); q0 = p[j]; V += [q0, q0 + (p[j] - p[j - 1]) * .55, q0 + lat * l * w + d * .08 + [0, -.08 - .05 * r.random(), 0]]; F.append([n, n + 1, n + 2] if l > 0 else [n + 1, n, n + 2])
         por("planta", cano(p, .007, 4))
     por("planta", dois_lados(np.array(V), F)); cil((x, y + .25, z), .26, .5)
-sofa_h(-1.0, -1.1, 180); poltrona_h(-3.0, -2.3, 100); poltrona_h(1.1, -2.7, -70) if False else None; mesinha(-1.1, -2.5); cx("papel", (-1.2, .46, -2.45), (.22, .012, .3), .002, (0, 20, 0)); cx("azul", (-1.0, .457, -2.6), (.2, .008, .28), .002, (0, -14, 0))
+sofa_h(-4.95, -.66, 180); poltrona_h(-3.05, -1.75, -72); poltrona_h(1.1, -2.7, -70) if False else None; mesinha(-4.75, -2.0); cx("papel", (-4.85, .46, -1.95), (.22, .012, .3), .002, (0, 20, 0)); cx("azul", (-4.65, .457, -2.1), (.2, .008, .28), .002, (0, -14, 0))
 sofa_h(5.0, -9.4, 0, "couro_verde", 1.0) if False else None; poltrona_h(6.2, -1.0, 200, "couro_verde"); poltrona_h(4.4, -1.0, 170, "couro_verde"); mesinha(5.3, -.9, .3, .5); abajur(5.3, .5, -.9, False)
-for x, z, a, s in ((-8.4, -9.4, 1.9, 1), (6.4, -8.95, 1.7, 2), (2.0, -1.0, 2.1, 3), (-5.0, -.75, 1.8, 4)): palmeira(x, z, a, 0, s)
+for x, z, a, s in ((-8.4, -9.4, 1.9, 1), (6.4, -8.95, 1.7, 2), (2.35, -.75, 2.1, 3), (-2.45, -.62, 1.8, 4)): palmeira(x, z, a, 0, s)
 def mala(x, y, z, ry, t=(.62, .42, .18), mat="couro"): q = loc(x, z, ry, y); por(mat, caixa(*t, .03, 2), q(0, t[1] / 2, 0), (0, ry, 0)); por("latao", cano([q(-.08, t[1], 0), q(-.07, t[1] + .05, 0), q(.07, t[1] + .05, 0), q(.08, t[1], 0)], .011, 6)); [por("latao", caixa(.05, .05, .01, .003), q(l * t[0] * .3, t[1] * .8, t[2] / 2), (0, ry, 0)) for l in (-1, 1)]
 mala(-4.3, 0, -9.2, 8) if False else None; mala(2.0, 0, -9.55, 4); mala(2.1, 0, -9.3, 14, (.5, .34, .16), "couro_verde"); mala(1.95, .42, -9.55, 8, (.44, .3, .16), "papelao")
-gira("latao", [(0, 0), (.13, 0), (.13, .02), (.02, .04), (.016, .55), (.1, .58), (.11, .63), (.09, .63), (.08, .6), (0, .6)], (-1.95, 0, -2.1), 16)
+gira("latao", [(0, 0), (.13, 0), (.13, .02), (.02, .04), (.016, .55), (.1, .58), (.11, .63), (.09, .63), (.08, .6), (0, .6)], (-3.72, 0, -1.0), 16)
 # tapete da entrada e passadeira ate o elevador
 chapa(-1.2, 1.2, -9.4, -.4, .012, "carpete_v"); chapa(1.2, 4.6, -9.95, -7.6, .011, "carpete_v")
 # aquario vazio com um barquinho

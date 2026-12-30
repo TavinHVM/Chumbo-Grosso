@@ -129,7 +129,7 @@ func _monta_portao() -> void:
 		_peca("portao_e" if s < 0 else "portao_d", n, Transform3D(Basis.IDENTITY, Vector3(-s * 1.95, 0, 0)))
 		_portao.append(n)
 	_corpo_portao = solido(Vector3(4.0, 2.6, 0.14), Vector3(0, 1.3, -5.0))
-	_corpo_portao.collision_layer = 1 << 8        # a bala passa na grade
+	_corpo_portao.collision_layer = 1 << 8 | Cenario.SO_CAMERA        # a bala passa na grade
 	if marco >= 2:
 		_abre_portao(true)
 

@@ -171,7 +171,7 @@ for o in obs: o.hide_render = False
 ef, es = remonta(fixos), remonta(soltos); print("malhas no jogo:", len(ef), "+", len(es))
 if fixos: exporta(ef, f"{SAI}/{FASE}.glb")
 if es: exporta(es, f"{SAI}/{SOLTOS}.glb")
-if fixos: json.dump({"solidos": SOL, "cilindros": CIL, "luzes": [l for l in LAMP if l["viva"] or l["gente"]], "chao": CHAO_AREA, "sonda": SONDA_AREA}, open(f"{SAI}/{FASE}.json", "w"))
+if fixos: json.dump({"solidos": SOL, "cilindros": CIL, "janelas": JANELAS, "luzes": [l for l in LAMP if l["viva"] or l["gente"]], "chao": CHAO_AREA, "sonda": SONDA_AREA}, open(f"{SAI}/{FASE}.json", "w"))
 from PIL import Image
 pc, pr = Image.new("RGB", (64, 4)), Image.new("RGB", (64, 4))
 for i, k in enumerate(LISOS):

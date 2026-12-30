@@ -47,7 +47,7 @@ for n, asp in dict(tamandua=.5, chapa_letreiro=.55, quadro=.8, folhinha=.9, cart
 for n, asp in dict(sereia=.3, baleia=.35, marinha=.6, fotos=.45, retrato=.4).items(): MAT["fig_" + n] = ["fig", 1, n, asp, 0, 0, 0]   # hotel
 # frigorifico (fri_*.py): so material com textura, pra nao mexer na paleta
 MAT.update({"azulejo_b": ["fri_azulejo", 2.4, "b4b5af", .4, 0, 0, 1], "azulejo_v": ["fri_azulejo", 2.4, "7a1f18", .4, 0, 0, 1], "painel": ["fri_painel", 1.2, "a2a8aa", .52, .1, 0, .8], "zinco": ["fri_zinco", 1.1, "a4a8aa", .75, .3, 0, 1], "piso_b": ["fri_piso", 1.4, "aaa59c", .8, 0, 0.08, 1], "geada": ["fri_geada", .9, "c6d4dc", .7, 0, 0, 1.2],
- "chapa": ["fri_painel", 1.6, "8b9396", .42, .3, 0, .4], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, 0.2, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, 0.25, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, 0.25, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, 0.1, .5]})
+ "chapa": ["fri_painel", 1.6, "7f878a", .60, .2, 0, .7], "pint_b": ["fri_painel", 2.1, "b9b7ab", .45, .1, 0.2, .4], "pint_v": ["fri_painel", 2.1, "8e2018", .42, .1, 0.25, .4], "pint_a": ["fri_painel", 2.1, "3f5a70", .42, .1, 0.25, .4], "pint_g": ["fri_painel", 1.3, "41605a", .5, .15, 0.1, .5]})
 for n in ("placa", "bau", "caixa", "degelo", "avisos", "diploma", "cortes", "higiene", "lousa", "manometro", "termometro", "pano", "nomes"): MAT["fig_fri_" + n] = ["fig", 1, "fri_" + n, .85 if n != "manometro" else .3, 0, 0, 0]
 MAT.update({"grama": ["grama", 1.7, "8f9a80", .95, 0, 0, 1.2], "espelho_dagua": ["fri_painel", 3.0, "1c2830", .06, .1, 1, .3], "grelha": ["fri_painel", .5, "5a5f62", .55, .6, 0, 1], "lona_v": ["reboco", 2.4, "8a1c14", .92, 0, 0, .3]})   # praca
 # acabamentos novos (paredes.py): cada fase com a parede dela, em vez do mesmo descascado em todo canto
@@ -95,6 +95,21 @@ def cores(n):
     if n in LUZ: c = linear(LUZ[n][0]); return (*c, LUZ[n][2], *c)
     t = MAT[n]; return linear({"fig": "8a7350"}.get(t[0], t[2]))
 
+# letra de placa: em vez de recorte 3D liso (parecia plastico), tinta pintada a mao ou com molde, gasta (letreiro.py)
+import letreiro as _lt
+class _Letra(tuple): pass
+_texto_m, _por_m = texto, por
+def texto(t, fonte, tam, esp=.02, ch=.003, res=4, alinha='CENTER', gordo=0.):
+    M = _texto_m(t, fonte, tam, esp, ch, res, alinha, gordo)
+    if esp > .03 or tam < .07 or not t.strip(): return M
+    L_ = _Letra(M); L_.letra = (t, fonte, tam); return L_
+def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), esc=1., grupo="fixo", divide=0.):
+    q = getattr(M, "letra", None)
+    if q is None or not grupo.startswith("fixo") or mat in LUZ or mat.startswith(("luz_", "tela_", "fig_")): return _por_m(mat, M, pos, r, esc, grupo, divide)
+    V = np.asarray(M[0], float); lo, hi = V.min(0), V.max(0); w, h_ = hi[0] - lo[0], hi[1] - lo[1]; hx = MAT[mat][2]; cor = tuple(int(hx[i:i + 2], 16) for i in (0, 2, 4))
+    jeito = "molde" if q[1] == "bebas" and q[2] >= .15 and FASE in ("frigorifico", "galeria", "secretaria", "estacao") else "pincel"
+    nome, kx, ky = _lt.faz(q[0], q[1], cor, jeito, w / h_, m.FONTES); MAT[nome] = ["pixo", 1, nome, .75, 0, 0, 0]
+    _por_m(nome, aplica(quadro(w * kx, h_ * ky), ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] + .002)), pos, r, esc, grupo)
 CONTA = {}
 if "conta" in sys.argv:
     _por = m.por
@@ -152,6 +167,27 @@ def tartaruga(p, ry, cor="ffc078", forca=2.4, alcance=7, gente=.7, mat="ferro", 
     V(torno([(0, 0), (.15, 0), (.155, .02), (.15, .05), (.125, .06), (.12, .045)], 24), (0, 0, 0), (90, 0, 0)); por("luz_lampada", aplica(esfera(.105, 16, 8, .7), (0, 0, .045)), p, (0, ry, 0)); [por(mat, cano([q(-.14 * c, -.14 * s, .05), q(-.09 * c, -.09 * s, .115), q(0, 0, .135), q(.09 * c, .09 * s, .115), q(.14 * c, .14 * s, .05)], .007, 5)) for c, s in ((1, 0), (0, 1))]
     por(mat, cano([q(0, .14, .02), q(0, 1.1, .02)], .011, 6)); lamp(q(0, -.04, .28), cor, forca, alcance, gente=gente, **k)
 
+JANELAS = []
+PASSAGENS = []     # todo vao de porta: (centro no chao, normal, direcao, largura, grossura da parede)
+def _portas_livres():
+    """na frente de toda porta tem que caber uma pessoa passando: acusa movel, vaso e arquivo a menos de um passo do vao"""
+    vistos = set()
+    for (x, y, z), n, d, larg, esp in PASSAGENS:
+        ch = (round(x * 2), round(y), round(z * 2))
+        if ch in vistos: continue
+        vistos.add(ch)
+        for s in (-1, 1):
+            for k in (.45, .85):
+                for u in np.linspace(-1, 1, 3) * max(0., min(larg, 1.6) / 2 - .34):
+                    px_, pz_ = x + n[0] * s * (esp / 2 + k) + d[0] * u, z + n[1] * s * (esp / 2 + k) + d[1] * u
+                    for q in SOL:
+                        if q[4] > 2.1 or q[1] + q[4] / 2 < y + .25 or q[1] - q[4] / 2 > y + 1.6: continue
+                        a = math.radians(q[6]); lx = (px_ - q[0]) * math.cos(a) - (pz_ - q[2]) * math.sin(a); lz = (px_ - q[0]) * math.sin(a) + (pz_ - q[2]) * math.cos(a)
+                        if abs(lx) < q[3] / 2 + .28 and abs(lz) < q[5] / 2 + .28: print(f"PORTA APERTADA vao ({x:.1f} {y:.1f} {z:.1f}) larg {larg:.1f}: movel em ({q[0]} {q[1]} {q[2]}) tamanho ({q[3]} {q[4]} {q[5]})"); break
+                    else: continue
+                    break
+                else: continue
+                break
 PARES = set()
 FILA, OCUPA, _LIVRE = [], [], [None]   # o eletroduto so entra depois de tudo pronto, desviando do que ja esta na parede
 _por_o = por
@@ -233,7 +269,10 @@ def muro(a, b, y0, y1, esp, vaos=(), A=(), B=(), topo=None, colide=True, reveste
         face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u0, h1, -e), pt(u0, h1, e)], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)]); face(reveste, [pt(u1, h0, e), pt(u1, h0, -e), pt(u1, h1, -e), pt(u1, h1, e)][::-1], [(0, -h0), (esp, -h0), (esp, -h1), (0, -h1)][::-1])
         if h1 < y1 - 1e-3: face(reveste, [pt(u0, h1, e), pt(u0, h1, -e), pt(u1, h1, -e), pt(u1, h1, e)], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)])
         if h0 > y0 + 1e-3: face(reveste, [pt(u0, h0, e), pt(u0, h0, -e), pt(u1, h0, -e), pt(u1, h0, e)][::-1], [(u0, 0), (u0, esp), (u1, esp), (u1, 0)][::-1])
-    FILA.append((a, b, L, y0, y1, esp, vaos, A, B, pt))
+    FILA.append((a, b, L, y0, y1, esp, vaos, A, B, pt)); [PASSAGENS.append((pt((v[0] + v[1]) / 2, v[2], 0), n, d, v[1] - v[0], esp)) for v in vaos if v[3] - v[2] > 1.95 and .75 < v[1] - v[0] < 3.6]
+    # janela e fresta: gente e bala passam (ou o vidro decide), mas a camera nao pode sair por ali
+    for v in vaos:
+        if (v[2] > y0 + .3 or v[1] - v[0] < .75) and v[1] - v[0] > .15 and v[3] - v[2] > .15: c_ = pt((v[0] + v[1]) / 2, (v[2] + v[3]) / 2, 0); JANELAS.append([round(float(q), 3) for q in (*c_, abs(d[0]) * (v[1] - v[0]) + abs(n[0]) * .1, v[3] - v[2], abs(d[1]) * (v[1] - v[0]) + abs(n[1]) * .1)])
     if topo: face(topo, [pt(0, y1, e), pt(0, y1, -e), pt(L, y1, -e), pt(L, y1, e)][::-1], [(0, 0), (0, esp), (L, esp), (L, 0)][::-1])
     if colide:
         for u0, u1, q0, q1 in ret:
@@ -314,6 +353,7 @@ def _terreno(raio=132., px=2):
     if F: por("chao_lote", (np.array(Q), F, None), grupo="fixo_v" if FASE != "hotel" else "fixo_v_R_0_0")
     print("terreno", len(F), "quadras", flush=True)
 if FASE in AREA_FASE: _terreno()
+if "confere" in sys.argv: _portas_livres(); json.dump([[*map(float, p), *map(float, n), *map(float, d), float(w), float(e)] for p, n, d, w, e in PASSAGENS], open(f"{SAI}/{FASE}_vaos.json", "w"))
 if "conta" in sys.argv:
     q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()
 if FASE == "armas": exec(open(AQUI + "/forja.py").read()); sys.exit()

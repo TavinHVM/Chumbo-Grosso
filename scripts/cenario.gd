@@ -73,6 +73,8 @@ static func _comum(nome: String, d: Array, assado: bool) -> Material:
 	if d[0] == "pixo":
 		m.shader = load("res://shaders/cenario_pixo.gdshader")
 		m.set_shader_parameter("spray", load(PASTA + "tex/%s.png" % d[2]))
+		if (d[2] as String).begins_with("pixo_letra"):
+			m.set_shader_parameter("vivo", 1.75)
 		return m
 	m.shader = load("res://shaders/%s.gdshader" % base)
 	var tex: String = d[0]
@@ -138,6 +140,15 @@ static func cercar(pai: Node3D, nome: String) -> void:
 	b.collision_layer = SO_CAMERA
 	b.collision_mask = 0
 	b.add_child(c)
+	# vao de janela tambem segura a camera, com vidro ou sem
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(PASTA + nome + ".json"))
+	for j: Array in (d as Dictionary).get("janelas", []) if d is Dictionary else []:
+		var cj := CollisionShape3D.new()
+		var cx := BoxShape3D.new()
+		cx.size = Vector3(j[3], j[4], j[5])
+		cj.shape = cx
+		cj.position = Vector3(j[0], j[1], j[2])
+		b.add_child(cj)
 	pai.add_child(b)
 
 ## Liga os mapas de luz da fase: parede, chao e a grade de sondas que ilumina gente e coisa solta

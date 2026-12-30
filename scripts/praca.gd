@@ -87,7 +87,7 @@ func montar() -> void:
 	_pisos()
 	_rampas()
 	_luzes()
-	porta(Vector3(15.0, 0, 75.2), 90, false)                       # quarto > avenida
+	porta(Vector3(15.0, 0, 75.46), 90, false)                       # quarto > avenida
 	_fonte()
 	_tamandua()
 	_casinha()

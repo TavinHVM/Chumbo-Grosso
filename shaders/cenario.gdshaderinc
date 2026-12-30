@@ -45,6 +45,8 @@ void vertex() {
 	vec4 no_olho = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	if (dot(mat3(VIEW_MATRIX) * frente, no_olho.xyz) > 0.0) { no_olho.xyz *= 1.0006; }
 	POSITION = PROJECTION_MATRIX * no_olho;
+	// a camera do reflexo fica embaixo do chao: sem isto a lampada do porao aparecia no piso do salao como um risco branco andando
+	if ((CAMERA_VISIBLE_LAYERS & 2u) == 0u && CAMERA_POSITION_WORLD.y < 0.0 && mundo.y < -0.35) { POSITION = vec4(uintBitsToFloat(0x7fc00000u)); }
 }
 
 // luz, direcao dominante e oclusao deste ponto

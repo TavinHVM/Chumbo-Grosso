@@ -64,6 +64,16 @@ func montar() -> void:
 	sonda(Vector3(-11.1, PISO_CIMA + 1.5, -2), Vector3(5.8, 3.0, 16), true)
 	if not sem_fim:
 		_papeis()
+	# a roupa que a dona Lazara nunca mais recolheu: [meio, largura, altura, cor, desenho]
+	for r: Array in [[Vector3(-5.2, 2.18, -14.2), 1.5, 1.5, "a09a8c", 1], [Vector3(-3.3, 2.16, -14.2), 0.6, 0.8, "b9b3a2", 0], [Vector3(-2.3, 2.14, -15.2), 1.6, 1.6, "a8a294", 2], [Vector3(-0.4, 2.14, -14.2), 0.55, 0.75, "3c566e", 0],
+			[Vector3(0.6, 2.14, -15.2), 0.9, 0.9, "a59c80", 1], [Vector3(2.0, 2.16, -14.2), 1.4, 1.45, "5a3234", 3], [Vector3(-5.6, 2.18, -15.2), 0.5, 0.8, "7a1712", 0]]:
+		var v := Varal.new()
+		v.larg = r[1]
+		v.alto = r[2]
+		v.cor = Color(r[3])
+		v.desenho = r[4]
+		v.position = r[0]
+		add_child(v)
 
 func camera_do_menu() -> Array:
 	return [Vector3(1.75, 0.72, 14.9), Vector3(-0.75, 2.3, 8.0), 50.0]
@@ -305,8 +315,8 @@ func _janela() -> void:
 		etapa = Etapa.FUGA
 		_chega_o_caminhao()
 		filmar([
-			{"de": Vector3(-9.75, PISO_CIMA + 1.5, 5.2), "ate": Vector3(-9.9, PISO_CIMA + 1.6, 6.6), "pra": Vector3(-18.0, 1.0, 11.6), "lente": [58, 40], "torce": [0.0, 0.2], "dur": 3.0, "fala": "O caminhão da Tamanduá fechou a rua.\nEntrega às três e meia da manhã, e sem nota.", "folga": 1.4},
-			{"de": Vector3(-25.0, 1.2, 9.0), "ate": Vector3(-24.0, 1.5, 9.4), "pra": Vector3(-9.75, 4.4, 6.2), "lente": [50, 34], "dur": 1.7, "rola": [4, 0]},
+			{"de": Vector3(-9.75, PISO_CIMA + 1.5, 5.2), "ate": Vector3(-9.72, PISO_CIMA + 1.25, 7.0), "pra": Vector3(-18.0, 1.0, 11.6), "lente": [62, 40], "torce": [0.0, 0.2], "dur": 3.0, "fala": "O caminhão da Tamanduá fechou a rua.\nEntrega às três e meia da manhã, e sem nota.", "folga": 1.4},
+			{"de": Vector3(-14.6, 1.0, 13.6), "ate": Vector3(-14.0, 1.2, 13.0), "pra": Vector3(-9.75, 4.5, 6.2), "lente": [54, 38], "dur": 1.7, "rola": [4, 0]},
 		], func() -> void:
 			tela.onda("Chegar no carro")
 			usavel(Vector3(-9.75, PISO_CIMA + 1.0, 5.6), "Pular a janela", _pular, 1.7)), 1.7)

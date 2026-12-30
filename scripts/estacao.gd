@@ -297,7 +297,7 @@ func _tiro_de_longe() -> void:
 
 ## Gaveta com segredo no arquivo de aco da chefia: quatro numeros. O chefe usou alguma coisa que nao esquecia
 func _armario() -> void:
-	segredo(Vector3(-7.9, 1.1, -9.42), "Abrir a gaveta das chaves", "0715", func() -> void:
+	segredo(Vector3(-7.95, 1.1, -10.39), "Abrir a gaveta das chaves", "0715", func() -> void:
 		_tem_chave = true
 		tela.bonus("CHAVE DA PLATAFORMA")
 		_tarefa("Sair pela plataforma")
