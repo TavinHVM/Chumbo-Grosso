@@ -83,7 +83,7 @@ func montar() -> void:
 	_rampas()
 	_monta_estantes()
 	_monta_portao()
-	_servico = porta(Vector3(12.0, H1, -26.55), 90, marco < 3)
+	_servico = porta(Vector3(12.0, H1, -26.55), -90, marco < 3)
 	_painel()
 	_gente()
 	_roteiro()
