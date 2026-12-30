@@ -9,23 +9,17 @@ const GUARDA := {"longa": 0.78, "curta": 0.30, "lamina": 0.32}
 const SACA := {"longa": 0.66, "curta": 0.28, "lamina": 0.30}
 
 ## A volta que a comprida da ate as costas, com o corpo em pe e de frente pra +Z: [cabo, pra onde aponta o cano, lado direito da arma, cotovelo].
-## A primeira vaga vai por cima da cabeca e desce atras do ombro direito. A segunda vai por fora do quadril, cano pra cima, e cruza com a outra.
+## As duas vagas vao pelo mesmo caminho: sobe na frente do ombro direito, passa por cima dele e desce atras da cabeca, cano pra baixo.
+## O cabo fica sempre no alto, perto da nuca, onde a mao alcanca por cima. Por baixo, atras do quadril, o braco se quebrava todo.
 const VOLTA := [
-	[
-		[Vector3(-0.36, 1.46, 0.34), Vector3(0.0, 0.72, 0.69), Vector3(-1.0, 0.0, 0.0), Vector3(-0.55, -0.75, 0.1)],
-		[Vector3(-0.40, 1.86, 0.06), Vector3(0.10, 0.94, -0.32), Vector3(-0.96, 0.0, -0.10), Vector3(-0.85, -0.10, 0.45)],
-		[Vector3(-0.30, 1.80, -0.27), Vector3(0.26, 0.10, -0.96), Vector3(-0.72, -0.65, -0.20), Vector3(-0.60, 0.55, 0.60)],
-	],
-	[
-		[Vector3(-0.42, 1.36, 0.26), Vector3(0.0, 0.88, 0.47), Vector3(-1.0, 0.0, 0.0), Vector3(-0.5, -0.8, -0.2)],
-		[Vector3(-0.52, 1.20, -0.06), Vector3(-0.05, 0.99, 0.06), Vector3(-0.90, 0.0, 0.35), Vector3(-0.55, -0.3, -0.75)],
-		[Vector3(-0.40, 1.12, -0.34), Vector3(0.22, 0.95, -0.10), Vector3(-0.35, 0.0, 0.93), Vector3(-0.55, -0.1, -0.85)],
-	],
+	[Vector3(-0.36, 1.46, 0.34), Vector3(0.0, 0.72, 0.69), Vector3(-1.0, 0.0, 0.0), Vector3(-0.55, -0.75, 0.1)],
+	[Vector3(-0.40, 1.86, 0.06), Vector3(0.10, 0.94, -0.32), Vector3(-0.96, 0.0, -0.10), Vector3(-0.85, -0.10, 0.45)],
+	[Vector3(-0.30, 1.80, -0.27), Vector3(0.26, 0.10, -0.96), Vector3(-0.72, -0.65, -0.20), Vector3(-0.60, 0.55, 0.60)],
 ]
 
 var mira: ModMira
 var boneco: Boneco
-var costas: Array[Arma] = [null, null]      ## o que esta pendurado: 0 no ombro direito, 1 cruzada por cima
+var costas: Array[Arma] = [null, null]      ## o que esta pendurado: 0 rente as costas, 1 por cima dela
 var correia: MeshInstance3D
 var _peito: BoneAttachment3D
 var _fundo := -0.15
@@ -63,9 +57,10 @@ func _lugar(tipo: String, vaga: int, esquerda := false) -> Transform3D:
 	var volta := sk.get_bone_global_rest(sk.find_bone("Chest")).affine_inverse()
 	var f: Dictionary = Armas.T[tipo]
 	if f.get("longa", false):
-		var cano := Vector3(0.50, -0.866 if vaga == 0 else 0.866, 0.0).normalized()
+		# a segunda fica por cima da primeira, mais em pe e um palmo pro lado do ombro
+		var cano := (Vector3(0.50, -0.866, 0.0) if vaga == 0 else Vector3(0.17, -0.985, 0.0)).normalized()
 		var z := Vector3(0, 0, 1)
-		return volta * Transform3D(Basis(cano, z.cross(cano), z), Vector3(-0.10, 1.42, _fundo - 0.035) if vaga == 0 else Vector3(-0.17, 1.12, _fundo - 0.09))
+		return volta * Transform3D(Basis(cano, z.cross(cano), z), Vector3(-0.10, 1.42, _fundo - 0.035) if vaga == 0 else Vector3(-0.185, 1.40, _fundo - 0.095))
 	if f.get("lamina", false):
 		var cano := Vector3(0.80, -0.60, 0.05).normalized()
 		var z := Vector3(0, 0, -1)
@@ -188,7 +183,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	mira.por_dentro = true
 	# sai devagar da mira e chega firme no lugar (e o contrario na saida)
 	var k := smoothstep(0.0, 1.0, _u)
-	_levar(mira._braco, mira.osso_arma, boneco.pistola, _lugar(tipo, _vaga(tipo)), k, c, 1.0, _vaga(tipo))
+	_levar(mira._braco, mira.osso_arma, boneco.pistola, _lugar(tipo, _vaga(tipo)), k, c, 1.0)
 	if boneco.pistola_e:
 		_levar(mira._braco_e, mira._mao_e, boneco.pistola_e, _lugar(tipo, 0, true), k, c, -1.0)
 	var some := c != "longa" and k > 0.93
@@ -211,12 +206,12 @@ func _process_modification_with_delta(_delta: float) -> void:
 func _vaga(tipo: String) -> int:
 	return 0 if costas[0] == null or costas[0].tipo == tipo else 1 if costas[1] == null or costas[1].tipo == tipo else 0
 
-func _levar(braco: Array[int], mao: int, arma: Arma, lugar: Transform3D, k: float, classe: String, lado: float, vaga := 0) -> void:
+func _levar(braco: Array[int], mao: int, arma: Arma, lugar: Transform3D, k: float, classe: String, lado: float) -> void:
 	var sk := get_skeleton()
 	var agora := sk.get_bone_global_pose(mao) * arma.transform
 	var la := sk.get_bone_global_pose(sk.find_bone("Chest")) * lugar
 	if classe == "longa":
-		_dar_a_volta(sk, braco, agora, la, k, vaga)
+		_dar_a_volta(sk, braco, agora, la, k)
 		return
 	var q := Quaternion(agora.basis.orthonormalized()).slerp(Quaternion(la.basis.orthonormalized()), k)
 	# por cima do ombro, por fora do peito: nunca em linha reta por dentro do corpo
@@ -232,13 +227,13 @@ func _levar(braco: Array[int], mao: int, arma: Arma, lugar: Transform3D, k: floa
 	sk.set_bone_global_pose(braco[2], pulso)
 
 ## A arma comprida passa por fora do corpo inteiro, ponto por ponto, sem cortar caminho pelo pescoco
-func _dar_a_volta(sk: Skeleton3D, braco: Array[int], agora: Transform3D, la: Transform3D, k: float, vaga: int) -> void:
+func _dar_a_volta(sk: Skeleton3D, braco: Array[int], agora: Transform3D, la: Transform3D, k: float) -> void:
 	var peito := sk.find_bone("Chest")
 	var corpo := sk.get_bone_global_pose(peito) * sk.get_bone_global_rest(peito).affine_inverse()
 	var onde: Array[Vector3] = [agora.origin]
 	var giros: Array[Quaternion] = [Quaternion(agora.basis.orthonormalized())]
 	var polos: Array[Vector3] = [Vector3(-0.35, -0.9, 0.0)]
-	for p: Array in VOLTA[vaga]:
+	for p: Array in VOLTA:
 		var x: Vector3 = (p[1] as Vector3).normalized()
 		var y: Vector3 = (p[2] as Vector3).cross(x).normalized()
 		onde.append(corpo * (p[0] as Vector3))
@@ -246,7 +241,7 @@ func _dar_a_volta(sk: Skeleton3D, braco: Array[int], agora: Transform3D, la: Tra
 		polos.append(corpo.basis * (p[3] as Vector3))
 	onde.append(la.origin)
 	giros.append(Quaternion(la.basis.orthonormalized()))
-	polos.append(corpo.basis * (Vector3(-0.42, 0.85, 0.40) if vaga == 0 else Vector3(-0.60, 0.05, -0.80)))
+	polos.append(corpo.basis * Vector3(-0.42, 0.85, 0.40))
 	var n := onde.size() - 1
 	var x := clampf(k, 0.0, 1.0) * n
 	var i := mini(int(x), n - 1)

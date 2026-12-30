@@ -13,9 +13,6 @@ const PRA_DENTRO := 0.14
 var apoio := 0.0              ## 1 = peso na perna esquerda, -1 = na direita
 var peso_apoio := 0.0         ## 0 desliga (andando, mirando, sentado)
 
-## Passo de lado: aqui um pe passa mesmo pro lado do outro. cruza = quanto vale, abre = quanto a passada cresce
-var cruza := 0.0
-var abre := 1.0
 var solta := false            ## rolando ou levantando do chao: a perna e so do clipe
 
 var _quadril := -1
@@ -54,23 +51,15 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var k := apoio * peso_apoio
 	if absf(k) > 0.01 and h.origin.y - (pe[0].origin.y + pe[1].origin.y) * 0.5 > _altura * 0.86:
 		_descansar(sk, h, pe, frente, lado, k)
-	if abre > 1.001:
-		# passada maior: o pe vai mais longe de lado, sobe mais no ar, e a bacia baixa pra perna alcancar
-		var chao := minf(pe[0].origin.y, pe[1].origin.y)
-		h.origin.y -= 0.075 * (abre - 1.0) / 0.42
-		sk.set_bone_global_pose(_quadril, h)
-		for i in 2:
-			pe[i].origin.x = h.origin.x + (pe[i].origin.x - h.origin.x) * abre
-			pe[i].origin.y += (pe[i].origin.y - chao) * 0.35 * (abre - 1.0)
 	var vao := (pe[0].origin - pe[1].origin).dot(lado)
-	if vao < SEPARA and cruza < 0.4:
+	if vao < SEPARA:
 		pe[0].origin += lado * (SEPARA - vao) * 0.5
 		pe[1].origin -= lado * (SEPARA - vao) * 0.5
 	for i in 2:
 		var q: Array = _l[i]
 		var t := pe[i]
 		var bico := Vector3(t.basis.y.x, 0, t.basis.y.z)
-		if bico.length() > 0.55 and cruza < 0.4:
+		if bico.length() > 0.55:
 			bico = bico.normalized()
 			var ang := atan2(bico.dot(lado), bico.dot(frente)) * float(q[5])
 			if absf(ang) < 2.2:

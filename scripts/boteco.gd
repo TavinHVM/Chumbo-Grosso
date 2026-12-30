@@ -330,7 +330,7 @@ func _janela() -> void:
 func _pular() -> void:
 	jogador.folego = 100.0
 	# passa pelo vao, sai virado pra rua e so volta ao tempo normal quando encosta no chao
-	jogador.saltar(Vector3(-9.8, PISO_CIMA + 0.62, 6.1), Vector3(-10.1, PISO_CIMA + 0.72, 7.25), Vector3(-3.3, 3.3, 1.7), 1.35)
+	jogador.saltar(Vector3(-9.75, PISO_CIMA + 0.62, 6.05), Vector3(-9.75, PISO_CIMA + 0.74, 7.3), Vector3(0.0, 3.1, 4.4), PI)
 	get_tree().call_group("capangas", "acordar", 0.45)
 	depois(0.6, func() -> void: tela.fala("Lá em cima! Na janela!", 1.4))
 	depois(5.0, func() -> void:

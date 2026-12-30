@@ -12,7 +12,6 @@ const CORRIDA := 5.2
 const ACELERACAO := 48.0
 const FREADA := 58.0
 const GRAVIDADE := 13.0
-const DE_LADO := 0.76           ## quanto da corrida ele anda de lado, com a perna cruzando
 const MERGULHO_VEL := 6.6
 const MERGULHO_PULO := 4.3
 const MERGULHO_PESO := 11.5     ## gravidade durante o mergulho
@@ -105,6 +104,7 @@ var _entalado := 0.0             ## ha quanto tempo esta no ar sem sair do lugar
 var _sair_pra := Vector3.INF     ## canto apertado: pra onde o corpo escorrega enquanto levanta
 var _perto_da_parede := 0.0
 var _golpe_vale := 0.0
+var _cansaco := 0.0              ## 1 = acabou de bater: anda pesado por um instante e volta ao normal
 var _golpe := ""
 var _combo := 0
 var _giro_golpe := 0.0
@@ -286,6 +286,7 @@ func _da_familia(i: int) -> void:
 
 func _andar(quer: Vector2, d: float, v: float) -> void:
 	var alvo := _dir_mundo(quer) * CORRIDA * (1.12 if na_mao == "" and _abaixa < 0.3 else 1.0) * (1.0 - _tombo * 0.7) * lerpf(1.0, AGACHADO, _abaixa)
+	alvo *= 1.0 - 0.55 * _cansaco
 	if _espera_golpe > 0.0:
 		alvo *= 0.35
 		if _golpe_vale > 0.0:
@@ -300,8 +301,6 @@ func _andar(quer: Vector2, d: float, v: float) -> void:
 			alvo = pra * clampf(falta / maxf(_golpe_vale, 0.05), 0.0, 6.5 if falta < 5.0 else 1.6)
 	if quer.y < -0.1:
 		alvo *= 0.86
-	elif absf(quer.y) < 0.3 and absf(quer.x) > 0.5:
-		alvo *= DE_LADO
 	if _encolhe > 0.0:
 		_encolhe -= d
 		alvo *= 0.4
@@ -773,8 +772,8 @@ func pegar_arma(t: String, balas_dela: int) -> String:
 	return "MUNIÇÃO: %s" % (f["nome"] as String).to_upper()
 
 ## Sequencia de pancada de cada tipo de arma, e quanto cada uma machuca
-const SEQUENCIA := {"": ["soco_e", "soco_d", "gancho", "chute"], "curta": ["soco_e", "gancho", "chute"], "dupla": ["soco_e", "soco_d", "chute"], "longa": ["coronhada", "coronhada", "chute"], "lamina": ["corte", "corte_b", "corte_c"]}
-const MACHUCA := {"soco_e": 38.0, "soco_d": 48.0, "gancho": 62.0, "chute": 66.0, "coronhada": 92.0, "corte": 110.0, "corte_b": 120.0, "corte_c": 260.0}
+const SEQUENCIA := {"": ["soco_e", "soco_d", "gancho"], "curta": ["soco_e", "gancho"], "dupla": ["soco_e", "soco_d", "gancho"], "longa": ["coronhada"], "lamina": ["corte", "corte_b", "corte_c"]}
+const MACHUCA := {"soco_e": 38.0, "soco_d": 48.0, "gancho": 62.0, "coronhada": 92.0, "corte": 110.0, "corte_b": 120.0, "corte_c": 260.0}
 
 func _bater() -> void:
 	if estado != Estado.NORMAL or _espera_golpe > 0.0:
@@ -821,13 +820,12 @@ func _golpear() -> void:
 		frente = _vitima.global_position - global_position
 		frente.y = 0.0
 		frente = frente.normalized()
-	var alto := 1.0 if _golpe == "chute" else 1.45
-	var onde := global_position + Vector3.UP * alto + frente * 0.8
+	var onde := global_position + Vector3.UP * 1.45 + frente * 0.8
 	var bateu := false
 	if alguem:
 		# de costas ou distraido, uma basta
 		var folgado := _vitima is Capanga and (_vitima as Capanga).estado == Capanga.Estado.FOLGADO
-		_vitima.call("levar_golpe", 200.0 if folgado else MACHUCA[_golpe], frente * (1.8 if _golpe == "chute" else 1.0))
+		_vitima.call("levar_golpe", 200.0 if folgado else MACHUCA[_golpe], frente)
 		if _golpe.begins_with("corte") or _combo % 2 == 0:
 			Efeitos.sangue(onde, frente)
 		bateu = true
@@ -850,7 +848,7 @@ func _golpear() -> void:
 		if _golpe.begins_with("corte") and alguem:
 			Som.em("lamina", onde, 1.0)
 		else:
-			Som.em("soco", onde, 2.0, 0.9 if _golpe == "chute" else 1.0)
+			Som.em("soco", onde, 2.0)
 		_tremer(0.42 if alguem else 0.25)
 		_coice += Vector2(randf_range(-0.012, 0.012), -0.02)
 		Tempo.congelar(0.085 if alguem else 0.04)
@@ -858,6 +856,12 @@ func _golpear() -> void:
 func _atirar(d: float) -> void:
 	_espera_golpe -= d
 	_desde_golpe += d
+	if _golpe_vale > 0.0 or _espera_golpe > 0.0:
+		_cansaco = 1.0
+	else:
+		_cansaco = move_toward(_cansaco, 0.0, d * 3.2)
+		if boneco.golpeando > 0.0 and Input.get_vector("esquerda", "direita", "tras", "frente").length() > 0.1:
+			boneco.soltar_golpe()
 	if _golpe_vale > 0.0:
 		_golpe_vale -= d
 		if _golpe_vale <= 0.0:

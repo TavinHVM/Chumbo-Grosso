@@ -9,6 +9,7 @@ var planos: Array = []
 var no_fim := Callable()
 var _i := -1
 var _t := 0.0
+var _aberta := 0.0            ## ha quanto tempo a cena comecou: o mesmo aperto que abriu nao pode pular
 var _semente := FastNoiseLite.new()
 var _antes_ativo := true
 var _rebatedor: OmniLight3D
@@ -70,8 +71,10 @@ static func _ponto(v: Variant) -> Vector3:
 func _process(delta: float) -> void:
 	if _i >= planos.size() or not is_instance_valid(fase.jogador):
 		return
-	_t += minf(delta / maxf(Engine.time_scale, 0.001), 0.05)
-	if Input.is_action_just_pressed("usar") or Input.is_action_just_pressed("ui_accept"):
+	var real := minf(delta / maxf(Engine.time_scale, 0.001), 0.05)
+	_t += real
+	_aberta += real
+	if _aberta > 0.45 and (Input.is_action_just_pressed("usar") or Input.is_action_just_pressed("ui_accept")):
 		while _i < planos.size() - 1:      # pula tudo, mas o que tinha que acontecer acontece
 			_i += 1
 			if planos[_i].has("faz"):

@@ -45,7 +45,10 @@ func _process(delta: float) -> void:
 			m.emission = SANGUE_LUZ.lerp(Color(0.46, 0.0, 0.35), k)
 			m.albedo_color = (_de_sangue[m] as Color).lerp(Color(0, 0, 0, (_de_sangue[m] as Color).a), k)
 
-const SANGUE_LUZ := Color(0.30, 0.006, 0.005)
+## Sangue de verdade no escuro e quase preto; o vermelho so aparece onde pega luz
+const GOTA := Color(1.15, 0.5, 0.5)
+const MANCHA := Color(0.62, 0.42, 0.42)
+const SANGUE_LUZ := Color(0.115, 0.0025, 0.002)
 var _de_sangue := {}            ## material -> cor dele fora da camera lenta
 var _lento_visto := 0.0
 
@@ -66,7 +69,10 @@ func _mat(tex: String, cor: Color, soma := false, olha := true) -> StandardMater
 		if tex == "sangue":
 			m.emission_enabled = true
 			m.emission = SANGUE_LUZ
-			m.roughness = 0.25
+			# fosco: com brilho a poca espelhava o poste e ficava branca, e a mancha na parede parecia lata
+			m.roughness = 1.0
+			m.metallic_specular = 0.0
+			m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 			_de_sangue[m] = cor
 		_mats[k] = m
 	return _mats[k]
@@ -157,12 +163,12 @@ func aquecer(pos: Vector3, frente: Vector3) -> void:
 		clarao(pos, -frente, 0.85)
 		parede(pos, -frente, true)
 		sangue(pos, frente, true)
-		_jato(pos, frente, 46, 0.85, Vector2(1.5, 7.5), Vector2(0.05, 0.19), _mat("sangue", Color(3.0, 0.8, 0.8)), 34.0, -8.5)
+		_jato(pos, frente, 46, 0.85, Vector2(1.5, 7.5), Vector2(0.05, 0.19), _mat("sangue", GOTA), 34.0, -8.5)
 		poeira_chao(pos)
 		vidro(pos, frente, Color(0.4, 0.6, 0.35), true)
 	for i in 6:
 		capsula(pos, Vector3.RIGHT)
-	_marca(pos, -frente, "sangue", 0.3, Color.WHITE)
+	_marca(pos, -frente, "sangue", 0.3, MANCHA)
 
 func clarao(pos: Vector3, dir: Vector3, forte := 1.0) -> void:
 	_jato(pos + dir * 0.05, dir, 1, 0.045, Vector2.ZERO, Vector2(0.24, 0.36) * forte, _mat("clarao", Color(4.0, 2.7, 1.2), true), 0.0, 0.0)
@@ -191,21 +197,21 @@ func furo_mole(pos: Vector3, normal: Vector3, dono: Node3D = null) -> void:
 
 func sangue(pos: Vector3, dir: Vector3, seco := false, forca := 1.0) -> void:
 	forca = snappedf(clampf(forca, 0.6, 2.4), 0.2)
-	_jato(pos, dir, roundi(24 * forca), 0.6, Vector2(1.2, 5.5), Vector2(0.04, 0.14), _mat("sangue", Color(2.0, 0.9, 0.9)), 28.0, -8.0)
-	_jato(pos, -dir, roundi(13 * forca), 0.5, Vector2(0.6, 2.6), Vector2(0.03, 0.09), _mat("sangue", Color(2.2, 0.9, 0.9)), 42.0, -8.0)
-	_jato(pos, -dir, 7, 0.45, Vector2(0.4, 1.5), Vector2(0.16, 0.32), _mat("fumaca", Color(0.42, 0.025, 0.025, 0.7)), 35.0, -1.0, true, 1.6)
+	_jato(pos, dir, roundi(24 * forca), 0.6, Vector2(1.2, 5.5), Vector2(0.04, 0.14), _mat("sangue", GOTA), 28.0, -8.0)
+	_jato(pos, -dir, roundi(13 * forca), 0.5, Vector2(0.6, 2.6), Vector2(0.03, 0.09), _mat("sangue", GOTA), 42.0, -8.0)
+	_jato(pos, -dir, 7, 0.45, Vector2(0.4, 1.5), Vector2(0.16, 0.32), _mat("fumaca", Color(0.24, 0.012, 0.012, 0.7)), 35.0, -1.0, true, 1.6)
 	if seco:
 		return
 	# respinga no que estiver atras
 	var q := PhysicsRayQueryParameters3D.create(pos, pos + (dir + Vector3(0, -0.25, 0)).normalized() * 3.0, 1)
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
-		_marca(r.position, r.normal, "sangue", randf_range(0.35, 0.8) * lerpf(0.8, 1.5, clampf(forca - 0.8, 0.0, 1.0)), Color.WHITE)
+		_marca(r.position, r.normal, "sangue", randf_range(0.35, 0.8) * lerpf(0.8, 1.5, clampf(forca - 0.8, 0.0, 1.0)), MANCHA)
 
 ## O tiro que mata: sai mais sangue, e quanto mais forte a arma mais longe ele vai e mais suja a parede
 func golfada(pos: Vector3, dir: Vector3, forca := 1.0) -> void:
 	forca = snappedf(clampf(forca, 0.6, 3.2), 0.4)
-	var gota := _mat("sangue", Color(2.4, 0.85, 0.85))
+	var gota := _mat("sangue", GOTA)
 	_jato(pos, dir, roundi(26 * forca), 0.8, Vector2(1.6, 4.6 + forca * 1.4), Vector2(0.05, 0.13 + forca * 0.02), gota, 26.0, -8.5)
 	_jato(pos, (dir * 0.3 + Vector3.UP).normalized(), roundi(12 * forca), 0.75, Vector2(0.8, 2.4 + forca * 0.5), Vector2(0.04, 0.12), gota, 48.0, -9.0)
 	var espaco := get_world_3d().direct_space_state
@@ -213,12 +219,12 @@ func golfada(pos: Vector3, dir: Vector3, forca := 1.0) -> void:
 		var d := (dir * 1.5 + Vector3(randf_range(-1, 1), randf_range(-1.0, 0.35), randf_range(-1, 1)) * 0.55).normalized()
 		var r := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(pos, pos + d * (2.2 + forca * 0.7), 1))
 		if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
-			_marca(r.position, r.normal, "sangue", randf_range(0.2, 0.5) * lerpf(1.0, 1.7, clampf(forca - 1.0, 0.0, 1.0)), Color.WHITE)
+			_marca(r.position, r.normal, "sangue", randf_range(0.2, 0.5) * lerpf(1.0, 1.7, clampf(forca - 1.0, 0.0, 1.0)), MANCHA)
 
 ## Tiro que arranca a cabeca: nuvem, pedaco, respingo em volta e o pescoco esguichando por mais de um segundo
 func cabeca(pos: Vector3, dir: Vector3, pescoco: Node3D) -> void:
-	var gota := _mat("sangue", Color(3.0, 0.8, 0.8))
-	var fina := _mat("fumaca", Color(0.62, 0.015, 0.012, 0.85))
+	var gota := _mat("sangue", GOTA)
+	var fina := _mat("fumaca", Color(0.34, 0.010, 0.008, 0.85))
 	_jato(pos, dir, 46, 0.85, Vector2(1.5, 7.5), Vector2(0.05, 0.19), gota, 34.0, -8.5)
 	_jato(pos, Vector3.UP, 34, 0.9, Vector2(1.0, 4.6), Vector2(0.04, 0.16), gota, 62.0, -9.0)
 	_jato(pos, dir, 12, 0.55, Vector2(0.4, 2.4), Vector2(0.28, 0.55), fina, 70.0, -0.8, true, 2.0)
@@ -230,7 +236,7 @@ func cabeca(pos: Vector3, dir: Vector3, pescoco: Node3D) -> void:
 		var d := (dir * (1.6 if i < 9 else 0.1) + Vector3(randf_range(-1, 1), randf_range(-1.1, 0.5), randf_range(-1, 1)) * (0.62 if i < 9 else 1.0)).normalized()
 		var r := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(pos, pos + d * 3.8, 1))
 		if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
-			_marca(r.position, r.normal, "sangue", randf_range(0.9, 1.5) if i < 2 else randf_range(0.18, 0.7), Color.WHITE)
+			_marca(r.position, r.normal, "sangue", randf_range(0.9, 1.5) if i < 2 else randf_range(0.18, 0.7), MANCHA)
 	for i in 11:
 		await get_tree().create_timer(0.11, false).timeout
 		if not is_instance_valid(pescoco) or not pescoco.is_inside_tree():
@@ -246,7 +252,7 @@ func poca(pos: Vector3) -> void:
 	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos + Vector3.DOWN * 2.0, 1)
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if not r.is_empty():
-		var m := _marca(r.position, r.normal, "sangue", 1.5, Color.WHITE)
+		var m := _marca(r.position, r.normal, "sangue", 1.5, MANCHA)
 		var fim := m.scale
 		m.scale = fim * 0.15
 		m.create_tween().tween_property(m, "scale", fim, 5.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
@@ -255,7 +261,7 @@ func poca(pos: Vector3) -> void:
 func pingo(pos: Vector3) -> void:
 	var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(pos, pos + Vector3.DOWN * 2.2, 1))
 	if not r.is_empty():
-		_marca(r.position, r.normal, "sangue", randf_range(0.07, 0.22), Color.WHITE)
+		_marca(r.position, r.normal, "sangue", randf_range(0.07, 0.22), MANCHA)
 
 func vidro(pos: Vector3, dir: Vector3, cor: Color, mudo := false) -> void:
 	cacos.espalhar(pos, dir, cor, 15, 0.028)

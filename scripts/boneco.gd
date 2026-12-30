@@ -12,13 +12,12 @@ const PASTA := "res://assets/gente/"
 ## pancada: [animacao de origem, comeco, fim, hora do acerto, precisa do corpo todo]. O comeco pula a preparacao, que e lenta demais pra jogo
 const GOLPES := {
 	"soco_e": ["m/soco_reto", 0.10, 0.70, 0.27, false], "soco_d": ["m/soco_cruzado", 0.12, 0.86, 0.36, false], "gancho": ["m/gancho", 0.10, 0.47, 0.27, true],
-	"chute": ["c/chute", 0.0, 1.38, 0.56, true],
 	"corte": ["m/corte_a", 0.0, 0.43, 0.24, true], "corte_b": ["m/corte_b", 0.0, 0.53, 0.24, true], "corte_c": ["m/corte_c", 0.16, 1.80, 0.80, true],
 }
 ## O que vem depois do golpe: o braco volta pra guarda no tempo dele, em vez de sumir de la. Quem aperta de novo emenda o proximo golpe no meio da volta
 const VOLTAS := {"corte": "m/corte_a_volta", "corte_b": "m/corte_b_volta", "gancho": "m/gancho_volta"}
 ## [ritmo, a partir de quanto depois do acerto ja da pra emendar o proximo]
-const RITMOS := {"soco_e": [1.10, 0.16], "soco_d": [1.08, 0.20], "gancho": [1.0, 0.24], "chute": [1.22, 0.40], "corte": [0.80, 0.30], "corte_b": [0.80, 0.32], "corte_c": [0.95, 0.42]}
+const RITMOS := {"soco_e": [1.32, 0.12], "soco_d": [1.30, 0.15], "gancho": [1.22, 0.18], "corte": [1.12, 0.20], "corte_b": [1.12, 0.21], "corte_c": [1.35, 0.26]}
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
@@ -173,6 +172,22 @@ func perigo(q: float) -> void:
 	_perigo = q
 	for m in _materiais:
 		m.set_shader_parameter("perigo", q)
+	_marcar(q > 0.5 and Tempo.intensidade() > 0.02)
+
+static var _demao: ShaderMaterial
+var _marcado := false
+var _pele_e_roupa: Array[MeshInstance3D] = []
+## A segunda demao de vermelho por cima do corpo: so existe durante a camera lenta
+func _marcar(sim: bool) -> void:
+	if sim == _marcado:
+		return
+	_marcado = sim
+	if _demao == null:
+		_demao = ShaderMaterial.new()
+		_demao.shader = preload("res://shaders/alvo.gdshader")
+		_demao.render_priority = 2
+	for m in _pele_e_roupa:
+		m.material_overlay = _demao if sim else null
 
 func _vestir(nome: String, tom: Color) -> void:
 	for m: MeshInstance3D in esqueleto.find_children("*", "MeshInstance3D", true, false):
@@ -227,6 +242,8 @@ func _vestir(nome: String, tom: Color) -> void:
 				expressao.acompanhar(m)
 		m.set_surface_override_material(0, mat)
 		_materiais.append(mat)
+		if not pelo:
+			_pele_e_roupa.append(m)
 
 ## Coisa que o sujeito usa, posta por ferramentas/cara_de_gente.py: corrente, aro e lente de oculos escuro, palito
 const ENFEITES := {
@@ -345,20 +362,7 @@ func _animar() -> void:
 	_no_repouso = _no("g/" + (REPOUSO_M if MULHERES.has(_nome) else REPOUSO_H)[0])
 	r.add_node("anim_repouso", _no_repouso)
 	r.add_node("repouso", AnimationNodeBlend2.new())
-	# de lado: passo cruzado de verdade, um clipe pra cada lado
-	var lado := AnimationNodeBlendSpace1D.new()
-	lado.min_space = -1.0
-	lado.max_space = 1.0
-	lado.sync = true
-	lado.add_blend_point(_no("c/lado_e"), -1.0, -1, "esquerda")
-	lado.add_blend_point(_no("c/lado_d"), 1.0, -1, "direita")
-	r.add_node("lado", lado)
-	r.add_node("ritmo_lado", AnimationNodeTimeScale.new())
-	r.add_node("de_lado", _so_embaixo())
-	r.connect_node("ritmo_lado", 0, "lado")
-	r.connect_node("de_lado", 0, "ritmo")
-	r.connect_node("de_lado", 1, "ritmo_lado")
-	r.connect_node("repouso", 0, "de_lado")
+	r.connect_node("repouso", 0, "ritmo")
 	r.connect_node("repouso", 1, "anim_repouso")
 	r.connect_node("abaixa", 0, "repouso")
 	r.connect_node("abaixa", 1, "ritmo_baixo")
@@ -388,8 +392,8 @@ func _animar() -> void:
 	# pancada por cima de tudo
 	_no_golpe = _no("soco_d")
 	_filtro_golpe = AnimationNodeOneShot.new()
-	_filtro_golpe.fadein_time = 0.09
-	_filtro_golpe.fadeout_time = 0.34
+	_filtro_golpe.fadein_time = 0.07
+	_filtro_golpe.fadeout_time = 0.20
 	for i in esqueleto.get_bone_count():
 		var n := esqueleto.get_bone_name(i)
 		if not ("Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips"] or n.begins_with("Aba")):
@@ -636,6 +640,8 @@ func _criar_areas(dono: Node, camada: int) -> void:
 		_areas.append(area)
 
 func _process(delta: float) -> void:
+	if _perigo > 0.5 or _marcado:
+		_marcar(_perigo > 0.5 and Tempo.intensidade() > 0.02)
 	_por_mancha()
 	_caminhar(delta)
 	if not queda:
@@ -663,7 +669,7 @@ var _giro_passo := 0.0            ## quanto o quadril virou pro lado em que ele 
 var _pra_tras := false
 var _marcha := 0.0                ## -1 recuando, 0 parado, 1 correndo, ja suavizado
 var abaixado := 0.0               ## 0 em pe, 1 agachado
-const VIRA := 1.22                ## o maximo que o quadril vira (70 graus); o resto quem faz e a passada
+const VIRA := 1.36                ## o maximo que o quadril vira (78 graus); o resto quem faz e o tronco
 
 var _indo := []                   ## [pontos que faltam, velocidade, o que fazer quando chega]
 ## Vai andando ate la pelas proprias pernas, passando por cada ponto
@@ -693,31 +699,20 @@ func _caminhar(d: float) -> void:
 	rotation.y = rotate_toward(rotation.y, atan2(pra.x, pra.z), d * 7.0)
 	locomover(Vector2(0, float(_indo[1]) / 5.2))
 
-const PASSO_LADO := 1.28          ## metros que o clipe de lado anda por ciclo
-const ABRE := 1.42                ## quanto a passada de lado abre a mais que a captada, que e de quem anda devagar
-var _lado := 0.0                  ## 1 = pernas no passo de lado
-var _lado_sinal := 1.0
-var _e_lado := false
-
 ## v: velocidade local (x direita, y frente; 1 = correndo); ritmo: pressa do relogio de quem se mexe.
-## Pra frente e na diagonal o quadril vira pra onde ele vai. De lado o corpo fica de frente e a perna cruza. Pra tras, vira ao contrario e recua
+## O quadril vira pra onde ele vai e a perna corre inteira pra la, ate de lado; o tronco e a arma ficam na mira. Pra tras, vira ao contrario e recua
 func locomover(v: Vector2, ritmo := 1.0) -> void:
 	var d := get_process_delta_time() * ritmo
 	var q := v.length()
 	var alvo := 0.0
 	var a := atan2(v.x, v.y)
 	if q > 0.06:
-		_pra_tras = absf(a) > (1.85 if not _pra_tras else 1.40)
-		_e_lado = abaixado < 0.5 and absf(absf(a) - PI * 0.5) < (0.62 if _e_lado else 0.52)
-		if _e_lado:
-			_lado_sinal = signf(a)
-			alvo = clampf(a - signf(a) * PI * 0.5, -0.6, 0.6)
-		else:
-			alvo = clampf(a - signf(a) * PI if _pra_tras else a, -VIRA, VIRA)
-	_giro_passo = lerpf(_giro_passo, alvo, 1.0 - exp(-12.0 * d))
-	_lado = move_toward(_lado, 1.0 if _e_lado and q > 0.06 else 0.0, d * 7.0)
+		# de lado puro e sempre corrida pra frente com o quadril virado; so a diagonal de tras recua
+		_pra_tras = absf(a) > (1.85 if not _pra_tras else 1.68)
+		alvo = clampf(a - signf(a) * PI if _pra_tras else a, -VIRA, VIRA)
+	_giro_passo = lerpf(_giro_passo, alvo, 1.0 - exp(-13.0 * d))
 	# trocar de frente pra re passa pelo parado, nunca de um quadro pro outro
-	_marcha = lerpf(_marcha, -q if _pra_tras and not _e_lado else q, 1.0 - exp(-16.0 * d))
+	_marcha = lerpf(_marcha, -q if _pra_tras else q, 1.0 - exp(-16.0 * d))
 	var m := absf(_marcha)
 	modelo.rotation.y = -_giro_passo
 	arvore.set("parameters/corrida/blend_position", _marcha)
@@ -726,13 +721,6 @@ func locomover(v: Vector2, ritmo := 1.0) -> void:
 	arvore.set("parameters/baixo/blend_position", clampf(m * 6.0, 0.0, 1.0))
 	arvore.set("parameters/ritmo_baixo/scale", ritmo * clampf(m * 5.2 / 0.85, 1.0, 2.3) * (-1.0 if _marcha < 0.0 else 1.0))
 	arvore.set("parameters/abaixa/blend_amount", smoothstep(0.0, 1.0, abaixado))
-	var peso_lado := smoothstep(0.0, 1.0, _lado) * smoothstep(0.03, 0.22, m)
-	var abre := lerpf(1.0, ABRE, smoothstep(0.25, 0.70, m))
-	arvore.set("parameters/de_lado/blend_amount", peso_lado)
-	arvore.set("parameters/lado/blend_position", move_toward(float(arvore.get("parameters/lado/blend_position")), _lado_sinal, d * 9.0))
-	arvore.set("parameters/ritmo_lado/scale", ritmo * maxf(0.55, m * 5.2 / (PASSO_LADO * abre)))
-	pernas.cruza = peso_lado
-	pernas.abre = lerpf(1.0, abre, peso_lado)
 
 const CAMADA_GENTE := 1 << 6         ## so a mancha de sangue da ferida enxerga esta camada visual
 var _sumico := 0.0
@@ -790,19 +778,12 @@ static func andou_levantando(pra: String, u: float) -> Vector2:
 func parar_rolar() -> void:
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
-var _filtro_e_chute := false
-## Soco andando mexe so da cintura pra cima. Chute mexe o corpo todo menos os bracos, que sao do ModBracos
-func _filtrar_golpe(e_chute: bool) -> void:
-	if e_chute == _filtro_e_chute:
+## O golpe ja bateu e ele quer andar: larga o resto da volta, senao o corpo sai andando com os pes plantados
+func soltar_golpe() -> void:
+	if golpeando <= 0.0 or arma_tipo != "" and Armas.T[arma_tipo].get("longa", false):
 		return
-	_filtro_e_chute = e_chute
-	for i in esqueleto.get_bone_count():
-		var n := esqueleto.get_bone_name(i)
-		if n.begins_with("Aba"):
-			continue
-		var perna := "Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips"]
-		var tronco := n in ["Abdomen", "Torso"]
-		_filtro_golpe.set_filter_path(NodePath("CharacterArmature/Skeleton3D:" + n), perna or tronco if e_chute else not perna)
+	golpeando = 0.0
+	arvore.set("parameters/golpe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 ## Comeca uma pancada. Devolve [quanto falta pro acerto, quanto dura]
 func golpear(qual: String, andando: bool) -> Array:
@@ -811,11 +792,7 @@ func golpear(qual: String, andando: bool) -> Array:
 		return [0.23, 0.57]
 	var g: Array = GOLPES[qual]
 	_no_golpe.animation = qual
-	_filtro_golpe.filter_enabled = andando and not g[4] or qual == "chute" and bracos != null
-	if _filtro_golpe.filter_enabled:
-		_filtrar_golpe(qual == "chute")
-	if qual == "chute" and bracos:
-		bracos.chute = 0.0
+	_filtro_golpe.filter_enabled = andando and not g[4]       # soco andando mexe so da cintura pra cima
 	var ritmo: float = RITMOS[qual][0]
 	arvore.set("parameters/ritmo_golpe/scale", ritmo)
 	arvore.set("parameters/golpe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)

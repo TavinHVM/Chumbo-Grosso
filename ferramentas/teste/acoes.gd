@@ -35,9 +35,14 @@ const L := [
 	["pulo_lado", 90, "", false, false, [["rolar", 0.2, 0.25]], 0.2, 1.7, 0.0],
 	["guarda_ak_frente", 20, "ak", false, false, [["troca:pistola", 0.3, 0.35]], 0.3, 1.5, 0.0],
 	["guarda_ak_costas", 180, "ak", false, false, [["troca:pistola", 0.3, 0.35]], 0.3, 1.5, 0.0],
+	["guarda_doze_costas", 180, "doze", false, false, [["troca:pistola", 0.3, 0.35]], 0.3, 1.5, 0.0],
+	["guarda_doze_lado", 100, "doze", false, false, [["troca:pistola", 0.3, 0.35]], 0.3, 1.5, 0.0],
+	["doze_por_ak", 180, "doze", false, false, [["troca:ak", 0.3, 0.35]], 0.3, 1.9, 0.0],
+	["doze_por_ak_lado", 100, "doze", false, false, [["troca:ak", 0.3, 0.35]], 0.3, 1.9, 0.0],
+	["doze_por_ak_frente", 20, "doze", false, false, [["troca:ak", 0.3, 0.35]], 0.3, 1.9, 0.0],
+	["murro_anda", 60, "", false, false, [["bater", 0.3, 0.35], ["direita", 0.5, 9.0]], 0.3, 1.2, 0.0],
 	["saca_ak_costas", 180, "pistola", false, false, [["troca:ak", 0.3, 0.35]], 0.3, 1.5, 0.0],
 	["murro", 60, "", false, false, [["bater", 0.3, 0.35], ["bater", 0.8, 0.85], ["bater", 1.3, 1.35]], 0.3, 2.0, 0.0],
-	["chute", 80, "", false, false, [["golpe:chute", 0.3, 0.35]], 0.3, 1.6, 0.0],
 	["corte", 60, "machete", false, false, [["golpe:corte", 0.3, 0.35]], 0.3, 1.7, 0.0],
 	["corte_b", 60, "machete", false, false, [["golpe:corte_b", 0.3, 0.35]], 0.3, 1.7, 0.0],
 	["corte_c", 60, "machete", false, false, [["golpe:corte_c", 0.3, 0.35]], 0.3, 1.9, 0.0],
@@ -84,7 +89,7 @@ func _comecar(a: Array) -> void:
 	j.boneco.saque.largar()
 	j._recarregando = 0.0
 	j.armas = {}
-	for w: String in ["pistola", "ak", "spas", "metralha", "machete"]:
+	for w: String in ["pistola", "ak", "spas", "doze", "metralha", "machete"]:
 		j.armas[w] = {"balas": 3, "reserva": 90, "tem": 2}
 	j.na_mao = a[2]
 	j.dupla = a[3]
