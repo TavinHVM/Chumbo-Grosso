@@ -1,6 +1,8 @@
 """Modela uma fase, assa a luz indireta nos vertices e exporta.
 Uso: python3.13 gerar_fase.py <bar|estacao> <pasta das fontes ttf> [rapido|medio] [confere] [ver]
-confere: nao assa, so procura face virada do avesso (parede invisivel) a partir dos lugares onde se anda."""
+confere: nao assa, so procura face virada do avesso (parede invisivel) a partir dos lugares onde se anda.
+olha: nao assa, fotografa a malha com as luzes da fase, da altura do jogador (ver_fase.py). VISTAS="nome:x,y,z:x,y,z:lente;..."
+mede: nao assa, so grava em SAIDA a colisao, os vaos, o chao e o pe-direito de cada andar, pra ferramentas/medir_mapas.py"""
 import sys, os, math, json
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import numpy as np
@@ -97,6 +99,64 @@ def cores(n):
 
 # letra de placa: em vez de recorte 3D liso (parecia plastico), tinta pintada a mao ou com molde, gasta (letreiro.py)
 import letreiro as _lt
+import regua as _rg
+ESTICA = {"muro", "friso", "chapa", "laje", "piso_", "forro_", "chao_", "corredor", "quarto", "patamar", "pat2", "chao_s", "teto_s", "par_b", "sanca", "_instala"}   # o que e parede, piso, forro e friso: a regua (regua.py) estica; movel anda inteiro
+def _jeito():
+    """de quem e a peca: "mole" estica, "duro" anda pelo proprio meio, (x, z) anda junto com o movel de que faz parte"""
+    f = sys._getframe(2)
+    for _ in range(9):
+        if f is None or f.f_code.co_name == "<module>": return None
+        c = f.f_code
+        if c.co_name in ESTICA: return "mole"
+        if c.co_name == "fig": return "duro"
+        a = c.co_varnames[:c.co_argcount]
+        if "x" in a: return (float(f.f_locals["x"]), float(f.f_locals["z"]) if "z" in a else None)
+        f = f.f_back
+JEITO, SOLJ, CILJ = {}, {}, {}
+_por_0 = por
+def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), esc=1., grupo="fixo", divide=0.):
+    _por_0(mat, M, pos, r, esc, grupo, divide)
+    if FASE in _rg.LINHAS:
+        j = _jeito()
+        if j: JEITO[(grupo, mat, len(baldes[(grupo, mat)][0]) - 1)] = j
+def _regua():
+    """afasta os dois lados de cada corte da planta (regua.py). Roda depois que tudo foi posto, e antes de separar em lotes"""
+    if FASE not in _rg.LINHAS: return
+    L_ = lambda p: _rg.leva(FASE, p); avisa = []; nv = nm = 0
+    for (g, mt), (Vs, F, UV, _) in baldes.items():
+        if not g.startswith("fixo"): continue
+        ini = np.cumsum([0] + [len(v) for v in Vs]); mudou = {}
+        for i, V in enumerate(Vs):
+            V = np.asarray(V, float); lo, hi = V.min(0), V.max(0); c = (lo + hi) / 2; j = JEITO.get((g, mt, i)); c = np.array([j[0], c[1], c[2] if j[1] is None else j[1]]) if isinstance(j, tuple) else c; X, Z = _rg.LINHAS[FASE](*c); N = V.copy()
+            for e, C in ((0, X), (2, Z)):
+                cruza = [q for q, _d in C if lo[e] < q < hi[e]]
+                if cruza and (j == "mole" or j is None and hi[e] - lo[e] >= 3.): N[:, e] = _rg.anda(V[:, e], C); mudou[i] = V
+                else:
+                    N[:, e] += _rg.anda(c[e], C) - c[e]
+                    if cruza and j is None and hi[e] - lo[e] > .25: avisa.append((round(float(hi[e] - lo[e]), 2), "xyz"[e], mt, *np.round(c, 1).tolist()))
+            Vs[i] = N; nv += 1
+        if mudou and not mt.startswith(("fig_", "luz_", "tela_", "pixo_")):      # a textura continua no tamanho: a face cresceu, a figura dela tambem cresce
+            for k, f in enumerate(F):
+                i = int(np.searchsorted(ini, f[0], "right")) - 1
+                if i not in mudou: continue
+                idx = np.array(f) - ini[i]; A_, B_ = mudou[i][idx], Vs[i][idx]
+                if np.abs((B_ - B_[0]) - (A_ - A_[0])).max() < 1e-6: continue
+                U = np.array(UV[k], float); K, *_r = np.linalg.lstsq(A_ - A_[0], U - U[0], rcond=None); UV[k] = [tuple(q) for q in (B_ - B_[0]) @ K + U[0]]; nm += 1
+    for i, q in enumerate(SOL):
+        giro = abs(q[6]) > 1; j = SOLJ.get(i)
+        if isinstance(j, tuple): c = (j[0], q[1], q[2] if j[1] is None else j[1]); n_ = _rg.leva(FASE, c); p, t = (q[0] + n_[0] - c[0], q[1], q[2] + n_[2] - c[2]), q[3:6]
+        else: p, t = _rg.estica(FASE, q[:3], q[3:6], giro, j == "mole")
+        SOL[i] = [round(float(v), 3) for v in (*p, *t, q[6])]
+    for i, q in enumerate(CIL): j = CILJ.get(i); c = (j[0], q[1], q[2] if j[1] is None else j[1]) if isinstance(j, tuple) else q[:3]; n_ = _rg.leva(FASE, c); q[0], q[2] = round(q[0] + n_[0] - c[0], 3), round(q[2] + n_[2] - c[2], 3)
+    for d in LAMP:
+        d["p"] = [round(v, 3) for v in L_(d["p"])]
+        if "alvo" in d: d["alvo"] = L_(d["alvo"])
+    for i, q in enumerate(JANELAS): p, t = _rg.estica(FASE, q[:3], q[3:6], False, True); JANELAS[i] = [round(float(v), 3) for v in (*p, *t)]
+    for i, (p, n, d, w, e) in enumerate(PASSAGENS): PASSAGENS[i] = (L_(p), n, d, w, e)
+    OLHOS[:] = [L_(p) for p in OLHOS]
+    for r in RAMPAS: c = ((r[0] + r[1]) / 2, (r[3] + r[5]) / 2, (r[2] + r[4]) / 2); X, Z = _rg.LINHAS[FASE](*c); r[0], r[1], r[2], r[4] = float(_rg.anda(r[0], X)), float(_rg.anda(r[1], X)), float(_rg.anda(r[2], Z)), float(_rg.anda(r[4], Z))
+    print("regua:", nv, "pecas,", nm, "faces esticadas; movel em cima da linha:", len(avisa), flush=True)
+    if "confere" in sys.argv or "mede" in sys.argv: [print("  em cima da linha", *q) for q in sorted(avisa, reverse=True)[:60]]
 class _Letra(tuple): pass
 _texto_m, _por_m = texto, por
 def texto(t, fonte, tam, esp=.02, ch=.003, res=4, alinha='CENTER', gordo=0.):
@@ -155,8 +215,12 @@ def moldura(mat, cont, z, perfil, aberto=False):
 PASSO = .8 if RAPIDO else .55 if MEDIO else .42
 # colisao, luz e objetivos que o modelador combina com o jogo, pra ninguem medir a mesma parede duas vezes
 SOL, CIL, LAMP = [], [], []
-def sol(p, t, giro=0): SOL.append([round(float(v), 3) for v in (*p, *t, giro)])
-def cil(p, r, alt): CIL.append([round(float(v), 3) for v in (*p, r, alt)])
+def sol(p, t, giro=0):
+    if FASE in _rg.LINHAS: SOLJ[len(SOL)] = _jeito()
+    SOL.append([round(float(v), 3) for v in (*p, *t, giro)])
+def cil(p, r, alt):
+    if FASE in _rg.LINHAS: CILJ[len(CIL)] = _jeito()
+    CIL.append([round(float(v), 3) for v in (*p, r, alt)])
 def lamp(p, cor, forca, alcance, viva=False, gente=.0, **k):
     """viva = o jogo calcula a luz na hora, com sombra, e so o rebote e assado. Senao vai toda assada; gente = quanto dela acende nos bonecos"""
     LAMP.append(dict(p=[round(float(v), 3) for v in p], cor=cor, forca=forca, alcance=alcance, viva=viva, gente=gente, **k))
@@ -316,7 +380,7 @@ PARTES["galeria"] = ["comum_rua", "gal_tunel", "gal_luz"]
 PARTES["secretaria"] = ["comum_rua", "sec_predio", "sec_sub", "sec_luz"]
 CHAO, SOLTOS, OLHOS = [], None, []
 # x0, x1, z0, z1 do piso que o jogo desenha (reflexo), pra ele tambem receber luz assada
-AREA_CHAO = {"bar": (-48, 18, -20.2, 15.8), "estacao": (-16, 31.2, -17.02, 17.2), "hotel": (-33.5, 33.5, -19.6, 14.9), "frigorifico": (-30.2, 30.2, -50.2, 36.3), "praca": (-48, 60, -44, 86), "secretaria": (-20, 20, 5.8, 40)}.get(FASE, (0, 1, 0, 1))
+AREA_CHAO = {"bar": (-48, 18, -20.2, 15.8), "estacao": (-16, 31.2, -17.02, 17.2), "hotel": (-33.5, 36.5, -20.8, 14.9), "frigorifico": (-30.2, 30.2, -50.2, 36.3), "praca": (-48, 60, -44, 86), "secretaria": (-20, 20, 5.8, 40)}.get(FASE, (0, 1, 0, 1))
 if FASE in ("secretaria", "frigorifico", "hotel", "estacao", "praca", "galeria"):
     _por_t = por
     def por(mat, M, pos=(0, 0, 0), r=(0, 0, 0), *a, **k):
@@ -357,4 +421,6 @@ if "confere" in sys.argv: _portas_livres(); json.dump([[*map(float, p), *map(flo
 if "conta" in sys.argv:
     q = sorted(((sum(len(f) for f in b[1]), k) for k, b in baldes.items()), reverse=True); print("cantos", sum(a for a, _ in q)); [print(a, *k) for a, k in q[:16]]; import collections; print(sorted(CONTA.items(), key=lambda a: -a[1])[:40]); sys.exit()
 if FASE == "armas": exec(open(AQUI + "/forja.py").read()); sys.exit()
+if "olha" in sys.argv: exec(open(AQUI + "/ver_fase.py").read()); sys.exit()
+if "mede" in sys.argv: exec(open(AQUI + "/medir_fase.py").read()); sys.exit()
 exec(open(AQUI + ("/conferir_avesso.py" if "confere" in sys.argv else "/conferir_frestas.py" if "frestas" in sys.argv else "/assar.py")).read())

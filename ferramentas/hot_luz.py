@@ -41,9 +41,13 @@ lamp((7.5, YF - .75, -2.9), "c4e8dc", 1.6, 7, gente=.6); cone((3.6, YF - .3, -18
 lamp((-3.0, YS + .7, -17.0), "ff8a35", 3.4, 6, True, falha=.3); lamp((-4.6, YS + 2.55, -20.4), "ffd296", 2.8, 6.5, True); lamp((-12.6, YF - .5, -20.4), "d2e6dc", 3.6, 9, True, tubo=1, falha=.1); lamp((-12.6, YF - .5, -14.2), "d2e6dc", 2.6, 8, gente=.7); lamp((-13.2, 2.2, -5), "9fb0d0", 3.6, 9, gente=.4); lamp((-13.2, -1.2, -9.6), "ffb060", 3.0, 7, True)
 gr = lambda x0, x1, z0, z1, y=0, p=1.2: [(x, y + h_, z) for x in np.arange(x0, x1, p) for z in np.arange(z0, z1, p) for h_ in (.6, 1.6)]
 OLHOS = gr(-8.5, 6.6, -9.6, -.6) + gr(7.6, 15, -12.6, -.6) + gr(5.6, 6.8, -15.6, -10.6) + gr(7.9, 15, -18.6, -13.6) + gr(-31, 32, .8, 13.6, 0, 1.7) + gr(-8, 9.6, -9.6, -8, 4.5) + gr(-.8, 1.8, -14.6, -10.6, 4.5) + gr(-15.4, 15.4, -9.6, -8, 8) + gr(-.8, 1.8, -14.6, -10.6, 8) + gr(.4, 5, -7, -.6, 8) + gr(5.8, 10.4, -7, -.6, 8) + gr(11.2, 15.6, -7, -.6, 8) + gr(5.8, 12, -15, -10.6, 8) + gr(-15.4, 15.4, -9.6, -8, 11.5) + gr(-15.4, -9.9, -7, -.6, 11.5) + gr(5.8, 10.4, -7, -.6, 11.5) + gr(-7.6, -1.4, -9.8, -3.2, -5) + gr(-.6, 15.4, -23, -3, -5) + gr(3, 12, -18.6, -14.4, -7.8) + gr(3, 12, -9.8, -6.4, -6.2) + gr(-7.6, -1.6, -23, -17.4, -5) + gr(-15.4, -8.6, -23, -16.4, -5) + [(-5.75, 1.6, -12), (-5.75, 3.6, -15.2), (-2.6, 5.0, -12.5), (-5.75, 6.8, -12.5), (-2.6, 8.4, -12.5), (-2.6, .2, -12), (-5.75, -2.4, -12.5), (13.2, 12.4, -13), (15, 10.4, -13), (13.6, 11.2, -16.2), (3.6, 3, -11.5), (3.6, 9, -11.5)] + [(-13.2, -5 + (z + 16) * .3125 + 1.5, z) for z in np.arange(-15, 0, 1.3)]
+_regua()      # daqui pra baixo tudo esta na medida do jogo: o predio ja abriu (regua.py)
+CHAO[:] = [(-9, 8, -11.2, 0, 0, (.2, .16, .12)), (8, 19, -14.2, 0, 0, (.18, .11, .07)), (5, 8, -17.2, -11.2, 0, (.13, .13, .12)), (8, 19, -20.8, -14.2, 0, (.22, .2, .17)), (-70, 73, .15, 60, 0, (.05, .05, .055))]
+KCH = {n_: _rg.leva("hotel", p_) for n_, p_ in KCH.items()}; TEL = _rg.leva("hotel", TEL); OX, _, OZ = _rg.leva("hotel", (OX, 1., OZ))
+exec(open(f"{AQUI}/hot_folga.py").read())
 _js.dump({"rampas": [[round(float(v), 3) for v in r] for r in RAMPAS], "chaves": KCH, "telefone": [float(v) for v in TEL], "orelhao": [OX, OZ]}, open(f"{SAI}/hotel_mapa.json", "w"))
 # cada andar vira um lote separado, pra o jogo esconder o que nao se ve (e o reflexo do terreo nao enxergar o porao)
-if "confere" in sys.argv: [chapa(a, b, c, d, 0., "granilite", passo=9) for a, b, c, d in ((-9.1, 7.1, -10.1, .15), (7.1, 16, -19.6, .15), (5.1, 7.1, -16.1, -10.1), (-34, 34, .15, 15))]
+if "confere" in sys.argv: [chapa(a, b, c, d, 0., "granilite", passo=9) for a, b, c, d in ((-9.1, 8.1, -11.3, .15), (8.1, 19, -20.8, .15), (5.1, 8.1, -17.3, -11.3), (-34, 37, .15, 15))]
 if "confere" not in sys.argv:
     _velho = dict(baldes); baldes.clear()
     for (g_, mt), (Vs, F, UV, _) in _velho.items():
