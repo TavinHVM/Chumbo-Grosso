@@ -28,6 +28,20 @@ const L := [
 	["ak_baixo", 60, "ak", false, false, [], 0.6, 0.7, -0.9],
 	["ak_cima", 60, "ak", false, false, [], 0.6, 0.7, 0.8],
 	["metra_baixo", -40, "metralha", false, false, [], 0.6, 0.7, -0.9],
+	["lado_d_solto", 0, "", false, false, [["direita", 0.0, 9.0]], 0.5, 1.4, 0.0],
+	["lado_e_solto", 180, "", false, false, [["esquerda", 0.0, 9.0]], 0.5, 1.4, 0.0],
+	["corre_solto", 90, "", false, false, [["frente", 0.0, 9.0]], 0.5, 1.2, 0.0],
+	["pulo_solto", 20, "", false, false, [["rolar", 0.2, 0.25]], 0.2, 1.7, 0.0],
+	["pulo_lado", 90, "", false, false, [["rolar", 0.2, 0.25]], 0.2, 1.7, 0.0],
+	["guarda_ak_frente", 20, "ak", false, false, [["troca:pistola", 0.3, 0.35]], 0.3, 1.5, 0.0],
+	["guarda_ak_costas", 180, "ak", false, false, [["troca:pistola", 0.3, 0.35]], 0.3, 1.5, 0.0],
+	["saca_ak_costas", 180, "pistola", false, false, [["troca:ak", 0.3, 0.35]], 0.3, 1.5, 0.0],
+	["murro", 60, "", false, false, [["bater", 0.3, 0.35], ["bater", 0.8, 0.85], ["bater", 1.3, 1.35]], 0.3, 2.0, 0.0],
+	["chute", 80, "", false, false, [["golpe:chute", 0.3, 0.35]], 0.3, 1.6, 0.0],
+	["corte", 60, "facao", false, false, [["golpe:corte", 0.3, 0.35]], 0.3, 1.7, 0.0],
+	["corte_b", 60, "facao", false, false, [["golpe:corte_b", 0.3, 0.35]], 0.3, 1.7, 0.0],
+	["corte_c", 60, "facao", false, false, [["golpe:corte_c", 0.3, 0.35]], 0.3, 1.9, 0.0],
+	["coronhada", 60, "ak", false, false, [["golpe:coronhada", 0.3, 0.35]], 0.3, 1.5, 0.0],
 	["dupla_baixo", 40, "pistola", true, false, [["direita", 0.0, 9.0]], 0.6, 0.9, -0.7],
 ]
 const LARG := 210
@@ -53,7 +67,7 @@ func _initialize() -> void:
 	change_scene_to_file("res://cenas/boteco.tscn")
 
 func _comecar(a: Array) -> void:
-	for x: String in ["frente", "tras", "esquerda", "direita", "rolar", "mergulhar", "recarregar", "atirar"]:
+	for x: String in ["frente", "tras", "esquerda", "direita", "rolar", "mergulhar", "recarregar", "atirar", "bater"]:
 		Input.action_release(x)
 	j.position = Vector3(0, 60.02, 0)
 	j.guinada = PI * 0.5
@@ -70,7 +84,7 @@ func _comecar(a: Array) -> void:
 	j.boneco.saque.largar()
 	j._recarregando = 0.0
 	j.armas = {}
-	for w: String in ["pistola", "ak", "spas", "metralha"]:
+	for w: String in ["pistola", "ak", "spas", "metralha", "facao"]:
 		j.armas[w] = {"balas": 3, "reserva": 90, "tem": 2}
 	j.na_mao = a[2]
 	j.dupla = a[3]
@@ -130,6 +144,9 @@ func _process(_d: float) -> bool:
 		if (c[0] as String).begins_with("troca:"):
 			if t >= c[1] and t - 1.0 / 60.0 < c[1]:
 				j.trocar_arma((c[0] as String).trim_prefix("troca:"))
+		elif (c[0] as String).begins_with("golpe:"):
+			if t >= c[1] and t - 1.0 / 60.0 < c[1]:
+				j.bater_com((c[0] as String).trim_prefix("golpe:"))
 		elif t >= c[1] and t < c[2]:
 			if not Input.is_action_pressed(c[0]):
 				Input.action_press(c[0])

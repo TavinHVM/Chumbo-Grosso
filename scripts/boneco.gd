@@ -12,10 +12,13 @@ const PASTA := "res://assets/gente/"
 ## pancada: [animacao de origem, comeco, fim, hora do acerto, precisa do corpo todo]. O comeco pula a preparacao, que e lenta demais pra jogo
 const GOLPES := {
 	"soco_e": ["m/soco_reto", 0.10, 0.70, 0.27, false], "soco_d": ["m/soco_cruzado", 0.12, 0.86, 0.36, false], "gancho": ["m/gancho", 0.10, 0.47, 0.27, true],
-	"chute": ["Kick_Right", 0.20, 0.90, 0.53, true],
-	"corte": ["m/corte_a", 0.05, 0.43, 0.24, true], "corte_b": ["m/corte_b", 0.0, 0.53, 0.24, true], "corte_c": ["m/corte_c", 0.34, 1.34, 0.80, true],
+	"chute": ["c/chute", 0.0, 1.38, 0.56, true],
+	"corte": ["m/corte_a", 0.0, 0.43, 0.24, true], "corte_b": ["m/corte_b", 0.0, 0.53, 0.24, true], "corte_c": ["m/corte_c", 0.16, 1.80, 0.80, true],
 }
-const RITMO_GOLPE := 1.18
+## O que vem depois do golpe: o braco volta pra guarda no tempo dele, em vez de sumir de la. Quem aperta de novo emenda o proximo golpe no meio da volta
+const VOLTAS := {"corte": "m/corte_a_volta", "corte_b": "m/corte_b_volta", "gancho": "m/gancho_volta"}
+## [ritmo, a partir de quanto depois do acerto ja da pra emendar o proximo]
+const RITMOS := {"soco_e": [1.10, 0.16], "soco_d": [1.08, 0.20], "gancho": [1.0, 0.24], "chute": [1.22, 0.40], "corte": [0.80, 0.30], "corte_b": [0.80, 0.32], "corte_c": [0.95, 0.42]}
 const SHADER := preload("res://shaders/personagem.gdshader")
 const GRAO := preload("res://assets/texturas/grao.jpg")
 const SHADER_PELO := preload("res://shaders/pelo.gdshader")
@@ -40,6 +43,7 @@ var esqueleto: Skeleton3D
 var arvore: AnimationTree
 var mira: ModMira
 var pernas: ModPernas
+var bracos: ModBracos          ## so quem joga
 var recarga: ModRecarga
 var saque: ModSaque
 var liga: ModLiga
@@ -271,7 +275,10 @@ func _animar() -> void:
 		bib.add_animation("rola_tras", _recortar(ap.get_animation("Roll"), ap.get_animation("Roll").length, 0.0))
 		for g: String in GOLPES:
 			if ap.has_animation(GOLPES[g][0]):
-				bib.add_animation(g, _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2]))
+				var a := _recortar(ap.get_animation(GOLPES[g][0]), GOLPES[g][1], GOLPES[g][2])
+				if VOLTAS.has(g) and ap.has_animation(VOLTAS[g]):
+					a = _emendar(a, ap.get_animation(VOLTAS[g]))
+				bib.add_animation(g, a)
 
 	if not ap.has_animation_library("g"):
 		ap.add_animation_library("g", _biblioteca(MULHERES.has(_nome)))
@@ -330,7 +337,7 @@ func _animar() -> void:
 	lado.add_blend_point(_no("c/lado_d"), 1.0, -1, "direita")
 	r.add_node("lado", lado)
 	r.add_node("ritmo_lado", AnimationNodeTimeScale.new())
-	r.add_node("de_lado", AnimationNodeBlend2.new())
+	r.add_node("de_lado", _so_embaixo())
 	r.connect_node("ritmo_lado", 0, "lado")
 	r.connect_node("de_lado", 0, "ritmo")
 	r.connect_node("de_lado", 1, "ritmo_lado")
@@ -341,7 +348,7 @@ func _animar() -> void:
 	# pulo parado: o jogo diz em que ponto do clipe o corpo esta (encolhe, estica, cai, amortece)
 	r.add_node("anim_pulo", _no("c/pulo"))
 	r.add_node("pulo_t", AnimationNodeTimeSeek.new())
-	r.add_node("pulo", AnimationNodeBlend2.new())
+	r.add_node("pulo", _so_embaixo())
 	r.connect_node("pulo_t", 0, "anim_pulo")
 	r.connect_node("pulo", 0, "abaixa")
 	r.connect_node("pulo", 1, "pulo_t")
@@ -364,8 +371,8 @@ func _animar() -> void:
 	# pancada por cima de tudo
 	_no_golpe = _no("soco_d")
 	_filtro_golpe = AnimationNodeOneShot.new()
-	_filtro_golpe.fadein_time = 0.05
-	_filtro_golpe.fadeout_time = 0.22
+	_filtro_golpe.fadein_time = 0.09
+	_filtro_golpe.fadeout_time = 0.34
 	for i in esqueleto.get_bone_count():
 		var n := esqueleto.get_bone_name(i)
 		if not ("Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips"] or n.begins_with("Aba")):
@@ -385,6 +392,9 @@ func _animar() -> void:
 	arvore.active = true
 	pernas = ModPernas.new()
 	esqueleto.add_child(pernas)
+	if completo:
+		bracos = ModBracos.new()
+		esqueleto.add_child(bracos)
 	esqueleto.add_child(mira)
 	recarga = ModRecarga.new()
 	recarga.mira = mira
@@ -410,6 +420,16 @@ func _animar() -> void:
 		liga = ModLiga.new()
 		liga.dono = get_parent() as Node3D
 		esqueleto.add_child(liga)
+
+## Mistura que so vale da bacia pra baixo. O ombro e a mao de quem foi filmado nao servem neste corpo: saia de ombro encolhido e mao torta
+func _so_embaixo() -> AnimationNodeBlend2:
+	var b := AnimationNodeBlend2.new()
+	b.filter_enabled = true
+	for i in esqueleto.get_bone_count():
+		var n := esqueleto.get_bone_name(i)
+		if "Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips", "Abdomen"]:
+			b.set_filter_path(NodePath("CharacterArmature/Skeleton3D:" + n), true)
+	return b
 
 const REPOUSO_H := ["espera1", "espera2", "espera3"]
 const REPOUSO_M := ["espera1", "ouve"]
@@ -515,6 +535,23 @@ static func _recortar(origem: Animation, de: float, ate: float) -> Animation:
 				Animation.TYPE_POSITION_3D: a.position_track_insert_key(j, t, origem.position_track_interpolate(i, o))
 				Animation.TYPE_ROTATION_3D: a.rotation_track_insert_key(j, t, origem.rotation_track_interpolate(i, o))
 				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, t, origem.scale_track_interpolate(i, o))
+	return a
+
+## Um clipe seguido do outro
+static func _emendar(a: Animation, b: Animation) -> Animation:
+	var fim := a.length
+	a.length = fim + b.length
+	for i in b.get_track_count():
+		var j := a.find_track(b.track_get_path(i), b.track_get_type(i))
+		if j < 0:
+			continue
+		var n := maxi(2, roundi(b.length * 30.0))
+		for k in range(1, n + 1):
+			var o := b.length * k / n
+			match b.track_get_type(i):
+				Animation.TYPE_POSITION_3D: a.position_track_insert_key(j, fim + o, b.position_track_interpolate(i, o))
+				Animation.TYPE_ROTATION_3D: a.rotation_track_insert_key(j, fim + o, b.rotation_track_interpolate(i, o))
+				Animation.TYPE_SCALE_3D: a.scale_track_insert_key(j, fim + o, b.scale_track_interpolate(i, o))
 	return a
 
 ## Um ciclo de passada com 1 segundo, comecando em outro ponto do clipe
@@ -689,6 +726,9 @@ func pular(t: float, peso: float) -> void:
 	arvore.set("parameters/pulo/blend_amount", peso)
 	if peso > 0.001:
 		arvore.set("parameters/pulo_t/seek_request", t)
+	if bracos:
+		bracos.t = t
+		bracos.peso = peso
 
 static var _anda := {}
 ## Quanto o corpo ja andou (x direita, z frente, em metros) nessa altura do levantar
@@ -712,10 +752,12 @@ func golpear(qual: String, andando: bool) -> Array:
 	var g: Array = GOLPES[qual]
 	_no_golpe.animation = qual
 	_filtro_golpe.filter_enabled = andando and not g[4]
-	arvore.set("parameters/ritmo_golpe/scale", RITMO_GOLPE)
+	var ritmo: float = RITMOS[qual][0]
+	arvore.set("parameters/ritmo_golpe/scale", ritmo)
 	arvore.set("parameters/golpe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
-	golpeando = (g[2] - g[1]) / RITMO_GOLPE
-	return [(g[3] - g[1]) / RITMO_GOLPE, golpeando]
+	golpeando = arvore.get_animation(qual).length / ritmo
+	var acerta: float = (g[3] - g[1]) / ritmo
+	return [acerta, minf(golpeando, acerta + float(RITMOS[qual][1]))]
 
 func sentir() -> void:
 	_dor = 1.0

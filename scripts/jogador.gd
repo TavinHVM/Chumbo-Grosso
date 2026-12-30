@@ -18,7 +18,7 @@ const MERGULHO_PULO := 4.3
 const MERGULHO_PESO := 11.5     ## gravidade durante o mergulho
 const PULO := 4.7               ## espaco parado: pula reto pra cima
 const PULO_ENCOLHE := 0.15      ## dobra o joelho antes de sair do chao
-const LEVANTAR_TEMPO := 1.65
+const LEVANTAR_TEMPO := 1.05
 const DESCANSO_MERGULHO := 0.55  ## depois de ficar em pe, quanto espera ate poder mergulhar de novo
 const AGACHADO := 0.42           ## quanto da corrida sobra agachado
 const ROLAR_VEL := 6.4
@@ -276,7 +276,7 @@ func _da_familia(i: int) -> void:
 	trocar_arma(o[0], o[1])
 
 func _andar(quer: Vector2, d: float, v: float) -> void:
-	var alvo := _dir_mundo(quer) * CORRIDA * (1.0 - _tombo * 0.7) * lerpf(1.0, AGACHADO, _abaixa)
+	var alvo := _dir_mundo(quer) * CORRIDA * (1.12 if na_mao == "" and _abaixa < 0.3 else 1.0) * (1.0 - _tombo * 0.7) * lerpf(1.0, AGACHADO, _abaixa)
 	if _espera_golpe > 0.0:
 		alvo *= 0.35
 		if _golpe_vale > 0.0:
@@ -739,12 +739,15 @@ const MACHUCA := {"soco_e": 38.0, "soco_d": 48.0, "gancho": 62.0, "chute": 66.0,
 func _bater() -> void:
 	if estado != Estado.NORMAL or _espera_golpe > 0.0:
 		return
-	if _desde_golpe > 0.9:
+	if _desde_golpe > 1.5:
 		_combo = 0
 	var f: Dictionary = Armas.T.get(na_mao, {})
 	var tipo := "" if na_mao == "" else "lamina" if f.get("lamina", false) else "longa" if f["longa"] else "dupla" if dupla else "curta"
 	var lista: Array = SEQUENCIA[tipo]
-	_golpe = lista[_combo % lista.size()]
+	bater_com(lista[_combo % lista.size()])
+
+func bater_com(qual: String) -> void:
+	_golpe = qual
 	_combo += 1
 	_desde_golpe = 0.0
 	_parar_recarga()
@@ -752,7 +755,7 @@ func _bater() -> void:
 	var t := boneco.golpear(_golpe, Vector2(velocity.x, velocity.z).length() > 1.5)
 	_golpe_vale = t[0]
 	_espera_golpe = t[1] - 0.10
-	Som.em("facao" if tipo == "lamina" else "vento", global_position + Vector3.UP * 1.3, -4.0, 1.15 if _golpe.begins_with("soco") else 0.95)
+	Som.em("facao" if qual.begins_with("corte") else "vento", global_position + Vector3.UP * 1.3, -4.0, 1.15 if _golpe.begins_with("soco") else 0.95)
 
 ## Quem esta mais na cara, ate dois passos e meio. A pancada puxa o Guto pra cima dele
 func _quem_na_frente() -> Node3D:

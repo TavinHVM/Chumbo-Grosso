@@ -11,6 +11,8 @@ const PERNAS := [["UpperLeg.L", "LowerLeg.L", 0.14], ["UpperLeg.R", "LowerLeg.R"
 
 var _osso := PackedInt32Array()
 var _rep := PackedVector3Array()       ## lugar de descanso, no espaco do quadril
+var _fora := PackedVector3Array()      ## pra que lado fica o lado de fora em cada ponto, no espaco do quadril
+var _raio := PackedFloat32Array()      ## distancia do eixo do corpo, em repouso
 var _pos := PackedVector3Array()
 var _ant := PackedVector3Array()
 var _desce := PackedFloat32Array()     ## comprimento ate o ponto de baixo
@@ -29,7 +31,11 @@ func preparar(sk: Skeleton3D) -> void:
 			var b := sk.find_bone("Aba%d_%d" % [c, l])
 			_osso.append(b)
 			_rep.append(inv * sk.get_bone_global_rest(b).origin)
+	var cima := (inv.basis * Vector3.UP).normalized()
 	for i in COL * LIN:
+		var f := _rep[i] - cima * _rep[i].dot(cima)
+		_raio.append(f.length())
+		_fora.append(f.normalized())
 		_desce.append(_rep[i].distance_to(_rep[i + 1]) if i % LIN < LIN - 1 else 0.0)
 		_lado.append(_rep[i].distance_to(_rep[i + LIN]) if i < (COL - 1) * LIN else 0.0)
 	for p: Array in PERNAS:
@@ -118,4 +124,14 @@ func _passo(d: float, qm: Transform3D, caps: Array) -> void:
 				var n := Geometry3D.get_closest_point_to_segment(_pos[i], p[0], p[1])
 				var f := _pos[i] - n
 				if f.length_squared() < p[2] * p[2]:
-					_pos[i] = n + f.normalized() * p[2]
+					# numa cambalhota o pano podia sair pelo outro lado da perna e ficar preso la dentro: ele sempre volta pro lado de fora
+					var lado := f.normalized()
+					var fora := (qm.basis * _fora[i]).normalized()
+					if lado.dot(fora) < -0.2:
+						lado = fora
+					_pos[i] = n + lado * p[2]
+			var fora := (qm.basis * _fora[i]).normalized()
+			var fundo := (_pos[i] - qm.origin).dot(fora)
+			var menos := _raio[i] * 0.55
+			if fundo < menos:
+				_pos[i] += fora * (menos - fundo)

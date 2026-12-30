@@ -128,6 +128,8 @@ if __name__ == "__main__":
     R0, rot, pel, J, q = levanta("140_03", 1.60, 6.10, o, 1.9); rot, pel = torce(rot, pel, np.pi / 2); sobe("levanta_dir", R0, rot, pel, J, q); sobe("levanta_esq", *espelha(R0, rot, pel), J, q)
     json.dump(anda, open(f"{SAIDA}/captura.json", "w"))
     R0, rot, pel, J = filme("16_03", .85, 2.75, o); rot, pel = vira(rot, pel, -rumo(rot[0]["Spine2"])); pel[:, [0, 2]] -= pel[0, [0, 2]]; pel, alto = sem_altura(rot, pel, o, R0, (round(.55 * QPS), round(1.32 * QPS))); print("pe fora do chao", np.round(alto, 2)); poe("pulo", R0, rot, pel, J, np.arange(len(rot)) / QPS)
+    # chute de frente: recolhe o joelho, estica, recolhe de novo e so entao pisa
+    R0, rot, pel, J = filme("144_05", 2.42, 3.80, o); rot, pel = vira(rot, pel, -rumo(rot[0]["Spine2"])); pel[:, [0, 2]] -= pel[0, [0, 2]]; poe("chute", R0, rot, pel, J, np.arange(len(rot)) / QPS)
     for n_, l_ in (("rola_dir", 1), ("rola_esq", -1)): an.append((n_, *cambalhota_de_lado(o, r, -l_)))
     loc = np.zeros_like(o)
     for i in ORD: p = PAI[i]; loc[i] = o[i] if p < 0 else r[p].T @ (o[i] - o[p])
