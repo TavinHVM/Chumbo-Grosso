@@ -38,9 +38,9 @@ const L := [
 	["saca_ak_costas", 180, "pistola", false, false, [["troca:ak", 0.3, 0.35]], 0.3, 1.5, 0.0],
 	["murro", 60, "", false, false, [["bater", 0.3, 0.35], ["bater", 0.8, 0.85], ["bater", 1.3, 1.35]], 0.3, 2.0, 0.0],
 	["chute", 80, "", false, false, [["golpe:chute", 0.3, 0.35]], 0.3, 1.6, 0.0],
-	["corte", 60, "facao", false, false, [["golpe:corte", 0.3, 0.35]], 0.3, 1.7, 0.0],
-	["corte_b", 60, "facao", false, false, [["golpe:corte_b", 0.3, 0.35]], 0.3, 1.7, 0.0],
-	["corte_c", 60, "facao", false, false, [["golpe:corte_c", 0.3, 0.35]], 0.3, 1.9, 0.0],
+	["corte", 60, "machete", false, false, [["golpe:corte", 0.3, 0.35]], 0.3, 1.7, 0.0],
+	["corte_b", 60, "machete", false, false, [["golpe:corte_b", 0.3, 0.35]], 0.3, 1.7, 0.0],
+	["corte_c", 60, "machete", false, false, [["golpe:corte_c", 0.3, 0.35]], 0.3, 1.9, 0.0],
 	["coronhada", 60, "ak", false, false, [["golpe:coronhada", 0.3, 0.35]], 0.3, 1.5, 0.0],
 	["dupla_baixo", 40, "pistola", true, false, [["direita", 0.0, 9.0]], 0.6, 0.9, -0.7],
 ]
@@ -84,7 +84,7 @@ func _comecar(a: Array) -> void:
 	j.boneco.saque.largar()
 	j._recarregando = 0.0
 	j.armas = {}
-	for w: String in ["pistola", "ak", "spas", "metralha", "facao"]:
+	for w: String in ["pistola", "ak", "spas", "metralha", "machete"]:
 		j.armas[w] = {"balas": 3, "reserva": 90, "tem": 2}
 	j.na_mao = a[2]
 	j.dupla = a[3]
