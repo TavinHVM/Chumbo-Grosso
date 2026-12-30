@@ -7,10 +7,14 @@ LUZ["tela_predio"] = ("6a7078", .5, 0); t0 = time.time(); TX = AQUI + "/../asset
 re_ = __import__("re"); gd_ = open(f"{AQUI}/../scripts/{'boteco' if FASE == 'bar' else FASE}.gd").read()
 for q in re_.findall(r"^\s*piso\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+)", gd_, re_.M): x0, x1, z0, z1 = map(float, q); _por_0("granilite", (np.array([(x0, 0, z1), (x1, 0, z1), (x1, 0, z0), (x0, 0, z0)], float), [[0, 1, 2, 3]], None))
 obs = [o for o in objetos(lambda n: (.12, .1, .08) if n.startswith("pixo_") or n in MAT and MAT[n][0] in ("alfa", "vidro", "pixo") else cores(n), 14.)]
+[bpy.data.objects.remove(o) for o in obs if not o.name.startswith('fixo')]
 def imagem(n):
     for p_ in (TX, AQUI + "/../assets/texturas/"):
         for e in (".jpg", ".png"):
-            if os.path.exists(p_ + n + e): return bpy.data.images.load(p_ + n + e, check_existing=True)
+            if os.path.exists(p_ + n + e):
+                novo = n not in bpy.data.images; i_ = bpy.data.images.get(n) or bpy.data.images.load(p_ + n + e); i_.name = n
+                if novo and max(i_.size) > 768: k_ = 768 / max(i_.size); i_.scale(int(i_.size[0] * k_), int(i_.size[1] * k_))      # so pra conferir: textura menor, cabe na memoria
+                return i_
 for mt in bpy.data.materials:
     d = MAT.get(mt.name)
     if not mt.use_nodes or mt.name in LUZ or d is None: continue
@@ -25,10 +29,9 @@ for d in LAMP:
     l = bpy.data.lights.new("l", "SPOT" if "alvo" in d else "POINT"); l.energy = d.get("w", d["forca"] * 20) * 1.3; l.color = linear(d["cor"]); l.shadow_soft_size = .08; o = bpy.data.objects.new("l", l); o.location = bl(d["p"]); sc.collection.objects.link(o)
     if "alvo" in d: l.spot_size = math.radians(min(d["angulo"] * 2, 178)); l.spot_blend = .5; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = (Ve(bl(d["alvo"])) - Ve(bl(d["p"]))).to_track_quat("-Z", "Y")
 sc.world = bpy.data.worlds.new("w"); sc.world.use_nodes = True; sc.world.node_tree.nodes["Background"].inputs[0].default_value = (.03, .045, .08, 1); sc.world.node_tree.nodes["Background"].inputs[1].default_value = .8
-sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = int(os.environ.get("SPP", 24)); sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2; sc.cycles.use_adaptive_sampling = True; sc.cycles.sample_clamp_indirect = 3; sc.cycles.use_denoising = False; sc.render.use_persistent_data = True; sc.view_settings.view_transform = "AgX"; sc.view_settings.exposure = float(os.environ.get("EXPO", 1.6))
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = int(os.environ.get("SPP", 10)); sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 2; sc.cycles.use_adaptive_sampling = True; sc.cycles.sample_clamp_indirect = 3; sc.cycles.use_denoising = True; sc.cycles.denoiser = "OPENIMAGEDENOISE"; sc.render.use_persistent_data = False; sc.view_settings.view_transform = "AgX"; sc.view_settings.exposure = float(os.environ.get("EXPO", 1.6))
 sc.render.resolution_x, sc.render.resolution_y = (int(v) for v in os.environ.get("TAM", "768x432").split("x"))
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.rotation_mode = "QUATERNION"; cam.data.clip_start = .05
-import cv2
 for v in os.environ["VISTAS"].split(";"):
-    n, a, b, *f = v.split(":"); a, b = ([float(q) for q in s.split(",")] for s in (a, b)); cam.location = bl(a); cam.rotation_quaternion = (Ve(bl(b)) - Ve(bl(a))).to_track_quat("-Z", "Y"); cam.data.sensor_fit = "VERTICAL"; cam.data.angle_y = math.radians(float(f[0]) if f else 60); sc.render.filepath = f"{SAI}/{FASE}_{n}.png"; bpy.ops.render.render(write_still=True)
-    im = cv2.imread(sc.render.filepath); cv2.imwrite(sc.render.filepath, cv2.fastNlMeansDenoisingColored(im, None, 5, 8, 5, 15)); print("foto", n, round(time.time() - t0), "s", flush=True)
+    n, a, b, *f = v.split(":"); a, b = ([float(q) for q in s.split(",")] for s in (a, b)); [setattr(o, "hide_render", (o.location - Ve(bl(a))).length > 26 or abs(o.location.z - a[1]) > 6) for o in sc.objects if o.type == "LIGHT"]; cam.location = bl(a); cam.rotation_quaternion = (Ve(bl(b)) - Ve(bl(a))).to_track_quat("-Z", "Y"); cam.data.sensor_fit = "VERTICAL"; cam.data.angle_y = math.radians(float(f[0]) if f else 60); sc.render.filepath = f"{SAI}/{FASE}_{n}.png"; bpy.ops.render.render(write_still=True)
+    print("foto", n, round(time.time() - t0), "s", flush=True)

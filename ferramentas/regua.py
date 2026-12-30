@@ -22,9 +22,9 @@ def _hotel(x, y, z):
     elif z > .8 or (z > .35 and nv in "ST") or (nv == "1" and z > .6 and y < 6.4): X = [(7.25, 3.)]        # rua: a marquise e o letreiro ficam centrados na porta
     elif nv == "S": X = [(.75 if -13.1 < z < -11.7 else 1., 1.), (13.3, 2.)]
     elif z > -.17: X = [(2.95, 1.), (7.3, 1.), (11.7, 1.)] if nv == "T" else [(2.75, 1.), (8.05, 1.), (13.4, 1.)]       # fachada, entre uma janela e outra
-    elif nv == "T": X = [(2.6 if z > -7.5 else 5.25, 1.), (7.3, 1.), (11.7 if z > -.6 else 12.95 if z > -10.5 else 12.2 if z > -12.9 else 11.3 if z > -13.3 else 13.3, 1.)]
+    elif nv == "T": X = [(2.6 if z > -7.5 else 5.25 if z > -10.5 else 5.75, 1.), (8.1 if z > -12.9 else 7.3 if z > -13.3 else 8.3, 1.), (11.7 if z > -.6 else 12.95 if z > -10.5 else 12.2 if z > -12.9 else 11.3 if z > -13.3 else 13.3, 1.)]
     elif nv == "1": X = [(2.75, 1.), (7.6, 1.), (12., 1.)] if z > -9.8 else [(5.25, 1.), (7., 1.), (12., 1.)]
-    elif nv == "2": X = [(5.25, 1.), (8.5, 1.), (12.02, 1.)] if z < -9.9 else [(2.75, 1.), (8.05, 1.), (13.4, 1.)] if z > -.5 else [(3.35, 1.), (7.8 if z > -2.6 else 7.2 if z > -7.3 else 7.7, 1.), (12.75, 1.)]
+    elif nv == "2": X = [(5.25 if z > -10.6 else 6.1, 1.), (8.5, 1.), (12.02, 1.)] if z < -9.9 else [(2.75, 1.), (8.05, 1.), (13.4, 1.)] if z > -.5 else [(3.35, 1.), (7.8 if z > -2.6 else 7.2 if z > -7.3 else 7.7, 1.), (12.75, 1.)]
     else: X = [(5.25, 1.), (8.9, 1.), (12.02, 1.)] if z < -9.9 else [(2.75, 1.), (8.05 if z > -.5 else 8.65 if z > -7.3 else 8.9, 1.), (13.08, 1.)]
     # ---- z
     if abs(x) > 16.25 or z > .3: Z = []

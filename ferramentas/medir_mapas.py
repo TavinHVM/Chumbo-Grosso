@@ -11,7 +11,7 @@ ANDARES = {"bar": [("terreo", 0.), ("sobrado", 3.36)], "estacao": [("terreo", 0.
            "frigorifico": [("terreo", 0.), ("doca", 1.1), ("escritorio", 4.)], "praca": [("chao", 0.), ("p1", 3.4), ("p2", 6.8), ("gabinete", 7.6), ("terraco", 10.2)], "secretaria": [("subsolo", -4.2), ("terreo", 0.), ("reparticao", 4.2)], "galeria": [("tunel", 0.), ("salao", -.9)]}
 CEL = .1
 # o que segura o jogador e foi posto pelo roteiro, nao pela malha: [x, z, largura em x, em z]
-FORA = {"hotel": [[-31.6, 7.4, .3, 15], [31.6, 7.4, .3, 15], [0, 14.9, 64, .3], [-22, .1, 12, .3], [22, .1, 12, .3]], "secretaria": [[0, 3.6, 20, .3]], "estacao": [[-.5, 12.55, 31, .3], [-16, 5, .3, 18], [14.9, 7, .3, 14]], "bar": [[-43, 11, .3, 12]], "galeria": [[0, 2.4, 6, .3], [0, -150, 12, .3]]}
+FORA = {"hotel": [[-31.6, 7.4, .3, 15], [34.6, 7.4, .3, 15], [0, 14.9, 64, .3], [-22, .1, 12, .3], [22, .1, 12, .3]], "secretaria": [[0, 3.6, 20, .3]], "estacao": [[-.5, 12.55, 31, .3], [-16, 5, .3, 18], [14.9, 7, .3, 14]], "bar": [[-43, 11, .3, 12]], "galeria": [[0, 2.4, 6, .3], [0, -150, 12, .3]]}
 def percursos():
     t = open(os.path.dirname(os.path.abspath(__file__)) + "/teste/rodar.py", encoding="utf-8").read(); g = {}
     exec(t[t.index("ROTA_FRI ="):t.index("DESTINOS")], g); r = dict(g["PERCURSOS"]); r["frigorifico"] = g["ROTA_FRI"]; r["bar"] = r.pop("boteco"); return r
@@ -63,6 +63,14 @@ def main():
                 j, i = p[1], p[0]; q = lb[max(0, j - 5):j + 6, max(0, i - 5):i + 6]; q = q[q > 0]
                 if len(q): ok.add(int(np.bincount(q).argmax()))
             alc = np.isin(lb, list(ok)).astype(np.uint8); alc = cv2.dilate(alc, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) & livre
+            for k_, p in enumerate(pr):
+                if not alc[max(0, p[1] - 2):p[1] + 3, max(0, p[0] - 2):p[0] + 3].any(): print(f"ROTA PRESA {f} {nome}: ponto {p[0] * CEL + x0:.1f},{p[1] * CEL + z0:.1f}")
+            if len(ok) > 1: print(f"ROTA EM {len(ok)} PEDACOS {f} {nome} (normal se liga por escada)")
+            arq = os.path.dirname(os.path.abspath(__file__)) + f"/../assets/cenario/{'boteco' if f == 'bar' else f}_objetos.json"
+            if os.path.exists(arq):
+                for o in json.load(open(arq)):
+                    j, i = px(o[1], o[3])[::-1]
+                    if abs(o[2] - y) < .25 and 0 <= j < H and 0 <= i < W and (par[j, i] or mov[j, i]): print(f"OBJETO DENTRO DE MOVEL {f}: {o[0]} em {o[1]}, {o[2]}, {o[3]}")
             larg = np.zeros((H, W), np.float32); dt = cv2.distanceTransform(livre, cv2.DIST_L2, 5) * CEL
             for w_ in np.arange(.6, 12.1, .2):
                 nuc = (dt >= w_ / 2).astype(np.uint8)

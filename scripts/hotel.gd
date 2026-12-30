@@ -7,16 +7,16 @@ const Y2 := 8.0
 const Y3 := 11.5
 const YS := -5.0
 const VOLTA := [
-	[Vector3(11.4, 0.05, 11.2), 0.78],         # comeco, na rua
+	[Vector3(14.4, 0.05, 11.2), 0.78],         # comeco, na rua
 	[Vector3(0.0, 0.05, -1.7), 0.0],           # portaria
-	[Vector3(3.6, 11.55, -8.9), 1.57],         # terceiro andar
+	[Vector3(3.6, 11.55, -9.5), 1.57],         # terceiro andar
 	[Vector3(-10.9, 11.55, -6.6), 0.0],        # depois do telefone
-	[Vector3(14.4, 8.05, -8.9), 1.3],          # segundo andar
-	[Vector3(-5.7, 0.05, -9.2), 3.6],          # portaria, na volta
-	[Vector3(-5.75, -4.95, -9.2), 3.6],        # vestiario da piscina
-	[Vector3(-9.4, -4.95, -20.2), 0.9],        # garagem
+	[Vector3(17.4, 8.05, -9.5), 1.3],          # segundo andar
+	[Vector3(-5.7, 0.05, -10.4), 3.6],          # portaria, na volta
+	[Vector3(-5.75, -4.95, -10.4), 3.6],        # vestiario da piscina
+	[Vector3(-9.4, -4.95, -21.4), 0.9],        # garagem
 ]
-const POCO := Vector3(3.6, 0, -11.5)
+const POCO := Vector3(3.6, 0, -12.7)
 const DESTINO := {"P": 0.0, "12": Y1, "27": Y2, "34": Y3}
 
 var _mapa: Dictionary
@@ -65,7 +65,7 @@ func nascimento() -> Array:
 	return VOLTA[mini(marco, VOLTA.size() - 1)]
 
 func area_de_andar() -> AABB:
-	return AABB(Vector3(-31, -8.4, -24), Vector3(62, 23, 39))
+	return AABB(Vector3(-31, -8.4, -25.4), Vector3(65, 23, 40.4))
 
 func aviso_de_espera() -> String:
 	return "O elevador está descendo..."
@@ -74,7 +74,7 @@ func bagagem() -> Dictionary:
 	return {"pistola": 2, "spas": 1}
 
 func camera_do_menu() -> Array:
-	return [Vector3(7.6, 1.1, 11.9), Vector3(-3.6, 6.6, 0), 66.0]
+	return [Vector3(10.6, 1.1, 11.9), Vector3(-3.6, 6.6, 0), 66.0]
 
 func nova_onda() -> void:
 	pass       # aqui ninguem chega em onda: cada andar tem os seus
@@ -93,8 +93,8 @@ func montar() -> void:
 	Bagagem.hotel(self)
 	luz(Vector3(-7.36, 2.27, -7.01), Color("ffc083"), 1.04, 3.9, false)
 	luz(Vector3(0.35, 2.3, -1.65), Color("80a7cb"), 2.6, 6.3, false)
-	luz(Vector3(-8.04, 13.5, -8.86), Color("8caebb"), 0.96, 4.2, false)
-	luz(Vector3(0.42, 12.86, -8.9), Color("c79b69"), 0.51, 4.1, false)
+	luz(Vector3(-8.04, 13.5, -9.46), Color("8caebb"), 0.96, 4.2, false)
+	luz(Vector3(0.42, 12.86, -9.5), Color("c79b69"), 0.51, 4.1, false)
 	_separar_andares()
 	_pisos()
 	_montar_portas()
@@ -108,15 +108,16 @@ func montar() -> void:
 	_sondas()
 
 func _sondas() -> void:
-	sonda(Vector3(-1.0, 2.0, -5.0), Vector3(16.2, 4.4, 10.2), true)
-	sonda(Vector3(11.5, 2.0, -6.5), Vector3(8.8, 4.4, 13.2), true)
-	sonda(Vector3(11.5, 1.8, -16.3), Vector3(8.8, 3.8, 6.4), true)
-	sonda(Vector3(0, Y3 + 1.6, -8.9), Vector3(32, 3.3, 2.3), true)
+	sonda(Vector3(-0.5, 2.0, -5.6), Vector3(17.2, 4.4, 11.4), true)
+	sonda(Vector3(13.5, 2.0, -7.1), Vector3(10.8, 4.4, 14.4), true)
+	sonda(Vector3(13.5, 1.8, -17.5), Vector3(10.8, 3.8, 6.4), true)
+	sonda(Vector3(1.5, Y3 + 1.6, -9.5), Vector3(35, 3.3, 3.5), true)
+	sonda(Vector3(2.95, Y3 + 1.6, -3.9), Vector3(6.6, 3.3, 7.6), true)
 	sonda(Vector3(-12.7, Y3 + 1.6, -3.9), Vector3(6.4, 3.3, 7.6), true)
-	sonda(Vector3(0, Y2 + 1.6, -8.9), Vector3(32, 3.3, 2.3), true)
-	sonda(Vector3(7.9, Y2 + 1.6, -3.9), Vector3(16, 3.3, 7.6), true)
-	sonda(Vector3(7.4, YS + 1.6, -12.5), Vector3(17, 7.6, 21.2), true)
-	sonda(Vector3(0, 4.0, 8.0), Vector3(66, 16, 15.6), false)
+	sonda(Vector3(1.5, Y2 + 1.6, -9.5), Vector3(35, 3.3, 3.5), true)
+	sonda(Vector3(9.4, Y2 + 1.6, -3.9), Vector3(19, 3.3, 7.6), true)
+	sonda(Vector3(8.9, YS + 1.6, -13.6), Vector3(20, 7.6, 22.4), true)
+	sonda(Vector3(1.5, 4.0, 8.0), Vector3(69, 16, 15.6), false)
 
 ## O glb vem em lotes por andar (hot_luz.py): R rua, S subsolo, T terreo, 1, 2, 3
 func _separar_andares() -> void:
@@ -135,8 +136,8 @@ func _ver_andares() -> void:
 	if jogador == null:
 		return
 	var p := jogador.global_position
-	var escada := p.x < -1.0 and p.x > -8.0 and p.z < -8.6
-	var servico := p.x > 12.0 and p.z < -10.0
+	var escada := p.x < -1.0 and p.x > -8.0 and p.z < -9.8
+	var servico := p.x > 15.0 and p.z < -11.2
 	var v := ""       # malha
 	var c := ""       # lampada
 	if p.y < -0.3:
@@ -150,12 +151,12 @@ func _ver_andares() -> void:
 	else:
 		v = "R" + ("T" if p.y < 7.6 else "") + ("1" if p.y < 9.4 else "") + ("2" if p.y < 12.4 else "") + "3"
 		# a escada que desce pra piscina aparece da portaria inteira, e a garagem existe inteira pra quem esta na rampa dela
-		if p.y < 4.0 and p.z < 0.6 and p.x < 7.3:
+		if p.y < 4.0 and p.z < 0.6 and p.x < 8.3:
 			v += "S"
-			if p.z < -4.0 or p.x < -8.0:
+			if p.z < -5.2 or p.x < -8.0:
 				c += "S"
 		if p.y < 4.0:
-			c += "TR" + ("j" if p.z > 0.5 else "") + ("1" if p.z < -9.6 else "")
+			c += "TR" + ("j" if p.z > 0.5 else "") + ("1" if p.z < -10.8 else "")
 		elif p.y < 7.2:
 			c += "1" + ("T" if p.y < 4.6 or escada else "") + ("2" if p.y > 6.0 else "")
 		elif p.y < 10.9:
@@ -177,24 +178,24 @@ func _pisos() -> void:
 	var lad := Obra.chao("ladrilho", 1.3, Color(0.74, 0.76, 0.74), 0.0, 0.85)
 	var taco := Obra.chao("taco", 1.7, Color(0.62, 0.56, 0.5), 0.0, 0.55)
 	var coz := Obra.chao("ladrilho", 0.9, Color(0.66, 0.66, 0.62), 0.08, 0.6)
-	piso(-9.1, 7.1, -10.1, 0.15, lad)
-	piso(-7.1, -1.3, -10.4, -10.1, lad)
-	piso(2.5, 4.7, -10.24, -10.1, lad)
-	piso(7.1, 16.0, -13.1, 0.15, taco)
-	piso(7.1, 16.0, -19.6, -13.1, coz)
-	piso(5.1, 7.1, -16.1, -10.1, coz)
-	piso(-33.5, 33.5, 0.15, 3.3, Obra.chao("concreto", 1.9, Color("6f6e6d"), 0.8, 0.85, 1.0))
-	piso(-33.5, 33.5, 3.3, 12.4, Obra.chao("asfalto_ruim", 4.2, Color(0.95, 0.96, 1.0), 1.0, 0.95, 1.0))
-	piso(-33.5, 33.5, 12.4, 14.9, Obra.chao("concreto", 1.9, Color("67665f"), 0.8, 0.85, 1.0))
+	piso(-9.1, 8.1, -11.3, 0.15, lad)
+	piso(-7.1, -1.3, -11.6, -11.3, lad)
+	piso(2.5, 4.7, -11.44, -11.3, lad)
+	piso(8.1, 19.0, -14.3, 0.15, taco)
+	piso(8.1, 19.0, -20.8, -14.3, coz)
+	piso(5.1, 8.1, -17.3, -11.3, coz)
+	piso(-33.5, 36.5, 0.15, 3.3, Obra.chao("concreto", 1.9, Color("6f6e6d"), 0.8, 0.85, 1.0))
+	piso(-33.5, 36.5, 3.3, 12.4, Obra.chao("asfalto_ruim", 4.2, Color(0.95, 0.96, 1.0), 1.0, 0.95, 1.0))
+	piso(-33.5, 36.5, 12.4, 14.9, Obra.chao("concreto", 1.9, Color("67665f"), 0.8, 0.85, 1.0))
 	for r: Array in _mapa["rampas"]:
 		_rampa(r)
 	# sacada do 34: a grade agora segura gente, mesmo pulando
 	for q: Array in [[Vector3(2.7, 2.6, 0.1), Vector3(-14.1, Y3 + 1.3, 1.38)], [Vector3(0.1, 2.6, 1.2), Vector3(-15.42, Y3 + 1.3, 0.8)], [Vector3(0.1, 2.6, 1.2), Vector3(-12.78, Y3 + 1.3, 0.8)]]:
 		solido(q[0], q[1]).collision_layer = 1 << 7
 	# escada de marinheiro do fundo da piscina
-	for x: float in [4.2, 10.8]:
-		escada_de_mao(Vector3(x, -7.8, -18.82), YS, Vector3(0, 0, 1))
-	for x: float in [-31.6, 31.6]:
+	for x: float in [5.2, 11.8]:
+		escada_de_mao(Vector3(x, -7.8, -20.02), YS, Vector3(0, 0, 1))
+	for x: float in [-31.6, 34.6]:
 		solido(Vector3(0.3, 5, 15), Vector3(x, 2.5, 7.4)).collision_layer = 1 << 7
 
 ## Piso inclinado debaixo dos degraus: [x0, x1, z0, y0, z1, y1]
@@ -219,23 +220,23 @@ func _por_porta(nome: String, pos: Vector3, giro := 0.0, trancada := false, peca
 
 func _montar_portas() -> void:
 	var cedo := marco < 3
-	_por_porta("12", Vector3(0.1, Y1, -10.1), 0, true)
-	_por_porta("27", Vector3(0.1, Y2, -10.1), 0, true)
+	_por_porta("12", Vector3(0.1, Y1, -11.3), 0, true)
+	_por_porta("27", Vector3(0.1, Y2, -11.3), 0, true)
 	_por_porta("34", Vector3(-11.5, Y3, -7.7), 0, cedo)
-	_por_porta("servico3", Vector3(13.2, Y3, -10.1), 0, cedo, "porta_servico")
-	_por_porta("servico2", Vector3(13.2, Y2, -10.1), 0, cedo, "porta_servico")
-	_por_porta("21", Vector3(13.5, Y2, -7.7), 0, cedo)
-	_por_porta("21-22", Vector3(10.7, Y2, -5.4), -90)
-	_por_porta("22-23", Vector3(5.3, Y2, -3.2), -90)
+	_por_porta("servico3", Vector3(16.2, Y3, -11.3), 0, cedo, "porta_servico")
+	_por_porta("servico2", Vector3(16.2, Y2, -11.3), 0, cedo, "porta_servico")
+	_por_porta("21", Vector3(16.5, Y2, -7.7), 0, cedo)
+	_por_porta("21-22", Vector3(12.7, Y2, -5.4), -90)
+	_por_porta("22-23", Vector3(6.3, Y2, -3.2), -90)
 	_por_porta("23", Vector3(0.9, Y2, -7.7), 0, cedo)
-	_por_porta("28a", Vector3(6.2, Y2, -10.1), 0, cedo)
-	_por_porta("28b", Vector3(10.8, Y2, -10.1), 0, cedo)
-	_por_porta("copa", Vector3(7.1, 0, -15.4), -90, false, "porta_servico")
-	_por_porta("maquinas", Vector3(-1.1, YS, -22.4), -90, marco < 7, "porta_servico")
-	_por_porta("garagem", Vector3(-8.1, YS, -21.6), -90, false, "porta_servico")
+	_por_porta("28a", Vector3(7.2, Y2, -11.3), 0, cedo)
+	_por_porta("28b", Vector3(12.8, Y2, -11.3), 0, cedo)
+	_por_porta("copa", Vector3(8.1, 0, -16.6), -90, false, "porta_servico")
+	_por_porta("maquinas", Vector3(-1.1, YS, -23.6), -90, marco < 7, "porta_servico")
+	_por_porta("garagem", Vector3(-8.1, YS, -22.8), -90, false, "porta_servico")
 	# grades da escada social: a de subir abre quando eles sobem, a da piscina quando o porteiro deixa
-	_subida = _grade_escada(Vector3(-5.75, 0, -10.0), not cedo)
-	_descida = _grade_escada(Vector3(-2.65, 0, -10.0), marco >= 6)
+	_subida = _grade_escada(Vector3(-5.75, 0, -11.2), not cedo)
+	_descida = _grade_escada(Vector3(-2.65, 0, -11.2), marco >= 6)
 	_desceu = marco >= 6
 	# porta de aco da rua e portao da garagem
 	_porta_rua = _chapa_de_correr(Vector3(0, 0 if not cedo else 3.4, 0.24), not cedo)
@@ -285,20 +286,20 @@ func _montar_portaria() -> void:
 		_gesticular(_olimpio, "espera2")
 		usavel(Vector3(-6.9, 1.1, -2.6), "Falar com o porteiro", _falar_com_olimpio, 1.7)
 		usavel(Vector3(-7.0, 1.15, -4.0), "Ver o livro de hóspedes", _ler_livro, 1.6, true)
-	usavel(Vector3(10.8, 1.5, -13.5), "Ver a comanda de domingo", func() -> void:
+	usavel(Vector3(12.8, 1.5, -14.7), "Ver a comanda de domingo", func() -> void:
 		tela.ler("COMANDA. DOMINGO", "2 cafés\n8 açúcares\n\n3º andar\nBater duas vezes.", func() -> void:
 			if not _viu.has("comanda"):
 				_viu["comanda"] = true
 				tela.narrar("Dois cafés, oito açúcares.\nO Cido tomava com quatro.", 3.4)
 				_tarefa("Terceiro andar. Achar a chave certa")), 1.5, true)
 	if marco < 6:
-		var m := arma_no_chao("machete" if Armas.T.has("machete") else "revolver", Vector3(11.35, 0.95, -15.95), 20)
+		var m := arma_no_chao("machete" if Armas.T.has("machete") else "revolver", Vector3(13.35, 0.95, -17.15), 20)
 		m.tree_exited.connect(func() -> void:
 			if is_inside_tree() and jogador != null and jogador.ativo:
 				tela.narrar("Facão de abrir coco.\nMais afiado do que precisava.", 3.2))
-	cafezinho(Vector3(15.3, 0.93, -11.2))
-	cafezinho(Vector3(-14.8, Y2 + 0.01, -9.5))
-	cafezinho(Vector3(6.2, Y3 + 0.01, -2.4))
+	cafezinho(Vector3(18.3, 0.93, -12.4))
+	cafezinho(Vector3(-14.8, Y2 + 0.01, -10.7))
+	cafezinho(Vector3(7.2, Y3 + 0.01, -2.4))
 	cafezinho(Vector3(-2.2, YS + 0.01, -8.0))
 
 func _radio() -> void:
@@ -362,7 +363,7 @@ func _pegar_chave(n: String) -> void:
 func _montar_vitrine() -> void:
 	var t := "thompson" if Armas.T.has("thompson") else "metralha"
 	var no := Node3D.new()
-	no.position = Vector3(15.3, 1.32, -7.52)
+	no.position = Vector3(18.3, 1.32, -8.72)
 	no.rotation_degrees = Vector3(0, 90, 0)
 	add_child(no)
 	var a := Arma.nova(t)
@@ -373,14 +374,14 @@ func _montar_vitrine() -> void:
 	for z: float in [-0.3, 0.22]:
 		Obra.tubo(no, 0.012, 0.42, Obra.liso(Color("a9803c"), 0.35, 0.9), Vector3(z, -0.24, -0.02))
 	var v := StaticBody3D.new()
-	v.position = Vector3(15.0, 1.6, -7.6)
+	v.position = Vector3(18.0, 1.6, -8.8)
 	add_child(v)
 	Obra.colisor(v, Vector3(0.04, 1.5, 1.9), Vector3.ZERO)
 	Obra.caixa(v, Vector3(0.008, 1.5, 1.88), Obra.vidro(Color(0.75, 0.82, 0.82, 0.13)), Vector3.ZERO, Vector3.ZERO, false)
 	for s: float in [-0.95, 0.95]:
 		Obra.caixa(v, Vector3(0.68, 1.5, 0.008), Obra.vidro(Color(0.75, 0.82, 0.82, 0.13)), Vector3(0.36, 0, s), Vector3.ZERO, false)
 	_vidraca = v
-	gatilho(Vector3(13.9, 1, -7.6), Vector3(2.4, 3, 3.4), func() -> void:
+	gatilho(Vector3(16.5, 1, -8.8), Vector3(3.2, 3, 3.4), func() -> void:
 		if marco < 5:
 			tela.narrar("O dono do hotel foi pracinha.\nA medalha e a Thompson vieram da Itália com ele.", 3.4))
 	if marco >= 6:
@@ -395,8 +396,8 @@ func _quebrar_vitrine(barulho := true) -> void:
 	_vidraca.queue_free()
 	_arma_vitrine.queue_free()
 	var t := "thompson" if Armas.T.has("thompson") else "metralha"
-	arma_no_chao(t, Vector3(15.06, 0.9, -7.6), 90)
-	usavel(Vector3(15.1, 1.0, -8.3), "Abrir a caixa de charuto", func() -> void:
+	arma_no_chao(t, Vector3(18.06, 0.9, -8.8), 90)
+	usavel(Vector3(18.1, 1.0, -9.5), "Abrir a caixa de charuto", func() -> void:
 		tela.ler("CAIXA DE CHARUTO", "Munição do Comendador.\n\nSó pra festa de 8 de maio.", func() -> void:
 			if not jogador.armas.has(t):
 				tela.recado(jogador.pegar_arma(t, 0))
@@ -433,8 +434,8 @@ func _montar_elevador() -> void:
 	_cab.add_child(_luz_cab)
 	_grade_cab = _grade(_cab, Vector3(-0.98, 0, 1.2))
 	for k: String in ["P", "12", "27", "34"]:
-		_grades[k] = _grade(self, Vector3(2.62, DESTINO[k], -10.02))
-		usavel(Vector3(4.95, DESTINO[k] + 1.2, -9.8), "Chamar o elevador", _chamar.bind(k), 1.3, true)
+		_grades[k] = _grade(self, Vector3(2.62, DESTINO[k], -11.22))
+		usavel(Vector3(4.95, DESTINO[k] + 1.2, -11.0), "Chamar o elevador", _chamar.bind(k), 1.3, true)
 	_motor = _laco("hot_elevador", Vector3.ZERO, -9.0, 5.0)
 	_motor.reparent(_cab, false)
 	if marco < 3:
@@ -511,13 +512,13 @@ func _viajar(k: String) -> void:
 
 ## Garapa e Boleto, no segundo andar, com o panetone
 func _por_dupla() -> void:
-	for q: Array in [[Vector3(2.95, Y2, -8.95), 172, 1, "tamandua1"], [Vector3(4.15, Y2, -9.0), 190, 5, "tamandua3"]]:
+	for q: Array in [[Vector3(2.95, Y2, -10.1), 172, 1, "tamandua1"], [Vector3(4.15, Y2, -10.15), 190, 5, "tamandua3"]]:
 		var t := travado(q[0], q[1], q[2], Travado.Jeito.NORMAL, q[3])
 		t.vida = 1e9
 		_gesticular(t, "espera1" if _dupla.is_empty() else "olha")
 		_dupla.append(t)
 	var p := Node3D.new()
-	p.position = Vector3(3.62, Y2, -9.35)
+	p.position = Vector3(3.62, Y2, -10.5)
 	add_child(p)
 	Obra.caixa(p, Vector3(0.44, 0.44, 0.44), Obra.liso(Color("6b4a2c"), 0.8), Vector3(0, 0.22, 0))
 	Cenario.por_peca(p, "panetone", Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.25), Vector3(0, 0.44, 0)), "hotel_pecas")
@@ -570,7 +571,7 @@ func _contar_viagem(y: float) -> void:
 		for n in _dupla:
 			n.queue_free()
 		_dupla.clear()
-		_turma("elevador", [[Vector3(0.9, Y3, -8.4), 122, 9, "revolver"], [Vector3(6.7, Y3, -8.6), 238, 10, "pistola"], [Vector3(3.9, Y3, -8.15), 184, 11, "metralha"]])
+		_turma("elevador", [[Vector3(-1.4, Y3, -8.7), 122, 9, "revolver"], [Vector3(8.4, Y3, -9.0), 238, 10, "pistola"], [Vector3(4.4, Y3, -5.6), 184, 11, "metralha"]])
 
 func _chegou_elevador() -> void:
 	_indo = false
@@ -689,12 +690,12 @@ func _fugir() -> void:
 			_abrir_grade(g, true)
 			_etapa = "fuga"
 			for i in 3:
-				por_capanga(Vector3(3.0 + i * 0.6, Y3, -11.2 - 0.4 * (i % 2)), 0.0, [9, 12, 10][i], false, ["pistola", "metralha", "spas"][i]).acordar(0.4 + i * 0.5)))
+				por_capanga(Vector3(3.0 + i * 0.6, Y3, -12.4 - 0.4 * (i % 2)), 0.0, [9, 12, 10][i], false, ["pistola", "metralha", "spas"][i]).acordar(0.4 + i * 0.5)))
 
 # ------------------------------------------------------------------ rua
 
 func _montar_rua() -> void:
-	chuva(Vector3(0, 0, 7.6), Vector3(24, 0, 7.2), 3600)
+	chuva(Vector3(1.5, 0, 7.6), Vector3(26, 0, 7.2), 3900)
 	chuva(Vector3(-11, 7.4, 6.0), Vector3(12, 0, 5.4), 1100)
 	_chuva_no_32()
 	var o: Array = _mapa["orelhao"]
@@ -712,7 +713,7 @@ func _montar_rua() -> void:
 
 ## Goteira de verdade: a chuva entra pelo buraco do forro do 32
 func _chuva_no_32() -> void:
-	chuva(Vector3(7.9, Y3 - 4.5, -3.6), Vector3(0.9, 0, 0.7), 260)
+	chuva(Vector3(9.9, Y3 - 4.5, -3.6), Vector3(0.9, 0, 0.7), 260)
 	var gotas := get_child(get_child_count() - 2) as GPUParticles3D
 	var pingo := get_child(get_child_count() - 1) as GPUParticles3D
 	gotas.lifetime = 0.25
@@ -726,20 +727,20 @@ func _gente() -> void:
 	travado(Vector3(0.4, 0, 13.55), 180, 2, j.SENTADO, "trava2")
 	travado(Vector3(-4.6, 0, 1.0), 0, 3, j.SENTADO, "trava1")
 	travado(Vector3(1.5, Y1, -8.36), 0, 2, j.EM_PE, "trava2")
-	travado(Vector3(4.9, Y1, -8.5), 205, 1, j.EM_PE, "trava1")
-	travado(Vector3(6.7, Y1, -9.72), 0, 5, j.SENTADO)
-	travado(Vector3(-0.6, Y1, -9.2), 80, 0, j.EM_PE)
-	travado(Vector3(-0.85, Y1, -12.62), 72, 4, j.SENTADO, "trava1")
-	travado(Vector3(-0.15, Y1, -12.7), 70, 0, j.SENTADO, "trava2")
+	travado(Vector3(4.9, Y1, -8.7), 205, 1, j.EM_PE, "trava1")
+	travado(Vector3(7.7, Y1, -10.92), 0, 5, j.SENTADO)
+	travado(Vector3(-0.6, Y1, -10.4), 80, 0, j.EM_PE)
+	travado(Vector3(-0.85, Y1, -13.82), 72, 4, j.SENTADO, "trava1")
+	travado(Vector3(-0.15, Y1, -13.9), 70, 0, j.SENTADO, "trava2")
 	# o vendedor do 27
 	if marco < 3:
-		var v := travado(Vector3(0.75, Y2, -11.7), 0, 3, j.NORMAL, "capanga8")
+		var v := travado(Vector3(0.75, Y2, -12.9), 0, 3, j.NORMAL, "capanga8")
 		v.vida = 1e9
-		gatilho(Vector3(0.66, Y2 + 1, -10.2), Vector3(1.4, 2.4, 1.2), func() -> void:
+		gatilho(Vector3(0.66, Y2 + 1, -11.4), Vector3(1.4, 2.4, 1.2), func() -> void:
 			conversa([["VENDEDOR: Eu falei pro seu Olímpio. Sexta eu acerto.", 2.0], ["GUTO: Errei a porta, moço.", 1.4], ["VENDEDOR: Se perguntarem, eu tô viajando.", 2.0]]))
 	travado(Vector3(-13.6, Y2, -8.3), 150, 0, j.EM_PE, "trava2")
-	travado(Vector3(-3.2, YS, -9.5), 0, 1, j.SENTADO, "trava1")
-	travado(Vector3(15.0, YS, -12.3), -80, 2, j.CAIDO, "trava2")
+	travado(Vector3(-3.2, YS, -10.7), 0, 1, j.SENTADO, "trava1")
+	travado(Vector3(18.0, YS, -13.5), -80, 2, j.CAIDO, "trava2")
 
 # ------------------------------------------------------------------ o que acontece, em ordem de caminho
 
@@ -763,11 +764,11 @@ func abertura() -> void:
 		_preparar_piscina()
 
 func _roteiro() -> void:
-	gatilho(Vector3(3.0, 1, 7.0), Vector3(14.0, 3, 6.0), func() -> void:
+	gatilho(Vector3(4.5, 1, 7.0), Vector3(17.0, 3, 6.0), func() -> void:
 		if marco == 0:
 			tela.narrar("Uma janela acesa só, no terceiro andar.\nIa dar cinco da manhã.", 3.4))
 	gatilho(Vector3(0, 1, -1.2), Vector3(3.4, 3, 1.6), func() -> void: _tarefa("Falar com o porteiro"), 1)
-	gatilho(Vector3(11.5, 1, -15.2), Vector3(6, 3, 3.0), func() -> void:
+	gatilho(Vector3(13.5, 1, -16.4), Vector3(8, 3, 3.0), func() -> void:
 		if marco < 3:
 			tela.narrar("A cozinha cheirava a gás.\nAs comandas de domingo ainda estavam pregadas.", 2.8))
 	# terceiro andar
@@ -780,38 +781,38 @@ func _roteiro() -> void:
 			_fim_da_fase())
 	if marco >= 3:
 		_roteiro_da_volta()
-	usavel(Vector3(2.2, YS + 1.2, -4.9), "Ler a placa", func() -> void: tela.ler("AVISO", "Piscina em manutenção.\nProibido o uso.\n\nA Gerência, março de 1979"), 1.4, true)
+	usavel(Vector3(3.2, YS + 1.2, -4.9), "Ler a placa", func() -> void: tela.ler("AVISO", "Piscina em manutenção.\nProibido o uso.\n\nA Gerência, março de 1979"), 1.4, true)
 
 ## Tudo que so existe depois do telefone
 func _roteiro_da_volta() -> void:
-	gatilho(Vector3(13.8, 10.4, -14.5), Vector3(4, 4.4, 4.4), func() -> void:
+	gatilho(Vector3(16.8, 10.4, -15.7), Vector3(4, 4.4, 4.4), func() -> void:
 		tela.narrar("Seis anos pondo flor\npra um homem que pedia café pra dois.", 3.4))
 	# segundo andar: descer contra quem sobe
-	gatilho(Vector3(13.9, Y2 + 1, -9.0), Vector3(3.6, 2.6, 2.0), _no_segundo, 4)
+	gatilho(Vector3(16.9, Y2 + 1, -9.8), Vector3(3.6, 2.6, 3.0), _no_segundo, 4)
 	if marco == 4:
 		depois.call_deferred(0.2, _no_segundo)
-	gatilho(Vector3(8.2, Y2 + 1, -5.0), Vector3(4.6, 2.6, 4.0), func() -> void:
+	gatilho(Vector3(10.2, Y2 + 1, -5.0), Vector3(4.6, 2.6, 4.0), func() -> void:
 		conversa([["HÓSPEDE: Tem gente querendo dormir, porra!", 2.0], ["HÓSPEDE: Sai de perto da porta, Neusa. Deita no chão!", 2.0]]))
-	gatilho(Vector3(-2.4, Y2 + 1, -8.9), Vector3(4.4, 2.6, 2.2), func() -> void:
+	gatilho(Vector3(-2.4, Y2 + 1, -9.5), Vector3(4.4, 2.6, 3.4), func() -> void:
 		_etapa = "escada"
 		_preparar_portaria()
-		chegando([Vector3(-5.7, Y1, -8.9), Vector3(-2.6, Y1, -8.7), Vector3(-7.4, Y1, -9.0)], 4, [9, 10, 11, 5]))
+		chegando([Vector3(-5.7, Y1, -9.5), Vector3(-2.6, Y1, -9.3), Vector3(-7.4, Y1, -9.6)], 4, [9, 10, 11, 5]))
 	# portaria na volta
-	gatilho(Vector3(-5.75, 1, -9.0), Vector3(3.0, 2.6, 2.6), func() -> void:
+	gatilho(Vector3(-5.75, 1, -10.2), Vector3(3.0, 2.6, 2.6), func() -> void:
 		_na_portaria()
 		marco = 5)
 	# subsolo
-	gatilho(Vector3(-5.75, YS + 1, -9.4), Vector3(3.2, 2.6, 2.4), func() -> void: _tarefa("Atravessar a piscina"), 6)
-	gatilho(Vector3(0.0, YS + 1, -5.6), Vector3(2.0, 2.6, 6.0), _na_piscina)
-	gatilho(Vector3(7.5, YS - 1.6, -12.5), Vector3(9.6, 3.0, 12.6), func() -> void:
+	gatilho(Vector3(-5.75, YS + 1, -10.6), Vector3(3.2, 2.6, 2.4), func() -> void: _tarefa("Atravessar a piscina"), 6)
+	gatilho(Vector3(0.0, YS + 1, -5.6), Vector3(2.0, 2.6, 6.6), _na_piscina)
+	gatilho(Vector3(8.5, YS - 1.6, -13.7), Vector3(9.6, 3.0, 12.6), func() -> void:
 		tela.narrar("Uma piscina no subsolo, vazia.\nQuem estava na borda me via inteiro.", 3.0))
-	gatilho(Vector3(-9.3, YS + 1, -21.0), Vector3(2.4, 2.6, 2.6), func() -> void: _tarefa("Sair pela garagem"), 7)
+	gatilho(Vector3(-9.3, YS + 1, -22.2), Vector3(2.4, 2.6, 2.6), func() -> void: _tarefa("Sair pela garagem"), 7)
 
 func _no_segundo() -> void:
 	_tarefa("Atravessar o segundo andar")
 	_turma("segundo", [
-		[Vector3(12.4, Y2, -3.0), 60, 9, "pistola"], [Vector3(9.4, Y2, -2.4), 90, 6, "revolver"], [Vector3(6.4, Y2, -5.6), 80, 3, "pistola"],
-		[Vector3(9.8, Y2, -13.4), 40, 11, "machete"], [Vector3(6.4, Y2, -9.0), 90, 5, "pistola"], [Vector3(2.8, Y2, -4.0), 60, 12, "metralha"], [Vector3(-1.2, Y2, -8.8), 90, 3, "pistola"]])
+		[Vector3(14.4, Y2, -3.0), 60, 9, "pistola"], [Vector3(11.4, Y2, -2.4), 90, 6, "revolver"], [Vector3(7.4, Y2, -5.6), 80, 3, "pistola"],
+		[Vector3(11.8, Y2, -14.6), 40, 11, "machete"], [Vector3(7.4, Y2, -10.2), 90, 5, "pistola"], [Vector3(2.8, Y2, -4.0), 60, 12, "metralha"], [Vector3(-1.2, Y2, -8.8), 90, 3, "pistola"]])
 
 ## Quem ficou perdido nos andares de cima nao conta mais: a turma daqui tem que poder acabar
 func _largar_atrasados(altura: float) -> void:
@@ -843,13 +844,13 @@ func _entrar_em(sala: String) -> void:
 
 func _preparar_portaria() -> void:
 	_esperar_em("portaria", [
-		[Vector3(1.6, 0, -3.6), 250, 10, "metralha"], [Vector3(5.6, 0, -6.6), 260, 3, "pistola"], [Vector3(-2.6, 0, -1.9), 200, 8, "revolver"],
-		[Vector3(9.6, 0, -4.0), 270, 6, "pistola"], [Vector3(12.6, 0, -10.6), 280, 12, "spas"]])
+		[Vector3(1.6, 0, -3.6), 250, 10, "metralha"], [Vector3(6.6, 0, -6.6), 260, 3, "pistola"], [Vector3(-2.6, 0, -1.9), 200, 8, "revolver"],
+		[Vector3(11.6, 0, -4.0), 270, 6, "pistola"], [Vector3(15.6, 0, -11.8), 280, 12, "spas"]])
 
 func _preparar_piscina() -> void:
 	_esperar_em("piscina", [
-		[Vector3(1.4, YS, -15.0), 20, 3, "pistola"], [Vector3(13.6, YS, -11.6), -50, 5, "metralha"], [Vector3(7.4, YS, -20.9), 0, 6, "metralha"],
-		[Vector3(9.4, YD, -16.6), 330, 4, "pistola"], [Vector3(13.4, YS, -4.6), -90, 8, "revolver"]])
+		[Vector3(2.4, YS, -16.2), 20, 3, "pistola"], [Vector3(16.6, YS, -12.8), -50, 5, "metralha"], [Vector3(8.4, YS, -22.1), 0, 6, "metralha"],
+		[Vector3(10.4, YD, -17.8), 330, 4, "pistola"], [Vector3(17.6, YS, -5.4), -90, 8, "revolver"]])
 
 const YD := -7.8
 
@@ -884,14 +885,14 @@ func onda_limpa() -> void:
 				_abrir_grade(_descida, true)
 				_desceu = true
 				_preparar_piscina()
-				_som("hot_grade", Vector3(-2.65, 1, -10), 0.0))
+				_som("hot_grade", Vector3(-2.65, 1, -11.2), 0.0))
 		"piscina":
 			_etapa = "piscina2"
 			tela.narrar("Vinha mais gente pela escada.", 2.2)
 			depois(2.2, func() -> void:
 				_etapa = "piscina2"
 				(_portas["maquinas"] as Porta).trancada = false
-				chegando([Vector3(-3.2, YS, -21.4), Vector3(-4.6, YS, -5.6), Vector3(-3.8, YS, -22.2)], 4, [9, 10, 11, 12])
+				chegando([Vector3(-3.2, YS, -22.6), Vector3(-4.6, YS, -5.6), Vector3(-3.8, YS, -23.4)], 4, [9, 10, 11, 12])
 				por_capanga(Vector3(-3.4, YS, -6.4), PI * 0.5, 13, false, "spas").acordar(1.6))
 		"piscina2":
 			tela.narrar("Parou.\nDava pra ouvir a chuva lá na garagem.", 3.4)
@@ -942,6 +943,6 @@ func _process(delta: float) -> void:
 	if _gota <= 0.0 and jogador:
 		_gota = randf_range(0.5, 1.6)
 		if jogador.global_position.y > 10.5:
-			_som("hot_gota", [Vector3(-6.4, Y3, -8.4), Vector3(0.9, Y3, -9.5), Vector3(10.9, Y3, -8.4), Vector3(-2.6, Y3, -9.3), Vector3(6.4, Y3, -4.6)].pick_random(), -8.0)
+			_som("hot_gota", [Vector3(-6.4, Y3, -8.4), Vector3(0.9, Y3, -10.7), Vector3(12.9, Y3, -8.4), Vector3(-2.6, Y3, -10.5), Vector3(7.4, Y3, -4.6)].pick_random(), -8.0)
 		elif jogador.global_position.y < -3.0:
-			_som("hot_gota", Vector3(randf_range(2, 13), YS, randf_range(-20, -5)), -6.0)
+			_som("hot_gota", Vector3(randf_range(3, 16), YS, randf_range(-21, -5)), -6.0)
