@@ -105,34 +105,34 @@ Fase 3. Hotel Beira-Mar
 3048  Parou. Dava pra ouvir a chuva lá na garagem.
 
 Fase 4. Frigorífico
-4001  Câmara 2. Soldada. Alguém não queria nem lembrar.
-4003  Frigorífico Boi Sereno. No desenho da placa o boi sorri. Não contaram pra ele.
+4001  Câmara 2. Soldaram a porta pelo lado de fora.
+4003  Frigorífico Boi Sereno, saída pra Trindade. O Cido entrou ali de madrugada e não saiu.
 4015  Seis.
-4017  Tudo branco e lavado. Aqui eles limpam por ofício.
-4018  Cento e quatro quilos. Doze eram de arma.
-4019  O chefe da segurança guardava a escopeta com um desodorante. Levei uma das duas.
-4021  Onde a senhora tá?
+4017  Tinham acabado de lavar. O ralo ainda estava puxando.
+4018  Cento e quatro quilos, em número vermelho. Dava pra ler da estrada.
+4019  A escopeta do chefe da segurança. Limpa e carregada.
+4021  Onde cê tá, moça?
 4023  O nevoeiro baixou. Nenhum deles era o Cido. No fundo tinha uma luz amarela.
-4024  A carne começou a andar. Fui atrás dela.
+4024  O trilho começou a andar. Dava pra ir escondido atrás da carne.
 4025  A trava da câmara 3 era um bloco de gelo. Do lado, uma placa apontava a casa de máquinas.
-4026  Congelada. Vinte e cinco graus de teimosia.
-4027  Azul, espera, vermelho. Primeira ordem da noite que veio por escrito.
+4026  Congelada. No braço não ia.
+4027  Fechar o azul, esperar o ponteiro, abrir o vermelho. Estava escrito na parede.
 4028  O ponteiro começou a cair.
 4029  Já estava fechado.
-4047  A sirene tocou. Era pra ler a placa antes.
-4048  Azul. Esperar o ponteiro. Vermelho. Não era difícil. Era só devagar.
-4049  O verde não faz nada. É por isso que ele é verde.
+4047  Ordem errada. A placa explicava.
+4048  Primeiro o azul. Esperar o ponteiro zerar. Só depois o vermelho.
+4049  O verde era pra deixar quieto.
 4030  O ponteiro passou do zero. Lá na frente, o gelo largou a porta.
 4031  Vinte e cinco abaixo de zero. Falaram que ia esfriar.
-4034  Balança, saco, lacre. Era o meu serviço. Eles só tiraram a prancheta.
+4034  Balança, saco, lacre. Na mesma ordem em que eu fazia no posto.
 4035  O meu alicate. Ainda tinha a fita que eu enrolei no cabo em 79.
-4036  Fechada com lacre de chumbo. Número 4478. Na mão não abria. Eu que sei.
+4036  Fechada com lacre de chumbo. Número 4478. Sem alicate não abria.
 4037  Dezessete anos fechando. Foi o primeiro que eu cortei.
-4040  Doutor de quê?
-4042  A pistola custava mais que o meu carro. O carro também não pegava de primeira.
-4043  Diploma de doutor. O nome da faculdade ficou em branco, pra escolher depois.
+4040  Pra onde levaram ele?
+4042  A pistola custava mais que o meu carro.
+4043  Diploma de doutor. O nome da faculdade estava em branco.
 4044  Quatro sachês. Ele adoçou o café amarrado.
-4045  A senhora esqueceu uma caixa de fósforo no meu carro.
+4045  Cê esqueceu uma caixa de fósforo no meu carro.
 
 Fase 5. Praça Cívica
 5002  Moça, tá me ouvindo?
@@ -461,7 +461,7 @@ Fase 4. Frigorífico
 4004  Cê viu o homem que tá lá na doca?
 4005  Vi. Pediu café.
 4006  E cê deu?
-4007  Dei. Pôs quatro açúcar. Agora o turno tá tomando amargo.
+4007  Dei. Ele perguntou da minha mãe, que operou. Falou o nome dela.
 4032  Tá frio pra caralho, sô!
 4033  Por isso que o desgraçado veio de casaco!
 
@@ -501,7 +501,7 @@ Fase 3. Hotel Beira-Mar
 Fase 4. Frigorífico
 4009  O Moacir.
 4011  Comprei uma toalha.
-4013  É. Combina.
+4013  Precisa. Tá chovendo em cima dele.
 
 Fase 5. Praça Cívica
 5030  Esse aqui me deu aula.
@@ -535,8 +535,8 @@ Fase 3. Hotel Beira-Mar
 
 Fase 4. Frigorífico
 4008  Cê tirou quem no amigo secreto?
-4010  O Moacir travou, Boleto. Tá em pé na garagem desde sexta.
-4012  Põe no ombro dele.
+4010  O Moacir travou, Boleto. Tá em pé lá na doca desde sexta.
+4012  Agora ele não precisa mais.
 
 Fase 5. Praça Cívica
 5031  Aula de quê?
@@ -651,7 +651,7 @@ RÁDIO  (3 falas)
 =====================================================
 
 Fase 4. Frigorífico
-4002  E atenção. Choveu em Trindade, choveu em Goiânia. Em Anápolis a gente ainda está confirmando.
+4002  Chuva em Goiânia até domingo. Amanhã, às nove, o governo entrega a Merenda Gelada na Praça Cívica.
 
 Fase 7. Galeria do Botafogo
 7004  Garapa na escuta? Boleto na escuta? / Gente, alguém viu esses dois?
@@ -662,9 +662,9 @@ VALDÍVIO  (3 falas)
 =====================================================
 
 Fase 4. Frigorífico
-4038  Doutor Valdívio, prazer. O senhor marcou hora?
-4039  Seu irmão é educado. Só não colabora.
-4041  Aqui dentro, de tudo.
+4038  Doutor Valdívio, prazer. Limpa o pé, que eu mandei lavar.
+4039  Seu irmão passou o dia aqui embaixo. Educado. Não contou onde guardou a pasta.
+4041  Isso é da Secretaria. Eu só guardo o que me mandam guardar.
 
 =====================================================
 GUARDA  (3 falas)

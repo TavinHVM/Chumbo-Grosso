@@ -320,15 +320,15 @@ func _gente() -> void:
 	if marco < 6:
 		_vulto = travado(Vector3(15.2, 4.0, -19.0), -90, 4, j.NORMAL, "capanga5")
 	usavel(Vector3(-16.0, 1.4, -10.7), "Ler o quadro de avisos", func() -> void: tela.ler("QUADRO DE AVISOS",
-		"ESTAMOS HÁ 4 DIAS SEM ACIDENTE.\n(o 4 foi escrito por cima de um 11)\n\nAMIGO SECRETO\nMoacir: qualquer coisa.\nGarapa: não quer panetone.\nBoleto: aceita."), 2.0, true)
-	bilhete(Vector3(-6.85, 0.8, -7.6), "ROMANEIO  CÂMARA 3", "15 de dezembro, turno da noite.\n\n44 volumes, saindo 4 por noite.\nLacre próprio. Não conferir.\nNão comentar.\nNão usar de geladeira.\n\nDestino: a Secretaria avisa.", 80)
+		"ESTAMOS HÁ 4 DIAS SEM ACIDENTE.\n(o 4 foi escrito por cima de um 11)\n\nAMIGO SECRETO, O QUE CADA UM QUER\nMoacir: qualquer coisa.\nGarapa: um par de meia.\nBoleto: ferramenta."), 2.0, true)
+	bilhete(Vector3(-6.85, 0.8, -7.6), "ROMANEIO  CÂMARA 3", "15 de dezembro, turno da noite.\n\n44 volumes, saindo 4 por noite.\nLacre próprio. Não conferir.\nNão comentar.\n\nDestino: a Secretaria avisa.", 80)
 	usavel(Vector3(-6.4, 1.5, -38.2), "Ler a placa", func() -> void: tela.ler("DEGELO  CÂMARA 3",
 		"1. FECHAR LÍQUIDO (registro azul).\n\n2. ESPERAR O PONTEIRO ZERAR.\n    O verde fica aberto. Não mexer.\n\n3. ABRIR GÁS QUENTE (registro vermelho).\n\nFora de ordem toca a sirene\ne o Valdívio desce."), 1.9, true)
-	bilhete(Vector3(-17.0, 0.9, -45.45), "RECADO DO MAQUINISTA", "Compadre,\n\no registro verde não é seu amigo.\nO vermelho só depois do ponteiro no zero.\nQuem tem pressa aqui aprende a rezar.\n\nVolto segunda.", 14)
-	usavel(Vector3(12.4, 1.4, -24.3), "Forçar a porta", func() -> void: conversa([["Câmara 2. Soldada.\nAlguém não queria nem lembrar.", 2.4]]), 1.6)
+	bilhete(Vector3(-17.0, 0.9, -45.45), "RECADO DO MAQUINISTA", "Compadre,\n\nno registro verde não precisa mexer.\nO vermelho só depois do ponteiro no zero.\nO Ademir teve pressa e perdeu a mão.\n\nVolto segunda.", 14)
+	usavel(Vector3(12.4, 1.4, -24.3), "Forçar a porta", func() -> void: conversa([["Câmara 2. Soldaram a porta pelo lado de fora.", 2.4]]), 1.6)
 	var r := usavel(Vector3(5.7, 1.2, 27.4), "Mexer no rádio", func() -> void:
 		Som.tocar("vazio", -6.0, 1.3)
-		conversa([["RÁDIO: E atenção. Choveu em Trindade, choveu em Goiânia.\nEm Anápolis a gente ainda está confirmando.", 3.4]]), 1.7)
+		conversa([["RÁDIO: Chuva em Goiânia até domingo. Amanhã, às nove,\no governo entrega a Merenda Gelada na Praça Cívica.", 3.4]]), 1.7)
 	r["repete"] = true
 	cafezinho(Vector3(6.0, 0.98, 28.9))
 	cafezinho(Vector3(-6.95, 0.79, -8.35))
@@ -389,11 +389,11 @@ func abertura() -> void:
 	var nomes := ["Passar pela balança", "Chegar na câmara 3", "Chegar na câmara 3", "Chegar na câmara 3", "Fazer o degelo", "Entrar na câmara 3", "Falar com a gerência", "Sair pela doca"]
 	_tarefa(nomes[mini(marco, 7)])
 	if marco == 0:
-		conversa([["Frigorífico Boi Sereno. No desenho da placa o boi sorri.\nNão contaram pra ele.", 3.4]])
+		conversa([["Frigorífico Boi Sereno, saída pra Trindade.\nO Cido entrou ali de madrugada e não saiu.", 3.4]])
 		var dois := _turma("patio", [[Vector3(-16.4, 0, 4.4), 140, 14, "pistola"], [Vector3(-15.2, 0, 3.4), -50, 9, "revolver"], [Vector3(10.6, 0, 8.6), 20, 14, "pistola", [Vector3(10.6, 0, 8.6), Vector3(12.0, 0, 17.0), Vector3(17.6, 0, 19.0)]], [Vector3(-9.8, 0, 13.6), 60, 10, "pistola"]])
 		papo([dois[0], dois[1]], [
 			["CAPANGA: Cê viu o homem que tá lá na doca?", 1.8], ["CAPANGA: Vi. Pediu café.", 1.4], ["CAPANGA: E cê deu?", 1.2],
-			["CAPANGA: Dei. Pôs quatro açúcar.\nAgora o turno tá tomando amargo.", 2.6]], 12.0)
+			["CAPANGA: Dei. Ele perguntou da minha mãe, que operou.\nFalou o nome dela.", 2.6]], 12.0)
 	if marco == 2:
 		_encher_desossa()
 	elif marco == 3:
@@ -419,8 +419,8 @@ func _roteiro() -> void:
 		if marco > 1:
 			return
 		conversa([["GARAPA: Cê tirou quem no amigo secreto?", 1.6], ["BOLETO: O Moacir.", 1.2],
-			["GARAPA: O Moacir travou, Boleto.\nTá em pé na garagem desde sexta.", 2.6], ["BOLETO: Comprei uma toalha.", 1.6],
-			["GARAPA: Põe no ombro dele.", 1.4], ["BOLETO: É. Combina.", 1.6]]))
+			["GARAPA: O Moacir travou, Boleto.\nTá em pé lá na doca desde sexta.", 2.6], ["BOLETO: Comprei uma toalha.", 1.6],
+			["GARAPA: Agora ele não precisa mais.", 1.4], ["BOLETO: Precisa. Tá chovendo em cima dele.", 1.6]]))
 	_armario_do_chefe()
 	# desossa
 	gatilho(Vector3(-9.9, 1, -7.6), Vector3(3.6, 2.4, 1.6), func() -> void:
@@ -430,7 +430,7 @@ func _roteiro() -> void:
 		_encher_desossa())
 	gatilho(Vector3(-9.9, 1, -11.9), Vector3(3.0, 2.4, 1.2), func() -> void:
 		if marco <= 2:
-			conversa([["Tudo branco e lavado.\nAqui eles limpam por ofício.", 2.6]]), 2)
+			conversa([["Tinham acabado de lavar.\nO ralo ainda estava puxando.", 2.6]]), 2)
 	# galpao do trilho: tres bocas, um acontecimento so
 	if marco <= 3:
 		gatilho(Vector3(-4.6, 1, -19.6), Vector3(1.9, 2.4, 15.0), _entrar_no_trilho, 3)
@@ -457,7 +457,7 @@ func _pesar() -> void:
 	t.tween_method(func(v: float) -> void: _painel_peso.text = "%03d" % int(v), 0.0, 104.0, 0.7)
 	t.tween_property(_painel_peso, "scale", Vector3.ONE * 1.12, 0.1)
 	t.tween_property(_painel_peso, "scale", Vector3.ONE, 0.2)
-	conversa([["Cento e quatro quilos.\nDoze eram de arma.", 2.6]])
+	conversa([["Cento e quatro quilos, em número vermelho.\nDava pra ler da estrada.", 2.6]])
 	if marco == 0:
 		depois(1.1, func() -> void:
 			_sirene(3.4, Vector3(-3.3, 5, 12.6))
@@ -491,7 +491,7 @@ func _armario_do_chefe() -> void:
 		Som.em("porta", Vector3(-25.4, 1, -10.4), 0.0, 1.3)
 		create_tween().tween_property(folha, "rotation:y", -1.9, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		depois(0.5, func() -> void: arma_no_chao(_espingarda(), Vector3(-25.4, 1.0, -10.55), 90))
-		depois(1.4, func() -> void: conversa([["O chefe da segurança guardava a escopeta com um desodorante.\nLevei uma das duas.", 3.2]])), 1.7)
+		depois(1.4, func() -> void: conversa([["A escopeta do chefe da segurança.\nLimpa e carregada.", 3.2]])), 1.7)
 
 func _limpou(nome: String) -> void:
 	match nome:
@@ -499,7 +499,7 @@ func _limpou(nome: String) -> void:
 			_porta_c.trancada = false
 			_tarefa("Atravessar o galpão do trilho")
 		"trilho":
-			conversa([["CELINE: O senhor está vivo? Preciso anotar.", 1.8], ["GUTO: Onde a senhora tá?", 1.4], ["CELINE: Já terminei o meu lado.", 1.8]])
+			conversa([["CELINE: O senhor está vivo? Preciso anotar.", 1.8], ["GUTO: Onde cê tá, moça?", 1.4], ["CELINE: Já terminei o meu lado.", 1.8]])
 			_tarefa("Chegar na câmara 3")
 		"frio":
 			_friorentos.clear()
@@ -583,7 +583,7 @@ func _ligar_trilho(fala := true) -> void:
 	_som_trilho.play()
 	Som.em("portao", Vector3(3, 3.4, -20), 2.0, 0.7)
 	if fala:
-		conversa([["A carne começou a andar.\nFui atrás dela.", 2.4]])
+		conversa([["O trilho começou a andar.\nDava pra ir escondido atrás da carne.", 2.4]])
 
 func _ocupar_trilho() -> void:
 	if _conta_de.has("trilho"):
@@ -645,7 +645,7 @@ func _montar_registros() -> void:
 	usavel(Vector3(5.4, 1.2, -31.5), "Forçar a trava", func() -> void:
 		if not _degelou:
 			Som.em("soco", Vector3(5.4, 1.2, -31.7), -2.0, 1.5)
-			conversa([["Congelada. Vinte e cinco graus de teimosia.", 2.0]]), 1.6, true)
+			conversa([["Congelada. No braço não ia.", 2.0]]), 1.6, true)
 
 func _ponteiro(pos: Vector3, giro: float, tam: float) -> Node3D:
 	var base := Node3D.new()
@@ -659,7 +659,7 @@ func _ponteiro(pos: Vector3, giro: float, tam: float) -> Node3D:
 	return p
 
 func _nas_maquinas() -> void:
-	conversa([["Azul, espera, vermelho.\nPrimeira ordem da noite que veio por escrito.", 3.0]])
+	conversa([["Fechar o azul, esperar o ponteiro, abrir o vermelho.\nEstava escrito na parede.", 3.0]])
 	_ocupar_maquinas()
 	for c in _da_maquina:
 		if is_instance_valid(c):
@@ -703,7 +703,7 @@ func _errou() -> void:
 	tela.recado("FORA DE ORDEM")
 	if _erros <= 3:
 		_reforco("maquinas", [Vector3(-3.2, 0, -30.2)], 2, 1.0)
-	conversa([[["A sirene tocou. Era pra ler a placa antes.", "Azul. Esperar o ponteiro. Vermelho.\nNão era difícil. Era só devagar.", "O verde não faz nada.\nÉ por isso que ele é verde."][mini(_erros - 1, 2)], 2.4]])
+	conversa([[["Ordem errada. A placa explicava.", "Primeiro o azul. Esperar o ponteiro zerar.\nSó depois o vermelho.", "O verde era pra deixar quieto."][mini(_erros - 1, 2)], 2.4]])
 
 func _vapor(pos: Vector3) -> void:
 	var p := _fumaca(pos, Vector3(0.1, 0.2, 0.1), 26, Vector2(0.3, 0.8), 0.16, 1.6)
@@ -753,7 +753,7 @@ func _montar_mesa_do_caroco() -> void:
 	add_child(a)
 	Cenario.por_peca(a, "alicate", Transform3D.IDENTITY, PECAS)
 	gatilho(Vector3(15.6, 1, -37.0), Vector3(4.2, 2.4, 5.4), func() -> void:
-		conversa([["Balança, saco, lacre. Era o meu serviço.\nEles só tiraram a prancheta.", 3.2]]))
+		conversa([["Balança, saco, lacre.\nNa mesma ordem em que eu fazia no posto.", 3.2]]))
 	usavel(Vector3(16.2, 0.95, -36.75), "Pegar o alicate", func() -> void:
 		a.queue_free()
 		Som.em("pegar_arma", Vector3(16, 1, -36.8), 0.0, 1.2)
@@ -772,7 +772,7 @@ func _porta_lacrada() -> void:
 	_lacre = usavel(Vector3(19.9, 1.1, -44.9), "Abrir a porta", func() -> void:
 		if not _tem_alicate:
 			Som.em("vazio", Vector3(19.9, 1.1, -44.9), 0.0, 0.8)
-			conversa([["Fechada com lacre de chumbo. Número 4478.\nNa mão não abria. Eu que sei.", 2.8]])
+			conversa([["Fechada com lacre de chumbo. Número 4478.\nSem alicate não abria.", 2.8]])
 			return
 		_lacre["ligado"] = false
 		Som.em("recarga", Vector3(19.9, 1.1, -44.9), 0.0, 1.5)
@@ -929,8 +929,8 @@ func _gerencia() -> void:
 	if not is_instance_valid(_valdivio) or _valdivio.estado == Capanga.Estado.MORTO:
 		return
 	_valdivio.aguarda_entrada = false
-	conversa([["VALDÍVIO: Doutor Valdívio, prazer.\nO senhor marcou hora?", 2.2], ["VALDÍVIO: Seu irmão é educado.\nSó não colabora.", 2.2],
-		["GUTO: Doutor de quê?", 1.3], ["VALDÍVIO: Aqui dentro, de tudo.", 1.4]], func() -> void:
+	conversa([["VALDÍVIO: Doutor Valdívio, prazer.\nLimpa o pé, que eu mandei lavar.", 2.2], ["VALDÍVIO: Seu irmão passou o dia aqui embaixo.\nEducado. Não contou onde guardou a pasta.", 2.2],
+		["GUTO: Pra onde levaram ele?", 1.3], ["VALDÍVIO: Isso é da Secretaria.\nEu só guardo o que me mandam guardar.", 1.4]], func() -> void:
 			if is_instance_valid(_valdivio) and _valdivio.de_paz:
 				_valdivio.de_paz = false
 				_valdivio.acordar())
@@ -960,11 +960,11 @@ func _acabou_o_doutor() -> void:
 		arma_no_chao(_canhao(), Vector3(_valdivio.global_position.x, 4.12, _valdivio.global_position.z) + Vector3(0, 0, 0.5), 30)
 	_porta_doca.trancada = false
 	_tarefa("Sair pela doca")
-	conversa([["A pistola custava mais que o meu carro.\nO carro também não pegava de primeira.", 3.4]])
+	conversa([["A pistola custava mais que o meu carro.", 3.4]])
 	usavel(Vector3(21.5, 4.9, -20.15), "Ler o ofício", func() -> void: tela.ler("OFÍCIO 214/94",
 		"Autorizo a entrada, à 0h do dia 16, no Arquivo desta Secretaria, de cinco servidores e um detido, para localização de documento.\n\nEm três vias.\n\nAristeu Vilarinho\nSecretário Extraordinário do Frio"), 1.7, true)
 	usavel(Vector3(25.6, 5.6, -17.4), "Olhar o diploma", func() -> void:
-		conversa([["Diploma de doutor. O nome da faculdade ficou em branco,\npra escolher depois.", 3.0]]), 1.5, true)
+		conversa([["Diploma de doutor.\nO nome da faculdade estava em branco.", 3.0]]), 1.5, true)
 
 # ------------------------------------------------------------------ doca
 
@@ -972,7 +972,7 @@ func _doca() -> void:
 	if _celine:
 		return
 	Som.eco(true)
-	_celine = travado(Vector3(20.35, 1.1, -7.7), 145, 1, Travado.Jeito.NORMAL, _corpo_de("celine") if _corpo_de("celine") != "" else "trava2", "Ela tinha entrado por outro lado.\nPodia ter saído por ele também.")
+	_celine = travado(Vector3(20.35, 1.1, -7.7), 145, 1, Travado.Jeito.NORMAL, _corpo_de("celine") if _corpo_de("celine") != "" else "trava2", "Ela tinha vindo de longe procurar uma pessoa.\nNão era pra acabar numa doca.")
 	# a toalha do Boleto chegou antes
 	var t := Node3D.new()
 	_moacir.add_child(t)
@@ -982,7 +982,7 @@ func _doca() -> void:
 	gatilho(Vector3(17.0, 2.0, -5.0), Vector3(3.4, 2.4, 3.4), func() -> void:
 		conversa([["Quatro sachês.\nEle adoçou o café amarrado.", 3.4]]))
 	gatilho(Vector3(20.2, 2.0, -7.0), Vector3(3.6, 2.4, 3.2), func() -> void:
-		conversa([["GUTO: A senhora esqueceu uma caixa de fósforo no meu carro.", 2.4], ["CELINE: Não esqueci.", 1.8]], _abrir_doca))
+		conversa([["GUTO: Cê esqueceu uma caixa de fósforo no meu carro.", 2.4], ["CELINE: Não esqueci.", 1.8]], _abrir_doca))
 	depois(28.0, _abrir_doca)
 
 func _abrir_doca() -> void:
