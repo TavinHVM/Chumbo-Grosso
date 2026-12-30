@@ -124,6 +124,8 @@ func quem_joga() -> String: return "guto"
 func bagagem() -> Dictionary: return {"pistola": 1}
 func soltar_onda() -> void: pass
 func onda_limpa() -> void: nova_onda()
+## Quem aparece no meio da fase: {tipo: quantos}. Ficam montados de antemao (ver Elenco); o resto e montado na hora
+func elenco() -> Dictionary: return {9: 4, 10: 4, 11: 4, 12: 4}
 
 func _ready() -> void:
 	Tempo.zerar()
@@ -222,10 +224,45 @@ func por_objeto(nome: String, pos: Vector3, giro := Vector3.ZERO, modo := Objeto
 		o.add_child(s)
 	return o
 
+func _exit_tree() -> void:
+	Elenco.limpar()
+
+func _montar_elenco() -> void:
+	var antes := Time.get_ticks_msec()
+	for t: String in Armas.T:
+		Arma.peca(t, "corpo").free()
+		Arma._material(t)
+	var fila: Array[String] = []
+	var e := elenco()
+	for t: int in e:
+		for i in int(e[t]):
+			fila.append(Capanga.TIPOS[t])
+	for nome in fila:
+		Elenco.montar_um(nome, self)
+		if Time.get_ticks_msec() - antes > 60:
+			antes = Time.get_ticks_msec()
+			await get_tree().process_frame
+	# um de cada na frente da lente, com e sem a demao vermelha, pra placa conhecer todos antes do tiroteio
+	var vistos: Array[Boneco] = []
+	for t: int in e:
+		var b := Elenco.pegar(Capanga.TIPOS[t])
+		if b:
+			add_child(b)
+			b.global_position = jogador.camera.global_position - jogador.camera.global_basis.z * 3.0 + Vector3.DOWN
+			b._marcar(vistos.size() % 2 == 0)
+			vistos.append(b)
+	for i in 3:
+		await get_tree().process_frame
+	for b in vistos:
+		b._marcar(false)
+		remove_child(b)
+		Elenco.devolver(b)
+
 ## Desenha tudo uma vez por tras da tela preta antes de liberar o menu
 func _aquecer() -> void:
 	tela.cortina(true)
 	var cam := jogador.camera
+	await _montar_elenco()
 	# na segunda rodada a placa ja conhece tudo, basta esperar a cena assentar
 	var frio := not Efeitos.quente
 	for i in 14 if frio else 6:
@@ -302,6 +339,8 @@ func por_capanga(p: Vector3, giro: float, tipo: int, de_paz := false, arma := ""
 	c.position = p + Vector3.UP * 0.05
 	c.rotation.y = giro
 	add_child(c)
+	if OS.has_environment("GRAVA"):
+		print("ELENCO %d no meio %s" % [tipo, jogador != null and jogador.ativo])
 	c.caiu.connect(_caiu)
 	_vivos += 1
 	if espera:

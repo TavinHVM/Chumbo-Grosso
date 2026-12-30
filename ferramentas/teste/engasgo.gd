@@ -4,7 +4,7 @@ var i := 0
 var antes := 0
 var linha: Array = []
 var pior := 0.0
-const NASCE := {200: 0, 260: 3, 320: 7, 380: 9, 440: 11, 500: 14, 560: 5, 620: 5}
+const NASCE := {200: 9, 260: 10, 320: 11, 380: 12, 440: 9, 500: 14, 560: 10, 620: 13}
 
 func _initialize() -> void:
 	load("res://scripts/fase.gd").pular_menu = true
@@ -29,10 +29,14 @@ func _process(_d: float) -> bool:
 		pior = maxf(pior, ms)
 	if NASCE.has(i):
 		var t := Time.get_ticks_usec()
-		var c: Node3D = current_scene.call("por_capanga", j.global_position + Vector3(0, 0, 1.5) - j.camera.global_basis.z * 5.0, 0.0, NASCE[i], true)
+		var c: Node3D = current_scene.call("por_capanga", j.global_position + Vector3(0, 0, 1.5) + j.camera.global_basis.z * 6.0, 0.0, NASCE[i], true)
 		c.visible = true
 		c.process_mode = Node.PROCESS_MODE_INHERIT
 		print("tipo %d criado em %.1f ms" % [NASCE[i], (Time.get_ticks_usec() - t) * 0.001])
+	if i == 660:
+		var t := Time.get_ticks_usec()
+		current_scene.call("_canto_escondido", j.global_position + Vector3(4, 0, 4))
+		print("procurar canto escondido: %.1f ms" % ((Time.get_ticks_usec() - t) * 0.001))
 	if i > 700:
 		print("pior quadro fora disso: %.1f ms" % pior)
 		OS.kill(OS.get_process_id())

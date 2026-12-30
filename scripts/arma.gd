@@ -9,6 +9,7 @@ const PRONTAS := ["pistola", "awm", "machete"]
 const EIXO := {"revolver": Vector3(0, 0.0352, 0), "awm": Vector3(0.097, 0.061, 0)}
 const CAO := Vector3(-0.037, 0.0305, 0)
 static var _mats := {}
+static var _malhas := {}           ## abrir o arquivo da arma a cada peca custava caro na hora de sacar
 
 var tipo := "pistola"
 var _ficha: Dictionary
@@ -49,16 +50,19 @@ static func _material(nome: String) -> Material:
 
 ## Uma peca da arma, pelo nome que tem no arquivo
 static func peca(t: String, qual: String) -> MeshInstance3D:
-	var cena := (load(PASTA + t + ".glb") as PackedScene).instantiate()
-	var de := cena.find_child(qual, true, false) as MeshInstance3D
+	if not _malhas.has(t):
+		_malhas[t] = {}
+		var cena := (load(PASTA + t + ".glb") as PackedScene).instantiate()
+		for q: MeshInstance3D in cena.find_children("*", "MeshInstance3D", true, false):
+			_malhas[t][String(q.name)] = q.mesh
+		cena.free()
 	var m: MeshInstance3D
-	if de:
+	if _malhas[t].has(qual):
 		m = MeshInstance3D.new()
-		m.mesh = de.mesh
+		m.mesh = _malhas[t][qual]
 		m.material_override = _material("awm_luneta" if t == "awm" and qual in ["luneta", "pano"] else "lente" if qual == "lente" else t)
 		if t not in PRONTAS:
 			m.scale = Vector3.ONE * 0.1
-	cena.free()
 	return m
 
 func _por(qual: String, pai: Node3D, desl := Vector3.ZERO) -> void:

@@ -91,9 +91,15 @@ func _ready() -> void:
 	f.shape = c
 	f.position.y = 0.85
 	add_child(f)
-	boneco = Boneco.new()
-	add_child(boneco)
-	boneco.montar(TIPOS[tipo % TIPOS.size()], self, 1 << 2, TONS.pick_random())
+	var nome: String = TIPOS[tipo % TIPOS.size()]
+	boneco = Elenco.pegar(nome)
+	if boneco:
+		add_child(boneco)
+		boneco.assumir(self, TONS.pick_random())
+	else:
+		boneco = Boneco.new()
+		add_child(boneco)
+		boneco.montar(nome, self, 1 << 2, TONS.pick_random())
 	if arma == "":
 		var r := randf()
 		arma = "pistola" if de_paz or r < 0.5 else "revolver" if r < 0.7 else "metralha" if r < 0.87 else "spas"

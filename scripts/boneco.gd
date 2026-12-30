@@ -79,6 +79,14 @@ static var _gestos := {}          ## as bibliotecas de gesto captado, uma pra ho
 const MULHERES := ["celine", "trava3", "trava4"]
 var golpeando := 0.0            ## tempo que falta da pancada animada
 
+var _roupa: ShaderMaterial
+## Quem estava pronto no Elenco passa a ser o corpo de alguem
+func assumir(dono: Node, tom: Color) -> void:
+	for a in _areas:
+		a.set_meta("dono", dono)
+	if _roupa:
+		_roupa.set_shader_parameter("tom", tom)
+
 func montar(nome: String, dono: Node, camada: int, tom := Color.WHITE) -> void:
 	# os rostos de gente de verdade nao vao pro repositorio; sem eles entra um figurante no lugar
 	if not ResourceLoader.exists(PASTA + nome + ".glb"):
@@ -232,6 +240,7 @@ func _vestir(nome: String, tom: Color) -> void:
 			mat.set_shader_parameter("sobretudo", nome == "heroi" and parte == "Corpo")
 			mat.set_shader_parameter("rosto", parte == "Cabeca")
 			if parte == "Corpo":
+				_roupa = mat
 				Figurino.vestir(m, nome, mat)
 			elif parte == "Cabeca":
 				expressao.preparar(m, nome in MULHERES)
