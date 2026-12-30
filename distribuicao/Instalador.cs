@@ -294,19 +294,25 @@ namespace ChumboGrosso
             {
                 byte[] b = new byte[s.Length];
                 Cofre.Cheio(s, b, b.Length);
-                IntPtr p = Marshal.AllocCoTaskMem(b.Length);         // o Windows usa essa memoria enquanto a letra existir
-                Marshal.Copy(b, 0, p, b.Length);
+                string p = Path.Combine(Path.GetTempPath(), "ChumboGrosso-" + Programa.VERSAO + "-" + n);
+                try { if (!File.Exists(p) || new FileInfo(p).Length != b.Length) File.WriteAllBytes(p, b); } catch (IOException) { }
                 HashSet<string> antes = new HashSet<string>();
                 foreach (FontFamily f in _todas.Families) antes.Add(f.Name);
-                _todas.AddMemoryFont(p, b.Length);
-                foreach (FontFamily f in _todas.Families) if (!antes.Contains(f.Name)) return f;
+                _todas.AddFontFile(p);
+                foreach (FontFamily f in _todas.Families)
+                {
+                    if (antes.Contains(f.Name)) continue;
+                    FontFamily usa = Programa.NoWindows ? f : new FontFamily(f.Name);       // o mono dos testes so desenha letra instalada
+                    using (Font x = new Font(usa, 20, FontStyle.Regular, GraphicsUnit.Pixel)) x.GetHeight();       // se nao presta, estoura aqui e fica a letra do Windows
+                    return usa;
+                }
             }
             throw new ArgumentException(n);
         }
         public static void Abrir()
         {
-            try { _maquina = Carrega("maquina.ttf"); _titulo = Carrega("bebas.ttf"); }
-            catch (Exception) { _maquina = _maquina ?? FontFamily.GenericMonospace; _titulo = _titulo ?? FontFamily.GenericSansSerif; }
+            try { _maquina = Carrega("maquina.ttf"); } catch (Exception) { _maquina = FontFamily.GenericSerif; }
+            try { _titulo = Carrega("bebas.ttf"); } catch (Exception) { _titulo = FontFamily.GenericSansSerif; }
         }
         public static Font De(bool titulo, float tam)
         {
@@ -390,7 +396,7 @@ namespace ChumboGrosso
             ClientSize = new Size(P(L), P(A));
             BackColor = Cor.Fundo; DoubleBuffered = true; Text = "Chumbo Grosso"; KeyPreview = true;
             try { Icon = Icon.ExtractAssociatedIcon(Programa.Eu); } catch (Exception) { }
-            using (Stream s = Letra.Recurso("titulo.png")) using (Image i = Image.FromStream(s)) _logo = Encolhe(i, P(352), P(352f * i.Height / i.Width));
+            using (Stream s = Letra.Recurso("titulo.png")) using (Image i = Image.FromStream(s)) _logo = Encolhe(i, P(316), P(316f * i.Height / i.Width));
             using (Stream s = Letra.Recurso("fundo.jpg")) using (Image i = Image.FromStream(s)) _fundo = Encolhe(i, P(L), P(A));
 
             _x.Text = "X"; _x.SetBounds(P(L - 46), P(12), P(34), P(28)); _x.Click += delegate { Close(); }; _x.TabStop = false; _x.AccessibleName = "Fechar";
@@ -666,13 +672,13 @@ namespace ChumboGrosso
             Graphics g = e.Graphics;
             g.DrawImageUnscaled(_fundo, 0, 0);
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.DrawImageUnscaled(_logo, P(M - 6), P(34));
+            g.DrawImageUnscaled(_logo, P(M - 2), P(36));
             if (_t == Tela.Trabalho) PintaAndamento(g);
             else if (_t == Tela.Procurando)
                 Escreve(g, _texto + new string('.', 1 + (Environment.TickCount / 400 & 0x7fffffff) % 3), false, 17, Cor.Papel, M, 292, 600, 30);
             else
             {
-                Escreve(g, _titulo.ToUpper(), true, 34, Cor.Papel, M, 238, 660, 40);
+                Escreve(g, _titulo.ToUpper(), true, 34, Cor.Papel, M, 236, 660, 60);
                 Escreve(g, _texto, false, 16, Color.FromArgb(200, 193, 177), M, 280, _t == Tela.Novidade ? 640 : 600, _t == Tela.Codigo || _t == Tela.Tirar ? 40 : 94);
                 if (_t == Tela.Codigo)
                 {
@@ -694,7 +700,7 @@ namespace ChumboGrosso
             string fase = a.Fase == "" ? "Preparando" : a.Fase;
             if (!_b2.Enabled) fase = "Parando";
             Escreve(g, fase, false, 18, Cor.Papel, M, 268, 520, 26);
-            if (a.Total > 0) Escreve(g, ((int)(q * 100)) + "%", true, 40, Cor.Papel, L - M - 78, 252, 90, 44);
+            if (a.Total > 0) Escreve(g, ((int)(q * 100)) + "%", true, 40, Cor.Papel, L - M - 78, 252, 90, 70);
             using (SolidBrush b = new SolidBrush(Cor.Trilho)) g.FillRectangle(b, P(M), P(304), P(L - 2 * M), P(6));
             using (SolidBrush b = new SolidBrush(Cor.Vivo))
             {

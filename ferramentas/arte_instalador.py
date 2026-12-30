@@ -9,7 +9,9 @@ for n in ("maquina", "bebas"): f = TTFont(R / f"assets/fontes/{n}.woff2"); f.fla
 L, A = 1520, 960; g = np.random.default_rng(1994); y, x = np.mgrid[0:A, 0:L].astype(np.float32); u, v = x / L, y / A
 # um poste fora do quadro, em cima a direita, e o resto da rua no escuro
 luz = 0.21 * np.exp(-((u - 1.02) ** 2 / 0.10 + (v + 0.05) ** 2 / 0.42)) + 0.012
-reflexo = 0.09 * np.exp(-((u - 0.93) ** 2 / 0.012)) * np.clip((v - 0.70) / 0.3, 0, 1) * (0.55 + 0.45 * np.sin(v * 210 + 6 * np.sin(u * 40)))
+# agua na calcada: ruido esticado de lado, que quebra o reflexo em tiras irregulares
+tira = np.asarray(Image.fromarray((g.random((A // 7, 9)) * 255).astype(np.uint8)).resize((L, A), Image.BICUBIC), np.float32) / 255
+reflexo = 0.16 * np.exp(-((u - 0.94) ** 2 / (0.006 + 0.02 * v))) * np.clip((v - 0.74) / 0.26, 0, 1) * np.clip(tira * 1.9 - 0.7, 0, 1)
 def chuva(n, comp, forca, larg):
     c = np.zeros((A, L), np.float32)
     for a, b, k in zip(g.integers(-200, L, n), g.integers(-100, A, n), g.uniform(0.5, 1, n)):
