@@ -1,8 +1,10 @@
 extends SceneTree
 ## Filma uma tomada do trailer com o jogo de verdade rodando. TOMADA=<nome>, sempre com --write-movie e --fixed-fps 60.
 ## O tempo de cada tomada e em segundos de filme. Quem mira e quem anda e este arquivo, pelas mesmas teclas do jogador.
-var c: Fase
-var j: Jogador
+# sem tipo do jogo aqui: este arquivo compila antes dos autoloads
+var c
+var j
+var T: Dictionary
 var nome := OS.get_environment("TOMADA")
 var q := 0
 var t := 0.0
@@ -22,13 +24,14 @@ func _initialize() -> void:
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	root.content_scale_size = Vector2i(1920, 1080)
 	seed(int(OS.get_environment("SEMENTE")) if OS.has_environment("SEMENTE") else 7)
-	Fase.pular_menu = true
-	Fase.marco = {"janela": 4}.get(nome, 0)
+	var F = load("res://scripts/fase.gd")
+	F.pular_menu = true
+	F.marco = {"janela": 4}.get(nome, 0)
 	change_scene_to_file("res://cenas/%s.tscn" % FASE_DA[nome])
 
-func inimigo(p: Vector3, olha: Vector3, tipo: int, arma := "pistola", vida := 30.0, acorda := 0.4) -> Capanga:
+func inimigo(p: Vector3, olha: Vector3, tipo: int, arma := "pistola", vida := 30.0, acorda := 0.4) -> Node3D:
 	j.filmando = true
-	var k := c.por_capanga(p, atan2(olha.x - p.x, olha.z - p.z), tipo, false, arma, vida)
+	var k = c.por_capanga(p, atan2(olha.x - p.x, olha.z - p.z), tipo, false, arma, vida)
 	j.filmando = livre
 	k.vida = vida
 	k.teimoso = false
@@ -45,7 +48,7 @@ func por(p: Vector3, olha: Vector3, arma: String, dupla := false) -> void:
 	j.inclinacao = asin(d.y) * 0.5
 	for a: String in [arma] + ([] if arma == "" else ["doze" if arma != "doze" else "ak"]):
 		if a != "":
-			j.armas[a] = {"balas": Armas.T[a]["pente"], "reserva": 300, "tem": 2}
+			j.armas[a] = {"balas": T[a]["pente"], "reserva": 300, "tem": 2}
 	j.na_mao = arma
 	j.dupla = dupla
 	j.boneco.empunhar(arma, dupla)
@@ -69,36 +72,38 @@ func camera(de: Vector3, pra: Vector3, lente: float) -> void:
 	j.camera.global_transform = Transform3D(Basis.looking_at(pra - de), de)
 	j.camera.fov = lente
 
-func vivo() -> Capanga:
+func vivo():
 	for k: Variant in alvos:
-		if is_instance_valid(k) and (k as Capanga).estado != Capanga.Estado.MORTO:
+		if is_instance_valid(k) and k.estado != 4:
 			return k
 	return null
 
 func mirar() -> void:
-	var k := vivo()
+	var k = vivo()
 	if k == null:
 		tecla("atirar", 9, 9)
 		return
-	var p := k.boneco.posicao("Chest") + Vector3.UP * (0.30 if j.na_mao in ["doze", "spas"] else 0.05)
-	var olho := j.global_position + Vector3.UP * 1.5
-	var d := (p - (j.camera.global_position if not livre else olho)).normalized()
+	var p: Vector3 = k.boneco.posicao("Chest") + Vector3.UP * (0.30 if j.na_mao in ["doze", "spas"] else 0.05)
+	var olho: Vector3 = j.global_position + Vector3.UP * 1.5
+	var d: Vector3 = (p - (j.camera.global_position if not livre else olho)).normalized()
 	var gx := atan2(-d.x, -d.z)
 	j.guinada = lerp_angle(j.guinada, gx, pressa)
 	j.inclinacao = lerpf(j.inclinacao, asin(d.y), pressa)
 	var certo := absf(angle_difference(j.guinada, gx)) < 0.05
-	var auto: bool = Armas.T.get(j.na_mao, {}).get("cadencia", 1.0) < 0.15
+	var auto: bool = T.get(j.na_mao, {}).get("cadencia", 1.0) < 0.15
 	if t >= atira_de and t < atira_ate and certo and (auto or q % 14 < 5):
 		Input.action_press("atirar")
 	else:
 		Input.action_release("atirar")
 
 func _process(_d: float) -> bool:
-	if current_scene == null or not current_scene is Fase:
+	if current_scene == null or current_scene.get("jogador") == null:
 		return false
 	c = current_scene
 	j = c.jogador
-	if j == null or not j.ativo:
+	if T.is_empty():
+		T = load("res://scripts/armas.gd").T
+	if not j.ativo:
 		return false
 	q += 1
 	j.vida = 100.0
@@ -122,8 +127,7 @@ func _process(_d: float) -> bool:
 	if q == 100:
 		if nome != "janela":
 			for k: Node in get_nodes_in_group("capangas"):
-				if k is Capanga:
-					(k as Capanga).sumir()
+				k.sumir()
 		_montar()
 		print("COMECA %d" % Engine.get_process_frames())
 	t = (q - 100) / 60.0
@@ -141,11 +145,11 @@ func _montar() -> void:
 		"doutor":
 			dura = 4.5
 			gente = c.doutor(Vector3(-30.4, 0.0, 11.4), 78.0, true)
-			c.luz(Vector3(-28.9, 1.9, 12.6), Color("d8dfe8"), 1.1, 3.2, false).light_cull_mask = Fase.SO_GENTE
+			c.luz(Vector3(-28.9, 1.9, 12.6), Color("d8dfe8"), 1.1, 3.2, false).light_cull_mask = c.SO_GENTE
 		"rosto":
 			dura = 3.5
 			por(Vector3(2.9, 0.05, 11.6), Vector3(-9, 1.4, 15), "")
-			c.luz(Vector3(1.9, 1.95, 12.9), Color("ffd9a8"), 0.9, 2.6, false).light_cull_mask = Fase.SO_GENTE
+			c.luz(Vector3(1.9, 1.95, 12.9), Color("ffd9a8"), 0.9, 2.6, false).light_cull_mask = c.SO_GENTE
 		"janela":
 			dura = 4.2
 			por(Vector3(-9.75, 3.45, 4.7), Vector3(-9.75, 3.6, 12.0), "pistola", true)
@@ -207,7 +211,7 @@ func _montar() -> void:
 
 func _tomada() -> void:
 	if nome in CENARIOS:
-		var m := c.camera_do_menu()
+		var m: Array = c.camera_do_menu()
 		var de: Vector3 = m[0]
 		var pra: Vector3 = m[1]
 		var k := t / dura
@@ -216,13 +220,13 @@ func _tomada() -> void:
 		return
 	match nome:
 		"doutor":
-			var h: Boneco = gente[0]
+			var h = gente[0]
 			var k := t / dura
 			camera(Vector3(-25.4, 1.1, 12.8).lerp(Vector3(-27.9, 1.45, 12.1), smoothstep(0.0, 1.0, k)), h.posicao("Head") + Vector3.UP * 0.05, lerpf(38.0, 23.0, k))
 			uma_vez("ri", 2.0, func() -> void: c.sorrir(h, 1.1))
 		"rosto":
-			var h := j.boneco.posicao("Head") + Vector3.UP * 0.06
-			var f := j.boneco.global_basis.z
+			var h: Vector3 = j.boneco.posicao("Head") + Vector3.UP * 0.06
+			var f: Vector3 = j.boneco.global_basis.z
 			var k := t / dura
 			camera(h + f.rotated(Vector3.UP, lerpf(0.75, 0.42, k)) * lerpf(1.7, 1.35, k) + Vector3.DOWN * 0.06, h, 30.0)
 			j._calmo = 9.0
@@ -231,7 +235,7 @@ func _tomada() -> void:
 			uma_vez("pula", 0.35, func() -> void: c._pular())
 			# de fora, debaixo da janela, subindo com ele
 			if t > 0.5:
-				var h := j.global_position
+				var h: Vector3 = j.global_position
 				camera(Vector3(-5.6, 1.5 + minf(t, 2.0) * 0.5, 11.4), h + Vector3.UP * 0.4, 58.0)
 		"balcao":
 			mirar()
