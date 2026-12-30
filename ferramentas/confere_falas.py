@@ -5,14 +5,15 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); FASES = "bot
 LARGURA = 70; PAPEL = 90          # letras por linha da legenda; letras por tira de quadrinho
 NAO_GRAVA = {"5 pega o rifle. C olha pela luneta."}
 def fecha(t, i):
-    """i aponta logo depois do ( ou [. Devolve os textos de dentro e se cada um e chave de acesso ("no colchete de um dicionario")"""
+    """i aponta logo depois do ( ou [. Devolve os textos de dentro, menos o que e objetivo na tela"""
     nivel, textos = 1, []
     while nivel:
         c = t[i]
         if c == '"':
             j = i + 1
             while t[j] != '"': j += 2 if t[j] == "\\" else 1
-            textos.append(t[i + 1:j].replace("\\n", "\n").replace('\\"', '"')); i = j
+            if not t[:i].endswith("_tarefa("): textos.append(t[i + 1:j].replace("\\n", "\n").replace('\\"', '"'))
+            i = j
         elif c == "#": i = t.index("\n", i)
         elif c in "([{": nivel += 1
         elif c in ")]}": nivel -= 1
@@ -23,7 +24,7 @@ usa = {}
 for arq in FASES:
     t = open(f"{R}/scripts/{arq}.gd").read()
     t = re.sub(r"(?m)^\s*##.*$", "", t)
-    for m in re.finditer(r"(?<!func )\b(?:tela\.narrar|tela\.fala|conversa|papo)\(|\"fala\": (?=\")|p\.call\(|const (?:FALAS|PESO_MORTO) := \[", t):
+    for m in re.finditer(r"(?<!func )\b(?:tela\.narrar|tela\.fala|conversa|papo)\(|\"fala\": (?=\")|p\.call\(|(?:const FALAS|const PESO_MORTO|var falas) := \[", t):
         if m[0].startswith('"fala"'): textos = [re.match(r'"((?:[^"\\]|\\.)*)"', t[m.end():])[1].replace("\\n", "\n").replace('\\"', '"')]
         else: textos = fecha(t, m.end())
         for f in textos:
