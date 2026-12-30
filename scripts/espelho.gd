@@ -44,6 +44,14 @@ func _process(_delta: float) -> void:
 	if not Grafico.reflexo or not is_instance_valid(principal):
 		return
 	var t := Vector2i(get_viewport().get_visible_rect().size * Grafico.escala_reflexo)
+	# o espelho e o chao do terreo: de outro andar ninguem ve, e ele desenhava a fase inteira de novo a cada quadro
+	var perto := principal.global_position.y > 0.05 and principal.global_position.y < 5.7
+	var modo := SubViewport.UPDATE_ALWAYS if perto else SubViewport.UPDATE_DISABLED
+	if _vista.render_target_update_mode != modo:
+		_vista.render_target_update_mode = modo
+		RenderingServer.global_shader_parameter_set("espelho_forca", 1.0 if perto else 0.0)
+	if not perto:
+		return
 	if _vista.size != t:
 		_vista.size = t
 	var x := principal.global_transform
