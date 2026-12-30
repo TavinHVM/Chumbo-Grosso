@@ -281,7 +281,7 @@ func _montar_portaria() -> void:
 			_ficha["chave" + n] = usavel(no.position, "Pegar a chave do " + n, _pegar_chave.bind(n), 1.25, true)
 	_radio()
 	if marco < 3:
-		_olimpio = travado(Vector3(-7.95, 0.0, -2.35), 96, 8, Travado.Jeito.NORMAL, "olimpio", "O Olímpio só tomava conta da chave.\nHóspede é sagrado. Porteiro também era.")
+		_olimpio = travado(Vector3(-7.95, 0.0, -2.35), 96, 8, Travado.Jeito.NORMAL, "olimpio", "O Olímpio só tomava conta das chaves.\nNão tinha nada com isso.")
 		_gesticular(_olimpio, "espera2")
 		usavel(Vector3(-6.9, 1.1, -2.6), "Falar com o porteiro", _falar_com_olimpio, 1.7)
 		usavel(Vector3(-7.0, 1.15, -4.0), "Ver o livro de hóspedes", _ler_livro, 1.6, true)
@@ -289,13 +289,13 @@ func _montar_portaria() -> void:
 		tela.ler("COMANDA. DOMINGO", "2 cafés\n8 açúcares\n\n3º andar\nBater duas vezes.", func() -> void:
 			if not _viu.has("comanda"):
 				_viu["comanda"] = true
-				tela.narrar("Dois cafés, oito açúcares.\nConheci uma pessoa que tomava assim.", 3.4)
+				tela.narrar("Dois cafés, oito açúcares.\nO Cido tomava com quatro.", 3.4)
 				_tarefa("Terceiro andar. Achar a chave certa")), 1.5, true)
 	if marco < 6:
 		var m := arma_no_chao("machete" if Armas.T.has("machete") else "revolver", Vector3(11.35, 0.95, -15.95), 20)
 		m.tree_exited.connect(func() -> void:
 			if is_inside_tree() and jogador != null and jogador.ativo:
-				tela.narrar("Facão de abrir coco, no meio do Cerrado.\nAfiado todo dia. Fé é isso.", 3.2))
+				tela.narrar("Facão de abrir coco.\nMais afiado do que precisava.", 3.2))
 	cafezinho(Vector3(15.3, 0.93, -11.2))
 	cafezinho(Vector3(-14.8, Y2 + 0.01, -9.5))
 	cafezinho(Vector3(6.2, Y3 + 0.01, -2.4))
@@ -335,15 +335,15 @@ func _som(nome: String, pos: Vector3, db := 0.0) -> void:
 
 func _falar_com_olimpio() -> void:
 	_viu["olimpio"] = true
-	conversa([["OLÍMPIO: Dezoito a diária.\nCom vista pro mar, vinte.", 2.0], ["GUTO: Procuro um hóspede. Assina com F.", 1.6], ["OLÍMPIO: Hóspede aqui é sagrado, moço.", 1.6],
-		["GUTO: E se eu olhar o livro?", 1.4], ["OLÍMPIO: O livro não é hóspede.", 2.4]], func() -> void:
+	conversa([["OLÍMPIO: Dezoito a diária, adiantado.\nO senhor não tá com calor, não?", 1.6], ["GUTO: Vai esfriar.", 1.6], ["GUTO: Procuro um hóspede. Assina com F.", 1.6], ["OLÍMPIO: De hóspede eu não falo, moço.", 1.6],
+		["GUTO: E se eu olhar o livro?", 1.4], ["OLÍMPIO: O livro fica aberto aí.\nEu tô ouvindo o rádio.", 2.4]], func() -> void:
 			_tarefa("Olhar o livro de hóspedes"))
 
 func _ler_livro() -> void:
-	tela.ler("LIVRO DE HÓSPEDES", "11  Adalgisa Moura, rendeira\n12\n13  casal Brito, de novo\n15  Sr. Nogueira. Não acordar\n17  Irmã Consolação\n\n20  Trio Araguaia (dois)\n25  Sr. Nogueira, a esposa\n26  Dr. Peixoto, dentista\n27\n\n33  fechado, goteira\n34\n36  fechado, goteira", func() -> void:
+	tela.ler("LIVRO DE HÓSPEDES", "11  Adalgisa Moura, rendeira\n12\n13  casal Brito\n15  Sr. Nogueira\n17  Irmã Consolação\n\n20  Trio Araguaia\n25  Zulmira e mãe\n26  Dr. Peixoto, dentista\n27\n\n33  fechado, goteira\n34\n36  fechado, goteira", func() -> void:
 		if not _viu.has("livro"):
 			_viu["livro"] = true
-			tela.narrar("Três quartos sem nome. O porteiro disse que era gente tímida.", 3.2)
+			tela.narrar("Três quartos sem nome: 12, 27 e 34.\nUm deles era o do Finado.", 3.2)
 			_tarefa("Descobrir o quarto do Finado"))
 
 func _pegar_chave(n: String) -> void:
@@ -382,7 +382,7 @@ func _montar_vitrine() -> void:
 	_vidraca = v
 	gatilho(Vector3(13.9, 1, -7.6), Vector3(2.4, 3, 3.4), func() -> void:
 		if marco < 5:
-			tela.narrar("O dono foi pracinha. Trouxe da Itália uma medalha,\numa tosse e uma Thompson.", 3.4))
+			tela.narrar("O dono do hotel foi pracinha.\nA medalha e a Thompson vieram da Itália com ele.", 3.4))
 	if marco >= 6:
 		_quebrar_vitrine(false)
 
@@ -481,9 +481,9 @@ func _apertar() -> void:
 		_viajar("P")
 	elif _chave == "":
 		if _viu.has("olimpio"):
-			tela.narrar("OLÍMPIO: Elevador é pra hóspede, moço. Hóspede tem chave.", 2.6)
+			tela.narrar("OLÍMPIO: Sem chave de quarto ele não sobe, moço.", 2.6)
 		else:
-			tela.narrar("O botão não acendia. Faltava saber pra onde.", 2.4)
+			tela.narrar("O botão não acendia sem a chave de um quarto.", 2.4)
 	else:
 		_viajar(_chave)
 
@@ -548,7 +548,7 @@ func _mexer_elevador(delta: float) -> void:
 		jogador.global_position.y += ny - y
 	_cab.position.y = ny
 	if not _historia and _alvo > y and y > 3.2 and _uma_vez("travados"):
-		tela.narrar("Um deles estava com a chave a um palmo da fechadura.", 2.6)
+		tela.narrar("Um deles travou com a chave na mão,\na um palmo da fechadura.", 2.6)
 	if _historia:
 		_contar_viagem(ny)
 	if is_equal_approx(ny, _alvo):
@@ -565,7 +565,7 @@ func _contar_viagem(y: float) -> void:
 		conversa([["BOLETO: O Finado pede dois cafés todo domingo.", 1.2], ["GARAPA: E quem vem?", 0.7], ["BOLETO: Ninguém. Esfria.", 0.9]], func() -> void:
 			if _dupla.size() > 1:
 				_gesticular(_dupla[1] as Travado, "fala1")
-			conversa([["BOLETO: Bom dia.", 1.6], ["Dois homens com um panetone. A gente se olhou.\nO elevador tinha mais o que fazer.", 2.0]]))
+			conversa([["BOLETO: Bom dia.", 1.6], ["Dois da Tamanduá, com um panetone.\nUm deles me deu bom dia.", 2.0]]))
 	if y > 9.6 and _uma_vez("tres"):
 		for n in _dupla:
 			n.queue_free()
@@ -602,7 +602,7 @@ func _montar_34() -> void:
 	if marco >= 3:
 		return
 	_ficha["fotos"] = usavel(Vector3(-9.75, Y3 + 1.5, -4.2), "Olhar as fotos", func() -> void:
-		tela.narrar("Eu, saindo do silo. Eu, no bar. Eu, levando flor.\nSeis anos de mim.", 3.8)
+		tela.narrar("Era eu em todas. No silo, no bar, no cemitério.\nA mais antiga era do dia do enterro.", 3.8)
 		_adiantar(5.5), 1.9)
 	_ficha["folhinhas"] = usavel(Vector3(-15.6, Y3 + 1.4, -2.3), "Ver as folhinhas", func() -> void:
 		tela.narrar("Todo 15 de dezembro marcado de caneta.\nAchei que era o dia de me matar.", 3.6)
@@ -618,7 +618,7 @@ func _adiantar(s: float) -> void:
 
 func _entrou_no_34() -> void:
 	_tarefa("Quarto 34")
-	tela.narrar("Cama feita, lençol esticado.\nQuem dormia ali queria deixar tudo pronto.", 3.6)
+	tela.narrar("Cama feita, lençol esticado.\nTinha saído com pressa e deixado a luz acesa.", 3.6)
 	_espera_toque = 15.0
 
 func _comecar_a_tocar() -> void:
@@ -736,7 +736,7 @@ func _gente() -> void:
 		var v := travado(Vector3(0.75, Y2, -11.7), 0, 3, j.NORMAL, "capanga8")
 		v.vida = 1e9
 		gatilho(Vector3(0.66, Y2 + 1, -10.2), Vector3(1.4, 2.4, 1.2), func() -> void:
-			conversa([["VENDEDOR: Enciclopédia em doze vezes. O senhor tem filho?", 2.0], ["GUTO: Desculpa, moço.", 1.4], ["VENDEDOR: Volta em horário comercial.", 2.0]]))
+			conversa([["VENDEDOR: Eu falei pro seu Olímpio. Sexta eu acerto.", 2.0], ["GUTO: Errei a porta, moço.", 1.4], ["VENDEDOR: Se perguntarem, eu tô viajando.", 2.0]]))
 	travado(Vector3(-13.6, Y2, -8.3), 150, 0, j.EM_PE, "trava2")
 	travado(Vector3(-3.2, YS, -9.5), 0, 1, j.SENTADO, "trava1")
 	travado(Vector3(15.0, YS, -12.3), -80, 2, j.CAIDO, "trava2")
@@ -754,7 +754,7 @@ func _turma(nome: String, lista: Array) -> void:
 func abertura() -> void:
 	_tarefa(["Descobrir o quarto do Finado", "Descobrir o quarto do Finado", "Achar o quarto 34", "Sair vivo", "Atravessar o segundo andar", "Sair vivo", "Atravessar a piscina", "Sair pela garagem"][mini(marco, 7)])
 	if marco == 0:
-		tela.narrar("Hotel Beira-Mar. O mar mais perto fica a novecentos quilômetros.\nNinguém corrigiu.", 4.2)
+		tela.narrar("Hotel Beira-Mar, a novecentos quilômetros do mar.\nO dono era de Santos.", 4.2)
 	elif marco == 3:
 		_fugir()
 	elif marco == 5:
@@ -765,11 +765,11 @@ func abertura() -> void:
 func _roteiro() -> void:
 	gatilho(Vector3(3.0, 1, 7.0), Vector3(14.0, 3, 6.0), func() -> void:
 		if marco == 0:
-			tela.narrar("Uma luz só, no terceiro.\nQuem acorda às cinco ou trabalha ou deve.", 3.4))
+			tela.narrar("Uma janela acesa só, no terceiro andar.\nIa dar cinco da manhã.", 3.4))
 	gatilho(Vector3(0, 1, -1.2), Vector3(3.4, 3, 1.6), func() -> void: _tarefa("Falar com o porteiro"), 1)
 	gatilho(Vector3(11.5, 1, -15.2), Vector3(6, 3, 3.0), func() -> void:
 		if marco < 3:
-			tela.narrar("A cozinha cheirava a gás e a coco.\nTinha comanda pregada desde domingo.", 2.8))
+			tela.narrar("A cozinha cheirava a gás.\nAs comandas de domingo ainda estavam pregadas.", 2.8))
 	# terceiro andar
 	gatilho(Vector3(-10.9, Y3 + 1, -6.6), Vector3(2.4, 2.6, 1.6), func() -> void:
 		if marco < 3:
@@ -780,7 +780,7 @@ func _roteiro() -> void:
 			_fim_da_fase())
 	if marco >= 3:
 		_roteiro_da_volta()
-	usavel(Vector3(2.2, YS + 1.2, -4.9), "Ler a placa", func() -> void: tela.ler("AVISO", "Proibido mergulhar.\n\nEm manutenção desde 1979.\n\nA Gerência"), 1.4, true)
+	usavel(Vector3(2.2, YS + 1.2, -4.9), "Ler a placa", func() -> void: tela.ler("AVISO", "Piscina em manutenção.\nProibido o uso.\n\nA Gerência, março de 1979"), 1.4, true)
 
 ## Tudo que so existe depois do telefone
 func _roteiro_da_volta() -> void:
@@ -791,7 +791,7 @@ func _roteiro_da_volta() -> void:
 	if marco == 4:
 		depois.call_deferred(0.2, _no_segundo)
 	gatilho(Vector3(8.2, Y2 + 1, -5.0), Vector3(4.6, 2.6, 4.0), func() -> void:
-		conversa([["HÓSPEDE: Tem gente querendo dormir, porra!", 2.0], ["HÓSPEDE: Isso não vem na diária, não, né?", 2.0]]))
+		conversa([["HÓSPEDE: Tem gente querendo dormir, porra!", 2.0], ["HÓSPEDE: Sai de perto da porta, Neusa. Deita no chão!", 2.0]]))
 	gatilho(Vector3(-2.4, Y2 + 1, -8.9), Vector3(4.4, 2.6, 2.2), func() -> void:
 		_etapa = "escada"
 		_preparar_portaria()
@@ -804,7 +804,7 @@ func _roteiro_da_volta() -> void:
 	gatilho(Vector3(-5.75, YS + 1, -9.4), Vector3(3.2, 2.6, 2.4), func() -> void: _tarefa("Atravessar a piscina"), 6)
 	gatilho(Vector3(0.0, YS + 1, -5.6), Vector3(2.0, 2.6, 6.0), _na_piscina)
 	gatilho(Vector3(7.5, YS - 1.6, -12.5), Vector3(9.6, 3.0, 12.6), func() -> void:
-		tela.narrar("Uma piscina no subsolo, sem água, com escada e trampolim.\nPulei.", 3.0))
+		tela.narrar("Uma piscina no subsolo, vazia.\nQuem estava na borda me via inteiro.", 3.0))
 	gatilho(Vector3(-9.3, YS + 1, -21.0), Vector3(2.4, 2.6, 2.6), func() -> void: _tarefa("Sair pela garagem"), 7)
 
 func _no_segundo() -> void:
@@ -860,7 +860,7 @@ func _na_portaria() -> void:
 	_tarefa("Sair vivo")
 	_porta_rua.position.y = 0.0
 	_porta_rua.visible = true
-	tela.narrar("Tinham baixado a porta de aço.\nHotel fechado pra balanço.", 2.6)
+	tela.narrar("Tinham baixado a porta de aço.\nEu ia ter que achar outra saída.", 2.6)
 	_preparar_portaria()
 	_entrar_em("portaria")
 	get_tree().call_group("capangas", "acordar", 0.3)
@@ -878,7 +878,7 @@ func onda_limpa() -> void:
 		"elevador":
 			_tarefa("Achar o quarto 34")
 		"portaria":
-			conversa([["OLÍMPIO: Acabou, moço?", 1.3], ["GUTO: Por onde sai?", 1.2], ["OLÍMPIO: A da frente, só amanhã.\nPela piscina o senhor cai na garagem.", 2.6]], func() -> void:
+			conversa([["OLÍMPIO: Acabou, moço?", 1.3], ["GUTO: Por onde sai?", 1.2], ["OLÍMPIO: Essa da frente não levanta mais hoje.\nPela piscina o senhor cai na garagem.", 2.6]], func() -> void:
 				_tarefa("Descer pela piscina"))
 			depois(3.0, func() -> void:
 				_abrir_grade(_descida, true)
@@ -887,14 +887,14 @@ func onda_limpa() -> void:
 				_som("hot_grade", Vector3(-2.65, 1, -10), 0.0))
 		"piscina":
 			_etapa = "piscina2"
-			tela.narrar("Tinha mais gente descendo.\nHotel cheio, enfim.", 2.2)
+			tela.narrar("Vinha mais gente pela escada.", 2.2)
 			depois(2.2, func() -> void:
 				_etapa = "piscina2"
 				(_portas["maquinas"] as Porta).trancada = false
 				chegando([Vector3(-3.2, YS, -21.4), Vector3(-4.6, YS, -5.6), Vector3(-3.8, YS, -22.2)], 4, [9, 10, 11, 12])
 				por_capanga(Vector3(-3.4, YS, -6.4), PI * 0.5, 13, false, "spas").acordar(1.6))
 		"piscina2":
-			tela.narrar("A baleia do mural levou um pente inteiro.\nContinuou sorrindo.", 3.4)
+			tela.narrar("Parou.\nDava pra ouvir a chuva lá na garagem.", 3.4)
 			_tarefa("Sair pela garagem")
 
 func _levantar_portao() -> void:

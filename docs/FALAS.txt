@@ -15,7 +15,7 @@ Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (251 falas)
+GUTO  (252 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
@@ -74,34 +74,35 @@ Fase 2. Estação
 2037  Caroço pra travar o Centro inteiro. E em cada saco um lacre dos meus.
 
 Fase 3. Hotel Beira-Mar
-3001  Dois cafés, oito açúcares. Conheci uma pessoa que tomava assim.
-3002  Facão de abrir coco, no meio do Cerrado. Afiado todo dia. Fé é isso.
+3001  Dois cafés, oito açúcares. O Cido tomava com quatro.
+3002  Facão de abrir coco. Mais afiado do que precisava.
+3049  Vai esfriar.
 3004  Procuro um hóspede. Assina com F.
 3006  E se eu olhar o livro?
-3008  Três quartos sem nome. O porteiro disse que era gente tímida.
+3008  Três quartos sem nome: 12, 27 e 34. Um deles era o do Finado.
 3009  Trinta e quatro. A chave estava quente. Alguém tinha acabado de pendurar.
-3010  O dono foi pracinha. Trouxe da Itália uma medalha, uma tosse e uma Thompson.
-3012  O botão não acendia. Faltava saber pra onde.
-3013  Um deles estava com a chave a um palmo da fechadura.
-3020  Dois homens com um panetone. A gente se olhou. O elevador tinha mais o que fazer.
+3010  O dono do hotel foi pracinha. A medalha e a Thompson vieram da Itália com ele.
+3012  O botão não acendia sem a chave de um quarto.
+3013  Um deles travou com a chave na mão, a um palmo da fechadura.
+3020  Dois da Tamanduá, com um panetone. Um deles me deu bom dia.
 3021  O resto da folha estava em branco. No lixo tinha mais quatro iguais.
-3022  Eu, saindo do silo. Eu, no bar. Eu, levando flor. Seis anos de mim.
+3022  Era eu em todas. No silo, no bar, no cemitério. A mais antiga era do dia do enterro.
 3023  Todo 15 de dezembro marcado de caneta. Achei que era o dia de me matar.
-3024  Cama feita, lençol esticado. Quem dormia ali queria deixar tudo pronto.
+3024  Cama feita, lençol esticado. Tinha saído com pressa e deixado a luz acesa.
 3026  Quem tá no telefone?
 3028  Cido?
 3030  Cido.
 3032  A voz tinha ficado mais rouca. O resto era dele.
-3034  Desculpa, moço.
-3036  Hotel Beira-Mar. O mar mais perto fica a novecentos quilômetros. Ninguém corrigiu.
-3037  Uma luz só, no terceiro. Quem acorda às cinco ou trabalha ou deve.
-3038  A cozinha cheirava a gás e a coco. Tinha comanda pregada desde domingo.
+3034  Errei a porta, moço.
+3036  Hotel Beira-Mar, a novecentos quilômetros do mar. O dono era de Santos.
+3037  Uma janela acesa só, no terceiro andar. Ia dar cinco da manhã.
+3038  A cozinha cheirava a gás. As comandas de domingo ainda estavam pregadas.
 3039  Seis anos pondo flor pra um homem que pedia café pra dois.
-3042  Uma piscina no subsolo, sem água, com escada e trampolim. Pulei.
-3043  Tinham baixado a porta de aço. Hotel fechado pra balanço.
+3042  Uma piscina no subsolo, vazia. Quem estava na borda me via inteiro.
+3043  Tinham baixado a porta de aço. Eu ia ter que achar outra saída.
 3045  Por onde sai?
-3047  Tinha mais gente descendo. Hotel cheio, enfim.
-3048  A baleia do mural levou um pente inteiro. Continuou sorrindo.
+3047  Vinha mais gente pela escada.
+3048  Parou. Dava pra ouvir a chuva lá na garagem.
 
 Fase 4. Frigorífico
 4001  Câmara 2. Soldada. Alguém não queria nem lembrar.
@@ -572,12 +573,12 @@ OLÍMPIO  (6 falas)
 =====================================================
 
 Fase 3. Hotel Beira-Mar
-3003  Dezoito a diária. Com vista pro mar, vinte.
-3005  Hóspede aqui é sagrado, moço.
-3007  O livro não é hóspede.
-3011  Elevador é pra hóspede, moço. Hóspede tem chave.
+3003  Dezoito a diária, adiantado. O senhor não tá com calor, não?
+3005  De hóspede eu não falo, moço.
+3007  O livro fica aberto aí. Eu tô ouvindo o rádio.
+3011  Sem chave de quarto ele não sobe, moço.
 3044  Acabou, moço?
-3046  A da frente, só amanhã. Pela piscina o senhor cai na garagem.
+3046  Essa da frente não levanta mais hoje. Pela piscina o senhor cai na garagem.
 
 =====================================================
 CRACHÁ  (5 falas)
@@ -697,8 +698,8 @@ VENDEDOR  (2 falas)
 =====================================================
 
 Fase 3. Hotel Beira-Mar
-3033  Enciclopédia em doze vezes. O senhor tem filho?
-3035  Volta em horário comercial.
+3033  Eu falei pro seu Olímpio. Sexta eu acerto.
+3035  Se perguntarem, eu tô viajando.
 
 =====================================================
 HÓSPEDE  (2 falas)
@@ -706,4 +707,4 @@ HÓSPEDE  (2 falas)
 
 Fase 3. Hotel Beira-Mar
 3040  Tem gente querendo dormir, porra!
-3041  Isso não vem na diária, não, né?
+3041  Sai de perto da porta, Neusa. Deita no chão!
