@@ -15,7 +15,7 @@ var livre := false                     ## camera de fora, mandada pela tomada
 var atira_de := INF
 var atira_ate := INF
 var feito := {}
-const FASE_DA := {"rua": "boteco", "doutor": "boteco", "rosto": "boteco", "janela": "boteco", "balcao": "boteco", "estacao": "estacao", "plataforma": "estacao", "hotel": "hotel", "corredor": "hotel", "voo": "hotel", "sangue": "hotel",
+const FASE_DA := {"rua": "boteco", "doutor": "boteco", "rosto": "boteco", "janela": "boteco", "balcao": "boteco", "estacao": "estacao", "plataforma": "estacao", "hotel": "hotel", "corredor": "hotel", "voo": "hotel", "sangue": "frigorifico",
 	"frio": "frigorifico", "camara": "frigorifico", "praca": "praca", "celine": "praca", "secretaria": "secretaria", "mesas": "secretaria", "galeria": "galeria", "tunel": "galeria", "facao": "hotel"}
 const CENARIOS := ["rua", "estacao", "hotel", "frio", "praca", "secretaria", "galeria"]
 
@@ -187,9 +187,9 @@ func _montar() -> void:
 			pressa = 0.3
 		"sangue":
 			dura = 6.5
-			por(Vector3(-5.4, 11.55, -9.3), Vector3(4, 12.8, -10.0), "pistola")
-			inimigo(Vector3(-2.2, 11.55, -10.2), j.global_position, 9, "pistola", 30, 0.1)
-			inimigo(Vector3(-1.2, 11.55, -8.6), j.global_position, 10, "pistola", 30, 0.1)
+			por(Vector3(2.0, 0.05, -17.0), Vector3(2.6, 1.3, -21.0), "spas")
+			inimigo(Vector3(2.6, 0.05, -20.4), j.global_position, 9, "pistola", 30, 0.1)
+			inimigo(Vector3(1.0, 0.05, -21.4), j.global_position, 10, "pistola", 30, 0.1)
 			atira_de = 0.2
 		"camara":
 			dura = 4.0
@@ -272,7 +272,7 @@ func _tomada() -> void:
 		"sangue":
 			mirar()
 			if t > 3.0:
-				camera(Vector3(-4.4, 13.3, -9.2).lerp(Vector3(-3.4, 12.9, -9.2), (t - 3.0) / 3.5), Vector3(-1.4, 11.6, -9.6), 60.0)
+				camera(Vector3(2.0, 2.2, -18.2).lerp(Vector3(1.8, 1.6, -19.4), (t - 3.0) / 3.5), Vector3(1.8, 0.0, -22.0), 60.0)
 		"camara":
 			mirar()
 			tecla("frente", 0.0, 1.0)

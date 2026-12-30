@@ -191,16 +191,17 @@ void fragment() {
 		vec3 folha = nanquim > 0.42 ? CINZA[0] : CINZA[clamp(i, 0, 5)];
 		// a chapa vermelha entra um fio fora do lugar
 		vec3 f = textureLod(tela, uv + vec2(1.4, -0.8) * px, nivel).rgb * 0.6 + pinta * 0.4;
+		// o corte e alto porque tapete vinho e ceu roxo tambem puxam pro magenta e enchiam o chao de vermelho
 		// so quem atira (e o sangue dele) vem marcado em magenta. Todo o resto, ate luz vermelha, sai em chumbo
 		float maior = max(f.r, max(f.g, f.b)) + 0.001;
-		float chapa = smoothstep(0.10, 0.22, (f.b - f.g) / maior) * step(f.b, f.r + 0.02) * smoothstep(0.03, 0.08, f.r);
+		float chapa = smoothstep(0.26, 0.40, (f.b - f.g) / maior) * step(f.b, f.r + 0.02) * smoothstep(0.03, 0.08, f.r);
 		if (chapa > ponto(ivec2(casa.y + 3, casa.x)) * 0.8 + 0.08) {
 			float tv = f.r + (ponto(casa) - 0.5) * 0.16;
 			vec3 verm = tv < 0.36 ? vec3(0.361, 0.039, 0.055) : tv < 0.56 ? vec3(0.702, 0.082, 0.059) : vec3(0.910, 0.188, 0.110);
 			folha = nanquim > 0.6 ? CINZA[0] : verm;
 		}
 		float mm = max(meio.r, max(meio.g, meio.b)) + 0.001;
-		float marcado = smoothstep(0.10, 0.22, (meio.b - meio.g) / mm) * step(meio.b, meio.r + 0.02) * smoothstep(0.03, 0.08, meio.r);
+		float marcado = smoothstep(0.26, 0.40, (meio.b - meio.g) / mm) * step(meio.b, meio.r + 0.02) * smoothstep(0.03, 0.08, meio.r);
 		crua = mix(crua, mix(vec3(dot(crua, LUZ)) * vec3(0.96, 1.0, 1.05), vec3(1.35, 0.16, 0.10) * meio.r, marcado), lento);
 		// a troca de pagina acontece ponto a ponto
 		saida = lento * 1.15 > ponto(casa.yx + ivec2(5)) ? folha : saida;
