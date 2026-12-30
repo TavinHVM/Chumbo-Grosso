@@ -47,7 +47,7 @@ func _proximo() -> void:
 		(p["faz"] as Callable).call()
 	if p.has("fala"):
 		if p["pra"] is Boneco and String(p["fala"]).contains(":"):
-			(p["pra"] as Boneco).expressao.falar(p["dur"])
+			(p["pra"] as Boneco).expressao.falar(maxf(p["dur"], Som.duracao_da_voz(p["fala"])))
 		fase.tela.narrar(p["fala"], p.get("folga", 1.2))
 
 func _acabar() -> void:

@@ -15,7 +15,7 @@ Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (258 falas)
+GUTO  (261 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
@@ -42,6 +42,7 @@ Fase 1. Bar do Tonho
 1039  No bolso do paletó do primeiro tinha um lacre de chumbo. 4471. O último que eu fechei pro Cido.
 1040  E um canhoto de carga: ESTAÇÃO, ARMAZÉM 2.
 1046  O caminhão da Tamanduá fechou a rua. Ninguém faz entrega às três e meia da manhã.
+1062  Na esquina tinha um homem debaixo de um guarda-chuva. Não era de lá.
 1047  A Estação fica a oito quadras. Se a carga saía de madrugada, ainda estava lá.
 1048  Torneira aberta, navalha na pia, janela escancarada. Alguém saiu no meio da barba.
 1049  Mudo. O fio saía pela parede e ia pros fundos.
@@ -153,6 +154,8 @@ Fase 6. Secretaria do Frio
 6001  Senha 88. Fiz que não vi.
 6003  Já está aberto até onde dá.
 6008  Abriu um palmo. Faltava mais uma volta.
+6046  Ele não correu. Sabia que eu não passava ali.
+6047  Faltava mais uma volta.
 6009  Corredor F. Abri no palpite.
 6035  Bares, alvará cassado. O da Rua 8 estava ali.
 6036  Convênios. A Tamanduá aparecia em quase todos.
@@ -540,23 +543,6 @@ Quadrinho A3
 9022  Vem tomar um café, Guto. Tem gente aqui querendo te ver.
 
 =====================================================
-VOZ  (7 falas)
-=====================================================
-
-Fase 2. Estação
-2042  Moço, não vai pela plataforma. Vai por dentro do vagão.
-2044  Um amigo. Cê me deve uma. Sem compromisso.
-
-Fase 3. Hotel Beira-Mar
-3025  Quem tá no meu quarto?
-3027  Cê veio de casaco.
-3029  Desce pela escada de serviço. Eles entraram agora.
-3031  Vai, Guto! Depois eu te...
-
-Fase 7. Galeria do Botafogo
-7034  Boa noite, seu Aparecido. O senhor saiu sem assinar.
-
-=====================================================
 GARAPA  (7 falas)
 =====================================================
 
@@ -599,6 +585,20 @@ Fase 1. Bar do Tonho
 1017  Ó ele aí! É o do casaco!
 
 =====================================================
+VOZ  (6 falas)
+=====================================================
+
+Fase 2. Estação
+2042  Moço, não vai pela plataforma. Vai por dentro do vagão.
+2044  Um amigo. Cê me deve uma. Sem compromisso.
+
+Fase 3. Hotel Beira-Mar
+3025  Quem tá no meu quarto?
+3027  Cê veio de casaco.
+3029  Desce pela escada de serviço. Eles entraram agora.
+3031  Vai, Guto! Depois eu te...
+
+=====================================================
 OLÍMPIO  (6 falas)
 =====================================================
 
@@ -622,6 +622,19 @@ Fase 1. Bar do Tonho
 Fase 2. Estação
 2012  Esse povo parado aí não te incomoda?
 2014  E cê falou pra mulher dele?
+
+=====================================================
+QUINTELA  (5 falas)
+=====================================================
+
+Fase 6. Secretaria do Frio
+6045  Boa noite, seu Martins. O senhor vai me desculpar.
+6048  Wanderson, ele já chegou?
+6049  Ah. Boa noite, seu Martins.
+6050  Diga ao Wanderson que a escritura sai em janeiro.
+
+Fase 7. Galeria do Botafogo
+7035  Boa noite, seu Aparecido. O senhor saiu sem assinar.
 
 =====================================================
 QUIRINO  (4 falas)

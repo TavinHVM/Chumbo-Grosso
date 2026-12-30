@@ -25,6 +25,7 @@ var vida := 100.0
 var boneco: Boneco
 var jogador: Jogador
 var tipo := 0
+var voz := _tira_voz()       ## a mesma a vida toda
 var arma := ""               ## vazio = sorteia
 var vista := 28.0              ## a que distancia um folgado repara em quem chega pela frente
 var ouvido := 3.6              ## e por tras
@@ -65,6 +66,14 @@ var _carregando := 0.0
 var _agachado := false
 static var _abrigos := {}    ## abrigo -> quem esta nele, pra dois nao irem pro mesmo canto
 const DE_BOA := ["espera1", "espera2", "olha", "espera3", "coca", "olha2", "espera1", "tosse", "boceja", "nervoso"]
+
+static var _vozes_no_baralho: Array = []
+## Como baralho: so repete voz depois que todas sairam, pra dois da mesma turma nao gritarem igual
+static func _tira_voz() -> int:
+	if _vozes_no_baralho.is_empty():
+		_vozes_no_baralho = range(Som.VOZES_DE_INIMIGO)
+		_vozes_no_baralho.shuffle()
+	return _vozes_no_baralho.pop_back()
 
 func _ready() -> void:
 	add_to_group("capangas")
@@ -108,6 +117,7 @@ func _ready() -> void:
 	vida *= Ajustes.dureza["vida"]
 	bruto = TIPOS[tipo % TIPOS.size()] == "bruto"
 	if bruto:
+		voz = 3          # o parrudo tem a voz grossa
 		vida = maxf(vida, 260.0)
 	_pente = int(Armas.T[arma]["pente"])
 	boneco.recarga.som.connect(func(n: String, vol: float, tom: float) -> void: Som.em(n, global_position + Vector3.UP * 1.2, vol - 5.0, tom))
@@ -611,7 +621,11 @@ func _gritar(tipo_: String, chance: float) -> void:
 	_calado_ate = agora + 4200
 	var f := get_tree().current_scene as Fase
 	if f and f.tela:
-		f.tela.fala((GRITOS[tipo_] as Array).pick_random())
+		var g: String = (GRITOS[tipo_] as Array).pick_random()
+		var dura: float = Som.grito(g, voz, boneco.posicao("Head"))
+		if dura > 0.0:
+			boneco.expressao.falar(dura, true)
+		f.tela.fala(g, 1.7, dura)
 
 func _comecar_rajada() -> void:
 	if Armas.lamina(arma):

@@ -67,6 +67,14 @@ func _ready() -> void:
 	tema = _laco("trilha_menu", -60.0)
 	chuva = _laco("chuva", -15.0)
 	chuva.bus = "Chuva"
+	# a dublagem tem canal proprio: e pelo volume dele que a boca de quem fala abre e fecha
+	AudioServer.add_bus(4)
+	AudioServer.set_bus_name(4, "Voz")
+	AudioServer.set_bus_send(4, "Jogo")
+	_voz_da_fala = AudioStreamPlayer.new()
+	_voz_da_fala.bus = "Voz"
+	_voz_da_fala.process_mode = Node.PROCESS_MODE_PAUSABLE     # pausou o jogo, a frase para no meio e continua depois
+	add_child(_voz_da_fala)
 	aplicar_volume()
 
 func _laco(nome: String, db: float) -> AudioStreamPlayer:
@@ -156,19 +164,56 @@ func musica_do_menu(sim: bool) -> void:
 var _numero_da_fala := {}
 var _voz_da_fala: AudioStreamPlayer
 
-## Toca a gravacao da frase, se alguem ja gravou: assets/vozes/<numero>.ogg. A lista de numeros sai de ferramentas/lista_de_falas.py
-func voz(frase: String) -> void:
+## Inimigo sorteado pega uma destas vozes e fica com ela ate morrer. As tres depois delas sao do trio do bar.
+## A ordem e a de ferramentas/vozes/elenco.json
+const VOZES_DE_INIMIGO := 10
+const VOZ_DE := {"CRACHÁ": 8, "BONÉ": 1, "MARRECO": 2, "CANELA": 4, "TIÃO": 10, "QUIRINO": 11, "LOURIVAL": 12}
+
+## O audio de uma frase: assets/vozes/<numero>.ogg, r_<numero>.ogg se a voz e de gente real (fica fora do git), <numero>_<voz>.ogg se e grito.
+## Os numeros saem de ferramentas/lista_de_falas.py e os audios de ferramentas/vozes/gera_vozes.py. Devolve null se ainda nao tem
+func gravacao(frase: String, de_quem := -1) -> AudioStream:
 	if _numero_da_fala.is_empty():
 		_numero_da_fala = JSON.parse_string(FileAccess.get_file_as_string("res://assets/textos/falas.json"))
-		_voz_da_fala = AudioStreamPlayer.new()
-		add_child(_voz_da_fala)
-	_voz_da_fala.stop()
 	if not _numero_da_fala.has(frase):
-		return
-	var c := "res://assets/vozes/%d.ogg" % int(_numero_da_fala[frase])
-	if ResourceLoader.exists(c):
-		_voz_da_fala.stream = load(c)
+		return null
+	var n := int(_numero_da_fala[frase])
+	for nome: String in (["%d_%d" % [n, de_quem]] if de_quem >= 0 else ["r_%d" % n, "%d" % n]):
+		var c := "res://assets/vozes/%s.ogg" % nome
+		if ResourceLoader.exists(c):
+			return load(c)
+	return null
+
+## Segundos de audio da frase. Zero se ela so tem legenda
+func duracao_da_voz(frase: String) -> float:
+	var g := gravacao(frase)
+	return g.get_length() if g else 0.0
+
+func voz(frase: String) -> void:
+	_voz_da_fala.stop()
+	var g := gravacao(frase)
+	if g:
+		_voz_da_fala.stream = g
 		_voz_da_fala.play()
+
+## Quanto a boca abre agora, pelo volume da frase que esta tocando. -1 quando nao tem audio
+func boca_da_voz() -> float:
+	if not _voz_da_fala.playing:
+		return -1.0
+	return smoothstep(-34.0, -9.0, AudioServer.get_bus_peak_volume_left_db(AudioServer.get_bus_index("Voz"), 0))
+
+## Grito de inimigo: sai de onde ele esta, na voz dele. Devolve quantos segundos dura
+func grito(frase: String, de_quem: int, pos: Vector3) -> float:
+	var g := gravacao(frase, de_quem)
+	if g == null:
+		return 0.0
+	var v := _vozes_3d[_i3]
+	_i3 = (_i3 + 1) % _vozes_3d.size()
+	v.stream = g
+	v.global_position = pos
+	v.volume_db = 4.0
+	v.pitch_scale = 1.0
+	v.play()
+	return g.get_length()
 
 var _fila_de_voz := 0
 

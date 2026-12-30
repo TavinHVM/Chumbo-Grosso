@@ -1,0 +1,3803 @@
+{
+ "_leia": "Uma entrada por número de fala. emocao, ritmo e obs são pra gente ler; estilo é o que o modelo recebe, em inglês porque ele obedece melhor. voz em MAIÚSCULA é de gente real: só sai com amostra e autorização. max = segundos que a cena deixa.",
+ "falas": {
+  "1001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Primeira frase no balcão. Sem aviso de herói",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "1002": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "1003": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "1004": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "1005": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1006": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "1007": {
+   "personagem": "QUIRINO",
+   "voz": "quirino",
+   "emocao": "ansioso",
+   "ritmo": "normal",
+   "obs": "Madrugada no bar, falando baixo com os outros dois, de olho na porta",
+   "estilo": "low voice, anxious, asking his friends while watching the door"
+  },
+  "1008": {
+   "personagem": "TIÃO",
+   "voz": "tiao",
+   "emocao": "tranquilo",
+   "ritmo": "normal",
+   "obs": "Já respondeu isso no caminho",
+   "estilo": "low voice, reassuring, matter of fact, he has answered this before"
+  },
+  "1009": {
+   "personagem": "QUIRINO",
+   "voz": "quirino",
+   "emocao": "descrente",
+   "ritmo": "curto",
+   "obs": "Dezembro em Goiânia, ninguém usa casaco. Estranha de verdade, não faz graça",
+   "estilo": "low voice, puzzled and disbelieving, short question"
+  },
+  "1010": {
+   "personagem": "TIÃO",
+   "voz": "tiao",
+   "emocao": "dando de ombros",
+   "ritmo": "normal",
+   "obs": "Repete o que o Cido contou, com carinho",
+   "estilo": "low voice, shrugging, slightly amused and fond"
+  },
+  "1011": {
+   "personagem": "QUIRINO",
+   "voz": "quirino",
+   "emocao": "medo",
+   "ritmo": "hesita",
+   "obs": "É a pergunta que ele queria fazer desde o começo",
+   "estilo": "low voice, afraid, hesitant, almost whispering"
+  },
+  "1012": {
+   "personagem": "TIÃO",
+   "voz": "tiao",
+   "emocao": "seco",
+   "ritmo": "pausa depois de Vem",
+   "obs": "'Vem' é resposta: vem armado, sim. Diz como quem já aceitou",
+   "estilo": "low voice, flat and certain, a pause after the first word, then plain"
+  },
+  "1013": {
+   "personagem": "LOURIVAL",
+   "voz": "lourival",
+   "emocao": "preocupado",
+   "ritmo": "manso, boca cheia",
+   "obs": "Está comendo pastel",
+   "estilo": "low voice, worried, mild, slow"
+  },
+  "1014": {
+   "personagem": "TIÃO",
+   "voz": "tiao",
+   "emocao": "firme",
+   "ritmo": "devagar",
+   "obs": "O lacre está no bolso. É a mesma mão no bolso que mata ele daqui a pouco: sem ameaça nenhuma",
+   "estilo": "low voice, calm, confident, kind, no threat at all"
+  },
+  "1015": {
+   "personagem": "LOURIVAL",
+   "voz": "lourival",
+   "emocao": "queixoso",
+   "ritmo": "arrastado",
+   "obs": "Resmungo de quem queria estar em casa",
+   "estilo": "low voice, grumbling mildly, wishing he were at home"
+  },
+  "1016": {
+   "personagem": "TIÃO",
+   "voz": "tiao",
+   "emocao": "impaciente com carinho",
+   "ritmo": "normal",
+   "obs": "Bronca de amigo no Lourival",
+   "estilo": "low voice, firm, then scolding a friend affectionately"
+  },
+  "1017": {
+   "personagem": "TIÃO",
+   "voz": "tiao",
+   "emocao": "alegre, aliviado",
+   "ritmo": "rápido",
+   "obs": "Achou quem esperava. É boas-vindas, o Guto é que entende errado",
+   "estilo": "calling out loud, relieved and excited to finally see him",
+   "max": 2.3
+  },
+  "1018": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "1019": {
+   "personagem": "QUIRINO",
+   "voz": "quirino",
+   "emocao": "pânico",
+   "ritmo": "rápido",
+   "obs": "Viu a pistola",
+   "estilo": "yelling in sudden panic, warning his friend",
+   "max": 1.9
+  },
+  "1020": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "1021": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1022": {
+   "personagem": "VOZ NA RUA",
+   "voz": "i9_sargento",
+   "emocao": "mandando",
+   "ritmo": "rápido",
+   "obs": "Do lado de fora, na chuva",
+   "estilo": "shouting an order across the street, harsh",
+   "efeito": "longe"
+  },
+  "1023": {
+   "personagem": "VOZ NA RUA",
+   "voz": "i7_ligeiro",
+   "emocao": "afobado",
+   "ritmo": "rápido",
+   "obs": "Responde correndo",
+   "estilo": "shouting back while running, out of breath",
+   "efeito": "longe"
+  },
+  "1024": {
+   "personagem": "VOZ NA RUA",
+   "voz": "i9_sargento",
+   "emocao": "decidido",
+   "ritmo": "rápido",
+   "obs": "Muda a ordem na hora",
+   "estilo": "shouting a new order, aggressive, sure",
+   "efeito": "longe"
+  },
+  "1025": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1026": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "aflito, baixo",
+   "ritmo": "normal",
+   "obs": "No escuro, abaixado atrás do balcão",
+   "estilo": "whispering loudly in the dark, tense, quick"
+  },
+  "1027": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "azedo",
+   "ritmo": "normal",
+   "obs": "A geladeira é da Tamanduá, que ele odeia. O 'mesmo' é desaforo",
+   "estilo": "hushed, sour, resentful, dry"
+  },
+  "1028": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "1029": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "desconversa",
+   "ritmo": "firme",
+   "obs": "Foge da pergunta",
+   "estilo": "hushed, evasive, firm, ending the subject"
+  },
+  "1030": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1031": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1032": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "preocupado",
+   "ritmo": "curto",
+   "obs": "Procura sangue no casaco do Guto",
+   "estilo": "quiet, worried, looking him over, short question"
+  },
+  "1033": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Humor seco: o furo é no casaco",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "1034": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "quase conta",
+   "ritmo": "morre no fim",
+   "obs": "Começa a contar e perde a coragem",
+   "estilo": "quiet, about to confess, voice trailing off, ashamed"
+  },
+  "1035": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "1036": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "mente",
+   "ritmo": "curto demais",
+   "obs": "A mentira que segura a história. Rápido, sem olhar",
+   "estilo": "quiet, lying badly, too quick, flat"
+  },
+  "1037": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "1038": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "aflito",
+   "ritmo": "rápido",
+   "obs": "Quer tirar o Guto dali antes que ele pergunte mais",
+   "estilo": "urgent but keeping his voice down, pushing him to leave"
+  },
+  "1039": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "1040": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1041": {
+   "personagem": "CRACHÁ",
+   "voz": "i9_sargento",
+   "emocao": "chateado",
+   "ritmo": "seco",
+   "obs": "Revista o quarto do Finado",
+   "estilo": "annoyed, giving orders in a normal indoor voice, dry"
+  },
+  "1042": {
+   "personagem": "BONÉ",
+   "voz": "i2_novato",
+   "emocao": "perdido",
+   "ritmo": "curto",
+   "obs": "Ninguém explicou o serviço",
+   "estilo": "confused, bored, indoor voice"
+  },
+  "1043": {
+   "personagem": "CRACHÁ",
+   "voz": "i9_sargento",
+   "emocao": "impaciente",
+   "ritmo": "picado",
+   "obs": "Lista. 'Trem' é coisa, em goiano",
+   "estilo": "impatient, listing items one by one, indoor voice"
+  },
+  "1044": {
+   "personagem": "BONÉ",
+   "voz": "i2_novato",
+   "emocao": "sem graça",
+   "ritmo": "normal",
+   "obs": "Percebe que é a roupa da Dona Lázara",
+   "estilo": "uneasy, lowering his voice, a little embarrassed"
+  },
+  "1045": {
+   "personagem": "CRACHÁ",
+   "voz": "i9_sargento",
+   "emocao": "respeito",
+   "ritmo": "mais lento",
+   "obs": "Muda de tom: morto se respeita",
+   "estilo": "suddenly quiet and respectful, serious, slower"
+  },
+  "1046": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1047": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "1048": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1049": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1050": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "O Tonho mudou o café de propósito, é pista",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1051": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "1052": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "1053": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "1054": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "1055": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "1056": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1057": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "1058": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "desespero",
+   "ritmo": "rápido",
+   "obs": "Grita de trás do balcão, vendo amigos se matarem",
+   "estilo": "shouting desperately, horrified, begging him to stop",
+   "max": 2.4
+  },
+  "1059": {
+   "personagem": "CAPANGA",
+   "voz": "i6_roca",
+   "emocao": "surpresa seca",
+   "ritmo": "curtíssimo",
+   "obs": "A luz voltou e o Guto está ali. Só isso, sem susto de desenho",
+   "estilo": "low, dry, mildly surprised, a single short word",
+   "max": 1.0
+  },
+  "1060": {
+   "personagem": "CAPANGA",
+   "voz": "i1_rouco",
+   "emocao": "alerta",
+   "ritmo": "rápido",
+   "obs": "Lá de baixo, na rua",
+   "estilo": "shouting an alert from the street, pointing up",
+   "efeito": "longe"
+  },
+  "1061": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "1062": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "2001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "2002": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "2003": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "2004": {
+   "personagem": "MARRECO",
+   "voz": "i3_fumante",
+   "emocao": "grave",
+   "ritmo": "baixo",
+   "obs": "Notícia ruim no turno da noite",
+   "estilo": "low voice, grim, telling bad news on a night shift"
+  },
+  "2005": {
+   "personagem": "CANELA",
+   "voz": "i5_fanhoso",
+   "emocao": "apreensivo",
+   "ritmo": "curto",
+   "obs": "Já imagina a resposta",
+   "estilo": "low voice, apprehensive question"
+  },
+  "2006": {
+   "personagem": "MARRECO",
+   "voz": "i3_fumante",
+   "emocao": "seco",
+   "ritmo": "pausado",
+   "obs": "",
+   "estilo": "low voice, flat, heavy, final"
+  },
+  "2007": {
+   "personagem": "CANELA",
+   "voz": "i5_fanhoso",
+   "emocao": "abalado",
+   "ritmo": "devagar",
+   "obs": "O Dirceu era amigo dele",
+   "estilo": "very quiet, shaken, slow, thinking of a dead friend"
+  },
+  "2008": {
+   "personagem": "MARRECO",
+   "voz": "i3_fumante",
+   "emocao": "corta o assunto",
+   "ritmo": "firme",
+   "obs": "Também sentiu, por isso corta",
+   "estilo": "low voice, cutting him off, stern, hiding that he cares"
+  },
+  "2009": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "2010": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "2011": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "2012": {
+   "personagem": "CRACHÁ",
+   "voz": "i9_sargento",
+   "emocao": "incomodado",
+   "ritmo": "normal",
+   "obs": "Olhando os travados na plataforma",
+   "estilo": "low voice, uneasy, trying to sound casual"
+  },
+  "2013": {
+   "personagem": "BONÉ",
+   "voz": "i2_novato",
+   "emocao": "resignado",
+   "ritmo": "arrastado",
+   "obs": "A piada é horrível porque é verdade. Nada de rir",
+   "estilo": "casual, shrugging it off, slightly uncomfortable, deadpan"
+  },
+  "2014": {
+   "personagem": "CRACHÁ",
+   "voz": "i9_sargento",
+   "emocao": "espanto contido",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "low voice, quietly shocked question"
+  },
+  "2015": {
+   "personagem": "BONÉ",
+   "voz": "i2_novato",
+   "emocao": "vergonha",
+   "ritmo": "baixo",
+   "obs": "",
+   "estilo": "quiet, ashamed, short"
+  },
+  "2016": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "2017": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "2018": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "esperançoso",
+   "ritmo": "devagar",
+   "obs": "Pergunta educada, toda noite a mesma",
+   "estilo": "polite hopeful question to a stranger, slow, a bit lost"
+  },
+  "2019": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com carinho",
+   "ritmo": "devagar",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking gently and respectfully to an old man, tired"
+  },
+  "2020": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "saudade",
+   "ritmo": "devagar",
+   "obs": "Diz como se fosse a semana passada. Sem chorar",
+   "estilo": "wistful, soft, plain, as if it happened last week, no crying"
+  },
+  "2021": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "confidência",
+   "ritmo": "normal",
+   "obs": "Está mais lúcido do que parece",
+   "estilo": "lowering his voice, lucid, confiding a secret, calm"
+  },
+  "2022": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "2023": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "paciente",
+   "ritmo": "aula",
+   "obs": "Responde como a um aluno",
+   "estilo": "patient teacher answering a student, precise"
+  },
+  "2024": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "didático",
+   "ritmo": "normal",
+   "obs": "A dica do segredo 0715",
+   "estilo": "patient teacher explaining, slight fondness"
+  },
+  "2025": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "2026": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "óbvio",
+   "ritmo": "curto",
+   "obs": "Como se fosse o único trem do mundo",
+   "estilo": "mild, as if it were obvious, simple"
+  },
+  "2027": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "tranquilo",
+   "ritmo": "normal",
+   "obs": "Conta uma coisa espantosa como quem fala do tempo",
+   "estilo": "calm, telling something odd as if it were ordinary"
+  },
+  "2028": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "2029": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "2030": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "2031": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "2032": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "2033": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "2034": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "2035": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "2036": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "2037": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "2038": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem calma",
+   "ritmo": "curto",
+   "obs": "Primeira vez que se ouve a Celine. Sem ameaça, sem gritar",
+   "estilo": "quiet calm order from behind, close, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "2039": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "constata, sem se virar",
+   "ritmo": "normal",
+   "obs": "De costas pra quem salvou ele",
+   "estilo": "quiet, still, not turning around, certain"
+  },
+  "2040": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem calma",
+   "ritmo": "medido",
+   "obs": "",
+   "estilo": "quiet calm instruction, precise, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "2041": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "2042": {
+   "personagem": "VOZ",
+   "voz": "CARIMBO",
+   "emocao": "ajuda sem dizer quem é",
+   "ritmo": "normal",
+   "obs": "É o Carimbo no telefone, disfarçando. O jogador ainda não sabe",
+   "estilo": "on the phone, friendly but hushed, giving a tip",
+   "efeito": "telefone"
+  },
+  "2043": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "desconfiado",
+   "ritmo": "curto",
+   "obs": "No telefone da chefia",
+   "estilo": "on the phone, quiet, wary short question"
+  },
+  "2044": {
+   "personagem": "VOZ",
+   "voz": "CARIMBO",
+   "emocao": "simpático e cobrador",
+   "ritmo": "solto",
+   "obs": "'Sem compromisso' é bordão de despachante",
+   "estilo": "on the phone, friendly, sly, a smile in the voice",
+   "efeito": "telefone"
+  },
+  "2045": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "3001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Já reconhece o irmão pelo açúcar",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "3002": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "3003": {
+   "personagem": "OLÍMPIO",
+   "voz": "olimpio",
+   "emocao": "tédio, curioso no fim",
+   "ritmo": "lento",
+   "obs": "Preço decorado; a segunda frase é curiosidade de verdade",
+   "estilo": "bored hotel clerk reciting the price, flat, then mildly curious question, deadpan"
+  },
+  "3004": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "3005": {
+   "personagem": "OLÍMPIO",
+   "voz": "olimpio",
+   "emocao": "fechado",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "dry refusal, polite, final"
+  },
+  "3006": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "3007": {
+   "personagem": "OLÍMPIO",
+   "voz": "olimpio",
+   "emocao": "cúmplice",
+   "ritmo": "lento",
+   "obs": "Deixa olhar sem dizer que deixou",
+   "estilo": "dry, unhurried, hinting without admitting it, deadpan"
+  },
+  "3008": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3009": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "A chave quente assusta mais que tiro",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3010": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "3011": {
+   "personagem": "OLÍMPIO",
+   "voz": "olimpio",
+   "emocao": "tédio",
+   "ritmo": "lento",
+   "obs": "Fala do elevador",
+   "estilo": "bored, explaining a rule for the thousandth time"
+  },
+  "3012": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3013": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "3014": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "comenta",
+   "ritmo": "normal",
+   "obs": "Dois carregadores no serviço",
+   "estilo": "casual chat while carrying a load, plain"
+  },
+  "3015": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "desconfiado",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "suspicious, casual question to a coworker"
+  },
+  "3016": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "pena",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "plain, a little sad"
+  },
+  "3019": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "educado",
+   "ritmo": "curto",
+   "obs": "Dá bom dia pro homem que devia procurar",
+   "estilo": "polite, casual greeting"
+  },
+  "3020": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "3021": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3022": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "3023": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "3024": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3025": {
+   "personagem": "VOZ",
+   "voz": "CIDO",
+   "emocao": "desconfiado",
+   "ritmo": "curto",
+   "obs": "No orelhão, não sabe quem atendeu",
+   "estilo": "on the phone, wary, hoarse, quiet",
+   "efeito": "telefone"
+  },
+  "3026": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "3027": {
+   "personagem": "VOZ",
+   "voz": "CIDO",
+   "emocao": "comovido",
+   "ritmo": "devagar",
+   "obs": "Reconheceu a voz do irmão",
+   "estilo": "on the phone, hoarse, moved, soft",
+   "efeito": "telefone"
+  },
+  "3028": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "quase sem voz",
+   "ritmo": "para antes",
+   "obs": "Seis anos achando que o irmão morreu. Não é pergunta de susto, é de quem não acredita",
+   "estilo": "stunned, almost voiceless, saying his brother's name"
+  },
+  "3029": {
+   "personagem": "VOZ",
+   "voz": "CIDO",
+   "emocao": "urgente",
+   "ritmo": "rápido",
+   "obs": "Vê os homens entrando",
+   "estilo": "on the phone, hoarse, urgent, quick",
+   "efeito": "telefone"
+  },
+  "3030": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "quase sem voz",
+   "ritmo": "para antes",
+   "obs": "Só o nome. É o centro da primeira hora",
+   "estilo": "stunned, almost voiceless, saying his brother's name"
+  },
+  "3031": {
+   "personagem": "VOZ",
+   "voz": "CIDO",
+   "emocao": "grita",
+   "ritmo": "cortado no fim",
+   "obs": "Pegam ele no meio da frase",
+   "estilo": "shouting on the phone, desperate, cut off mid sentence",
+   "efeito": "telefone"
+  },
+  "3032": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "3033": {
+   "personagem": "VENDEDOR",
+   "voz": "vendedor",
+   "emocao": "enrolando",
+   "ritmo": "rápido",
+   "obs": "Acha que é cobrança",
+   "estilo": "nervous excuses to a debt collector, through a half open door, fast"
+  },
+  "3034": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "3035": {
+   "personagem": "VENDEDOR",
+   "voz": "vendedor",
+   "emocao": "cochicho",
+   "ritmo": "rápido",
+   "obs": "",
+   "estilo": "whispering a favour, conspiratorial"
+  },
+  "3036": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "3037": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3038": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "3039": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "3040": {
+   "personagem": "HÓSPEDE",
+   "voz": "hospede",
+   "emocao": "furioso de sono",
+   "ritmo": "normal",
+   "obs": "Atrás da porta, no meio do tiroteio",
+   "estilo": "shouting angrily, just woken up, complaining about noise",
+   "efeito": "porta"
+  },
+  "3041": {
+   "personagem": "HÓSPEDE",
+   "voz": "hospede",
+   "emocao": "medo",
+   "ritmo": "rápido",
+   "obs": "Entendeu que é tiro",
+   "estilo": "frightened, urgent, telling his wife to get down",
+   "efeito": "porta"
+  },
+  "3042": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "3043": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "3044": {
+   "personagem": "OLÍMPIO",
+   "voz": "olimpio",
+   "emocao": "sem susto",
+   "ritmo": "curto",
+   "obs": "Depois do tiroteio, sai de baixo do balcão. Esteve na guerra",
+   "estilo": "peeking out after a gunfight, unimpressed, weary, dry short question"
+  },
+  "3045": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "3046": {
+   "personagem": "OLÍMPIO",
+   "voz": "olimpio",
+   "emocao": "prestativo",
+   "ritmo": "normal",
+   "obs": "Dá o caminho como quem indica farmácia",
+   "estilo": "helpful, matter of fact, giving directions"
+  },
+  "3047": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "3048": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "3049": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "A frase do casaco: sempre igual, sempre sério",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "4001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "4002": {
+   "personagem": "RÁDIO",
+   "voz": "locutor",
+   "emocao": "animado",
+   "ritmo": "locução",
+   "obs": "Previsão e propaganda do governo juntas",
+   "estilo": "reading the news on AM radio, upbeat, projected, formal",
+   "efeito": "radio_am"
+  },
+  "4003": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "4004": {
+   "personagem": "CAPANGA",
+   "voz": "i10_moco",
+   "emocao": "curioso",
+   "ritmo": "baixo",
+   "obs": "Conversa de turno",
+   "estilo": "low voice, curious, chatting on a night shift"
+  },
+  "4005": {
+   "personagem": "CAPANGA",
+   "voz": "i6_roca",
+   "emocao": "neutro",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "low voice, plain, brief"
+  },
+  "4006": {
+   "personagem": "CAPANGA",
+   "voz": "i10_moco",
+   "emocao": "desconfiado",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "low voice, suspicious short question"
+  },
+  "4007": {
+   "personagem": "CAPANGA",
+   "voz": "i6_roca",
+   "emocao": "tocado",
+   "ritmo": "mais lento",
+   "obs": "O Cido sabe o nome da mãe dele. Culpa",
+   "estilo": "low voice, touched and a bit guilty, slowing down at the end"
+  },
+  "4008": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "puxa assunto",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "casual chat with a coworker, bored"
+  },
+  "4009": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "neutro",
+   "ritmo": "curto",
+   "obs": "Amigo secreto da firma",
+   "estilo": "plain short answer"
+  },
+  "4010": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "sem jeito",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "awkward, breaking bad news to a coworker"
+  },
+  "4011": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "triste",
+   "ritmo": "devagar",
+   "obs": "O presente do travado",
+   "estilo": "quiet, sad, simple"
+  },
+  "4012": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "prático",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "practical, blunt, a bit uneasy"
+  },
+  "4013": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "teima mansa",
+   "ritmo": "devagar",
+   "obs": "A lógica dele é carinho",
+   "estilo": "gently stubborn, kind"
+  },
+  "4014": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4015": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "4016": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4017": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "4018": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "4019": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "4020": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "seca, quase irônica",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "dry, deadpan, faint irony, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4021": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "4022": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4023": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "4024": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "4025": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "4026": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "4027": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "4028": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "4029": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "4030": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "alívio curto",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, small relief, barely showing it"
+  },
+  "4031": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Paga a frase 'Vai esfriar'. Sem sorrir",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "4032": {
+   "personagem": "CAPANGA",
+   "voz": "i7_ligeiro",
+   "emocao": "batendo queixo",
+   "ritmo": "picado",
+   "obs": "Câmara a 25 abaixo de zero",
+   "estilo": "shivering with cold, teeth chattering, loud complaint"
+  },
+  "4033": {
+   "personagem": "CAPANGA",
+   "voz": "i1_rouco",
+   "emocao": "raiva e inveja",
+   "ritmo": "normal",
+   "obs": "A graça é a sinceridade",
+   "estilo": "shivering, angry and envious realization, loud"
+  },
+  "4034": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "4035": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "4036": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "4037": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Primeira vez na vida que ele abre em vez de fechar",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "4038": {
+   "personagem": "VALDÍVIO",
+   "voz": "valdivio",
+   "emocao": "cortesia que ameaça",
+   "ritmo": "devagar",
+   "obs": "Chão lavado do quê, não diz",
+   "estilo": "polite and calm, soft spoken, quietly menacing, a smile in the voice, unhurried"
+  },
+  "4039": {
+   "personagem": "VALDÍVIO",
+   "voz": "valdivio",
+   "emocao": "cortês",
+   "ritmo": "devagar",
+   "obs": "'Educado' é elogio sincero",
+   "estilo": "soft spoken, pleasant, admiring, with menace underneath, pauses"
+  },
+  "4040": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala firme",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking to someone, firm and short, controlled"
+  },
+  "4041": {
+   "personagem": "VALDÍVIO",
+   "voz": "valdivio",
+   "emocao": "lavando as mãos",
+   "ritmo": "normal",
+   "obs": "Burocrata: não é com ele",
+   "estilo": "mild, bureaucratic, washing his hands of it"
+  },
+  "4042": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "4043": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "4044": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "4045": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "4046": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cuidado que ela esconde",
+   "ritmo": "devagar",
+   "obs": "Deixou de propósito",
+   "estilo": "quiet, softer than usual, hiding that she cares, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4047": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "4048": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "4049": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "4050": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "firm calm order, formal, no hurry, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4051": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "4052": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "firm calm order, formal, no hurry, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "4053": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "5001": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5002": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "5003": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "seca, quase irônica",
+   "ritmo": "curto",
+   "obs": "Corrige o 'moça'. Uma palavra, sem aspereza",
+   "estilo": "dry, deadpan, faint irony, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5004": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "5005": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "seca, quase irônica",
+   "ritmo": "curto",
+   "obs": "Agora ele chamou direito",
+   "estilo": "dry, deadpan, faint irony, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5006": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "5007": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5008": {
+   "personagem": "GUARDA",
+   "voz": "i8_vigia",
+   "emocao": "resmungo",
+   "ritmo": "normal",
+   "obs": "Vigia velho chamando o colega",
+   "estilo": "calling out to a coworker, mildly annoyed"
+  },
+  "5009": {
+   "personagem": "GUARDA",
+   "voz": [
+    "i4_grandao",
+    "i7_ligeiro"
+   ],
+   "emocao": "pânico",
+   "ritmo": "rápido",
+   "obs": "Dois homens embaixo da lona do tamanduá inflável",
+   "estilo": "shouting from under a collapsed tarp, muffled, panicking",
+   "efeito": "lona"
+  },
+  "5010": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5011": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5012": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cuidado que ela esconde",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, softer than usual, hiding that she cares, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5013": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "5014": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5015": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cuidado que ela esconde",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, softer than usual, hiding that she cares, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5016": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cuidado que ela esconde",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, softer than usual, hiding that she cares, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5017": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cuidado que ela esconde",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, softer than usual, hiding that she cares, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5018": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5019": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5020": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5021": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5022": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5023": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5024": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "seca, quase irônica",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "dry, deadpan, faint irony, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5025": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "5026": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5027": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5028": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5029": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "saudade contida",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, controlled, remembering her father, barely showing it, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5030": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "reconhece",
+   "ritmo": "devagar",
+   "obs": "Carregando o Professor",
+   "estilo": "quiet, recognizing someone, respectful"
+  },
+  "5031": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "curioso",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "casual question while carrying weight"
+  },
+  "5032": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "grato",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "fond, grateful"
+  },
+  "5033": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "desconfiado",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "suspicious, casual question"
+  },
+  "5034": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "lendo",
+   "ritmo": "soletra",
+   "obs": "Lê a ordem de serviço",
+   "estilo": "reading a work order aloud, unsure"
+  },
+  "5035": {
+   "personagem": "GARAPA",
+   "voz": "GARAPA",
+   "emocao": "desconfiado",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "uneasy short question"
+  },
+  "5036": {
+   "personagem": "BOLETO",
+   "voz": "BOLETO",
+   "emocao": "peso",
+   "ritmo": "devagar",
+   "obs": "",
+   "estilo": "quiet, troubled, realizing it"
+  },
+  "5037": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5038": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5039": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5040": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "5041": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5042": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cochicha no rádio",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "almost whispering over a radio while aiming, calm, exact, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5044": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5045": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "5046": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "saudade contida",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, controlled, remembering her father, barely showing it, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "6001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "6002": {
+   "personagem": "GUARDA",
+   "voz": "i9_sargento",
+   "emocao": "alarme",
+   "ritmo": "rápido",
+   "obs": "Descobriu onde ele está",
+   "estilo": "shouting an alert across a big hall"
+  },
+  "6003": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "6004": {
+   "personagem": "CAPANGA",
+   "voz": "i5_fanhoso",
+   "emocao": "pânico",
+   "ritmo": "rápido",
+   "obs": "A estante de volante fechou com ele dentro",
+   "estilo": "shouting in panic, trapped between shelves",
+   "efeito": "abafado"
+  },
+  "6005": {
+   "personagem": "CAPANGA",
+   "voz": "i6_roca",
+   "emocao": "impaciente",
+   "ritmo": "rápido",
+   "obs": "'Uai' é natural, sem caricatura",
+   "estilo": "shouting back, impatient, exasperated"
+  },
+  "6006": {
+   "personagem": "CAPANGA",
+   "voz": "i5_fanhoso",
+   "emocao": "desespero",
+   "ritmo": "rápido",
+   "obs": "",
+   "estilo": "shouting, desperate, cannot see anything",
+   "efeito": "abafado"
+  },
+  "6007": {
+   "personagem": "CAPANGA",
+   "voz": "i10_moco",
+   "emocao": "alerta",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "calling out to the others, tense, pointing the place"
+  },
+  "6008": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6009": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "6010": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "6011": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "6012": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "6013": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6014": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "6015": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6016": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "6017": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "6018": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "alívio curto",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, small relief, barely showing it"
+  },
+  "6019": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6020": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "6021": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "6022": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "6023": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "simpático demais",
+   "ritmo": "solto",
+   "obs": "Recebe com café quem ele traiu",
+   "estilo": "overly friendly, jovial, slightly nervous underneath"
+  },
+  "6024": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala firme",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking to someone, firm and short, controlled"
+  },
+  "6025": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "desconversa",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "casual, evasive, friendly"
+  },
+  "6026": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala firme",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking to someone, firm and short, controlled"
+  },
+  "6027": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "sem vergonha",
+   "ritmo": "curto",
+   "obs": "Uma palavra. A graça é não negar",
+   "estilo": "shameless, plain, short"
+  },
+  "6028": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "admirado",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "amused, admitting greed openly"
+  },
+  "6029": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "se justifica",
+   "ritmo": "mais baixo no fim",
+   "obs": "'Eu tenho filha' é verdade",
+   "estilo": "explaining himself, dropping the smile at the end, ashamed"
+  },
+  "6030": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala firme",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking to someone, firm and short, controlled"
+  },
+  "6031": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "cuidadoso",
+   "ritmo": "devagar",
+   "obs": "",
+   "estilo": "careful, quiet, revealing the truth"
+  },
+  "6032": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala firme",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking to someone, firm and short, controlled"
+  },
+  "6033": {
+   "personagem": "CARIMBO",
+   "voz": "CARIMBO",
+   "emocao": "burocrata",
+   "ritmo": "devagar",
+   "obs": "",
+   "estilo": "quiet, bureaucratic, ashamed"
+  },
+  "6034": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "6035": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6036": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6037": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "6038": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "6039": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "6040": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "6041": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "6042": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "6043": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6044": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "6045": {
+   "personagem": "QUINTELA",
+   "voz": "QUINTELA",
+   "emocao": "cortesia que gela",
+   "ritmo": "devagar",
+   "obs": "Pede desculpa de verdade pelo que vai fazer",
+   "estilo": "very polite, soft spoken, calm, unhurried, apologetic, chilling"
+  },
+  "6046": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "6047": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "6048": {
+   "personagem": "QUINTELA",
+   "voz": "QUINTELA",
+   "emocao": "pergunta de rotina",
+   "ritmo": "normal",
+   "obs": "No telefone, achando que fala com o Carimbo",
+   "estilo": "on the phone, very polite, soft spoken, calm, unhurried, routine question",
+   "efeito": "telefone"
+  },
+  "6049": {
+   "personagem": "QUINTELA",
+   "voz": "QUINTELA",
+   "emocao": "surpresa mínima",
+   "ritmo": "pausa depois do Ah",
+   "obs": "Percebe que é o Guto e nem muda o tom",
+   "estilo": "on the phone, very polite, soft spoken, calm, unhurried, a tiny pause of surprise, then courteous",
+   "efeito": "telefone"
+  },
+  "6050": {
+   "personagem": "QUINTELA",
+   "voz": "QUINTELA",
+   "emocao": "recado de negócio",
+   "ritmo": "devagar",
+   "obs": "Entrega o Carimbo com um recado educado",
+   "estilo": "on the phone, very polite, soft spoken, calm, unhurried, leaving a business message, quietly cruel",
+   "efeito": "telefone"
+  },
+  "7001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "7002": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Ele fecha a comporta sabendo por quê, ao contrário de 1988",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "7003": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "7004": {
+   "personagem": "RÁDIO",
+   "voz": "capataz",
+   "emocao": "impaciente",
+   "ritmo": "pausa entre as frases",
+   "obs": "Chama os carregadores; a segunda parte já é pra todo mundo",
+   "estilo": "speaking into a walkie-talkie, impatient, waiting for an answer",
+   "efeito": "radio",
+   "pausa": 0.9
+  },
+  "7005": {
+   "personagem": "RÁDIO",
+   "voz": "capataz",
+   "emocao": "ordem",
+   "ritmo": "seco",
+   "obs": "",
+   "estilo": "giving an order on a walkie-talkie, dry, urgent",
+   "efeito": "radio"
+  },
+  "7006": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "7007": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "7008": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "7009": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "7010": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "7011": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "7012": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "7013": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "queixa mansa",
+   "ritmo": "devagar",
+   "obs": "Preso na galeria inundada, ainda esperando",
+   "estilo": "mild polite complaint, tired, cold"
+  },
+  "7014": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "observação",
+   "ritmo": "devagar",
+   "obs": "Água na cintura e ele acha que é goteira",
+   "estilo": "calm observation, absent, shivering slightly"
+  },
+  "7015": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com carinho",
+   "ritmo": "devagar",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking gently and respectfully to an old man, tired"
+  },
+  "7016": {
+   "personagem": "PROFESSOR",
+   "voz": "professor",
+   "emocao": "gratidão",
+   "ritmo": "devagar",
+   "obs": "Rede = Rede Ferroviária",
+   "estilo": "grateful, gentle, then a polite question"
+  },
+  "7017": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com carinho",
+   "ritmo": "devagar",
+   "obs": "Rede ou posto: responde certo pro velho",
+   "estilo": "speaking gently and respectfully to an old man, tired"
+  },
+  "7018": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "7019": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "7020": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "brinca com medo",
+   "ritmo": "devagar",
+   "obs": "Algemado, de costas. A primeira frase em seis anos",
+   "estilo": "weak and exhausted, joking to hide fear, warm, to his brother"
+  },
+  "7021": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "com o irmão",
+   "ritmo": "devagar",
+   "obs": "Trouxe o casaco. Seis anos numa palavra",
+   "estilo": "speaking softly to his brother, moved, holding it back"
+  },
+  "7022": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "brinca",
+   "ritmo": "normal",
+   "obs": "",
+   "estilo": "weak, teasing his brother, small laugh"
+  },
+  "7023": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "com o irmão",
+   "ritmo": "devagar",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking softly to his brother, moved, holding it back"
+  },
+  "7024": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "sincero",
+   "ritmo": "curto",
+   "obs": "",
+   "estilo": "weak, half joking, honest"
+  },
+  "7025": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "urgente",
+   "ritmo": "rápido",
+   "obs": "A pasta com os nomes",
+   "estilo": "weak but urgent, handing over something important"
+  },
+  "7026": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "orgulho",
+   "ritmo": "normal",
+   "obs": "Não sabe que o Tião morreu",
+   "estilo": "proud of his plan, warm, does not know his friend is dead"
+  },
+  "7027": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "com o irmão",
+   "ritmo": "devagar",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking softly to his brother, moved, holding it back"
+  },
+  "7028": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "estranha",
+   "ritmo": "curto",
+   "obs": "Começa a entender",
+   "estilo": "puzzled, the smile fading"
+  },
+  "7029": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "carinho",
+   "ritmo": "normal",
+   "obs": "Fala dos mortos como vivos",
+   "estilo": "fond, chatting about his friends as if they were alive"
+  },
+  "7030": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "medo",
+   "ritmo": "devagar",
+   "obs": "Já sabe a resposta",
+   "estilo": "quiet, afraid of the answer"
+  },
+  "7031": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Conta que matou os amigos do irmão. Quase não sai",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "7032": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "vazio",
+   "ritmo": "devagar",
+   "obs": "",
+   "estilo": "numb, very quiet"
+  },
+  "7033": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "desaba",
+   "ritmo": "devagar",
+   "obs": "Culpa. Quase sem voz",
+   "estilo": "breaking down, almost crying, numb, guilty"
+  },
+  "7035": {
+   "personagem": "QUINTELA",
+   "voz": "QUINTELA",
+   "emocao": "educação que gela",
+   "ritmo": "devagar",
+   "obs": "Fala baixo, não ameaça: constata",
+   "estilo": "very polite, soft spoken, calm, unhurried, chilling"
+  },
+  "8001": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "alerta",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting an alert, pointing, sudden"
+  },
+  "8002": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "medo e ordem",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting a warning, scared, then an order to shoot"
+  },
+  "8003": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "alerta",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting to call the others, excited"
+  },
+  "8004": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "chamando",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting for backup, urgent"
+  },
+  "8005": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "ameaça",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting a threat at an armed man, aggressive"
+  },
+  "8006": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "dor",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "screaming in pain and shock, just been shot"
+  },
+  "8007": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "dor",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "a sharp scream of pain, swearing"
+  },
+  "8008": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "medo",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "crying out in pain, frightened, calling the others"
+  },
+  "8009": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "dor",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "screaming in pain, holding his leg"
+  },
+  "8010": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "choque",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting in shock, seeing a friend fall"
+  },
+  "8011": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "negação",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting at a fallen friend, desperate, refusing to accept it"
+  },
+  "8012": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "ordem",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting an order to block the exit, fierce"
+  },
+  "8013": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "raiva",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting in rage, vengeful"
+  },
+  "8014": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "aviso",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting quickly while reloading, busy"
+  },
+  "8015": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "aviso",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting to the others, hurried, out of ammo"
+  },
+  "8016": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "pedido",
+   "ritmo": "grito",
+   "obs": "Inimigo no tiroteio, por cima de tiro e chuva",
+   "estilo": "shouting for cover, urgent"
+  },
+  "8017": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "tenso",
+   "ritmo": "baixo",
+   "obs": "Procurando no escuro",
+   "estilo": "low tense voice, searching, frustrated"
+  },
+  "8018": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "tenso",
+   "ritmo": "baixo",
+   "obs": "Procurando no escuro",
+   "estilo": "low tense voice to a coworker, wary"
+  },
+  "8019": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "dúvida",
+   "ritmo": "baixo",
+   "obs": "Procurando no escuro",
+   "estilo": "nervous, half loud, asking the others in the dark"
+  },
+  "8020": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "combinando",
+   "ritmo": "grito",
+   "obs": "Combinando no meio do tiro",
+   "estilo": "shouting his move to the others, running"
+  },
+  "8021": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "ordem",
+   "ritmo": "grito",
+   "obs": "Combinando no meio do tiro",
+   "estilo": "shouting tactical orders, fierce"
+  },
+  "8022": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "empurrando",
+   "ritmo": "grito",
+   "obs": "Combinando no meio do tiro",
+   "estilo": "shouting repeatedly, urging the others forward"
+  },
+  "8023": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "súplica",
+   "ritmo": "baixo",
+   "obs": "O último vivo. Falar com 'moço' é educação e medo juntos",
+   "estilo": "begging for his life, quiet, voice breaking"
+  },
+  "8024": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "medo",
+   "ritmo": "baixo",
+   "obs": "Não sobrou ninguém pra responder",
+   "estilo": "afraid, alone, half whispering a question into the dark"
+  },
+  "8025": {
+   "personagem": "CAPANGAS",
+   "voz": "inimigos",
+   "emocao": "desabafo",
+   "ritmo": "baixo",
+   "obs": "Humor triste: ele acredita nisso",
+   "estilo": "quiet, defeated, almost crying, talking to himself"
+  },
+  "8101": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Matou um inocente",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "8102": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "8103": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "8104": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9001": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9002": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9003": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9004": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "9005": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "9006": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "curioso",
+   "ritmo": "normal",
+   "obs": "1988, na chuva, sem saber o que está carregando",
+   "estilo": "casual, slightly curious, over the rain, young and cheerful"
+  },
+  "9007": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9008": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9009": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "O casaco é a última coisa que o irmão deu",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9011": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9012": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9013": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "A culpa inteira está no 'Eu não vi'",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9014": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9015": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9016": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9017": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "9018": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9019": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9020": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9021": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9022": {
+   "personagem": "TONHO",
+   "voz": "tonho",
+   "emocao": "convite forçado",
+   "ritmo": "normal",
+   "obs": "No telefone, com escuta na linha: tenta soar natural e não consegue",
+   "estilo": "on the phone, trying to sound casual but tense, inviting an old friend",
+   "efeito": "telefone"
+  },
+  "9023": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "9024": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9025": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9026": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9027": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9028": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9029": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9030": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9031": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9032": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "9033": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9034": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9035": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9036": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9037": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9038": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9039": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9040": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9041": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9042": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "9043": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "quase sem voz",
+   "ritmo": "para antes",
+   "obs": "Descobre que o irmão está vivo",
+   "estilo": "stunned, almost voiceless, saying his brother's name"
+  },
+  "9044": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9045": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9046": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "firm calm order, formal, no hurry, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9047": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9048": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala com alguém, baixo",
+   "ritmo": "normal",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking quietly to someone in front of him, tired, few words"
+  },
+  "9049": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9050": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9051": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9052": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9053": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9054": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "9055": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9056": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9057": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "9058": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "seca, quase irônica",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "dry, deadpan, faint irony, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9059": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9060": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9061": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Se apresenta como quem mostra crachá",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9062": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "9063": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9064": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9065": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9066": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9067": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9068": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "fala firme",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "speaking to someone, firm and short, controlled"
+  },
+  "9069": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "firm calm order, formal, no hurry, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9070": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "seca, quase irônica",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "dry, deadpan, faint irony, formal, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9071": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9072": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9073": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9074": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9075": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "atento",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, alert, observing a detail"
+  },
+  "9076": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "saudade contida",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, controlled, remembering her father, barely showing it, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9077": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9078": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "saudade contida",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, controlled, remembering her father, barely showing it, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9079": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "saudade contida",
+   "ritmo": "devagar",
+   "obs": "Conta que o motorista era o irmão do Guto. O silêncio depois é dela",
+   "estilo": "quiet, controlled, remembering her father, barely showing it, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9080": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "cuidado que ela esconde",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, softer than usual, hiding that she cares, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9081": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9082": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "saudade contida",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "quiet, controlled, remembering her father, barely showing it, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9083": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9084": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "seco",
+   "ritmo": "curto",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, deadpan, dry, does not think it is funny"
+  },
+  "9085": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "alívio curto",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, small relief, barely showing it"
+  },
+  "9086": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "lembrança",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, remembering something old, softer"
+  },
+  "9087": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9088": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9089": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "tenso",
+   "ritmo": "contido",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, tense, lowering his voice"
+  },
+  "9090": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "grita o nome",
+   "ritmo": "solto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "shouting his brother's name down a tunnel, desperate, echoing"
+  },
+  "9091": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9092": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "raiva guardada",
+   "ritmo": "devagar",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, quiet restrained anger"
+  },
+  "9093": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9094": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "ordem",
+   "ritmo": "curto",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "firm calm order, formal, no hurry, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9095": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "culpa",
+   "ritmo": "devagar",
+   "obs": "Conta pra Celine dos três do bar",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, guilty, heavy, almost to himself"
+  },
+  "9096": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9097": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "pergunta baixa",
+   "ritmo": "curto",
+   "obs": "Fala do Guto na cena",
+   "estilo": "quiet short question to someone in front of him, tired"
+  },
+  "9098": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "laudo",
+   "ritmo": "medido",
+   "obs": "Pensamento ou fala dela em serviço",
+   "estilo": "formal, controlled, matter of fact, like dictating an inspection report, quiet, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9099": {
+   "personagem": "CELINE",
+   "voz": "CELINE",
+   "emocao": "frieza",
+   "ritmo": "devagar",
+   "obs": "Dói mais por ser educado",
+   "estilo": "cold, quiet, precise, contained anger, light foreign accent, precise formal Brazilian Portuguese"
+  },
+  "9100": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9101": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9102": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9103": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9104": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "cansado, conta o que vê",
+   "ritmo": "normal",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried"
+  },
+  "9105": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9106": {
+   "personagem": "GUTO",
+   "voz": "GUTO",
+   "emocao": "dói e ele não mostra",
+   "ritmo": "devagar, com pausa",
+   "obs": "Narração do Guto na cena",
+   "estilo": "tired film noir narrator, low and close to the microphone, plain, unhurried, holding back grief, slower, with pauses"
+  },
+  "9107": {
+   "personagem": "CIDO",
+   "voz": "CIDO",
+   "emocao": "carinho",
+   "ritmo": "normal",
+   "obs": "Põe o casaco no irmão",
+   "estilo": "warm, cheerful, a brother taking care of a brother"
+  }
+ }
+}

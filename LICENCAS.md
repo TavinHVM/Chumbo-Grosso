@@ -14,6 +14,9 @@
 | Passo de lado, levantar do chão e pulo | [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), na versão BVH de Bruce Hahne | uso livre, inclusive comercial. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." |
 | Chuva, portas e lâminas | gravações do [OpenGameArt](https://opengameart.org), só as CC0 | CC0 |
 | Impressos, letreiros, distintivos, silhuetas do mural público, desenhos gravados nas armas, miudezas dos cenários e céu da abertura | originais do Chumbo Grosso, com as fontes já listadas acima | do projeto |
+| Vozes dos inimigos e dos personagens inventados | geradas neste projeto com [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), a partir de descrição escrita, sem copiar a voz de ninguém | código e pesos Apache 2.0 (OpenBMB) |
 | Armas, cenário, quadrinhos, efeitos, demais sons, trilha e demais texturas | feitos para este jogo | do projeto |
+
+As vozes são sintéticas, feitas por IA.
 
 As marcas que aparecem no cenário (Bar do Tonho, cerveja Tamanduá) são inventadas.

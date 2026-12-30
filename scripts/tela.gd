@@ -365,19 +365,25 @@ func narrar(texto: String, espera := 3.2) -> void:
 
 const LETRA := 0.026
 var _frase_t: Tween
-## Quanto uma frase fica na tela: o tempo de escrever e mais o de ler com calma
+## Quanto uma frase fica na tela: com dublagem, o tempo de falar e um respiro; sem, o de escrever e mais o de ler com calma
 static func tempo_da_frase(texto: String, folga: float) -> float:
+	var v: float = Som.duracao_da_voz(texto)
+	if v > 0.0:
+		return maxf(v, texto.length() * LETRA) + clampf(folga * 0.25, 0.25, 0.9)
 	return texto.length() * LETRA + maxf(folga, 1.0 + texto.length() * 0.036)
 
 ## Fala de quem esta em volta, em cima da narracao. Some sozinha
-func fala(texto: String, segundos := 1.7) -> void:
+## dura > 0: o audio ja esta tocando (grito de inimigo) e leva este tempo
+func fala(texto: String, segundos := 1.7, dura := 0.0) -> void:
 	_fala.text = "— " + texto
-	Som.voz(texto)
+	if dura <= 0.0:
+		Som.voz(texto)
+		dura = Som.duracao_da_voz(texto)
 	_fala.modulate.a = 1.0
 	if _fala_t:
 		_fala_t.kill()
 	_fala_t = _fala.create_tween().set_ignore_time_scale(true)
-	_fala_t.tween_interval(maxf(segundos, 0.9 + texto.length() * 0.05))
+	_fala_t.tween_interval(dura + 0.35 if dura > 0.0 else maxf(segundos, 0.9 + texto.length() * 0.05))
 	_fala_t.tween_property(_fala, "modulate:a", 0.0, 0.4)
 
 ## Linha de "aperte E" embaixo da mira

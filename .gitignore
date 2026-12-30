@@ -43,3 +43,9 @@ override.cfg
 /docs/QUADRINHOS_E_CENAS.md
 /docs/ROSTOS.md
 /docs/PLANO*.md
+
+# voz de gente de verdade, amostra e autorizacao: so no PC do dono
+/assets/vozes/r_*
+/assets/vozes/*/r_*
+autorizacoes.json
+/ferramentas/vozes/amostras/

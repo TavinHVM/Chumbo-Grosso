@@ -1,0 +1,191 @@
+{
+ "_leia": "Elenco da dublagem. 'criada' = voz inventada por descrição, não imita ninguém. 'pessoa' = só com amostra e autorização, no PC do dono. A ordem dos inimigos é o número que o jogo usa.",
+ "criadas": {
+  "i1_rouco": {
+   "nome": "Rouco",
+   "jeito": "35 anos, rouco, peito cheio",
+   "descricao": "A Brazilian man around 35, rough hoarse chest voice, working class, native Brazilian Portuguese speaker",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "i2_novato": {
+   "nome": "Novato",
+   "jeito": "20 anos, voz clara, assustado",
+   "descricao": "A Brazilian young man around 20, bright light tenor voice, insecure, native Brazilian Portuguese speaker",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "i3_fumante": {
+   "nome": "Fumante",
+   "jeito": "55 anos, cigarro, arrastado",
+   "descricao": "A Brazilian man around 55, gravelly smoker's voice, heavy and dragging, native Brazilian Portuguese speaker",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "i4_grandao": {
+   "nome": "Grandão",
+   "jeito": "40 anos, muito grave e lento, o parrudo",
+   "descricao": "A Brazilian man around 40, very deep booming bass voice, huge body, slow and thick, native Brazilian Portuguese speaker",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "i5_fanhoso": {
+   "nome": "Fanhoso",
+   "jeito": "30 anos, fino e fanhoso",
+   "descricao": "A Brazilian man around 30, thin nasal pinched voice, native Brazilian Portuguese speaker",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "i6_roca": {
+   "nome": "Da roça",
+   "jeito": "45 anos, sotaque do interior, calmo",
+   "descricao": "A Brazilian man around 45, warm open baritone voice, native Brazilian Portuguese speaker from the countryside of Goiás, light rural accent",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "i7_ligeiro": {
+   "nome": "Ligeiro",
+   "jeito": "27 anos, fala depressa, elétrico",
+   "descricao": "A Brazilian man around 27, sharp wiry mid voice, fast talker, native Brazilian Portuguese speaker",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "i8_vigia": {
+   "nome": "Vigia velho",
+   "jeito": "62 anos, voz gasta, sem fôlego",
+   "descricao": "A Brazilian man around 62, worn breathy thin old voice, short of breath, native Brazilian Portuguese speaker",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "i9_sargento": {
+   "nome": "Sargento",
+   "jeito": "42 anos, seco, acostumado a mandar",
+   "descricao": "A Brazilian man around 42, dry hard commanding voice, former police sergeant, clipped diction, native Brazilian Portuguese speaker",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "i10_moco": {
+   "nome": "Mocinho",
+   "jeito": "25 anos, voz lisa e macia",
+   "descricao": "A Brazilian man around 25, smooth velvety mid-low voice, relaxed, native Brazilian Portuguese speaker",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "tiao": {
+   "nome": "Tião",
+   "jeito": "39 anos, motorista, o chefe do trio, bonachão",
+   "descricao": "A Brazilian truck driver around 39, full friendly baritone, a bit hoarse, confident, native Brazilian Portuguese speaker from the countryside of Goiás, light rural accent",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "quirino": {
+   "nome": "Quirino",
+   "jeito": "26 anos, motorista, medroso",
+   "descricao": "A Brazilian truck driver around 26, soft anxious light voice, native Brazilian Portuguese speaker",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "lourival": {
+   "nome": "Lourival",
+   "jeito": "44 anos, motorista, comilão, manso",
+   "descricao": "A Brazilian truck driver around 44, round mellow slightly wheezy voice, chubby, native Brazilian Portuguese speaker from the countryside of Goiás, light rural accent",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "tonho": {
+   "nome": "Tonho",
+   "jeito": "63 anos, dono do bar, desconversa",
+   "descricao": "A 63 year old Brazilian bar owner, warm raspy low voice, native Brazilian Portuguese speaker from the countryside of Goiás, light rural accent",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "professor": {
+   "nome": "Professor",
+   "jeito": "68 anos, professor de História, fala certinho",
+   "descricao": "A 68 year old retired Brazilian history teacher, gentle clear elderly voice, careful diction, slightly absent, native Brazilian Portuguese speaker",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "valdivio": {
+   "nome": "Doutor Valdívio",
+   "jeito": "52 anos, gerente do frigorífico, educado demais",
+   "descricao": "A Brazilian man around 52, smooth polished baritone, well spoken, self-satisfied, native Brazilian Portuguese speaker",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "aristeu": {
+   "nome": "Secretário Aristeu",
+   "jeito": "60 anos, político, voz de palanque",
+   "descricao": "A Brazilian politician around 60, resonant orator voice, pompous, mellow, native Brazilian Portuguese speaker",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "olimpio": {
+   "nome": "Seu Olímpio",
+   "jeito": "72 anos, porteiro do hotel, de Santos, ex-pracinha",
+   "descricao": "A 72 year old Brazilian hotel clerk, dry cracked low voice, slow talker, native Brazilian Portuguese speaker",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "zuleide": {
+   "nome": "Zuleide",
+   "jeito": "62 anos, dona de pátio de guincho, cobra tudo",
+   "descricao": "A 62 year old Brazilian woman, hard husky contralto voice, blunt businesswoman, native Brazilian Portuguese speaker from the countryside of Goiás, light rural accent",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "locutor": {
+   "nome": "Locutor do rádio",
+   "jeito": "45 anos, locutor de AM dos anos 90",
+   "descricao": "A Brazilian AM radio newsreader from the 1990s, bright projected baritone, native Brazilian Portuguese speaker",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  },
+  "capataz": {
+   "nome": "Capataz no rádio",
+   "jeito": "50 anos, chefe de turma no walkie-talkie",
+   "descricao": "A Brazilian foreman around 50, blunt rough voice, impatient, native Brazilian Portuguese speaker",
+   "referencia": "A minha irmã mora perto da praça, numa casa verde. Domingo a gente almoça lá. Ela faz frango com pequi, e o meu cunhado reclama do jogo.",
+   "semente": 11
+  },
+  "vendedor": {
+   "nome": "Vendedor do 27",
+   "jeito": "40 anos, caloteiro simpático",
+   "descricao": "A Brazilian travelling salesman around 40, wheedling light nasal voice, native Brazilian Portuguese speaker",
+   "referencia": "Eu tava ali na porta quando o carro parou. Desceu um homem de casaco, no maior calor, e não falou nada com ninguém. Achei esquisito, mas fiquei na minha.",
+   "semente": 11
+  },
+  "hospede": {
+   "nome": "Hóspede",
+   "jeito": "50 anos, acordado no susto",
+   "descricao": "A Brazilian man around 50, grumpy sleepy heavy voice, native Brazilian Portuguese speaker",
+   "referencia": "Todo dia é a mesma coisa: chego às seis, tomo um café, confiro a carga e espero o caminhão. Hoje choveu, e a estrada ficou ruim pra todo mundo.",
+   "semente": 11
+  }
+ },
+ "pessoas": [
+  "GUTO",
+  "CELINE",
+  "CIDO",
+  "QUINTELA",
+  "CARIMBO",
+  "BOLETO",
+  "GARAPA"
+ ],
+ "inimigos": [
+  "i1_rouco",
+  "i2_novato",
+  "i3_fumante",
+  "i4_grandao",
+  "i5_fanhoso",
+  "i6_roca",
+  "i7_ligeiro",
+  "i8_vigia",
+  "i9_sargento",
+  "i10_moco",
+  "tiao",
+  "quirino",
+  "lourival"
+ ],
+ "sorteados": 10
+}

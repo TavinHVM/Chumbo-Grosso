@@ -1,0 +1,10 @@
+{
+ "_leia": "Troca feita so no texto que vai pro modelo; a legenda nao muda. Vale palavra inteira. 'fala' vale pra uma fala so.",
+ "pt": {
+  "4471": "quarenta e quatro, setenta e um", "4472": "quarenta e quatro, setenta e dois", "4473": "quarenta e quatro, setenta e três", "4474": "quarenta e quatro, setenta e quatro", "4478": "quarenta e quatro, setenta e oito",
+  "07:15": "sete e quinze", "0H": "zero hora", "1988": "mil novecentos e oitenta e oito", "1994": "mil novecentos e noventa e quatro", "88": "oitenta e oito", "412": "quatrocentos e doze", "91": "noventa e um", "79": "setenta e nove", "12": "doze", "15": "quinze", "27": "vinte e sete", "34": "trinta e quatro", "44": "quarenta e quatro", "39": "trinta e nove", "26": "vinte e seis", "2": "dois", "3": "três", "8": "oito",
+  "Villaflores": "Vilaflôres", "Thompson": "Tômpson", "Harlan Bay": "Rárlan Bei", "Kombis": "Kômbis", "Ó": "Olha"
+ },
+ "en": {"Goiânia": "Goyahnia", "Tamanduá": "Tamandooah", "4471": "forty-four, seventy-one"},
+ "fala": {"1017": "Olha ele aí! É o do casaco!", "2025": "Que trem?", "2003": "O canhoto dizia armazém dois. Fica do outro lado da plataforma."}
+}

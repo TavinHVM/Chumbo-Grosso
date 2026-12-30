@@ -20,6 +20,7 @@
   python ferramentas/teste/rodar.py robo_bar                                 joga a fase 1 inteira sozinho
   python ferramentas/teste/rodar.py robo_frigorifico                         joga a fase 4 pela rota pronta
   python ferramentas/teste/rodar.py pernas                                   mede pe torto e perna cruzada e tira a tira de fotos
+  python ferramentas/teste/rodar.py dublagem                                  legenda, boca e grito acompanham o audio das vozes?
   python ferramentas/teste/rodar.py som                                      mede musica e chuva no menu, na rua, dentro e na pausa
   python ferramentas/teste/rodar.py armas "pistola,spas" "lado,perto"        fotos de estudio das armas
   python ferramentas/teste/rodar.py pegada "pistola,ak" mira                como o boneco segura cada arma. jeito: mira, andando, dupla, baixo
@@ -183,6 +184,7 @@ def main():
     elif t == "robo_frigorifico": print(limpo(roda(s("robo_frigorifico"), tempo=a.tempo, ROTA=r[0] if r else ROTA_FRI, MARCO=a.marco)))
     elif t == "acoes": print("\n".join(l for l in limpo(roda(["--rendering-method", "forward_plus", "--audio-driver", "Dummy", "--windowed", "--resolution", "640x480", *s("acoes")], True, a.tempo, QUAIS=r[0] if r else "")).splitlines() if "fez" not in l))
     elif t == "pernas": print("\n".join(l for l in limpo(roda(["--rendering-method", "gl_compatibility", "--audio-driver", "Dummy", "--windowed", "--resolution", "190x190", *s("pernas")], True, a.tempo)).splitlines() if "torto" in l or "ERROR" in l))
+    elif t == "dublagem": print(roda(s("dublagem"), tempo=300))
     elif t == "som": print("\n".join(l for l in roda(s("som"), tempo=300).splitlines() if re.match(r"menu|depois|dentro|pausa|SCRIPT", l)))
     elif t == "armas": print(limpo(roda(["--rendering-method", "gl_compatibility" if a.leve else "forward_plus", "--audio-driver", "Dummy", "--windowed", "--resolution", "640x480", *s("fotos_armas")], True, a.tempo, ARMAS=r[0] if r else "", VISTAS=r[1] if len(r) > 1 else "")))
     elif t == "caminho":

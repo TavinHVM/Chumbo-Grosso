@@ -10,6 +10,8 @@ var _i_pisca := 0
 var _i_fala := 1
 var _proxima := 0.0
 var _falta := 0.0
+var _grita := false
+var _dublado := false
 var _ritmo := 0.0
 var _abertura := 0.0
 var _palpebra := 0.0
@@ -130,8 +132,11 @@ func cara(nome: String, q: float) -> bool:
 	_forma_em(nome, i, clampf(q, 0.0, 1.0))
 	return true
 
-func falar(segundos: float) -> void:
+## grita: o som sai do lugar dele, nao do canal da dublagem
+func falar(segundos: float, grita := false) -> void:
 	_falta = segundos
+	_grita = grita
+	_dublado = false
 	_ritmo = 0.0
 
 func atualizar(d: float) -> void:
@@ -150,5 +155,13 @@ func atualizar(d: float) -> void:
 	_ritmo += d
 	var silaba := 0.46 + 0.32*sin(24.1*_ritmo) + 0.19*sin(42.3*_ritmo) + 0.09*sin(9.1*_ritmo)
 	var meta := clampf(silaba, 0.0, 0.80) * smoothstep(0.0, 0.11, _falta)
-	_abertura = move_toward(_abertura, meta, d*9.0)
+	# com dublagem a boca segue o volume do audio, e um pouco da silaba inventada pra nao virar tampa abrindo e fechando
+	var som := Som.boca_da_voz() if _falta > 0.0 and not _grita else -1.0
+	if som < 0.0 and _dublado:
+		_falta = 0.0         # o audio acabou: boca fechada, mesmo com o tempo lento
+		meta = 0.0
+	if som >= 0.0:
+		_dublado = true
+		meta = som * (0.62 + 0.38 * clampf(silaba, 0.0, 1.0))
+	_abertura = move_toward(_abertura, meta, d * (14.0 if som >= 0.0 else 9.0))
 	_forma_em("Fala", _i_fala, _abertura)

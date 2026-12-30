@@ -620,6 +620,14 @@ func conversa(falas: Array, no_fim := Callable()) -> void:
 
 ## Conversa de inimigo distraido, ouvida de longe. Cala se o jogador se afasta ou se alguem percebe
 func papo(quem: Array, falas: Array, alcance := 11.0) -> void:
+	# quem conversa com uma voz grita com a mesma, mesmo que ninguem pare pra ouvir a conversa
+	var donos: Array = []
+	for f: Array in falas:
+		var dono := (f[0] as String).get_slice(":", 0)
+		if not donos.has(dono):
+			donos.append(dono)
+			if Som.VOZ_DE.has(dono):
+				(quem[(donos.size() - 1) % quem.size()] as Capanga).voz = Som.VOZ_DE[dono]
 	var p := (quem[0] as Node3D).global_position
 	while is_inside_tree() and (not jogador.ativo or jogador.global_position.distance_to(p) > alcance):
 		await get_tree().create_timer(0.3, false).timeout
@@ -635,6 +643,9 @@ func papo(quem: Array, falas: Array, alcance := 11.0) -> void:
 		if not nomes.has(nome):
 			nomes.append(nome)
 		var i: int = nomes.find(nome) % quem.size()
+		# dois CAPANGA sem nome: um pergunta e o outro responde
+		if quem.size() == 2 and falas.all(func(x: Array) -> bool: return (x[0] as String).begins_with(nome + ":")):
+			i = falas.find(f) % 2
 		var outro: Capanga = quem[(i + 1) % quem.size()]
 		(quem[i] as Capanga).falar(tempo, outro if quem.size() > 1 else null)
 		for k in quem.size():
