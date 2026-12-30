@@ -1056,11 +1056,11 @@
 "chapa": [
 "fri_painel",
 1.6,
-"8b9396",
-0.42,
-0.3,
+"7f878a",
+0.6,
+0.2,
 0,
-0.4
+0.7
 ],
 "pint_b": [
 "fri_painel",
@@ -1807,6 +1807,2274 @@
 0.42,
 0,
 0.12,
+0
+],
+"pixo_letra_elas_4d21": [
+"pixo",
+1,
+"pixo_letra_elas_4d21",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_tamandua_174a": [
+"pixo",
+1,
+"pixo_letra_tamandua_174a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_tamandua_075f": [
+"pixo",
+1,
+"pixo_letra_tamandua_075f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_quirino_ii_tiao_iiii_i_e14b": [
+"pixo",
+1,
+"pixo_letra_quirino_ii_tiao_iiii_i_e14b",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_fiado_so_amanha_9881": [
+"pixo",
+1,
+"pixo_letra_fiado_so_amanha_9881",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_proibido_brigar_aqui_d_c509": [
+"pixo",
+1,
+"pixo_letra_proibido_brigar_aqui_d_c509",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_banheiro_c4a2": [
+"pixo",
+1,
+"pixo_letra_banheiro_c4a2",
+0.75,
+0,
+0,
+0
+],
+"pixo_fiado_so_pra_defunto_f78": [
+"pixo",
+1,
+"pixo_fiado_so_pra_defunto_f78",
+0.75,
+0,
+0,
+0
+],
+"pixo_caroco_mata_4ef": [
+"pixo",
+1,
+"pixo_caroco_mata_4ef",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_aluga_se_quarto_c717": [
+"pixo",
+1,
+"pixo_letra_aluga_se_quarto_c717",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_alfaiataria_rezende_8036": [
+"pixo",
+1,
+"pixo_letra_alfaiataria_rezende_8036",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_vende_se_5cb3": [
+"pixo",
+1,
+"pixo_letra_vende_se_5cb3",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_onibus_929f": [
+"pixo",
+1,
+"pixo_letra_onibus_929f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_nao_mexer_567f": [
+"pixo",
+1,
+"pixo_letra_nao_mexer_567f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_senhoras_dc21": [
+"pixo",
+1,
+"pixo_letra_senhoras_dc21",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_informacoes_7132": [
+"pixo",
+1,
+"pixo_letra_informacoes_7132",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_classe_7136": [
+"pixo",
+1,
+"pixo_letra_2_classe_7136",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1_classe_abff": [
+"pixo",
+1,
+"pixo_letra_1_classe_abff",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_bilheteria_b1bb": [
+"pixo",
+1,
+"pixo_letra_bilheteria_b1bb",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_partidas_4abb": [
+"pixo",
+1,
+"pixo_letra_partidas_4abb",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_deus_viu_2d8d": [
+"pixo",
+1,
+"pixo_letra_deus_viu_2d8d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_caroco_cobra_juros_80aa": [
+"pixo",
+1,
+"pixo_letra_caroco_cobra_juros_80aa",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_aqui_se_espera_fd84": [
+"pixo",
+1,
+"pixo_letra_aqui_se_espera_fd84",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_goiania_0227": [
+"pixo",
+1,
+"pixo_letra_goiania_0227",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_alt_749_m_km_0_e9ea": [
+"pixo",
+1,
+"pixo_letra_alt_749_m_km_0_e9ea",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_cuidado_com_o_trem_96f5": [
+"pixo",
+1,
+"pixo_letra_cuidado_com_o_trem_96f5",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_carga_e_descarga_3a6d": [
+"pixo",
+1,
+"pixo_letra_carga_e_descarga_3a6d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_proibido_fumar_7081": [
+"pixo",
+1,
+"pixo_letra_proibido_fumar_7081",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_goyaz_8b2c": [
+"pixo",
+1,
+"pixo_letra_goyaz_8b2c",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_204_eadd": [
+"pixo",
+1,
+"pixo_letra_204_eadd",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_acorda_goiania_124b": [
+"pixo",
+1,
+"pixo_letra_acorda_goiania_124b",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_118_bf34": [
+"pixo",
+1,
+"pixo_letra_go_118_bf34",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_carga_28_t_tara_14_t_809e": [
+"pixo",
+1,
+"pixo_letra_carga_28_t_tara_14_t_809e",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_131_3ce4": [
+"pixo",
+1,
+"pixo_letra_go_131_3ce4",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_tamandua_estupidamente_4d37": [
+"pixo",
+1,
+"pixo_letra_tamandua_estupidamente_4d37",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1_cd17": [
+"pixo",
+1,
+"pixo_letra_1_cd17",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_609d": [
+"pixo",
+1,
+"pixo_letra_2_609d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3_6537": [
+"pixo",
+1,
+"pixo_letra_3_6537",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_diaria_18_00_6898": [
+"pixo",
+1,
+"pixo_letra_diaria_18_00_6898",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_vista_pro_mar_20_00_4756": [
+"pixo",
+1,
+"pixo_letra_vista_pro_mar_20_00_4756",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_cafe_ate_as_9_c4d0": [
+"pixo",
+1,
+"pixo_letra_cafe_ate_as_9_c4d0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_travado_paga_meia_a55f": [
+"pixo",
+1,
+"pixo_letra_travado_paga_meia_a55f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_favor_nao_mergulhar_7259": [
+"pixo",
+1,
+"pixo_letra_favor_nao_mergulhar_7259",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_escada_2fc2": [
+"pixo",
+1,
+"pixo_letra_escada_2fc2",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_piscina_a043": [
+"pixo",
+1,
+"pixo_letra_piscina_a043",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_elevador_6520": [
+"pixo",
+1,
+"pixo_letra_elevador_6520",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_servico_b19d": [
+"pixo",
+1,
+"pixo_letra_servico_b19d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_bom_dia_veranista_f07a": [
+"pixo",
+1,
+"pixo_letra_bom_dia_veranista_f07a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_comandas_f2e5": [
+"pixo",
+1,
+"pixo_letra_comandas_f2e5",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_11_a4a2": [
+"pixo",
+1,
+"pixo_letra_11_a4a2",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_13_7500": [
+"pixo",
+1,
+"pixo_letra_13_7500",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_15_d575": [
+"pixo",
+1,
+"pixo_letra_15_d575",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_17_04d7": [
+"pixo",
+1,
+"pixo_letra_17_04d7",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_19_e22a": [
+"pixo",
+1,
+"pixo_letra_19_e22a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_14_3da4": [
+"pixo",
+1,
+"pixo_letra_14_3da4",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_12_4f42": [
+"pixo",
+1,
+"pixo_letra_12_4f42",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2a_e7ab": [
+"pixo",
+1,
+"pixo_letra_2a_e7ab",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2b_ee4e": [
+"pixo",
+1,
+"pixo_letra_2b_ee4e",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_20_965f": [
+"pixo",
+1,
+"pixo_letra_20_965f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_26_e4b9": [
+"pixo",
+1,
+"pixo_letra_26_e4b9",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_25_ddca": [
+"pixo",
+1,
+"pixo_letra_25_ddca",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_22_47fd": [
+"pixo",
+1,
+"pixo_letra_22_47fd",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2c_069f": [
+"pixo",
+1,
+"pixo_letra_2c_069f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_29_3806": [
+"pixo",
+1,
+"pixo_letra_29_3806",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2d_9ca8": [
+"pixo",
+1,
+"pixo_letra_2d_9ca8",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_27_0c68": [
+"pixo",
+1,
+"pixo_letra_27_0c68",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_28_d0d7": [
+"pixo",
+1,
+"pixo_letra_28_d0d7",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_23_af2c": [
+"pixo",
+1,
+"pixo_letra_23_af2c",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_21_ac1d": [
+"pixo",
+1,
+"pixo_letra_21_ac1d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_subida_interditada_7f12": [
+"pixo",
+1,
+"pixo_letra_subida_interditada_7f12",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_use_o_elevador_ou_a_fe_1c38": [
+"pixo",
+1,
+"pixo_letra_use_o_elevador_ou_a_fe_1c38",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_saida_73fc": [
+"pixo",
+1,
+"pixo_letra_saida_73fc",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3a_e201": [
+"pixo",
+1,
+"pixo_letra_3a_e201",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_33_aa86": [
+"pixo",
+1,
+"pixo_letra_33_aa86",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_35_d860": [
+"pixo",
+1,
+"pixo_letra_35_d860",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_36_e113": [
+"pixo",
+1,
+"pixo_letra_36_e113",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_31_a9b7": [
+"pixo",
+1,
+"pixo_letra_31_a9b7",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3b_ebe4": [
+"pixo",
+1,
+"pixo_letra_3b_ebe4",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3c_0335": [
+"pixo",
+1,
+"pixo_letra_3c_0335",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3d_9902": [
+"pixo",
+1,
+"pixo_letra_3d_9902",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_38_d57d": [
+"pixo",
+1,
+"pixo_letra_38_d57d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_39_3dac": [
+"pixo",
+1,
+"pixo_letra_39_3dac",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_37_09c2": [
+"pixo",
+1,
+"pixo_letra_37_09c2",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3e_71d3": [
+"pixo",
+1,
+"pixo_letra_3e_71d3",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3f_48a0": [
+"pixo",
+1,
+"pixo_letra_3f_48a0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_34_30b1": [
+"pixo",
+1,
+"pixo_letra_34_30b1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_32_4257": [
+"pixo",
+1,
+"pixo_letra_32_4257",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_escada_de_servico_2a21": [
+"pixo",
+1,
+"pixo_letra_escada_de_servico_2a21",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1989_de61": [
+"pixo",
+1,
+"pixo_letra_1989_de61",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1990_7592": [
+"pixo",
+1,
+"pixo_letra_1990_7592",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1991_add5": [
+"pixo",
+1,
+"pixo_letra_1991_add5",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1992_a430": [
+"pixo",
+1,
+"pixo_letra_1992_a430",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1993_4ce1": [
+"pixo",
+1,
+"pixo_letra_1993_4ce1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1994_d6d6": [
+"pixo",
+1,
+"pixo_letra_1994_d6d6",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_01_d90d": [
+"pixo",
+1,
+"pixo_letra_01_d90d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_02_f8c4": [
+"pixo",
+1,
+"pixo_letra_02_f8c4",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_03_a9f2": [
+"pixo",
+1,
+"pixo_letra_03_a9f2",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_04_1e70": [
+"pixo",
+1,
+"pixo_letra_04_1e70",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_05_4f46": [
+"pixo",
+1,
+"pixo_letra_05_4f46",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_06_bc1c": [
+"pixo",
+1,
+"pixo_letra_06_bc1c",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_07_ed2a": [
+"pixo",
+1,
+"pixo_letra_07_ed2a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_banho_antes_do_mergulh_14f2": [
+"pixo",
+1,
+"pixo_letra_banho_antes_do_mergulh_14f2",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_beira_mar_8b66": [
+"pixo",
+1,
+"pixo_letra_beira_mar_8b66",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1_20_m_23d9": [
+"pixo",
+1,
+"pixo_letra_1_20_m_23d9",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_80_m_75ba": [
+"pixo",
+1,
+"pixo_letra_2_80_m_75ba",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_proibido_mergulhar_acc1": [
+"pixo",
+1,
+"pixo_letra_proibido_mergulhar_acc1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_em_manutencao_cd17": [
+"pixo",
+1,
+"pixo_letra_em_manutencao_cd17",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_desde_1979_c788": [
+"pixo",
+1,
+"pixo_letra_desde_1979_c788",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_perigo_e28d": [
+"pixo",
+1,
+"pixo_letra_perigo_e28d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_saida_b57b": [
+"pixo",
+1,
+"pixo_letra_saida_b57b",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_buzine_0754": [
+"pixo",
+1,
+"pixo_letra_buzine_0754",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_30_m_77c5": [
+"pixo",
+1,
+"pixo_letra_2_30_m_77c5",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_quartos_6985": [
+"pixo",
+1,
+"pixo_letra_quartos_6985",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_diaria_18_00_f405": [
+"pixo",
+1,
+"pixo_letra_diaria_18_00_f405",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_vista_pro_mar_c214": [
+"pixo",
+1,
+"pixo_letra_vista_pro_mar_c214",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_20_00_1bc6": [
+"pixo",
+1,
+"pixo_letra_20_00_1bc6",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_piscina_4d9f": [
+"pixo",
+1,
+"pixo_letra_piscina_4d9f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_garagem_1993": [
+"pixo",
+1,
+"pixo_letra_garagem_1993",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_bar_do_trilho_fe8b": [
+"pixo",
+1,
+"pixo_letra_bar_do_trilho_fe8b",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_131_6c48": [
+"pixo",
+1,
+"pixo_letra_go_131_6c48",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_094_1571": [
+"pixo",
+1,
+"pixo_letra_go_094_1571",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_tq_22_bc48": [
+"pixo",
+1,
+"pixo_letra_tq_22_bc48",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_118_abc8": [
+"pixo",
+1,
+"pixo_letra_go_118_abc8",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_077_0dcb": [
+"pixo",
+1,
+"pixo_letra_go_077_0dcb",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_go_080_76f7": [
+"pixo",
+1,
+"pixo_letra_go_080_76f7",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_rffsa_d1a3": [
+"pixo",
+1,
+"pixo_letra_rffsa_d1a3",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_funcionarios_f355": [
+"pixo",
+1,
+"pixo_letra_funcionarios_f355",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_boi_01f1": [
+"pixo",
+1,
+"pixo_letra_boi_01f1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_seguranca_b0f6": [
+"pixo",
+1,
+"pixo_letra_seguranca_b0f6",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_producao_909c": [
+"pixo",
+1,
+"pixo_letra_producao_909c",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_desossa_8ad5": [
+"pixo",
+1,
+"pixo_letra_desossa_8ad5",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_trilho_abde": [
+"pixo",
+1,
+"pixo_letra_trilho_abde",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_camaras_frias_b7f8": [
+"pixo",
+1,
+"pixo_letra_camaras_frias_b7f8",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_camara_1_e4a1": [
+"pixo",
+1,
+"pixo_letra_camara_1_e4a1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_camara_2_f12f": [
+"pixo",
+1,
+"pixo_letra_camara_2_f12f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_camara_3_1227": [
+"pixo",
+1,
+"pixo_letra_camara_3_1227",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_japona_aqui_devolva_a19c": [
+"pixo",
+1,
+"pixo_letra_japona_aqui_devolva_a19c",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_so_gerencia_60d9": [
+"pixo",
+1,
+"pixo_letra_so_gerencia_60d9",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_liquido_973a": [
+"pixo",
+1,
+"pixo_letra_liquido_973a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_liquido_213f": [
+"pixo",
+1,
+"pixo_letra_liquido_213f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_retorno_d954": [
+"pixo",
+1,
+"pixo_letra_retorno_d954",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_gas_quente_588d": [
+"pixo",
+1,
+"pixo_letra_gas_quente_588d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_saida_7c4a": [
+"pixo",
+1,
+"pixo_letra_saida_7c4a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_incendio_bb84": [
+"pixo",
+1,
+"pixo_letra_incendio_bb84",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_gerencia_1e71": [
+"pixo",
+1,
+"pixo_letra_gerencia_1e71",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1_3c65": [
+"pixo",
+1,
+"pixo_letra_1_3c65",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_bc48": [
+"pixo",
+1,
+"pixo_letra_2_bc48",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_casa_de_maquinas_f190": [
+"pixo",
+1,
+"pixo_letra_casa_de_maquinas_f190",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_peso_total_7d46": [
+"pixo",
+1,
+"pixo_letra_peso_total_7d46",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_portaria_4be8": [
+"pixo",
+1,
+"pixo_letra_portaria_4be8",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_curral_1_86aa": [
+"pixo",
+1,
+"pixo_letra_curral_1_86aa",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_em_descanso_70cf": [
+"pixo",
+1,
+"pixo_letra_em_descanso_70cf",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_garagem_e094": [
+"pixo",
+1,
+"pixo_letra_garagem_e094",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_doca_1_5301": [
+"pixo",
+1,
+"pixo_letra_doca_1_5301",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_doca_2_468f": [
+"pixo",
+1,
+"pixo_letra_doca_2_468f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_erguido_pelo_povo_9cdc": [
+"pixo",
+1,
+"pixo_letra_erguido_pelo_povo_9cdc",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_pago_pelo_povo_ea22": [
+"pixo",
+1,
+"pixo_letra_pago_pelo_povo_ea22",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_perigo_6f43": [
+"pixo",
+1,
+"pixo_letra_perigo_6f43",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_de_ordem_da_prefeitura_a5fa": [
+"pixo",
+1,
+"pixo_letra_de_ordem_da_prefeitura_a5fa",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_postes_50af": [
+"pixo",
+1,
+"pixo_letra_postes_50af",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_coreto_b873": [
+"pixo",
+1,
+"pixo_letra_coreto_b873",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_fonte_9f24": [
+"pixo",
+1,
+"pixo_letra_fonte_9f24",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_um_natal_mais_gelado_1bc0": [
+"pixo",
+1,
+"pixo_letra_um_natal_mais_gelado_1bc0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_discos_e_fitas_c7ea": [
+"pixo",
+1,
+"pixo_letra_discos_e_fitas_c7ea",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_armarinho_dona_zica_f5a6": [
+"pixo",
+1,
+"pixo_letra_armarinho_dona_zica_f5a6",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_moveis_usados_4997": [
+"pixo",
+1,
+"pixo_letra_moveis_usados_4997",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_mundo_dos_colchoes_612a": [
+"pixo",
+1,
+"pixo_letra_mundo_dos_colchoes_612a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_fotocopia_1671": [
+"pixo",
+1,
+"pixo_letra_fotocopia_1671",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_relojoeiro_12ed": [
+"pixo",
+1,
+"pixo_letra_relojoeiro_12ed",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_barbearia_do_neco_1852": [
+"pixo",
+1,
+"pixo_letra_barbearia_do_neco_1852",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_foto_3x4_na_hora_5a36": [
+"pixo",
+1,
+"pixo_letra_foto_3x4_na_hora_5a36",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_eletronica_marajoara_a745": [
+"pixo",
+1,
+"pixo_letra_eletronica_marajoara_a745",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_cine_capivara_e7a0": [
+"pixo",
+1,
+"pixo_letra_cine_capivara_e7a0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_a_volta_do_defunto_2_5341": [
+"pixo",
+1,
+"pixo_letra_a_volta_do_defunto_2_5341",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_sessao_corrida_ar_refr_2954": [
+"pixo",
+1,
+"pixo_letra_sessao_corrida_ar_refr_2954",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_cine_1e01": [
+"pixo",
+1,
+"pixo_letra_cine_1e01",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_botoes_e_ziperes_38e6": [
+"pixo",
+1,
+"pixo_letra_botoes_e_ziperes_38e6",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_relojoeiro_f415": [
+"pixo",
+1,
+"pixo_letra_relojoeiro_f415",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_loterica_trevo_1801": [
+"pixo",
+1,
+"pixo_letra_loterica_trevo_1801",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_selaria_goias_b3ae": [
+"pixo",
+1,
+"pixo_letra_selaria_goias_b3ae",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_rei_do_queijo_8051": [
+"pixo",
+1,
+"pixo_letra_rei_do_queijo_8051",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_drogaria_santa_luzia_3013": [
+"pixo",
+1,
+"pixo_letra_drogaria_santa_luzia_3013",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_fotocopia_18c0": [
+"pixo",
+1,
+"pixo_letra_fotocopia_18c0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_eletronica_marajoara_c382": [
+"pixo",
+1,
+"pixo_letra_eletronica_marajoara_c382",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_pastelaria_oriente_5fcc": [
+"pixo",
+1,
+"pixo_letra_pastelaria_oriente_5fcc",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_visitas_suspensas_3667": [
+"pixo",
+1,
+"pixo_letra_visitas_suspensas_3667",
+0.75,
+0,
+0,
+0
+],
+"tela_verde": [
+"tecido",
+0.3,
+"3c5a48",
+0.8,
+0,
+0,
+0.5
+],
+"pixo_letra_1_1067": [
+"pixo",
+1,
+"pixo_letra_1_1067",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_91e4": [
+"pixo",
+1,
+"pixo_letra_2_91e4",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3_0117": [
+"pixo",
+1,
+"pixo_letra_3_0117",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_contador_df03": [
+"pixo",
+1,
+"pixo_letra_contador_df03",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_dentaduras_f25a": [
+"pixo",
+1,
+"pixo_letra_dentaduras_f25a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_dr_osmar_15c9": [
+"pixo",
+1,
+"pixo_letra_dr_osmar_15c9",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_vago_88b0": [
+"pixo",
+1,
+"pixo_letra_vago_88b0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_desde_1991_bfda": [
+"pixo",
+1,
+"pixo_letra_desde_1991_bfda",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_madame_zuleica_bb61": [
+"pixo",
+1,
+"pixo_letra_madame_zuleica_bb61",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_ve_tudo_menos_fiado_7a76": [
+"pixo",
+1,
+"pixo_letra_ve_tudo_menos_fiado_7a76",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_escala_4_portao_fa5e": [
+"pixo",
+1,
+"pixo_letra_escala_4_portao_fa5e",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_telhado_10_bicho_cb4f": [
+"pixo",
+1,
+"pixo_letra_2_telhado_10_bicho_cb4f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_proibido_dormir_dffe": [
+"pixo",
+1,
+"pixo_letra_proibido_dormir_dffe",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_rezende_69e6": [
+"pixo",
+1,
+"pixo_letra_rezende_69e6",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_4471_d1f4": [
+"pixo",
+1,
+"pixo_letra_4471_d1f4",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_foto_3x4_na_hora_214a": [
+"pixo",
+1,
+"pixo_letra_foto_3x4_na_hora_214a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_moveis_usados_41ba": [
+"pixo",
+1,
+"pixo_letra_moveis_usados_41ba",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_fotocopia_eb4d": [
+"pixo",
+1,
+"pixo_letra_fotocopia_eb4d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_otica_cristal_45a9": [
+"pixo",
+1,
+"pixo_letra_otica_cristal_45a9",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_barbearia_do_neco_be07": [
+"pixo",
+1,
+"pixo_letra_barbearia_do_neco_be07",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_mundo_dos_colchoes_668a": [
+"pixo",
+1,
+"pixo_letra_mundo_dos_colchoes_668a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_pamonha_quente_3c55": [
+"pixo",
+1,
+"pixo_letra_pamonha_quente_3c55",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_loterica_trevo_aae1": [
+"pixo",
+1,
+"pixo_letra_loterica_trevo_aae1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_protocolo_26b9": [
+"pixo",
+1,
+"pixo_letra_protocolo_26b9",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_gabinete_aa54": [
+"pixo",
+1,
+"pixo_letra_gabinete_aa54",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_so_com_hora_marcada_448b": [
+"pixo",
+1,
+"pixo_letra_so_com_hora_marcada_448b",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_o_frio_e_do_povo_a082": [
+"pixo",
+1,
+"pixo_letra_o_frio_e_do_povo_a082",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1_1317": [
+"pixo",
+1,
+"pixo_letra_1_1317",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_be9d": [
+"pixo",
+1,
+"pixo_letra_2_be9d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3_bb37": [
+"pixo",
+1,
+"pixo_letra_3_bb37",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_4_a9a2": [
+"pixo",
+1,
+"pixo_letra_4_a9a2",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_senha_e68f": [
+"pixo",
+1,
+"pixo_letra_senha_e68f",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_servico_d653": [
+"pixo",
+1,
+"pixo_letra_servico_d653",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_reprografia_2ae1": [
+"pixo",
+1,
+"pixo_letra_reprografia_2ae1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_meta_de_agosto_dezembr_6235": [
+"pixo",
+1,
+"pixo_letra_meta_de_agosto_dezembr_6235",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_copa_a4b8": [
+"pixo",
+1,
+"pixo_letra_copa_a4b8",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_saida_e19a": [
+"pixo",
+1,
+"pixo_letra_saida_e19a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_arquivo_morto_a949": [
+"pixo",
+1,
+"pixo_letra_arquivo_morto_a949",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_silencio_250e": [
+"pixo",
+1,
+"pixo_letra_silencio_250e",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_m_d812": [
+"pixo",
+1,
+"pixo_letra_m_d812",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_n_9c26": [
+"pixo",
+1,
+"pixo_letra_n_9c26",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_o_7f2e": [
+"pixo",
+1,
+"pixo_letra_o_7f2e",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_p_f415": [
+"pixo",
+1,
+"pixo_letra_p_f415",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_q_171d": [
+"pixo",
+1,
+"pixo_letra_q_171d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_r_3205": [
+"pixo",
+1,
+"pixo_letra_r_3205",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_s_d10d": [
+"pixo",
+1,
+"pixo_letra_s_d10d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_t_7835": [
+"pixo",
+1,
+"pixo_letra_t_7835",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_u_9b3d": [
+"pixo",
+1,
+"pixo_letra_u_9b3d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_v_be25": [
+"pixo",
+1,
+"pixo_letra_v_be25",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_x_ea14": [
+"pixo",
+1,
+"pixo_letra_x_ea14",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_44_f866": [
+"pixo",
+1,
+"pixo_letra_44_f866",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_galeria_2_2ec0": [
+"pixo",
+1,
+"pixo_letra_galeria_2_2ec0",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_goias_f221": [
+"pixo",
+1,
+"pixo_letra_goias_f221",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_araguaia_069d": [
+"pixo",
+1,
+"pixo_letra_araguaia_069d",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_tocantins_c18a": [
+"pixo",
+1,
+"pixo_letra_tocantins_c18a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_nivel_662a": [
+"pixo",
+1,
+"pixo_letra_nivel_662a",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_goias_6aeb": [
+"pixo",
+1,
+"pixo_letra_goias_6aeb",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_araguaia_3601": [
+"pixo",
+1,
+"pixo_letra_araguaia_3601",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_tocantins_corrego_1a70": [
+"pixo",
+1,
+"pixo_letra_tocantins_corrego_1a70",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_praca_2faa": [
+"pixo",
+1,
+"pixo_letra_praca_2faa",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_1_8832": [
+"pixo",
+1,
+"pixo_letra_1_8832",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_2_9c12": [
+"pixo",
+1,
+"pixo_letra_2_9c12",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_3_0ce1": [
+"pixo",
+1,
+"pixo_letra_3_0ce1",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_4_fe38": [
+"pixo",
+1,
+"pixo_letra_4_fe38",
+0.75,
+0,
+0,
+0
+],
+"pixo_letra_nao_fume_perto_da_agua_3dd6": [
+"pixo",
+1,
+"pixo_letra_nao_fume_perto_da_agua_3dd6",
+0.75,
+0,
+0,
 0
 ]
 },
