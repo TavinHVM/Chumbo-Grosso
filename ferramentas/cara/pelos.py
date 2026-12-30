@@ -81,17 +81,17 @@ def cacheado(V, N, T, olhos, dentro, c):
     P2, i2 = espalha(T3, int(c["n"] * c.get("casca", .75)), r); n2 = nrm(N3[i2]); H2 = altura(P2 - O, c["volume"])
     for p, nn, h in zip(P2, n2, H2):
         if h < .012: continue
-        rad = nrm(nn * .6 + nrm(p - meio) * .6); t = r.normal(size=3); t[1] -= .8; t = nrm(t - rad * (t @ rad)); L = r.uniform(.030, .046) * c.get("mecha", 1.); s = np.linspace(-.5, .5, 4)[:, None]; hh = h * r.uniform(.62, .98); X = p + rad * (hh - .012 * (2 * s) ** 2 * r.uniform(.4, 1.6)) + t * L * s; ax = nrm(np.cross(t, rad)); ax = nrm(ax + rad * r.normal(0, .35)); pl.fita(X, ax, nrm(rad + r.normal(0, .12, 3)), L * r.uniform(.8, 1.1), TUFO[r.integers(len(TUFO))] if r.random() < .8 else SOLTO[r.integers(2)], r.random() < .5)
+        rad = nrm(nn * .6 + nrm(p - meio) * .6); t = r.normal(size=3); t[1] -= .8; t = nrm(t - rad * (t @ rad)); L = r.uniform(.030, .046) * c.get("mecha", 1.); s = np.linspace(-.5, .5, 4)[:, None]; hh = h * r.uniform(.62, .98); X = p + rad * (hh - .012 * (2 * s) ** 2 * r.uniform(.4, 1.6)) + t * L * s; ax = nrm(np.cross(t, rad)); ax = nrm(ax + rad * r.normal(0, .35)); pl.fita(X, ax, nrm(rad + r.normal(0, .12, 3)), L * r.uniform(.8, 1.1), TUFO[r.integers(len(TUFO))] if r.random() < c.get('cheio', .68) else SOLTO[r.integers(2)], r.random() < .5)
     # frizz na silhueta
     P3, i3 = espalha(T3, int(c["n"] * c.get("frizz", .30)), r); n3 = nrm(N3[i3]); H3 = altura(P3 - O, c["volume"])
     for p, nn, h in zip(P3, n3, H3):
         if h < .012: continue
-        rad = nrm(nn * .6 + nrm(p - meio) * .6 + r.normal(0, .22, 3)); L = r.uniform(.020, .038) * c.get("solta", 1.); s = np.linspace(0, 1, 3)[:, None]; b = r.normal(size=3); X = p + rad * (h * .55 + L * 1.1 * s) + b * L * .22 * s ** 2; ax = nrm(np.cross(rad, r.normal(size=3))); pl.fita(X, ax, rad, L * 1.05, FRIZZ[r.integers(2)] if r.random() < .75 else SOLTO[r.integers(2)], r.random() < .5)
+        rad = nrm(nn * .6 + nrm(p - meio) * .6 + r.normal(0, .22, 3)); L = r.uniform(.020, .038) * c.get("solta", 1.); s = np.linspace(0, 1, 3)[:, None]; b = r.normal(size=3); X = p + rad * (h * .55 + L * 1.1 * s) + b * L * .22 * s ** 2; ax = nrm(np.cross(rad, r.normal(size=3))); pl.fita(X, ax, rad, L * 1.05, FRIZZ[r.integers(2)] if r.random() < .45 else SOLTO[r.integers(2)], r.random() < .5)
     # cachos que caem na testa: fita enrolada de verdade
-    for x, y, comp, raio, volt in c.get("caidos", []):
-        k = np.argmin(np.hypot(V[:, 0] - O[0] - x, V[:, 1] - O[1] - y) + (V[:, 2] < O[2] - .06) * 9); p, nn = V[k], N[k]
-        for m_ in range(2):      # duas fitas finas na mesma mola
-            ns = int(volt * 12); s = np.linspace(0, 1, ns); w = 2 * np.pi * volt * s + m_ * .55; dx = r.normal(0, .003); y_ = p[1] + .006 - (comp + .006) * s; fr = np.array([V[(np.abs(V[:, 0] - p[0]) < .012) & (np.abs(V[:, 1] - q_) < .009) & (V[:, 2] > O[2] - .03), 2].max(initial=O[2]) for q_ in y_]); fr = np.convolve(np.pad(fr, 3, mode="edge"), np.ones(7) / 7, "valid"); meio_ = np.stack([p[0] + dx * s + .003 * np.sin(s * 4 + x * 300), y_, fr + .0055 + .006 * np.sin(np.pi * s)], 1); ra = raio * np.clip(s * 5, .3, 1) * (1 - .30 * s) * (1 + m_ * .10); X = meio_ + np.stack([np.cos(w) * ra, np.sin(w) * ra * .78, np.sin(w) * ra * .62], 1); k2 = nrm(np.stack([np.cos(w), 0 * w, np.sin(w)], 1)); tg = nrm(np.gradient(X, axis=0)); la = nrm(np.cross(k2, tg)); pl.fita(X, la, nrm(k2 * .6 + [0, .2, .9]), .0021 * np.interp(s, [0, .15, .8, 1], [.8, 1, .8, .35]), LISO[0], False, .02, .9, .30, .44)
+    for x, y, comp, larg, qual, inc in c.get("caidos", []):      # cachos soltos na testa: placa que acompanha a testa, com o cacho desenhado
+        y_ = np.linspace(y + .010, y - comp, 6); k = V[:, 2] > O[2] - .035; X = []
+        for j, yy in enumerate(y_): xx = x + inc * (y - yy); i = np.argsort(np.hypot(V[k, 0] - O[0] - xx, V[k, 1] - O[1] - yy))[:4]; X.append([O[0] + xx, O[1] + yy, V[k][i, 2].mean() + .0045 + .005 * np.sin(np.pi * j / 5)])
+        X = np.array(X); T_ = nrm(np.gradient(X, axis=0)); nn = nrm(np.array([x * 6, .15, 1.])); la = nrm(np.cross(T_, nn)); pl.fita(X, la, nrm(nn + [0, .2, 0]), larg, (SOLTO + FRIZZ + TUFO)[qual], x > 0, 0, 1)
     return pl
 def pelinhos(pl, H, r, onde, n, comp, larg, q, dire, alto=.0004, deita=.30, abre=.25):
     """pelo curto por cima da pele. onde = imagem 0..1 na folha da pele (densidade); dire(P relativa) = direcao do fio"""

@@ -181,7 +181,8 @@ func _vestir(nome: String, tom: Color) -> void:
 			m.visible = false              # o capacete de bombeiro saiu: agora e o homem da camara fria
 			continue
 		if parte == "Armacao" or parte == "Lente":
-			m.set_surface_override_material(0, _oculos(parte == "Lente"))
+			var tinta: bool = parte == "Lente" and (m.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) != 0
+			m.set_surface_override_material(0, _oculos(parte == "Lente", tinta))
 			_vidros.append(m)
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
@@ -210,7 +211,6 @@ func _vestir(nome: String, tom: Color) -> void:
 		if not pelo:
 			mat.set_shader_parameter("sobretudo", nome == "heroi" and parte == "Corpo")
 			mat.set_shader_parameter("rosto", parte == "Cabeca")
-			mat.set_shader_parameter("franja", nome == "heroi" and parte == "Cabeca")
 			if parte == "Corpo":
 				Figurino.vestir(m, nome, mat)
 			elif parte == "Cabeca":
@@ -218,6 +218,8 @@ func _vestir(nome: String, tom: Color) -> void:
 		mat.set_shader_parameter("verniz", jeito[2])
 		if pelo:
 			mat.set_shader_parameter("fio", 1.0)
+			if parte == "Fio":
+				expressao.acompanhar(m)
 		m.set_surface_override_material(0, mat)
 		_materiais.append(mat)
 
@@ -239,18 +241,28 @@ static func _enfeite(parte: String) -> StandardMaterial3D:
 		_enfeites[parte] = m
 	return _enfeites[parte]
 
-static func _oculos(vidro: bool) -> StandardMaterial3D:
+## tinta = a lente traz cor por ponto: miolo quase invisivel e beirada polida que pega luz
+static func _oculos(vidro: bool, tinta := false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.metallic = 0.0 if vidro else 0.68
-	m.roughness = 0.11 if vidro else 0.32
-	m.albedo_color = Color(0.12, 0.18, 0.22, 0.022) if vidro else Color("584f44")
-	if vidro:
+	if vidro and tinta:
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.08
+		m.metallic_specular = 0.30
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.metallic_specular = 0.22
-	else:
+		return m
+	if not vidro:
+		# aro fino de metal prateado: pouco metalico, porque de noite nao tem o que refletir e ele sumiria
+		m.albedo_color = Color("c9c8c4")
+		m.metallic = 0.35
+		m.roughness = 0.28
 		m.grow = true
-		m.grow_amount = 0.00042
+		m.grow_amount = 0.00025
+		return m
+	m.roughness = 0.11
+	m.albedo_color = Color(0.12, 0.18, 0.22, 0.022)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.metallic_specular = 0.22
 	return m
 
 func _animar() -> void:

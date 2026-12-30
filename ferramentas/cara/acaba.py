@@ -58,6 +58,7 @@ def linha_cabelo(P, curva, c=(0, 0, -.085)):
 class Cabeca:
     def __init__(s, M, A, cfg, ref=None, olhos=(0, 1.683, .093)):
         s.M, s.A, s.cfg = M, A, cfg; i = cfg.get("cara", 0); s.Vm = A.forma() + cfg.get("expressao", 1.) * (A.malha(i) - A.forma()); s.olhos = np.array(olhos)
+        for n, v in cfg.get('ajeita', {}).items(): s.Vm = s.Vm + v * M.E[M.enomes.index(n)]
         s.fecha_boca()
         s.globos(); s.V, s.f = encaixa(M, s.Vm, cfg, ref, olhos); s.N = normais(s.V, M.T); s.rel = lambda P: P - s.olhos
     def fecha_boca(s):
@@ -82,7 +83,7 @@ class Cabeca:
         g = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), larg); lc = np.stack([g(C[..., e] * pele_m) for e in range(3)], -1) / np.maximum(g(pele_m), 1e-3)[..., None]; k = cfg.get("aplaina", .45); fator = np.clip((c0 / np.maximum(lc, 1e-3)), .5, 2.) ** k; conf = np.clip(g(pele_m) * 3, 0, 1)[..., None]; C = C * (fator * conf + 1 - conf)
         Yb = cv2.GaussianBlur((C @ LU).astype(np.float32), (0, 0), px / 120); br = np.clip(Yb / (c0 @ LU) - 1.10, 0, 2); C = C / (1 + br * .8)[..., None]
         if cfg.get("testa_lisa"):      # sombra e resto de cacho na testa saem; ruga fina fica
-            m = pt(fecho([54, 103, 67, 109, 10, 338, 297, 332, 284, 301, 293, 334, 296, 336, 9, 107, 66, 105, 63, 71]), .008, 1.0, (0, -.012)) * cfg["testa_lisa"]; lo = cv2.GaussianBlur((C @ LU).astype(np.float32), (0, 0), px / 260); lo2 = cv2.GaussianBlur((C @ LU).astype(np.float32), (0, 0), px / 110); hp = np.clip((C @ LU) / np.maximum(lo, 1e-3), .90, 1.07) * np.clip(lo / np.maximum(lo2, 1e-3), .95, 1.03); C = C * (1 - m[..., None]) + c0 * hp[..., None] * m[..., None]; w = np.maximum(w, m)
+            m = pt(fecho([54, 103, 67, 109, 10, 338, 297, 332, 284, 301, 293, 334, 296, 336, 9, 107, 66, 105, 63, 71]), .008, 1.0, (0, -.012)) * cfg["testa_lisa"] * (1 - np.maximum(pt(fecho(SOBR['d']), .003, 1.12), pt(fecho(SOBR['e']), .003, 1.12))); lo = cv2.GaussianBlur((C @ LU).astype(np.float32), (0, 0), px / 260); lo2 = cv2.GaussianBlur((C @ LU).astype(np.float32), (0, 0), px / 110); hp = np.clip((C @ LU) / np.maximum(lo, 1e-3), .90, 1.07) * np.clip(lo / np.maximum(lo2, 1e-3), .95, 1.03); C = C * (1 - m[..., None]) + c0 * hp[..., None] * m[..., None]; w = np.maximum(w, m)
         # o que ninguem viu: cor da beirada sumindo no tom da pele
         ch = empurra((C * 1.).astype(np.float32), np.clip((w - .15) * 1.2, 0, 1).astype(np.float32)); longe_ = cv2.GaussianBlur(w, (0, 0), px / 26); q = np.clip(longe_ * 2.4, 0, 1)[..., None]; ch = np.clip(ch, c0 * .70, c0 * 1.25); fundo = ch * q + c0 * (1 - q)
         # ponta da orelha e palpebra tem mais sangue; pescoco um pouco mais escuro
@@ -98,13 +99,13 @@ class Cabeca:
         ao = np.ones((px, px), np.float32); pe = 512; k = px // pe; q = tem[::k, ::k]; a = np.ones((pe, pe), np.float32); Tt = np.concatenate([M.T]); a[q] = oclusao(V, Tt, P[::k, ::k][q], N[::k, ::k][q]); a = empurra(np.dstack([a] * 3), q.astype(np.float32))[..., 0]; ao = cv2.resize(cv2.GaussianBlur(a, (0, 0), 1.0), (px, px), interpolation=cv2.INTER_LINEAR); s.ao = ao; col = col * (1 - .42 * (1 - np.clip(ao * 1.25, 0, 1)) * (1 - np.clip(w * 1.2, 0, 1)) - .10 * (1 - np.clip(ao * 1.25, 0, 1)))[..., None]
         asp = .56 + .10 * (n2 - .5) - .07 * pt([10, 338, 297, 334, 9, 105, 67, 109], .015) - .10 * pt([6, 197, 195, 5, 4, 48, 64, 98, 2, 327, 294, 278], .008) - .06 * pt(np.array(BOCA_F), .002) + .22 * cab; asp = asp.astype(np.float32)
         # relevo: detalhe da foto (escuro = fundo), menos pelo, mais poro
-        Yl = np.log(np.maximum(cv2.GaussianBlur((col @ LU).astype(np.float32), (0, 0), px / 2000), 3e-3)); alt = np.clip(Yl - cv2.GaussianBlur(Yl, (0, 0), px / 230), -.5, .5); pelo = np.clip(-(Yl - np.log(c0 @ LU)) - .55, 0, 1); alt = np.where(pelo > .1, np.abs(alt) * .6, alt) * (1 - cab * .5) * 1.; alt = alt * cfg.get("relevo", 1.) - s.poro * .05 + (n3 - .5) * .10; alt[cav] = 0
+        Yl = np.log(np.maximum(cv2.GaussianBlur((col @ LU).astype(np.float32), (0, 0), px / 2000), 3e-3)); alt = np.clip(Yl - cv2.GaussianBlur(Yl, (0, 0), px / 230), -.5, .5); pelo = np.clip(-(Yl - np.log(c0 @ LU)) - .55, 0, 1); alt = np.where(pelo > .1, np.abs(alt) * .6, alt) * (1 - cab * .5) * 1.; alt = alt * cfg.get("relevo", 1.) - s.poro * .05 + (n3 - .5) * .10; alt = alt * (.35 + .65 * np.clip(w * 1.5, 0, 1)); alt[cav] = 0
         col, nn, orm = col, None, np.dstack([np.clip(ao * 1.15, 0, 1), np.clip(asp, .3, .95), np.zeros((px, px), np.float32)]).astype(np.float32)
         orm[..., 0][cav] = .03; gx, gy = cv2.Sobel(alt.astype(np.float32), cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(alt.astype(np.float32), cv2.CV_32F, 0, 1, ksize=3) / 8; nn = nrm(np.dstack([-gx * 2.6, gy * 2.6, np.ones((px, px))])) * .5 + .5
         # olho e dente
         for k in "rl":
             x, y, l = (int(q * px) for q in ILHA_OLHO[k]); ol = olho_tex(l, cfg.get("iris", (.12, .07, .045)), raio_iris=cfg.get("raio_iris", .50), semente=5 if k == "l" else 6, veia=cfg.get("veia", .5)); yy = np.arange(l)[:, None] / l; ol = ol * (1 - .45 * suave(-(yy - .47), -.02, .16))[..., None]      # sombra da palpebra de cima
-            cv2.circle(ol, (int(l * .455), int(l * .445)), max(1, int(l * .012)), (.95, .95, .95), -1, cv2.LINE_AA); ol = cv2.GaussianBlur(ol, (0, 0), .6); col[y:y + l, x:x + l] = lin(ol); orm[y:y + l, x:x + l] = (.95, .10, 0); nn[y:y + l, x:x + l] = (.5, .5, 1)
+            cv2.circle(ol, (int(l * .455), int(l * .445)), max(1, int(l * .017)), (.95, .95, .95), -1, cv2.LINE_AA); ol = cv2.GaussianBlur(ol, (0, 0), .6); col[y:y + l, x:x + l] = lin(ol); orm[y:y + l, x:x + l] = (.95, .10, 0); nn[y:y + l, x:x + l] = (.5, .5, 1)
         for k, (x, y, l, h) in ILHA_DENTE.items():
             x, y, l, h = (int(q * px) for q in (x, y, l, h)); d = lin(dente_tex(l, h, k)); col[y:y + h, x:x + l] = d; orm[y:y + h, x:x + l] = (.35, .32, 0); nn[y:y + h, x:x + l] = (.5, .5, 1)
         # sangria em volta das ilhas

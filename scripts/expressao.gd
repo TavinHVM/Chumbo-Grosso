@@ -5,6 +5,9 @@ extends RefCounted
 
 static var _moldes := {}
 var _cabeca: MeshInstance3D
+var _pelos: MeshInstance3D      ## barba e cilio acompanham a boca e a palpebra, quando o modelo traz as formas
+var _i_pisca := 0
+var _i_fala := 1
 var _proxima := 0.0
 var _falta := 0.0
 var _ritmo := 0.0
@@ -13,7 +16,17 @@ var _palpebra := 0.0
 var _sorte := RandomNumberGenerator.new()
 
 func preparar(m: MeshInstance3D, mulher: bool) -> void:
-	if m.mesh.get_surface_count() != 1 or m.mesh.get_blend_shape_count() > 0:
+	if m.mesh.get_surface_count() != 1:
+		return
+	if m.mesh.get_blend_shape_count() > 0:
+		# Cabeca feita em ferramentas/cara: as formas ja vem no arquivo, na medida daquele rosto.
+		_i_pisca = m.find_blend_shape_by_name("Pisca")
+		_i_fala = m.find_blend_shape_by_name("Fala")
+		if _i_pisca < 0 or _i_fala < 0:
+			return
+		_cabeca = m
+		_sorte.seed = m.get_instance_id()
+		_proxima = _sorte.randf_range(0.6, 4.8)
 		return
 	var chave := m.mesh.get_rid().get_id()
 	if not _moldes.has(chave):
@@ -95,6 +108,28 @@ static func _modelar(original: Mesh, mulher: bool) -> ArrayMesh:
 	m.surface_set_material(0, original.surface_get_material(0))
 	return m
 
+## Placas de barba, sobrancelha e cilio com as mesmas formas da cabeca
+func acompanhar(m: MeshInstance3D) -> void:
+	if m.mesh.get_blend_shape_count() > 0:
+		_pelos = m
+
+func _forma_em(nome: String, i: int, q: float) -> void:
+	_cabeca.set_blend_shape_value(i, q)
+	if _pelos:
+		var j := _pelos.find_blend_shape_by_name(nome)
+		if j >= 0:
+			_pelos.set_blend_shape_value(j, q)
+
+## Expressao extra que alguns modelos trazem ("sorriso"). q de 0 a 1. Devolve falso se o modelo nao tem
+func cara(nome: String, q: float) -> bool:
+	if _cabeca == null:
+		return false
+	var i := _cabeca.find_blend_shape_by_name(nome)
+	if i < 0:
+		return false
+	_forma_em(nome, i, clampf(q, 0.0, 1.0))
+	return true
+
 func falar(segundos: float) -> void:
 	_falta = segundos
 	_ritmo = 0.0
@@ -107,7 +142,7 @@ func atualizar(d: float) -> void:
 		_proxima = _sorte.randf_range(2.2, 6.3)
 	var olho := smoothstep(0.0, 0.066, -_proxima) * (1.0-smoothstep(0.085, 0.19, -_proxima))
 	if olho != _palpebra:
-		_cabeca.set_blend_shape_value(0, olho)
+		_forma_em("Pisca", _i_pisca, olho)
 		_palpebra = olho
 	if _falta <= 0.0 and _abertura == 0.0:
 		return
@@ -116,4 +151,4 @@ func atualizar(d: float) -> void:
 	var silaba := 0.46 + 0.32*sin(24.1*_ritmo) + 0.19*sin(42.3*_ritmo) + 0.09*sin(9.1*_ritmo)
 	var meta := clampf(silaba, 0.0, 0.80) * smoothstep(0.0, 0.11, _falta)
 	_abertura = move_toward(_abertura, meta, d*9.0)
-	_cabeca.set_blend_shape_value(1, _abertura)
+	_forma_em("Fala", _i_fala, _abertura)

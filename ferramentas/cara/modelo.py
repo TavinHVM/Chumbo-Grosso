@@ -36,7 +36,7 @@ def olho_tex(px=256, iris=(.16, .10, .07), abre=1.45, raio_iris=.50, semente=1, 
     for _ in range(26):
         a = r.uniform(0, 6.28); ra = np.linspace(.49, r.uniform(.30, .40), 14); w = a + np.cumsum(r.normal(0, .035, 14)); P = np.stack([.5 + ra * np.cos(w), .5 + ra * np.sin(w)], 1) * px; cv2.polylines(ve, [np.int32(P * 8)], False, float(r.uniform(.2, .8)), 1, cv2.LINE_AA, 3)
     br *= 1 - (cv2.GaussianBlur(ve, (0, 0), .7) * veia)[..., None] * np.array([.12, .5, .5], np.float32)
-    f = np.interp((t + np.pi) / (2 * np.pi) * 180, np.arange(181), np.append(q_ := r.random(180), q_[0])).astype(np.float32); ir = np.array(iris, np.float32) * (.70 + .65 * f * np.clip(q * 1.4, 0, 1) + .25 * np.exp(-((q - .52) / .16) ** 2))[..., None]; ir *= (1 - .72 * np.clip((q - .80) / .2, 0, 1) ** 1.6)[..., None]; pu = np.clip((.40 - q) * 16, 0, 1)[..., None]; ir = ir * (1 - pu) + .012 * pu
+    f = np.interp((t + np.pi) / (2 * np.pi) * 180, np.arange(181), np.append(q_ := r.random(180), q_[0])).astype(np.float32); ir = np.array(iris, np.float32) * (.70 + .65 * f * np.clip(q * 1.4, 0, 1) + .25 * np.exp(-((q - .52) / .16) ** 2))[..., None]; ir *= (1 - .72 * np.clip((q - .80) / .2, 0, 1) ** 1.6)[..., None]; pu = np.clip((.36 - q) * 16, 0, 1)[..., None]; ir = ir * (1 - pu) + .012 * pu
     m = np.clip((1.02 - q) * 11, 0, 1)[..., None]; return np.clip(br * (1 - m) + ir * m, 0, 1)
 def mais_perto(V, T, P):
     """triangulo mais perto de cada ponto e o peso dos cantos"""
