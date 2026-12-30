@@ -4,7 +4,7 @@ Aparece no instalador e no GitHub. Uma frase por linha, do jeito que você conta
 
 ## 0.9.1
 Mais espaço: Hotel, Bar do Tonho, Estação e Secretaria ficaram mais largos.
-O jogo está bem mais leve. O hotel roda perto de duas vezes mais rápido.
+O jogo está mais leve, principalmente no hotel.
 O Guto está de cara nova.
 Alguém fala com ele no armazém da Estação, e o telefone da chefia toca.
 No frigorífico tem um homem de terno olhando a carne passar.
