@@ -37,7 +37,7 @@ def _hotel(x, y, z):
 # Beco, alfaiataria, ponto e tudo mais a oeste vao junto
 def _bar(x, y, z):
     X = [(-11.1 if z > 1.5 else -12.3 if z > -5.7 else -11.5 if z > -10.155 else -12.6, -1.4)]
-    Z = [(10., 3.)] if x < -44 else [(12., 1.2), (15.55 if 7.5 < x < 11.7 else 14.98, 1.8)]
+    Z = [(10., 3.)] if x < -44 else [(12., 1.2), (15.55 if 7.5 < x < 12.9 else 14.98, 1.8)]
     return X, Z
 LINHAS = {"hotel": _hotel, "bar": _bar}
 
