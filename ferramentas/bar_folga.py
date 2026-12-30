@@ -23,7 +23,7 @@ def carrocinha(x, z, ry):
     for k, mt in enumerate(("pano_branco", "lona_v")): por(mt, dois_lados(np.array(V) + np.array([.1, 0, -.3]), [[0, 1 + (i + 1) % n, 1 + i] for i in range(n) if i % 2 == k]), (x, 0, z), r)
     for l, g in ((1, ry), (-1, ry + 180)): por("vermelho", texto("PAMONHA", "bebas", .3, .004, 0), q(0, .86, l * .374), (0, g, 0)); por("preto", texto("de sal e de doce", "yellowtail", .13, .003, 0), q(0, .66, l * .374), (0, g, 0))
     tubo("aco", catenaria(q(.45, .3, .45), (x + 1.9, .5, z + .1), .2, 12), .012, 5); sol(q(0, .75, 0), (1.6, 1.5, .85), ry)
-carrocinha(-25.6, 17.85, 176); poste(-27.8, 17.35, -1); lamp((-27.8, 5.6, 15.6), "ffb060", 13, 15, True, w=1200, alvo=(-27.8, 0, 15.4), angulo=58, **Q); banco_c(-38.2, 18.3, 180); [saco(x, z, s) for x, z, s in ((-11.9, 18.2, 1.0), (-11.3, 18.35, .8), (2.2, 18.3, 1.0))]
+carrocinha(-23.3, 17.85, 176); poste(-27.8, 17.35, -1); lamp((-27.8, 5.6, 15.6), "ffb060", 13, 15, True, w=1200, alvo=(-27.8, 0, 15.4), angulo=58, **Q); banco_c(-38.2, 18.3, 180); [saco(x, z, s) for x, z, s in ((-11.9, 18.2, 1.0), (-11.3, 18.35, .8), (2.2, 18.3, 1.0))]
 for i in range(16): jornal(-44 + rf.random() * 56, 9 + rf.random() * 9, rf.random() * 360)
 for i in range(12): lata_bebida(-44 + rf.random() * 56, 9 + rf.random() * 9, deitada=i % 3 > 0)
 # ------------------------------------------------ sobrado: a maquina de costura da dona Lazara, no canto que abriu
