@@ -9,7 +9,7 @@ const VOLTA := [
 	[Vector3(4.6, 0.05, 45.6), 0.0],            # boca da praca
 	[Vector3(22.6, 0.05, 17.4), -0.6],          # casinha da fonte
 	[Vector3(46.6, 0.05, 4.0), -1.57],          # saguao do Alencastro
-	[Vector3(57.0, 10.25, 7.6), 1.2],           # terraco
+	[Vector3(58.0, 10.25, 7.6), 1.2],           # terraco
 	[Vector3(47.6, 10.25, 2.6), 1.57],          # terraco, depois do tamandua
 	[Vector3(42.4, 0.05, 4.0), 1.57],           # de volta na calcada
 	[Vector3(-6.4, 7.65, -40.6), 0.0],          # andaime, na janela do gabinete
@@ -49,7 +49,7 @@ func nascimento() -> Array:
 
 func area_de_andar() -> AABB:
 	# os 5 cm tiram a grade de cima da quina das lajes: sem eles o corredor do Alencastro sai cortado (rodar.py caminho praca)
-	return AABB(Vector3(-43.05, -0.6, -51.05), Vector3(103, 12.6, 136))
+	return AABB(Vector3(-43.05, -0.6, -51.05), Vector3(104.0, 12.6, 136))
 
 func aviso_de_espera() -> String:
 	return "Acendendo os postes..."
@@ -480,7 +480,7 @@ func _hora_de_descer() -> void:
 	_etapa = "descida"
 	_tarefa("Descer e atravessar a praça")
 	armas_da_turma = ["ak", "pistola", "metralha", "ak"]
-	por_capanga(Vector3(54.0, 6.85, -4.0), 0.0, 11, false, "ak").acordar(1.0)
+	por_capanga(Vector3(55.0, 6.85, -4.0), 0.0, 11, false, "ak").acordar(1.0)
 	por_capanga(Vector3(50.0, 3.45, 11.5), 0.0, 10, false, "metralha")
 	por_capanga(Vector3(48.2, 0.05, 11.8), 1.6, 12, false, "spas")
 
@@ -598,18 +598,18 @@ func _roteiro() -> void:
 	gatilho(Vector3(47.2, 1, 4.0), Vector3(3.0, 3, 5.0), _entra_no_alencastro, 4)
 	if marco == 4:
 		depois.call_deferred(0.05, _entra_no_alencastro)
-	gatilho(Vector3(54.0, 4.4, 5.0), Vector3(5.0, 2.6, 6.0), func() -> void:
+	gatilho(Vector3(55.0, 4.4, 5.0), Vector3(5.0, 2.6, 6.0), func() -> void:
 		if marco < 5:
 			por_capanga(Vector3(49.6, 3.45, 2.2), 0.4, 9, false, "revolver")
 			por_capanga(Vector3(50.6, 3.45, -5.8), 1.4, 12, false, "metralha", 100.0))
-	gatilho(Vector3(54.0, 7.8, 5.0), Vector3(5.0, 2.6, 6.0), func() -> void:
+	gatilho(Vector3(55.0, 7.8, 5.0), Vector3(5.0, 2.6, 6.0), func() -> void:
 		if marco < 5:
 			var a := por_capanga(Vector3(50.8, 6.85, 4.4), 1.2, 10, false, "ak")
 			a.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Fuzil russo na mão de segurança de cervejaria.\nAnotado.", 2.4]]))
 			por_capanga(Vector3(47.4, 6.85, -4.6), 0.4, 11, false, "pistola").gesto_fixo = "bebe"
 			por_capanga(Vector3(50.4, 6.85, -3.4), 0.2, 9, false, "metralha"))
-	gatilho(Vector3(57.4, SOB + 1, 7.4), Vector3(3.4, 2.6, 2.8), _no_terraco, 5)
-	gatilho(Vector3(56.0, 8.8, 13.6), Vector3(6.0, 3, 2.6), func() -> void:
+	gatilho(Vector3(58.4, SOB + 1, 7.4), Vector3(3.4, 2.6, 2.8), _no_terraco, 5)
+	gatilho(Vector3(57.0, 8.8, 13.6), Vector3(6.0, 3, 2.6), func() -> void:
 		if _etapa == "cido":
 			conversa([["GUTO: Senhora?", 0.6], ["CELINE: Nada ainda.", 1.8]], _hora_de_descer))
 	gatilho(Vector3(-15.4, 1.2, -39.6), Vector3(9.0, 3, 5.0), func() -> void:
@@ -736,11 +736,11 @@ func _no_terraco() -> void:
 	_tarefa("Abrir a caixa-d'água")
 	if _palanque.is_empty():
 		_plateia()
-	usavel(Vector3(56.2, SOB + 1.2, -5.2), "Puxar a boia", func() -> void:
-		Som.em("fri_vapor", Vector3(56.8, SOB + 1.4, -6.0), -8.0, 0.6)
-		var e := _peca("estojo", Vector3(54.9, SOB + 0.02, -4.2), 40)
+	usavel(Vector3(57.2, SOB + 1.2, -5.2), "Puxar a boia", func() -> void:
+		Som.em("fri_vapor", Vector3(57.8, SOB + 1.4, -6.0), -8.0, 0.6)
+		var e := _peca("estojo", Vector3(55.9, SOB + 0.02, -4.2), 40)
 		Cenario.por_peca(e, "estojo_p", Transform3D.IDENTITY, PECAS)
-		arma_no_chao("awm", Vector3(54.9, SOB + 0.45, -4.2), 40)
+		arma_no_chao("awm", Vector3(55.9, SOB + 0.45, -4.2), 40)
 		conversa([["Guardei aqui em maio.\nNinguém abre caixa-d'água.", 2.8]], _pediu_o_bicho), 2.6)
 
 func _pediu_o_bicho() -> void:
