@@ -140,7 +140,7 @@ Fase 5. Praça Cívica
 5006  Apagaram os postes.
 5013  Tá vendo ele?
 5025  Moça?
-5040  Tem um bicho de oito metros na minha frente.
+5040  Tem um tamanduá de oito metros na minha frente e um monte de homem embaixo.
 
 Fase 6. Secretaria do Frio
 6001  Senha 88. Fiz que não vi.
@@ -324,36 +324,36 @@ Fase 4. Frigorífico
 4046  Não esqueci.
 
 Fase 5. Praça Cívica
-5001  O fusível aguenta duas chaves. São três. Brasil.
+5001  São três chaves. O fusível aguenta duas.
 5003  Senhora.
 5005  Agora estou.
-5007  Apaguei. Vá quando a água subir.
-5010  Quatro cabos. A seguradora vai pedir foto.
-5011  Atirador que fuma avisa onde está.
+5007  Fui eu. Ande quando ouvir a fonte.
+5010  Quatro tiros. Nenhum em gente.
+5011  Telhado da Secretaria. Uma brasa de cigarro.
 5012  Se eu contar, ele entra gritando.
 5014  Nada ainda.
-5015  Meu pai dizia que mentira pequena também ocupa porão.
+5015  O resto eu só não tinha contado. Isto foi mentira.
 5016  Sete meses olhando pra foto dele. Pessoalmente ele é mais cansado.
 5017  Ele não sabe o nome de nenhum dos três do bar. Também não perguntou.
 5018  Lourival, Tião, Quirino. Iam me encontrar às quatro. O jornal diz que nenhum saiu do bar.
-5019  Aristeu Vilarinho. A mesma assinatura liberou o navio em 88. Subiu na vida.
-5020  Aqui embaixo ninguém mais ia aplaudir de pé.
-5021  Aluguei em cima de um alfaiate. Ele mede todo mundo e nunca perguntou o meu tamanho.
+5019  Aristeu Vilarinho. A mesma assinatura liberou a carga do navio em 1988.
+5020  A praça ficou quieta. Faltava a janela do gabinete.
+5021  Aluguei este quarto em abril, em cima de um alfaiate. Paguei oito meses adiantados. Ele não perguntou nada.
 5022  Dezesseis postes, nove guardas. Dois dormindo.
-5023  De noite a praça é uma pergunta com lanterna. O quadro de luz fica na casinha da fonte.
-5024  Fuzil russo em segurança de cerveja. Anotado.
-5026  O Guto ia pelo porão, atrás do irmão. Eu ia pela janela, atrás de uma assinatura.
-5027  Terceiro andar. Carpete, bandeira e bombom. O dinheiro público tem cheiro de licor.
-5028  Ele mandou pintar o retrato antes da obra ficar pronta. A obra é o retrato.
-5029  Licor de cereja. Guardei dois. Um pra mim, um pra perícia.
+5023  Lanternas entre as árvores. Com os postes acesos não passo. O quadro de luz fica na casinha da fonte.
+5024  Fuzil russo na mão de segurança de cervejaria. Anotado.
+5026  O Guto entrava pelo porão, atrás do irmão. Eu ia pro terceiro andar. Não avisei.
+5027  O gabinete do secretário. O carpete ainda cheirava a cola.
+5028  Em 88 ele carimbava papel num balcão do porto. Agora tem retrato a óleo.
+5029  Bombom de licor de cereja. Meu pai trazia uma caixa igual, na volta de Hamburgo.
 5037  O velho da Estação. Ele me viu na caixa-d'água. Foi o único.
-5038  Edifício Alencastro. Dentista, contador, cartomante. Três jeitos de receber notícia ruim.
-5039  Todo mundo revista gaveta. Ninguém revista boia.
-5041  Vai deixar de ter.
-5042  Dez homens no palanque. Quatro cabos. Prefiro cabo.
-5044  Embaixo da lona as lanternas andavam feito vaga-lume em saco de pão.
-5045  Bombom de licor em cima, onze desertores embaixo. A mesma gaveta.
-5046  O nome do meu pai era o quarto.
+5038  Edifício Alencastro. Só consultório, vazio de noite. Do terraço se vê a praça inteira.
+5039  Guardei aqui em maio. Ninguém abre caixa-d'água.
+5041  Estou vendo. Fique onde está.
+5042  Dez homens no palanque, quatro cabos no bicho. Fico com os cabos.
+5044  Embaixo da lona as lanternas ainda se mexiam. Eles iam achar a saída logo.
+5045  A gaveta não estava trancada. Ele nunca achou que viesse alguém.
+5046  Harlan Bay, dezembro de 1988.
 
 Quadrinho C
 9046  Mão no volante. O caderno, o senhor passa pra trás.
@@ -505,7 +505,7 @@ Fase 4. Frigorífico
 
 Fase 5. Praça Cívica
 5030  Esse aqui me deu aula.
-5032  História. Tirei seis.
+5032  História. Passei de ano por causa dele.
 5034  O papel fala "local adequado".
 5036  É um buraco, Garapa.
 
@@ -672,7 +672,7 @@ GUARDA  (3 falas)
 
 Fase 5. Praça Cívica
 5008  Ô, o coreto apagou! Vou lá ver.
-5009  Quem apagou? / Foi o bicho, uai! O bicho deitou!
+5009  Caiu tudo em cima da gente! / Nélson! Cadê o Nélson?
 
 Fase 6. Secretaria do Frio
 6002  Cem! Quem é cem?

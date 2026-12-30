@@ -238,7 +238,7 @@ func _virar_chave(nome: String) -> void:
 	if not _chave[nome] and ligadas >= 2:
 		Efeitos.faisca((_facas[nome] as Node3D).position, Vector3.UP)
 		Som.em("tambor", (_facas[nome] as Node3D).position, 0.0, 0.6)
-		conversa([["O fusível aguenta duas chaves. São três. Brasil.", 2.6]])
+		conversa([["São três chaves. O fusível aguenta duas.", 2.6]])
 		return
 	_chave[nome] = not _chave[nome]
 	_mostrar_facas()
@@ -258,7 +258,7 @@ func _virar_chave(nome: String) -> void:
 		_tarefa("Subir no Alencastro")
 		_preparar_portaria()
 		conversa([["GUTO: Moça, tá me ouvindo?", 0.8], ["CELINE: Senhora.", 0.8], ["GUTO: Senhora, tá me ouvindo?", 0.9], ["CELINE: Agora estou.", 1.0],
-			["GUTO: Apagaram os postes.", 0.9], ["CELINE: Apaguei. Vá quando a água subir.", 2.0]])
+			["GUTO: Apagaram os postes.", 0.9], ["CELINE: Fui eu. Ande quando ouvir a fonte.", 2.0]])
 		Som.tocar("pra_radio", -8.0)
 
 func _mudar_postes(calado := false) -> void:
@@ -398,9 +398,9 @@ func _deita() -> void:
 				for k in 7:
 					Efeitos.poeira_chao(Vector3(-6.0 + k * 2.2, 1.25, -24.6)))
 			t.tween_property(_murcho, "quando", float(_murcho.quadros), 3.0)},
-		{"de": Vector3(3.0, 11.6, -14.0), "ate": Vector3(2.0, 12.4, -13.0), "pra": Vector3(0, 1.6, -28), "lente": 52, "dur": 2.6, "fala": "GUARDA: Quem apagou?\nGUARDA: Foi o bicho, uai! O bicho deitou!", "folga": 1.4},
+		{"de": Vector3(3.0, 11.6, -14.0), "ate": Vector3(2.0, 12.4, -13.0), "pra": Vector3(0, 1.6, -28), "lente": 52, "dur": 2.6, "fala": "GUARDA: Caiu tudo em cima da gente!\nGUARDA: Nélson! Cadê o Nélson?", "folga": 1.4},
 	], func() -> void:
-		conversa([["Quatro cabos. A seguradora vai pedir foto.", 2.4]], _o_da_brasa))
+		conversa([["Quatro tiros. Nenhum em gente.", 2.4]], _o_da_brasa))
 
 ## Sobra um no telhado da Secretaria. Quem fuma avisa onde esta
 func _o_da_brasa() -> void:
@@ -423,7 +423,7 @@ func _o_da_brasa() -> void:
 		# A cena depende do atirador. Os homens do palanque podem continuar vivos.
 		_etapa = ""
 		depois(3.0, _ve_o_cido))
-	conversa([["Atirador que fuma avisa onde está.", 2.6]])
+	conversa([["Telhado da Secretaria. Uma brasa de cigarro.", 2.6]])
 	_etapa = "brasa"
 	depois(9.0, func() -> void:
 		if is_instance_valid(c) and c.estado != Capanga.Estado.MORTO:
@@ -466,7 +466,7 @@ func _ve_o_cido() -> void:
 		var u := {}
 		u = usavel(jogador.global_position + Vector3.UP * 1.2, "Contar pra ele", func() -> void:
 			Som.tocar("pra_radio", -8.0)
-			conversa([["CELINE: Nada ainda.", 2.2], ["Meu pai dizia que mentira pequena\ntambém ocupa porão.", 2.8]], _hora_de_descer), 40.0)
+			conversa([["CELINE: Nada ainda.", 2.2], ["O resto eu só não tinha contado.\nIsto foi mentira.", 2.8]], _hora_de_descer), 40.0)
 		u["pos"] = jogador.global_position + jogador._dir_mundo(Vector2(0, 1)) * 0.2 + Vector3.UP * 1.2)
 
 func _hora_de_descer() -> void:
@@ -540,7 +540,7 @@ func _quarto() -> void:
 	bilhete(Vector3(19.4, 0.51, 75.45), "CARTA", "Dona Celine,\nquinta, quatro da manhã, Estação, armazém 2.\nTrês amigos levam o meu irmão:\nLourival, Tião e Quirino.\nFoi ele quem fechou o seu caminhão.\nEle não sabe de nada. Deixa que eu conto.\n\n                                   F.", 20, func() -> void:
 		conversa([["Lourival, Tião, Quirino. Iam me encontrar às quatro.\nO jornal diz que nenhum saiu do bar.", 3.4]]))
 	bilhete(Vector3(18.95, 0.80, 72.72), "OFÍCIO 212", "Autorizo a entrada, à 0h, pelos fundos,\nde cinco servidores e um detido.\n\nAristeu Vilarinho\nSecretário Extraordinário do Frio", -8, func() -> void:
-		conversa([["Aristeu Vilarinho. A mesma assinatura\nliberou o navio em 88. Subiu na vida.", 3.2]]))
+		conversa([["Aristeu Vilarinho. A mesma assinatura\nliberou a carga do navio em 1988.", 3.2]]))
 
 # ------------------------------------------------------------------ roteiro
 
@@ -553,7 +553,7 @@ func nova_onda() -> void:
 func onda_limpa() -> void:
 	match _etapa:
 		"praca":
-			tela.narrar("Aqui embaixo ninguém mais ia aplaudir de pé.", 2.4)
+			tela.narrar("A praça ficou quieta. Faltava a janela do gabinete.", 2.4)
 
 func abertura() -> void:
 	if marco < 2:
@@ -563,7 +563,7 @@ func abertura() -> void:
 	match marco:
 		0:
 			_tarefa("Olhar o que tem na parede")
-			tela.narrar("Aluguei em cima de um alfaiate. Ele mede todo mundo\ne nunca perguntou o meu tamanho.", 3.2)
+			tela.narrar("Aluguei este quarto em abril, em cima de um alfaiate.\nPaguei oito meses adiantados. Ele não perguntou nada.", 3.2)
 		1: _tarefa("Chegar na praça sem barulho")
 		2: _tarefa("Apagar os postes")
 		3: _tarefa("Subir no Alencastro")
@@ -592,7 +592,7 @@ func _roteiro() -> void:
 		for c in _rondas:
 			if is_instance_valid(c):
 				c.aguarda_entrada = false
-		tela.narrar("De noite a praça é uma pergunta com lanterna.\nO quadro de luz fica na casinha da fonte.", 3.0), 2)
+		tela.narrar("Lanternas entre as árvores. Com os postes acesos não passo.\nO quadro de luz fica na casinha da fonte.", 3.0), 2)
 	if marco == 2 or marco == 3:
 		depois.call_deferred(0.05, _guardas_da_praca)
 	gatilho(Vector3(47.2, 1, 4.0), Vector3(3.0, 3, 5.0), _entra_no_alencastro, 4)
@@ -605,7 +605,7 @@ func _roteiro() -> void:
 	gatilho(Vector3(54.0, 7.8, 5.0), Vector3(5.0, 2.6, 6.0), func() -> void:
 		if marco < 5:
 			var a := por_capanga(Vector3(50.8, 6.85, 4.4), 1.2, 10, false, "ak")
-			a.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Fuzil russo em segurança de cerveja. Anotado.", 2.4]]))
+			a.caiu.connect(func(_c: Capanga, _t: String) -> void: conversa([["Fuzil russo na mão de segurança de cervejaria.\nAnotado.", 2.4]]))
 			por_capanga(Vector3(47.4, 6.85, -4.6), 0.4, 11, false, "pistola").gesto_fixo = "bebe"
 			por_capanga(Vector3(50.4, 6.85, -3.4), 0.2, 9, false, "metralha"))
 	gatilho(Vector3(57.4, SOB + 1, 7.4), Vector3(3.4, 2.6, 2.8), _no_terraco, 5)
@@ -613,14 +613,14 @@ func _roteiro() -> void:
 		if _etapa == "cido":
 			conversa([["GUTO: Moça?", 0.6], ["CELINE: Nada ainda.", 1.8]], _hora_de_descer))
 	gatilho(Vector3(-15.4, 1.2, -39.6), Vector3(9.0, 3, 5.0), func() -> void:
-		tela.narrar("O Guto ia pelo porão, atrás do irmão.\nEu ia pela janela, atrás de uma assinatura.", 3.2))
+		tela.narrar("O Guto entrava pelo porão, atrás do irmão.\nEu ia pro terceiro andar. Não avisei.", 3.2))
 	gatilho(Vector3(-7.0, 8.4, -40.6), Vector3(4.6, 2.6, 2.4), func() -> void:
 		_tarefa("Achar a gaveta")
-		tela.narrar("Terceiro andar. Carpete, bandeira e bombom.\nO dinheiro público tem cheiro de licor.", 3.0), 8)
+		tela.narrar("O gabinete do secretário.\nO carpete ainda cheirava a cola.", 3.0), 8)
 	usavel(Vector3(-1.8, 9.4, -49.6), "Olhar o retrato", func() -> void:
-		tela.narrar("Ele mandou pintar o retrato antes da obra ficar pronta.\nA obra é o retrato.", 3.0), 2.4, true)
+		tela.narrar("Em 88 ele carimbava papel num balcão do porto.\nAgora tem retrato a óleo.", 3.0), 2.4, true)
 	usavel(Vector3(-1.0, 8.4, -47.9), "Bombom", func() -> void:
-		tela.narrar("Licor de cereja. Guardei dois.\nUm pra mim, um pra perícia.", 2.6), 1.3)
+		tela.narrar("Bombom de licor de cereja.\nMeu pai trazia uma caixa igual, na volta de Hamburgo.", 2.6), 1.3)
 	usavel(Vector3(-2.7, 8.1, -48.4), "Abrir a gaveta", _gaveta, 1.5)
 	cafezinho(Vector3(49.0, 1.12, -1.0))
 	cafezinho(Vector3(48.2, 7.6, -6.3))
@@ -648,7 +648,7 @@ func _papo_da_perua() -> void:
 	if jogador.global_position.distance_to(Vector3(-6.4, 0, 60)) > 17.0:
 		depois(1.5, _papo_da_perua)
 		return
-	conversa([["BOLETO: Esse aqui me deu aula.", 0.7], ["GARAPA: Aula de quê?", 0.7], ["BOLETO: História. Tirei seis.", 1.0], ["GARAPA: E pra onde é pra levar?", 0.7],
+	conversa([["BOLETO: Esse aqui me deu aula.", 0.7], ["GARAPA: Aula de quê?", 0.7], ["BOLETO: História. Passei de ano por causa dele.", 1.0], ["GARAPA: E pra onde é pra levar?", 0.7],
 		["BOLETO: O papel fala \"local adequado\".", 0.9], ["GARAPA: Isso é onde?", 0.8], ["BOLETO: É um buraco, Garapa.", 1.6]], _vai_a_perua)
 
 func _cena_da_perua() -> void:
@@ -730,7 +730,7 @@ func _entra_no_alencastro() -> void:
 	for c in _portaria:
 		if is_instance_valid(c):
 			c.aguarda_entrada = false
-	tela.narrar("Edifício Alencastro. Dentista, contador, cartomante.\nTrês jeitos de receber notícia ruim.", 3.0)
+	tela.narrar("Edifício Alencastro. Só consultório, vazio de noite.\nDo terraço se vê a praça inteira.", 3.0)
 
 func _no_terraco() -> void:
 	_tarefa("Abrir a caixa-d'água")
@@ -741,12 +741,12 @@ func _no_terraco() -> void:
 		var e := _peca("estojo", Vector3(54.9, SOB + 0.02, -4.2), 40)
 		Cenario.por_peca(e, "estojo_p", Transform3D.IDENTITY, PECAS)
 		arma_no_chao("awm", Vector3(54.9, SOB + 0.45, -4.2), 40)
-		conversa([["Todo mundo revista gaveta. Ninguém revista boia.", 2.8]], _pediu_o_bicho), 2.6)
+		conversa([["Guardei aqui em maio.\nNinguém abre caixa-d'água.", 2.8]], _pediu_o_bicho), 2.6)
 
 func _pediu_o_bicho() -> void:
 	_tarefa("Soltar os cabos do tamanduá  0/4")
 	Som.tocar("pra_radio", -8.0)
-	conversa([["GUTO: Tem um bicho de oito metros na minha frente.", 1.2], ["CELINE: Vai deixar de ter.", 1.6], ["Dez homens no palanque. Quatro cabos. Prefiro cabo.", 2.6]],
+	conversa([["GUTO: Tem um tamanduá de oito metros na minha frente\ne um monte de homem embaixo.", 1.2], ["CELINE: Estou vendo. Fique onde está.", 1.6], ["Dez homens no palanque, quatro cabos no bicho.\nFico com os cabos.", 2.6]],
 		func() -> void: tela.narrar("5 pega o rifle. C olha pela luneta.", 3.0))
 
 var _da_travessia: Array[Capanga] = []
@@ -775,12 +775,12 @@ func _travessia() -> void:
 	for c in _da_travessia:
 		if is_instance_valid(c):
 			c.aguarda_entrada = false
-	conversa([["Embaixo da lona as lanternas andavam\nfeito vaga-lume em saco de pão.", 3.0]])
+	conversa([["Embaixo da lona as lanternas ainda se mexiam.\nEles iam achar a saída logo.", 3.0]])
 
 func _gaveta() -> void:
 	jogador.ativo = false
 	Som.tocar("papel", -4.0)
-	conversa([["Bombom de licor em cima, onze desertores embaixo.\nA mesma gaveta.", 0.6], ["O nome do meu pai era o quarto.", 0.4]], func() -> void: ir_para_fase("quadrinho:secretaria"))
+	conversa([["A gaveta não estava trancada.\nEle nunca achou que viesse alguém.", 0.6], ["Harlan Bay, dezembro de 1988.", 0.4]], func() -> void: ir_para_fase("quadrinho:secretaria"))
 
 ## Quem esta no palanque tambem reage a quem chega pelo chao
 func _acordar_palanque() -> void:
