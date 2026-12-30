@@ -23,8 +23,8 @@ BLOCO = 256 << 20                                    # o GitHub aceita ate 2 GB 
 MIN, MEDIA, MAX = 256 << 10, 20, 4 << 20             # corte: de 256 KB a 4 MB, media perto de 1 MB (2^20)
 VOLTAS = 600_000
 # segunda trava, igual a do gancho do git. A primeira e o proprio .gitignore
-PRIVADO = re.compile(r"gente/r_|gente/tex/[a-z0-9]+_r_|gente/(heroi|celine|cido|quintela)\.glb|cabeca_(heroi|celine|cido|quintela)|(^|/)quadrinhos/|(^|/)tex/fotos\.|foto_real|(^|/)fotos/|(^|/)privado/|rosto_", re.I)
-PRIVADO_IMPORTADO = re.compile(r"^(r_|[a-z0-9]+_r_[a-z]|(heroi|celine|cido|quintela)\.glb|cabeca_(heroi|celine|cido|quintela)|fotos\.jpg|foto_real)", re.I)
+PRIVADO = re.compile(r"gente/r_|gente/tex/[a-z0-9]+_r_|gente/(heroi|celine|cido|quintela)\.glb|(cabeca|fio)_(heroi|celine|cido|quintela)|(^|/)quadrinhos/|(^|/)tex/fotos\.|foto_real|(^|/)fotos/|(^|/)privado/|rosto_", re.I)
+PRIVADO_IMPORTADO = re.compile(r"^(r_|[a-z0-9]+_r_[a-z]|(heroi|celine|cido|quintela)\.glb|(cabeca|fio)_(heroi|celine|cido|quintela)|fotos\.jpg|foto_real)", re.I)
 DO_MOTOR = {"project.binary", ".godot/uid_cache.bin", ".godot/global_script_class_cache.cfg", ".godot/extension_list.cfg"}
 
 class Barrado(SystemExit): pass
