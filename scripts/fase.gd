@@ -570,7 +570,7 @@ func conversa(falas: Array, no_fim := Callable()) -> void:
 		if String(f[0]).begins_with(jogador.quem.to_upper() + ":"):
 			jogador.boneco.expressao.falar(tempo)
 		else:
-			var nome := String(f[0]).get_slice(":", 0).to_lower()
+			var nome := String(f[0]).get_slice(":", 0).to_lower().replace("í", "i").replace("á", "a").replace("ã", "a").replace("é", "e")
 			for t: Node in get_tree().get_nodes_in_group("parados"):
 				if t is Travado and (t as Travado).corpo == nome and (t as Travado).jeito == Travado.Jeito.NORMAL:
 					(t as Travado).falar(tempo)
@@ -609,9 +609,10 @@ func segredo(pos: Vector3, texto: String, codigo: String, faz: Callable, errou :
 	if resolvidos.has(texto):
 		faz.call_deferred()
 		return
-	var u := {}
+	# a ficha nasce antes da conta: a conta guarda a ficha que existe na hora em que e escrita, e a vazia nunca desligava nada
+	var u := usavel(pos, texto, Callable(), 1.5, true)
 	var erros := [0]
-	u = usavel(pos, texto, func() -> void:
+	u["faz"] = func() -> void:
 		tela.pedir_senha(codigo.length(), func(t: String) -> void:
 			if t == codigo:
 				u["ligado"] = false
@@ -623,7 +624,7 @@ func segredo(pos: Vector3, texto: String, codigo: String, faz: Callable, errou :
 				erros[0] += 1
 				Som.tocar("vazio", -4.0, 0.7)
 				if errou.is_valid():
-					errou.call(erros[0])), 1.5, true)
+					errou.call(erros[0]))
 
 func arma_no_chao(tipo: String, pos: Vector3, giro := 0.0) -> ArmaSolta:
 	var a := ArmaSolta.new()
@@ -1035,7 +1036,8 @@ func _escolher_sombras() -> void:
 	for l in _luzes_de_gente:
 		if is_instance_valid(l):
 			var d := l.global_position.distance_to(p)
-			notas.append([l.light_energy * maxf(0.0, 1.0 - d / l.omni_range) / (0.6 + d) if d < l.omni_range else -d * 0.01, l])
+			# quem ja faz sombra leva folga: duas lampadas parecidas ficavam se revezando e a sombra piscava
+			notas.append([l.light_energy * maxf(0.0, 1.0 - d / l.omni_range) / (0.6 + d) * (1.25 if l.shadow_enabled else 1.0) if d < l.omni_range else -d * 0.01, l])
 	notas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	var quantas: int = [1, 2, 4][Ajustes.sombra] if Grafico.forte else 1
 	for i in notas.size():
@@ -1056,6 +1058,6 @@ func _process(delta: float) -> void:
 			var falha: float = p[2]
 			var l: Light3D = p[0]
 			var alvo: float = p[1]
-			if sin(_relogio * 2.3) + sin(_relogio * 5.7) > 1.55 - falha and randf() < 0.5:
+			if sin(_relogio * 2.3) + sin(_relogio * 5.7) > 1.55 - falha and randf() < 1.0 - pow(0.5, delta * 60.0):
 				alvo *= 0.25
 			l.light_energy = lerpf(l.light_energy, alvo, 0.6)

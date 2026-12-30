@@ -72,7 +72,7 @@ func _pisos() -> void:
 func _portas() -> void:
 	porta(Vector3(-7.15, 0, -7.94), 90, false)                       # saguao > chefia
 	porta(Vector3(-10.16, 0, -5.15), 0, false, "porta_clara")         # chefia > bilheteria
-	porta(Vector3(-12.86, 0, -11.15), 0, marco < 2, VERDE)           # chefia > plataforma
+	porta(Vector3(-12.86, 0, -11.15), 0, marco < 3 and not resolvidos.has("Abrir a gaveta das chaves"), VERDE)           # chefia > plataforma
 	_corpo_portao = StaticBody3D.new()
 	_corpo_portao.position = Vector3(21.75, 0, -11.38)
 	add_child(_corpo_portao)
