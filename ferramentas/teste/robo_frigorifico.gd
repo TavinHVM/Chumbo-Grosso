@@ -22,7 +22,7 @@ var pausa := 0
 
 func _initialize() -> void:
 	if longo:
-		seed(713)
+		seed(int(OS.get_environment("SEMENTE")) if OS.has_environment("SEMENTE") else 713)
 	node_added.connect(vigia_nasce); process_frame.connect(vigia_olha)
 	for p in OS.get_environment("ROTA").split(";",false):
 		var b=p.split(",",false); var e=0; if b[-1]=="E": e=1; b.remove_at(b.size()-1)

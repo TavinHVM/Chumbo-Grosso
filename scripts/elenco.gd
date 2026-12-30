@@ -14,6 +14,7 @@ static func montar_um(nome: String, onde: Node) -> void:
 	devolver(b)
 
 static func devolver(b: Boneco) -> void:
+	b.transform = Transform3D.IDENTITY       # quem posou pra lente voltava com o corpo longe do dono
 	if not _prontos.has(b._nome):
 		_prontos[b._nome] = []
 	_prontos[b._nome].append(b)

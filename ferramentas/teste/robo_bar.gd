@@ -3,7 +3,7 @@ extends SceneTree
 var F; var q=0; var j; var cena; var preso=0; var ult=Vector3.ZERO; var et=-1; var pagos=0; var visto={}; var falou=""; var parado_em=0; var usou=0
 func _initialize() -> void:
 	if OS.get_environment("CAMPANHA") == "1":
-		seed(713)
+		seed(int(OS.get_environment("SEMENTE")) if OS.has_environment("SEMENTE") else 713)
 	node_added.connect(vigia_nasce); process_frame.connect(vigia_olha)
 	F=load("res://scripts/fase.gd"); F.pular_menu=true; F.marco=int(OS.get_environment("MARCO")) if OS.get_environment("MARCO")!="" else 0
 	change_scene_to_file("res://cenas/boteco.tscn")
@@ -32,7 +32,7 @@ func _process(_d)->bool:
 	if q<30: return false
 	if cena.tela._frase.text!=falou: falou=cena.tela._frase.text; print("   \"",falou.replace("\n"," "),"\"")
 	if cena.etapa!=et: et=cena.etapa; print("ETAPA ",et," quadro ",q," (",q/60,"s) vida ",int(j.vida)," pagos ",pagos," balas ",j.balas," armas ",j.armas.keys()," marco ",F.marco," vivos ",cena._vivos); parado_em=q
-	if q-parado_em>60*150: print("TRAVOU na etapa ",et," em ",j.global_position," vivos ",cena._vivos); for c in get_nodes_in_group("capangas"): print("   vivo ",c.global_position," estado ",c.estado," de_paz ",c.de_paz)
+	if q-parado_em>60*150: print("TRAVOU na etapa ",et," em ",j.global_position," vivos ",cena._vivos); for c in get_nodes_in_group("capangas"): print("   vivo ",c.global_position," estado ",c.estado," de_paz ",c.de_paz," ve ",c._enxerga()," vida ",c.vida," mira ",j._mira_mundo," balas ",j.balas," arma ",c.arma)
 	if q-parado_em>60*150: return true
 	if j.estado==4: print("MORREU ",j.global_position); return true
 	if j.vida<45: j.vida=100; pagos+=1
