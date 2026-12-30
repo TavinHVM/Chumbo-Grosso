@@ -149,6 +149,8 @@ func area_de_andar() -> AABB:
 func aviso_de_espera() -> String:
 	return "Descongelando..."
 
+func elenco() -> Dictionary: return super().merged({5: 2, 13: 1, 14: 3})
+
 func camera_do_menu() -> Array:
 	return [Vector3(-3.4, 1.0, 14.5), Vector3(2.0, 4.6, 0), 60.0]
 

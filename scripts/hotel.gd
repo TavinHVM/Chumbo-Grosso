@@ -73,6 +73,8 @@ func aviso_de_espera() -> String:
 func bagagem() -> Dictionary:
 	return {"pistola": 2, "spas": 1}
 
+func elenco() -> Dictionary: return super().merged({5: 2, 13: 1})
+
 func camera_do_menu() -> Array:
 	return [Vector3(10.6, 1.1, 11.9), Vector3(-3.6, 6.6, 0), 66.0]
 

@@ -46,6 +46,8 @@ func area_de_andar() -> AABB:
 func aviso_de_espera() -> String:
 	return "Aguarde ser chamado..."
 
+func elenco() -> Dictionary: return super().merged({14: 2})
+
 func camera_do_menu() -> Array:
 	return [Vector3(3.6, 1.5, -0.8), Vector3(-6.0, 4.4, -9.0), 62.0]
 

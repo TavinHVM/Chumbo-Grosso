@@ -46,6 +46,8 @@ func area_de_andar() -> AABB:
 func aviso_de_espera() -> String:
 	return "Choveu dois dias..."
 
+func elenco() -> Dictionary: return super().merged({13: 1, 14: 2})
+
 func camera_do_menu() -> Array:
 	return [Vector3(1.0, 1.2, -4.0), Vector3(-0.4, 1.4, -26), 62.0]
 

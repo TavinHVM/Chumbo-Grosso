@@ -118,6 +118,8 @@ func _tarefa(t: String) -> void:
 func nova_onda() -> void:
 	pass       # aqui ninguem chega em onda: cada comodo tem os seus
 
+func elenco() -> Dictionary: return super().merged({13: 1})
+
 func camera_do_menu() -> Array:
 	return [Vector3(3.4, 0.9, 10.6), Vector3(-0.6, 5.4, 0), 58.0]
 
