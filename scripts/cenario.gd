@@ -193,6 +193,11 @@ static func montar(pai: Node3D, arquivo: String) -> void:
 		mi.layers = CAMADA
 		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_") or nome == "carimbo" or nome.begins_with("pixo_"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			# miudeza de longe some na neblina de qualquer jeito
+			var tam := (mi.get_aabb().size * mi.scale).length()
+			if tam < 3.0:
+				mi.visibility_range_end = clampf(tam * 34.0, 24.0, 80.0)
 	for r: Array in sombra.get("retalhos", []):
 		var s := MeshInstance3D.new()
 		s.name = "fixo_%s_sombra" % r[0]
