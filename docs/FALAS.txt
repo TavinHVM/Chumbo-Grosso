@@ -15,7 +15,7 @@ Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (252 falas)
+GUTO  (251 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
@@ -139,7 +139,7 @@ Fase 5. Praça Cívica
 5004  Senhora, tá me ouvindo?
 5006  Apagaram os postes.
 5013  Tá vendo ele?
-5025  Moça?
+5025  Senhora?
 5040  Tem um tamanduá de oito metros na minha frente e um monte de homem embaixo.
 
 Fase 6. Secretaria do Frio
@@ -210,8 +210,7 @@ Quadrinho A1
 9005  15 de dezembro de 1988. O motorista era o Cido, meu irmão caçula.
 9007  Chovia e tinha onze caminhões na fila.
 9008  Lacrei. Número 4471.
-9009  Ele pôs o casaco dele nas minhas costas. Disse que ia esfriar.
-9010  Na volta ele pegava.
+9009  Pôs o casaco nas minhas costas e foi embora.
 
 Quadrinho A2
 9011  Acharam o caminhão de manhã, no fundo de uma pedreira.
@@ -221,11 +220,11 @@ Quadrinho A2
 9015  Quem usa trava onde estiver. Tem um rapaz no ponto desde terça.
 9016  Os bares foram fechando. A cervejaria Tamanduá emprestava a geladeira.
 9017  Depois ficava com o bar.
-9018  Em novembro, um dono de bar ligou pro compadre às três da manhã.
+9018  Em novembro, um dono de bar da Rua 8 ligou pro compadre de madrugada.
 9019  Era isca. Acharam os dois na calçada.
 
 Quadrinho A3
-9020  Eu larguei o posto. Vigio um silo de soja, de noite. Ela não foge.
+9020  Larguei o posto naquela semana. Hoje vigio um silo de soja, de noite.
 9021  Quinta-feira, duas e meia da manhã. Fazia seis anos certos.
 9023  Que gente, Tonho?
 9024  A linha morreu. Vinte anos de bar e ele nunca tinha me ligado.
@@ -242,7 +241,7 @@ Quadrinho L
 9033  E o número no lacre era o meu. Quem ia ter que explicar era eu.
 9034  Sobrou um canhoto da Estação e um nome num bilhete. Finado.
 9035  Ele tinha o lacre do Cido e tinha usado o telefone do Tonho pra me chamar.
-9036  Errei a chave na ignição três vezes. Era raiva.
+9036  Errei a chave na ignição três vezes.
 
 Quadrinho F
 9037  Caroço em saco de quilo, com lacre de chumbo na boca.
@@ -254,13 +253,13 @@ Quadrinho F
 9043  Era o mesmo F.
 
 Quadrinho C
-9044  No armazém, um tiro que eu não dei tinha salvado as minhas costas.
+9044  No armazém, um tiro que não foi meu tinha salvado as minhas costas.
 9045  Entrei no carro pensando nisso.
 9048  Vi muita gente hoje.
 9049  Ela leu o número do lacre duas vezes. Depois olhou as minhas mãos.
-9050  Achei que ia atirar. Ela também achou.
-9051  Levou o caderno e me deixou vivo. Não explicou nenhum dos dois.
-9052  Esqueceu a caixa de fósforo que marcava a página.
+9050  Achei que ela ia atirar.
+9051  Levou o caderno. Não disse quem era e não perguntou o meu nome.
+9052  Ficou no banco a caixa de fósforo que marcava a página.
 
 Quadrinho O
 9053  O fone ainda balançava.
@@ -271,22 +270,22 @@ Quadrinho O
 
 Quadrinho D
 9059  Acordei de tarde, algemado numa máquina de costura.
-9060  Ela tinha fechado o furo do casaco com linha azul.
+9060  Alguém tinha fechado o furo do casaco com linha azul.
 9062  Eu não sou carga.
 9065  O jornal falava em quadrilha. Três dos mortos eram motoristas, sem passagem.
 9066  Li essa parte uma vez só.
-9068  E eu entro por onde?
+9068  E por que eu ia confiar em você?
 
 Quadrinho E
 9071  Ele tinha saído dali fazia vinte minutos.
 9072  O café ainda estava morno.
 9073  AUTORIZO A ENTRADA, À 0H, DE CINCO SERVIDORES E UM DETIDO.
-9074  Praça Cívica, subsolo. Sequestro com carimbo e três vias.
+9074  Praça Cívica, subsolo. Assinado, carimbado, em três vias.
 9075  Ela passou por mim e parou num tambor velho.
 9077  Eu não soube o que dizer. Falei que estava bem feito.
 
 Quadrinho G
-9084  Entrei numa repartição à meia-noite. Não tinha fila.
+9084  Ela falou que não tinha visto ninguém. Eu entrei assim mesmo.
 
 Quadrinho H
 9085  Ele escondeu a prova na letra F, no feriado de Finados.
@@ -356,7 +355,7 @@ Fase 5. Praça Cívica
 5046  Harlan Bay, dezembro de 1988.
 
 Quadrinho C
-9046  Mão no volante. O caderno, o senhor passa pra trás.
+9046  As duas mãos no volante. O caderno, passe pra trás.
 9047  Três homens iam me encontrar aqui às quatro. O senhor viu?
 
 Quadrinho O
@@ -367,7 +366,7 @@ Quadrinho D
 9063  Esta sumiu em 1988. A assinatura é do senhor.
 9064  Dezessete anos fechando baú. Já abriu algum?
 9067  Seu irmão entrou vivo no frigorífico. Às dez o turno vai embora.
-9069  Pela frente.
+9069  Não confie. O senhor entra pela frente.
 9070  Eu entro enquanto atiram no senhor.
 
 Quadrinho E
@@ -388,7 +387,7 @@ Quadrinho Z1
 9099  O senhor não perguntou.
 
 =====================================================
-CIDO  (11 falas)
+CIDO  (12 falas)
 =====================================================
 
 Fase 7. Galeria do Botafogo
@@ -405,6 +404,7 @@ Fase 7. Galeria do Botafogo
 
 Quadrinho A1
 9006  Tem um trem batendo aí atrás.
+9107  Vai esfriar. Na volta eu pego.
 
 =====================================================
 CAPANGAS (todo amigo grava todas)  (25 falas)

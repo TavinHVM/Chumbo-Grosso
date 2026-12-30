@@ -611,7 +611,7 @@ func _roteiro() -> void:
 	gatilho(Vector3(57.4, SOB + 1, 7.4), Vector3(3.4, 2.6, 2.8), _no_terraco, 5)
 	gatilho(Vector3(56.0, 8.8, 13.6), Vector3(6.0, 3, 2.6), func() -> void:
 		if _etapa == "cido":
-			conversa([["GUTO: Moça?", 0.6], ["CELINE: Nada ainda.", 1.8]], _hora_de_descer))
+			conversa([["GUTO: Senhora?", 0.6], ["CELINE: Nada ainda.", 1.8]], _hora_de_descer))
 	gatilho(Vector3(-15.4, 1.2, -39.6), Vector3(9.0, 3, 5.0), func() -> void:
 		tela.narrar("O Guto entrava pelo porão, atrás do irmão.\nEu ia pro terceiro andar. Não avisei.", 3.2))
 	gatilho(Vector3(-7.0, 8.4, -40.6), Vector3(4.6, 2.6, 2.4), func() -> void:
