@@ -314,10 +314,16 @@ func _janela() -> void:
 	usavel(Vector3(-9.75, PISO_CIMA + 1.0, 5.6), "Olhar a rua", func() -> void:
 		etapa = Etapa.FUGA
 		_chega_o_caminhao()
+		var homens := doutor(Vector3(-30.6, 0.0, 8.6), 100.0, true)
+		luz(Vector3(-29.4, 2.6, 7.6), Color("d8dfe8"), 1.6, 4.0, false).light_cull_mask = SO_GENTE
 		filmar([
 			{"de": Vector3(-9.75, PISO_CIMA + 1.5, 5.2), "ate": Vector3(-9.72, PISO_CIMA + 1.25, 7.0), "pra": Vector3(-19.4, 1.0, 11.6), "lente": [62, 40], "torce": [0.0, 0.2], "dur": 3.0, "fala": "O caminhão da Tamanduá fechou a rua.\nNinguém faz entrega às três e meia da manhã.", "folga": 1.4},
 			{"de": Vector3(-16.0, 1.0, 14.8), "ate": Vector3(-15.4, 1.2, 14.2), "pra": Vector3(-9.75, 4.5, 6.2), "lente": [54, 38], "dur": 1.7, "rola": [4, 0]},
+			{"de": Vector3(-9.75, PISO_CIMA + 1.45, 6.5), "pra": homens[0], "lente": [15, 8], "dur": 3.6, "fala": "Na esquina tinha um homem debaixo de um guarda-chuva.\nNão era de lá.", "folga": 1.4, "faz": func() -> void:
+				depois(1.6, sorrir.bind(homens[0]))},
 		], func() -> void:
+			for h in homens:
+				h.queue_free()
 			tela.onda("Chegar no carro")
 			usavel(Vector3(-9.75, PISO_CIMA + 1.0, 5.6), "Pular a janela", _pular, 1.7)), 1.7)
 

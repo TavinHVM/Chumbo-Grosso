@@ -732,6 +732,29 @@ func travado(p: Vector3, giro: float, tipo: int, jeito: Travado.Jeito, corpo := 
 	add_child(t)
 	return t
 
+## O doutor Quintela e o homem que anda com ele. Volta os dois; quem chamou some com eles depois
+func doutor(p: Vector3, giro: float, na_chuva := false) -> Array[Boneco]:
+	var l: Array[Boneco] = []
+	var eixo := Basis(Vector3.UP, deg_to_rad(giro))
+	for i in 2:
+		var b := Boneco.new()
+		add_child(b)
+		b.montar(["quintela", "secretario"][i], self, 0)
+		b.empunhar("")
+		b.position = p + eixo * (Vector3.ZERO if i == 0 else Vector3(-0.62, 0, -0.18))
+		b.rotation_degrees.y = giro
+		b.gesto("espera1" if i == 0 else "telefone" if na_chuva else "espera2", 0.02)
+		l.append(b)
+	if na_chuva:
+		add_child(GuardaChuva.novo(l[1], l[0]))
+	return l
+
+## Sorriso devagar, de quem tem tempo
+func sorrir(b: Variant, dura := 0.9, ate := 1.0) -> void:
+	create_tween().tween_method(func(q: float) -> void:
+		if is_instance_valid(b):
+			(b as Boneco).expressao.cara("sorriso", q), 0.0, ate, dura).set_trans(Tween.TRANS_SINE)
+
 const PESO_MORTO := [
 	"Esse podia ter voltado amanhã.", "Ele não viu de onde veio.\nEu vi.", "Não estava armado.\nNão estava nem aqui.",
 	"Alguém devia estar esperando esse em casa.",

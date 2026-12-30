@@ -464,6 +464,7 @@ func _na_grade() -> void:
 	var vira := func() -> void:
 		c.gesto("ouve")
 		create_tween().tween_property(c, "rotation:y", 0.0, 0.9)
+	var homens: Array[Boneco] = []
 	filmar([
 		{"de": Vector3(0.9, 1.7, -144.6), "ate": Vector3(0.6, 1.6, -145.4), "pra": Vector3(-0.4, 1.3, -149.4), "lente": [50, 42], "dur": 3.4, "faz": func() -> void: Som.em("fri_gelo", rosto_c, -8.0, 1.5)},
 		p.call(perto_c, "CIDO: Trouxe meu casaco?", 2.6, {"faz": vira}),
@@ -488,13 +489,20 @@ func _na_grade() -> void:
 			c.rotation.y = PI
 			create_tween().tween_property(c, "position:z", -154.4, 3.8)
 			Som.em("hot_grade", Vector3(0, 1.4, -147.6), 6.0, 0.9)},
-		{"de": Vector3(1.0, 1.5, -146.2), "ate": Vector3(0.8, 1.5, -146.6), "pra": Vector3(0, 1.4, -156.0), "lente": [44, 36], "dur": 6.0, "fala": "VOZ: Boa noite, seu Aparecido.\nO senhor saiu sem assinar.", "folga": 2.6, "faz": func() -> void:
+		{"de": Vector3(1.0, 1.5, -146.2), "ate": Vector3(0.8, 1.5, -146.6), "pra": Vector3(0, 1.4, -156.0), "lente": [44, 36], "dur": 3.0, "faz": func() -> void:
 			var f := holofote(Vector3(0.4, 1.3, -166.0), Vector3.ZERO, Color("fff4dc"), 34.0, 32.0, 26.0, 5.0)
 			f.look_at(Vector3(0, 1.3, -146.0))
 			f.distance_fade_enabled = false
 			halo(f.position, Vector2(2.6, 2.6), Color(1.0, 0.95, 0.82, 0.9))
 			c.gesto("espera1")
-			Som.em("pra_perua", f.position, 6.0, 0.8)},
+			Som.em("pra_perua", f.position, 6.0, 0.8)
+			homens.append_array(doutor(Vector3(-0.15, 0, -160.6), 0.0, true))},
+		{"de": Vector3(0.75, 1.52, -148.2), "ate": Vector3(0.66, 1.52, -148.5), "pra": Vector3(-0.35, 1.62, -160.6), "lente": [17, 13], "dur": 5.4, "fala": "QUINTELA: Boa noite, seu Aparecido.\nO senhor saiu sem assinar.", "folga": 2.6, "faz": func() -> void:
+			var l := luz(Vector3(0.5, 1.9, -159.4), Color("cfe0ff"), 0.55, 2.6, false)
+			l.light_cull_mask = SO_GENTE
+			homens[0].expressao.falar(3.0)
+			depois(3.2, sorrir.bind(homens[0]))},
+		{"de": Vector3(-0.15, 1.5, -147.3), "ate": Vector3(-0.12, 1.5, -147.5), "pra": g, "lente": [30, 24], "dur": 2.6},
 	], func() -> void:
 		jogador.ativo = false
 		ir_para_fase("quadrinho:fim"))

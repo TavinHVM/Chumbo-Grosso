@@ -85,6 +85,7 @@ func montar() -> void:
 	_monta_portao()
 	_servico = porta(Vector3(12.0, H1, -26.55), -90, marco < 3)
 	_painel()
+	_telefone()
 	_gente()
 	_roteiro()
 	_papel_voando()
@@ -248,7 +249,42 @@ func _girar(i: int) -> void:
 		if _vaos[i] > PASSO_DO_VOLANTE * 1.5:
 			_abriu(i)
 		elif i == 4:
-			tela.narrar("Abriu um palmo. Faltava mais uma volta.", 2.4))
+			if _viu_o_doutor:
+				tela.narrar("Abriu um palmo. Faltava mais uma volta.", 2.4)
+			else:
+				_na_fresta())
+
+var _viu_o_doutor := false
+## Do outro lado do corredor F esta o dono da conta. Ele nao corre
+func _na_fresta() -> void:
+	_viu_o_doutor = true
+	var x := _onde_ficam()[4] + (ESP + _vaos[4]) * 0.5
+	var l := doutor(Vector3(x + 0.05, HS, -11.0), 90.0)
+	var q := l[0]
+	q.gesto("ouve", 0.02)
+	l[1].position = Vector3(x + 0.62, HS, -10.6)
+	l[1].rotation_degrees.y = -100.0
+	l[1].gesto("fala2", 0.02)
+	var clareia := luz(Vector3(x - 0.5, HS + 2.1, -12.0), Color("ffe2b0"), 1.5, 3.4, false)
+	filmar([
+		{"de": Vector3(x + 0.12, HS + 1.62, -20.4), "ate": Vector3(x + 0.05, HS + 1.62, -19.5), "pra": q, "lente": [38, 20], "dur": 2.6, "faz": func() -> void:
+			depois(1.3, func() -> void:
+				if not is_instance_valid(q):
+					return
+				Som.em("tambor", Vector3(x, HS + 1.0, -13.0), -8.0, 0.7)
+				q.gesto("espera1")
+				l[1].gesto("espera2")
+				create_tween().tween_property(q, "rotation:y", PI, 0.8).set_trans(Tween.TRANS_SINE))},
+		{"de": Vector3(x - 0.12, HS + 1.60, -13.1), "ate": Vector3(x - 0.08, HS + 1.62, -12.7), "pra": q, "lente": [30, 24], "dur": 4.2, "fala": "QUINTELA: Boa noite, seu Martins.\nO senhor vai me desculpar.", "folga": 1.4, "faz": func() -> void:
+			depois(2.7, sorrir.bind(q))},
+		{"de": Vector3(x + 0.05, HS + 1.62, -19.5), "pra": Vector3(x, HS + 1.5, -11.0), "lente": 26, "dur": 3.0, "fala": "Ele não correu.\nSabia que eu não passava ali.", "folga": 1.6, "faz": func() -> void:
+			q.ir_ate([Vector3(x - 3.6, HS, -10.4)], 1.25)
+			l[1].ir_ate([Vector3(x + 0.1, HS, -10.3), Vector3(x - 3.0, HS, -10.3)], 1.25)},
+	], func() -> void:
+		for b in l:
+			b.queue_free()
+		clareia.queue_free()
+		tela.narrar("Faltava mais uma volta.", 2.0))
 
 func _abriu(i: int) -> void:
 	if i == 4:
@@ -464,6 +500,25 @@ func _preparar_reparticao() -> void:
 	t[4].ronda = [Vector3(9.8, H1, -31.0), Vector3(9.8, H1, -16.0)]
 	_aguardar(t)
 
+const MESA_DO_FONE := Vector3(15.62, H1 + 0.79, -16.36)
+var _gancho: Node3D
+## Telefone preto de disco na mesa dele. O gancho e peca solta: sai quando o Guto atende
+func _telefone() -> void:
+	var n := Node3D.new()
+	n.position = MESA_DO_FONE
+	n.rotation_degrees.y = -78.0
+	add_child(n)
+	var preto := Obra.verniz(Obra.liso(Color("121212"), 0.3), 0.7, 0.18)
+	Obra.caixa(n, Vector3(0.205, 0.022, 0.19), preto, Vector3(0, 0.011, 0))
+	Obra.tubo(n, 0.138, 0.085, preto, Vector3(0, 0.064, 0), Vector3(0, 45, 0), 0.074, 4)
+	for s in [-1.0, 1.0]:
+		Obra.caixa(n, Vector3(0.022, 0.03, 0.06), preto, Vector3(s * 0.056, 0.118, 0))
+	Obra.tubo(n, 0.047, 0.008, Obra.liso(Color("b9b4a6"), 0.35), Vector3(0, 0.068, 0.079), Vector3(57, 0, 0), -1.0, 24)
+	Obra.tubo(n, 0.019, 0.011, preto, Vector3(0, 0.069, 0.081), Vector3(57, 0, 0), -1.0, 18)
+	_gancho = Node3D.new()
+	n.add_child(_gancho)
+	Cenario.por_peca(_gancho, "gancho", Transform3D.IDENTITY, "hotel_pecas")
+
 func _papo_com_o_carimbo() -> void:
 	_carimbo.gesto("fala1")
 	var g := func(n: String) -> void:
@@ -471,6 +526,7 @@ func _papo_com_o_carimbo() -> void:
 			_carimbo.gesto(n)
 	jogador.ativo = false
 	var c := _carimbo
+	var toca := func() -> void: Som.em("hot_telefone", MESA_DO_FONE, 0.0)
 	var vira := jogador.global_position - c.global_position
 	create_tween().tween_property(c, "rotation:y", c.rotation.y + angle_difference(c.rotation.y, atan2(vira.x, vira.z)), 0.5).set_trans(Tween.TRANS_SINE)
 	filmar([
@@ -479,6 +535,22 @@ func _papo_com_o_carimbo() -> void:
 		{"de": Vector3(15.7, H1 + 1.6, -15.5), "pra": c, "lente": 34, "dur": 2.6, "fala": "CARIMBO: Lá embaixo, com cinco. Eu ia te ligar.", "folga": 0.8},
 		{"de": c.position + Vector3(-0.7, 1.7, -0.4), "pra": jogador.boneco, "lente": 32, "dur": 2.4, "fala": "GUTO: Você ligou. Pro Quintela.", "folga": 0.8},
 		{"de": Vector3(15.9, H1 + 1.64, -16.0), "ate": Vector3(16.1, H1 + 1.64, -16.05), "pra": c, "lente": [30, 24], "dur": 2.0, "fala": "CARIMBO: Também.", "folga": 0.8},
+		{"de": Vector3(14.75, H1 + 1.16, -15.85), "ate": Vector3(14.9, H1 + 1.12, -15.95), "pra": MESA_DO_FONE + Vector3.UP * 0.07, "lente": [34, 26], "dur": 1.9, "faz": toca},
+		{"de": Vector3(15.9, H1 + 1.64, -16.0), "pra": c, "lente": [28, 24], "dur": 1.8, "faz": func() -> void:
+			toca.call()
+			c.gesto("nervoso")},
+		{"de": c.position + Vector3(-0.7, 1.68, -0.2), "ate": c.position + Vector3(-0.8, 1.68, -0.2), "pra": jogador.boneco, "lente": [32, 28], "dur": 2.6, "fala": "QUINTELA: Wanderson, ele já chegou?", "folga": 1.0, "faz": func() -> void:
+			Som.em("pegar_arma", MESA_DO_FONE, -8.0, 1.6)
+			_gancho.visible = false
+			jogador.boneco.gesto("telefone", 0.05)},
+		{"de": c.position + Vector3(-0.8, 1.68, -0.2), "pra": jogador.boneco, "lente": 26, "dur": 1.8, "fala": "GUTO: Já.", "folga": 0.8},
+		{"de": Vector3(14.75, H1 + 1.6, -15.3), "pra": c, "lente": [32, 28], "dur": 2.6, "fala": "QUINTELA: Ah. Boa noite, seu Martins.", "folga": 1.0},
+		{"de": c.position + Vector3(-0.85, 1.67, -0.1), "ate": c.position + Vector3(-1.0, 1.67, -0.1), "pra": jogador.boneco, "lente": [26, 20], "dur": 3.8, "fala": "QUINTELA: Diga ao Wanderson\nque a escritura sai em janeiro.", "folga": 1.6},
+		{"de": Vector3(15.9, H1 + 1.6, -15.9), "pra": c, "lente": [28, 22], "dur": 2.0, "faz": func() -> void:
+			Som.em("cartucho", MESA_DO_FONE, -4.0, 0.7)
+			_gancho.visible = true
+			jogador.boneco.gesto("")
+			c.gesto("fala1")},
 		{"de": Vector3(14.0, H1 + 1.9, -18.6), "pra": c, "lente": 46, "dur": 5.2, "fala": "CARIMBO: A pasta? Se eu soubesse, tinha vendido.\nO Cido passou uma tarde no fichário e saiu rindo.", "folga": 1.6},
 		{"de": Vector3(15.6, H1 + 1.58, -15.7), "ate": Vector3(16.0, H1 + 1.6, -15.9), "pra": c, "lente": [32, 26], "dur": 4.4, "fala": "CARIMBO: Ele me pediu um documento novo, pra sumir. Eu fiz.\nDepois avisei o homem. Eu tenho filha, Chumbo.", "folga": 1.4, "faz": g.bind("nervoso")},
 		{"de": c.position + Vector3(-0.8, 1.66, 0.35), "ate": c.position + Vector3(-1.0, 1.66, 0.25), "pra": jogador.boneco, "lente": [30, 22], "torce": [0.0, 0.35], "dur": 3.0, "fala": "GUTO: Eu enterrei um caixão, Wanderson.", "folga": 1.0},
