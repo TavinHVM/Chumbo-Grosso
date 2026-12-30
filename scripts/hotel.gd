@@ -131,6 +131,15 @@ func _separar_andares() -> void:
 		var p := l.global_position if l.is_inside_tree() else l.position
 		_lampadas.append([l, "R" if p.z > 0.0 else "S" if p.y < -0.3 else "T" if p.y < 4.4 else "1" if p.y < 7.8 else "2" if p.y < 11.3 else "3"])
 
+var _moveis := {}
+func _separar_objetos() -> void:
+	for k in ["S", "T", "1", "2", "3"]:
+		_moveis[k] = []
+	for o: Objeto in find_children("*", "Objeto", true, false):
+		var p := o.global_position
+		if p.z < -0.2:
+			_moveis["S" if p.y < -0.6 else "T" if p.y < 4.2 else "1" if p.y < 7.7 else "2" if p.y < 11.1 else "3"].append(o)
+
 ## So desenha os andares que da pra ver de onde se esta, e so acende as lampadas de perto: sao umas noventa no predio
 func _ver_andares() -> void:
 	if jogador == null:
@@ -166,13 +175,23 @@ func _ver_andares() -> void:
 			c += "2" + ("1" if escada else "") + ("3" if servico else "")
 		else:
 			c += "3" + ("2" if servico else "") + ("R" if p.z > -7.7 else "")
-	var k0 := v + "|" + c
+	var aqui := "R" if p.z > 0.5 else "S" if p.y < -0.6 else "T" if p.y < 3.6 else "1" if p.y < 7.2 else "2" if p.y < 10.7 else "3"
+	var vao := escada or servico or _na_cabine()
+	var k0 := v + "|" + c + "|" + aqui + str(vao)
 	if k0 == _visto:
 		return
+	if _visto == "":
+		_separar_objetos()
 	_visto = k0
 	for k: String in _lotes:
 		for mi: MeshInstance3D in _lotes[k]:
 			mi.visible = v.contains(k)
+	# movel de andar em que ninguem esta: so aparece se da pra estar olhando pra ele de perto
+	for k: String in _moveis:
+		var ve := v.contains(k) and (k == "S" or k == "T" or k == aqui or vao)
+		for o: Variant in _moveis[k]:
+			if is_instance_valid(o):
+				(o as Node3D).visible = ve
 	for l: Array in _lampadas:
 		if is_instance_valid(l[0]):
 			(l[0] as Light3D).visible = c.contains(l[1]) or c.contains("j") and l[1] == "3" and (l[0] as Light3D).position.x < -9.6
