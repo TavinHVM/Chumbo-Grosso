@@ -39,7 +39,11 @@ def _bar(x, y, z):
     X = [(-11.1 if z > 1.5 else -12.3 if z > -5.7 else -11.5 if z > -10.155 else -12.6, -1.4)]
     Z = [(10., 3.)] if x < -44 else [(12., 1.2), (15.55 if 7.5 < x < 12.9 else 14.98, 1.8)]
     return X, Z
-LINHAS = {"hotel": _hotel, "bar": _bar}
+# Estacao: a plataforma ganha 1,4 m (o trem recua) e, com o armazem, 3,2 m pra leste em duas faixas, entre uma pilha de caixote e outra
+def _estacao(x, y, z):
+    X = [(31.5, 3.2)] if x > 31.5 else [(17., 3.2)] if z < -16.85 else [(19.4, 1.6), (26.1, 1.6)] if z < -10.8 else [(20.4, 1.6), (26.65, 1.6)] if x > 13.72 and z < 3.6 else []
+    return X, [(-12.75, -1.4)]
+LINHAS = {"hotel": _hotel, "bar": _bar, "estacao": _estacao}
 
 def anda(v, cortes):
     """uma coordenada (ou vetor delas) depois dos cortes"""

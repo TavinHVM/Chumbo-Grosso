@@ -43,7 +43,7 @@ static func estacao(fase: Node3D) -> void:
 		m.folha(4, Vector3(-2.2 + cos(i*13.73)*0.84, 0.013+i*0.0002, -4.2-i*0.17), 0.069, Vector3(-90, i*49.5, 0), "c9b795")
 	m.fechar(fase)
 	m = Miudezas.new()
-	for x: float in [-10.2, -1.8, 7.4, 25]:
+	for x: float in [-10.2, -1.8, 7.4, 26.6]:
 		mala(m, Vector3(x-0.56, 0.455, -12.41), 187, "4e3529", true)
 		m.folha(2, Vector3(x+0.29, 0.465, -12.43), 0.31, Vector3(-90, 95, 0))
 	m.quadro(11, Vector3(-13.42, 1.9, -11.338), 0.62, Vector3(0, 180, 0))

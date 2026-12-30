@@ -68,7 +68,7 @@ papeis(-7, 7, -11, -1, .0, 7)
 # galeria do andar de cima, com guarda-corpo
 corrimao([(-9, 4.2, -12.05), (-2.05, 4.2, -12.05)], .5, "latao", 1.0); corrimao([(2.05, 4.2, -12.05), (9, 4.2, -12.05)], .5, "latao", 1.0); sol((-5.5, 4.7, -12.05), (7, 1.0, .08)); sol((5.5, 4.7, -12.05), (7, 1.0, .08))
 # ---------------------------------------------------------------- protocolo: guiches, bancos, painel de senha
-piso_(9, 20, -22, 0, .0, "piso_b"); parz(20, -22, 0, 0, 4.0, .3, (), (), AL(0, OF)); parx(9, 20, -22, 0, 4.0, .3, (), AL(0, OF), ()); parz(9, -22, -12, 0, 4.0, .3, (), AL(0, OF), ()); forro_(9, 20, -22, 0, 4.0)
+piso_(9, 20, -22, 0, .0, "piso_b"); parz(20, -22, 0, 0, 4.0, .3, (), (), AL(0, OF)); parx(9, 20, -22, 0, 4.0, .3, (), AL(0, OF), ()); parz(9, -22, -12, 0, 4.0, .3, (), AL(0, OF), ()); forro_(9, 20, -22, 0, 3.985)
 GZ = -13.0   # linha dos guiches, de parede a parede com portinhola no fim
 def guiche(x, n):
     cx("madeira", (x, .54, GZ), (1.9, 1.08, .12), .01, div=PASSO); cx("granilite", (x, 1.1, GZ), (1.96, .06, .7), .015, seg=2); [cx("madeira_escura", (x + d, 1.75, GZ), (.08, 1.3, .1), .01) for d in (-.95, .95)]; cx("madeira_escura", (x, 2.44, GZ), (1.98, .12, .12), .01); por("latao", texto(str(n), "bebas", .34, .02, .002), (x, 2.55, GZ + .04)); sol((x, .55, GZ), (1.96, 1.1, .4))
@@ -77,7 +77,8 @@ for i in range(4): guiche(10.2 + i * 2.05, i + 1)
 cx("madeira", (18.3, .5, GZ), (1.0, 1.0, .06), .01) if False else None; [cx("madeira_escura", (x, .6, GZ), (.12, 1.2, .3), .02) for x in (17.45,)]; sol((17.45, .6, GZ), (.12, 1.2, .3))
 for z in (-2.9, -6.0, -9.2):   # bancos de espera: tres fileiras com folga pra correr entre elas, e um corredor largo no meio
     for x in ((12.0, 17.0) if z != -6.0 else (12.0,)): cx("madeira", (x, .44, z), (2.5, .05, .42), .01, div=PASSO); cx("madeira", (x, .8, z + .22), (2.5, .4, .04), .01, (-8, 0, 0)); [cx("ferro", (x + d, .22, z), (.05, .44, .4), .008) for d in (-1.1, 1.1)]; sol((x, .5, z + .05), (2.5, 1.0, .5))
-cx("madeira", (17.1, .25, -6.3), (2.5, .06, .46), .01, (0, 24, 78)); [cx("ferro", (17.1 + d * .91, .24, -6.3 - d * .41 - .2), (.05, .4, .4), .008, (0, 24, 78)) for d in (-1.1, 1.1)]; sol((17.1, .25, -6.35), (2.5, .5, .45), 24); cx("preto", (14, 3.1, GZ + .1), (1.6, .74, .2), .03, seg=2); cx("vermelho", (14, 3.36, GZ + .21), (1.3, .02, .01), 0); por("branco", texto("SENHA", "bebas", .16, .004, 0), (14, 3.37, GZ + .215)); [tubo("ferro", [(14 + d, 3.45, GZ + .1), (14 + d, 4.0, GZ + .1)], .02, 6) for d in (-.6, .6)]
+q = loc(17.1, -6.3, 24); cx("madeira", q(0, .25, 0), (2.5, .05, .42), .01, (90, 24, 0)); cx("madeira", q(0, .045, .38), (2.5, .4, .04), .01, (82, 24, 0)); [cx("ferro", q(d, .25, -.2), (.05, .4, .42), .008, (0, 24, 0)) for d in (-1.1, 1.1)]      # um banco virado de costas
+sol((17.1, .25, -6.35), (2.5, .5, .45), 24); cx("preto", (14, 3.1, GZ + .1), (1.6, .74, .2), .03, seg=2); cx("vermelho", (14, 3.36, GZ + .21), (1.3, .02, .01), 0); por("branco", texto("SENHA", "bebas", .16, .004, 0), (14, 3.37, GZ + .215)); [tubo("ferro", [(14 + d, 3.45, GZ + .1), (14 + d, 4.0, GZ + .1)], .02, 6) for d in (-.6, .6)]
 for z in (-15.6, -18.4):
     for x in ((11.4, 17.2) if z > -17 else (11.4, 14.6, 17.8)): mesa_esc(x, z, 180 if z > -17 else 0); cad(x + .1, z - .9 if z > -17 else z + .9, 0, 0)
 [arquivo(10.0 + i * .5, -21.4, 0, ("lata_verde", "lata_cinza")[i % 2], (-1, 2, -1, 0, -1)[i % 5]) for i in range(8)]; estante(18.4, -21.6, 0, 2.6, 2.4); papeis(9.6, 19, -21, -1, .0, 26); cx("papelao", (19.8, 1.6, -5), (.03, 1.2, 2.0), .005); [cx("papel", (19.77, 1.6 + dy, -5 + dz), (.006, .3, .21), 0, (g, 0, 0)) for dy, dz, g in ((.3, -.6, 3), (.28, .1, -4), (-.2, .5, 2), (-.22, -.3, -6))]
