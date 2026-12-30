@@ -43,7 +43,12 @@ def _bar(x, y, z):
 def _estacao(x, y, z):
     X = [(31.5, 3.2)] if x > 31.5 else [(17., 3.2)] if z < -16.85 else [(19.4, 1.6), (26.1, 1.6)] if z < -10.8 else [(20.5, 1.6), (26.65, 1.6)] if x > 13.72 and z < 3.6 else []
     return X, [(-12.75, -1.4)]
-LINHAS = {"hotel": _hotel, "bar": _bar, "estacao": _estacao}
+# Praca: so o corredor dos andares do Alencastro, de 2,5 pra 3,5 m; a caixa da escada e a parede do fundo recuam junto
+def _praca(x, y, z):
+    if x > 59.5: return [(59.5, 1.)], []
+    if x < 44.9 or not -9.5 < z < 15.7: return [], []
+    return [(53.8, .5), (53.9, .5)] if 3.25 < y < 10. and z < 8.9 else [(52.8, 1.)], []
+LINHAS = {"hotel": _hotel, "bar": _bar, "estacao": _estacao, "praca": _praca}
 
 def anda(v, cortes):
     """uma coordenada (ou vetor delas) depois dos cortes"""
