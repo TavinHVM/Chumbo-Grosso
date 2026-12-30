@@ -15,7 +15,7 @@ var livre := false                     ## camera de fora, mandada pela tomada
 var atira_de := INF
 var atira_ate := INF
 var feito := {}
-const FASE_DA := {"rua": "boteco", "doutor": "boteco", "rosto": "boteco", "janela": "boteco", "balcao": "boteco", "estacao": "estacao", "plataforma": "estacao", "hotel": "hotel", "corredor": "hotel", "voo": "hotel", "sangue": "frigorifico",
+const FASE_DA := {"rua": "boteco", "doutor": "boteco", "rosto": "boteco", "rosto_c": "praca", "janela": "boteco", "balcao": "boteco", "estacao": "estacao", "plataforma": "estacao", "hotel": "hotel", "corredor": "hotel", "voo": "hotel", "sangue": "frigorifico",
 	"frio": "frigorifico", "camara": "frigorifico", "praca": "praca", "celine": "praca", "secretaria": "secretaria", "mesas": "secretaria", "galeria": "galeria", "tunel": "galeria", "facao": "hotel"}
 const CENARIOS := ["rua", "estacao", "hotel", "frio", "praca", "secretaria", "galeria"]
 
@@ -146,6 +146,10 @@ func _montar() -> void:
 			dura = 4.5
 			gente = c.doutor(Vector3(-30.4, 0.0, 11.4), 78.0, true)
 			c.luz(Vector3(-28.9, 1.9, 12.6), Color("d8dfe8"), 1.1, 3.2, false).light_cull_mask = c.SO_GENTE
+		"rosto_c":
+			dura = 3.5
+			por(Vector3(10.0, 0.05, 60.0), Vector3(6, 1.4, 46), "")
+			c.luz(Vector3(9.0, 2.0, 58.8), Color("ffd9a8"), 0.9, 2.6, false).light_cull_mask = c.SO_GENTE
 		"rosto":
 			dura = 3.5
 			por(Vector3(2.9, 0.05, 11.6), Vector3(-9, 1.4, 15), "")
@@ -239,7 +243,7 @@ func _tomada() -> void:
 			var k := t / dura
 			camera(Vector3(-25.4, 1.1, 12.8).lerp(Vector3(-27.9, 1.45, 12.1), smoothstep(0.0, 1.0, k)), h.posicao("Head") + Vector3.UP * 0.05, lerpf(38.0, 23.0, k))
 			uma_vez("ri", 2.0, func() -> void: c.sorrir(h, 1.1))
-		"rosto":
+		"rosto", "rosto_c":
 			var h: Vector3 = j.boneco.posicao("Head") + Vector3.UP * 0.06
 			var f: Vector3 = j.boneco.global_basis.z
 			var k := t / dura
