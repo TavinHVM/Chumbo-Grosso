@@ -15,6 +15,7 @@ void fragment() {
 	float volume = 0.09 + 0.17 * clamp(pra_cima.y * 0.6 + 0.35 * dot(NORMAL, normalize(vec3(-0.5, 0.4, 0.75))) + 0.1, 0.0, 1.0);
 	volume += 0.25 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	volume *= 1.0 + 1.1 * smoothstep(9.0, 40.0, longe);
-	ALBEDO = vec3(1.0, 0.0, 0.75) * volume * 0.19;
-	ALPHA = camera_lenta;
+	ALBEDO = vec3(1.0, 0.0, 0.75) * volume * 0.26;
+	// de perto a roupa de baixo ja vem vermelha e com detalhe; esta demao so toma conta quando a distancia ou a neblina apagam ela
+	ALPHA = camera_lenta * smoothstep(7.0, 20.0, longe);
 }
