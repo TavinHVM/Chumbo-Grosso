@@ -16,6 +16,9 @@ __pycache__/
 /assets/gente/tex/cabeca_celine*
 /assets/gente/tex/cabeca_cido*
 /assets/gente/tex/cabeca_quintela*
+# modelo com cara de amigo comeca com r_ (r_carimbo, r_boleto...)
+/assets/gente/r_*
+/assets/gente/tex/*_r_*
 /assets/quadrinhos/
 
 # folha com o rosto do Guto
