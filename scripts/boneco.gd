@@ -188,6 +188,7 @@ func _vestir(nome: String, tom: Color) -> void:
 			continue
 		if parte in ENFEITES:
 			m.set_surface_override_material(0, _enfeite(parte))
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			continue
 		var arq: String = {
 						"Bigode": "fio_bigode",

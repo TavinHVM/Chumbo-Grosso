@@ -813,6 +813,7 @@ func holofote(pos: Vector3, giro: Vector3, cor: Color, forca: float, alcance: fl
 	s.shadow_normal_bias = 3.0
 	s.light_volumetric_fog_energy = nevoa
 	s.light_size = 0.06
+	_holofotes.append(s)
 	add_child(s)
 	return s
 
@@ -1025,6 +1026,7 @@ func _malha_de_caminho(area: AABB) -> void:
 	_regiao.bake_navigation_mesh(false)
 
 var _luzes_de_gente: Array[OmniLight3D] = []
+var _holofotes: Array[SpotLight3D] = []
 var _rever_sombra := 0.0
 
 ## As lampadas mais fortes em volta do jogador fazem sombra no rosto e na roupa; as de longe nao precisam
@@ -1042,6 +1044,22 @@ func _escolher_sombras() -> void:
 	var quantas: int = [1, 2, 4][Ajustes.sombra] if Grafico.forte else 1
 	for i in notas.size():
 		(notas[i][1] as OmniLight3D).shadow_enabled = i < quantas and notas[i][0] > 0.0
+	# cada holofote com sombra desenha a rua inteira de novo: so os que mandam no que esta na tela
+	var olho := jogador.camera.global_position
+	var frente := -jogador.camera.global_basis.z
+	notas.clear()
+	for s in _holofotes:
+		if is_instance_valid(s) and not s.has_meta("sem_sombra"):
+			var meio := s.global_position - s.global_basis.z * s.spot_range * 0.4
+			var d := minf(meio.distance_to(p), s.global_position.distance_to(p))
+			var n := s.light_energy * maxf(0.0, 1.0 - d / (s.spot_range + 9.0)) * (1.25 if s.shadow_enabled else 1.0)
+			if (meio - olho).normalized().dot(frente) < 0.1 and d > 6.0:
+				n *= 0.3
+			notas.append([n if s.is_visible_in_tree() else -1.0, s])
+	notas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	quantas = [3, 4, 6][Ajustes.sombra]
+	for i in notas.size():
+		(notas[i][1] as SpotLight3D).shadow_enabled = i < quantas and notas[i][0] > 0.0
 
 func _process(delta: float) -> void:
 	_relogio += delta

@@ -504,6 +504,7 @@ func _lanterna(c: Capanga) -> void:
 	l.spot_angle = 21.0
 	l.spot_attenuation = 0.7
 	l.shadow_enabled = false
+	l.set_meta("sem_sombra", true)
 	l.light_volumetric_fog_energy = 1.35
 	l.position = Vector3(-0.22, 1.12, 0.35)
 	l.rotation_degrees = Vector3(-17, 180, 0)
