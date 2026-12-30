@@ -145,31 +145,31 @@ Fase 5. Praça Cívica
 Fase 6. Secretaria do Frio
 6001  Senha 88. Fiz que não vi.
 6003  Já está aberto até onde dá.
-6008  Abriu um palmo. Dava pra ver, não dava pra passar.
-6009  Corredor F. Chutei. Funcionário público também chuta.
-6035  Alvarás de sorveteria. 1974.
-6036  Convites de inauguração. Do que não inaugurou.
-6037  Diárias. Três metros de diárias.
-6038  Editais. Todos vencidos.
-6039  Greves. Pasta fina, muito manuseada.
-6040  Homenagens. Metade é pra quem assinou.
-6041  Isenções. Essa é grossa.
-6042  Juninho. Tinha um corredor só dele.
-6043  Kombis, aluguel de.
-6044  Licitações. Vazio.
-6010  O chaveiro da escadaria ficava atrás dos guichês. Serviço essencial não fecha.
-6011  Quarenta mesas e nenhuma gaveta trancada. Quem ia querer aquilo?
-6012  Secretaria Extraordinária do Frio. Trinta graus à meia-noite.
-6013  Dois tiros, dois homens. Ela economiza.
-6014  Um operário de quatro metros segurando um picolé. Pagaram por metro.
-6015  Trancado. Plaquinha: "A chave fica no Protocolo".
-6016  Protocolo. Quatro guichês, uma cortina de renda, nenhum lugar pra reclamar.
-6017  Estante de volante. Abre um corredor, fecha outro. Alguém sempre fica dentro.
+6008  Abriu um palmo. Faltava mais uma volta.
+6009  Corredor F. Abri no palpite.
+6035  Bares, alvará cassado. O da Rua 8 estava ali.
+6036  Convênios. A Tamanduá aparecia em quase todos.
+6037  Diárias. Viagem pra Santos, todo mês.
+6038  Escolas. A lista tinha 412 nomes.
+6039  Greves. Fotografias, com rosto marcado a caneta.
+6040  Hospitais. Uma ala inteira reservada, sem nome de doente.
+6041  Isenções. Quintela, do começo ao fim.
+6042  Jornais. Matéria paga, com o recibo junto.
+6043  Kombis. Alugadas por noite, sem motorista.
+6044  Licitações. Pasta vazia.
+6010  O chaveiro da escadaria ficava atrás dos guichês.
+6011  Quarenta mesas, quarenta máquinas de escrever. Quase nenhuma tinha fita.
+6012  Secretaria Extraordinária do Frio. O Cido estava em algum lugar embaixo daquele piso.
+6013  A senhora já tinha passado por ali. Dois tiros, dois homens.
+6014  No mural, um operário segurava um picolé. A tinta ainda estava fresca.
+6015  Trancado. Um aviso dizia que a chave ficava no Protocolo.
+6016  Levei três manhãs numa fila dessas pra dar baixa nos documentos do Cido.
+6017  As estantes corriam em trilho, no volante. Pra abrir um corredor tinha que fechar outro.
 6018  Finados, ponto facultativo de. Só podia ser ele.
 6019  A caixa do F estava vazia. Ele já tinha passado.
 6020  Barulho de corrente e água.
 6021  A minha assinatura, mil e cem vezes. Eles faziam o G melhor que eu.
-6022  O Cido tinha pulado no escuro, algemado. Por mim? Não. De mim.
+6022  O Cido tinha pulado no escuro, algemado. Achava que eu era um deles.
 6024  Cadê o meu irmão?
 6026  Você ligou. Pro Quintela.
 6030  Eu enterrei um caixão, Wanderson.
@@ -468,8 +468,8 @@ Fase 4. Frigorífico
 Fase 6. Secretaria do Frio
 6004  Fechou! Fechou comigo dentro!
 6005  Gira o outro, uai!
-6006  Que outro? Tem trinta!
-6007  O Finado sumiu na letra F!
+6006  Qual? Não tô vendo nada!
+6007  O Finado sumiu foi aqui, perto do F!
 
 =====================================================
 PROFESSOR  (10 falas)
@@ -548,12 +548,12 @@ CARIMBO  (7 falas)
 =====================================================
 
 Fase 6. Secretaria do Frio
-6023  Chumbo! Veio dar entrada ou pedir vista?
+6023  Chumbo. Quanto tempo, rapaz. Senta aí, tem café na garrafa.
 6025  Lá embaixo, com cinco. Eu ia te ligar.
 6027  Também.
 6028  A pasta? Se eu soubesse, tinha vendido. O Cido passou uma tarde no fichário e saiu rindo.
-6029  Ele me pediu um documento novo pra quinta. Eu fiz. Ficou bom. Depois eu fiz uma ligação.
-6031  Enterrou. Um homem, uai. Só não era o seu.
+6029  Ele me pediu um documento novo, pra sumir. Eu fiz. Depois avisei o homem. Eu tenho filha, Chumbo.
+6031  Enterrou. Tinha um homem dentro. Só não era o seu.
 6033  Tava sem documento. Eu fiz um.
 
 =====================================================
@@ -675,7 +675,7 @@ Fase 5. Praça Cívica
 5009  Caiu tudo em cima da gente! / Nélson! Cadê o Nélson?
 
 Fase 6. Secretaria do Frio
-6002  Cem! Quem é cem?
+6002  Ele tá acertando o painel! Tá na fila dos guichês!
 
 =====================================================
 LOURIVAL  (2 falas)
