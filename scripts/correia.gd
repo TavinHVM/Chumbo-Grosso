@@ -99,6 +99,39 @@ static func de(nome: String, corpo: MeshInstance3D, sk: Skeleton3D) -> Array:
 		var velho := raio.duplicate()
 		for i in VOLTAS:
 			raio[i] = maxf(velho[i], (velho[posmod(i - 1, VOLTAS)] + velho[i] * 2.0 + velho[(i + 1) % VOLTAS]) * 0.25)
+	# cada volta dobrava com o osso do vertice mais perto, e a correia saia em ziguezague no peito: o peso tambem e alisado
+	var pesos: Array[Dictionary] = []
+	for i in VOLTAS:
+		var d := {}
+		for m in por:
+			var w := pe[dono[i] * por + m]
+			if w > 0.0:
+				d[bo[dono[i] * por + m]] = d.get(bo[dono[i] * por + m], 0.0) + w
+		pesos.append(d)
+	for passo in 8:
+		var velho_p := pesos.duplicate()
+		for i in VOLTAS:
+			var d := {}
+			for viz: Array in [[posmod(i - 1, VOLTAS), 0.25], [i, 0.5], [(i + 1) % VOLTAS, 0.25]]:
+				for o: int in velho_p[viz[0]]:
+					d[o] = d.get(o, 0.0) + velho_p[viz[0]][o] * viz[1]
+			pesos[i] = d
+	var ossos: Array[PackedInt32Array] = []
+	var forcas: Array[PackedFloat32Array] = []
+	for d in pesos:
+		var l := d.keys()
+		l.sort_custom(func(x: int, y: int) -> bool: return d[x] > d[y])
+		var o4 := PackedInt32Array([0, 0, 0, 0])
+		var w4 := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+		var soma := 0.0
+		for m in mini(4, l.size()):
+			o4[m] = l[m]
+			w4[m] = d[l[m]]
+			soma += d[l[m]]
+		for m in 4:
+			w4[m] /= maxf(soma, 0.0001)
+		ossos.append(o4)
+		forcas.append(w4)
 	var st := {"v": PackedVector3Array(), "n": PackedVector3Array(), "u": PackedVector2Array(), "b": PackedInt32Array(), "w": PackedFloat32Array(), "c": PackedColorArray(), "i": PackedInt32Array()}
 	var corre := 0.0
 	var antes := Vector3.ZERO
@@ -118,9 +151,8 @@ static func de(nome: String, corpo: MeshInstance3D, sk: Skeleton3D) -> Array:
 			st["n"].append((pra_fora + n * [-0.9, -0.15, 0.15, 0.9][k]).normalized())
 			st["u"].append(Vector2(corre / LARGURA * 0.25, [0.0, 0.08, 0.92, 1.0][k]))
 			st["c"].append(Color.WHITE)
-			for m in 4:
-				st["b"].append(bo[dono[j] * por + m] if m < por else 0)
-				st["w"].append(pe[dono[j] * por + m] if m < por else 0.0)
+			st["b"].append_array(ossos[j])
+			st["w"].append_array(forcas[j])
 		if i > 0:
 			for k in 3:
 				var o := (i - 1) * 4 + k
