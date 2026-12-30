@@ -450,6 +450,37 @@ func _animar() -> void:
 		liga = ModLiga.new()
 		liga.dono = get_parent() as Node3D
 		esqueleto.add_child(liga)
+	else:
+		_por_folga()
+
+# ---- quem esta longe ou fora da tela se mexe com menos quadros: ninguem ve, e o processador agradece
+var _de_olho: VisibleOnScreenNotifier3D
+var _guardado := 0.0
+var _pulados := 0
+
+func _por_folga() -> void:
+	_de_olho = VisibleOnScreenNotifier3D.new()
+	_de_olho.aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, 2.3, 1.8))
+	add_child(_de_olho)
+	arvore.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	esqueleto.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+	_pulados = 99
+
+func _mexer(delta: float) -> void:
+	_guardado += delta
+	_pulados += 1
+	var cam := get_viewport().get_camera_3d()
+	var d := cam.global_position.distance_to(global_position) if cam else 0.0
+	var cada := 1
+	if d > 5.0:
+		cada = (1 if d < 16.0 else 2 if d < 32.0 else 3) if _de_olho.is_on_screen() else 7
+	if _pulados < cada:
+		return
+	if arvore.active:
+		arvore.advance(_guardado)
+	esqueleto.advance(_guardado)
+	_guardado = 0.0
+	_pulados = 0
 
 ## Mistura que so vale da bacia pra baixo. O ombro e a mao de quem foi filmado nao servem neste corpo: saia de ombro encolhido e mao torta
 func _so_embaixo() -> AnimationNodeBlend2:
@@ -653,7 +684,7 @@ func _process(delta: float) -> void:
 		_marcar(_perigo > 0.5 and Tempo.intensidade() > 0.02)
 	_por_mancha()
 	_caminhar(delta)
-	if not queda:
+	if not queda and (_de_olho == null or _pulados == 0):
 		expressao.atualizar(delta)
 	if _gesto_tem > 0.0 or _gesto_quer > 0.0:
 		_gesto_tem = move_toward(_gesto_tem, _gesto_quer, delta * _gesto_vel)
@@ -673,6 +704,8 @@ func _process(delta: float) -> void:
 		_dor = maxf(0.0, _dor - delta * 5.0)
 		for m in _materiais:
 			m.set_shader_parameter("dor", _dor)
+	if _de_olho and not queda:
+		_mexer(delta)
 
 var _giro_passo := 0.0            ## quanto o quadril virou pro lado em que ele anda
 var _pra_tras := false
@@ -833,6 +866,8 @@ func posicao(osso: String) -> Vector3:
 func derrubar(velocidade: Vector3, osso: String, impulso: Vector3) -> void:
 	for a in _areas:
 		a.collision_layer = 0
+	if _de_olho:
+		esqueleto.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE
 	queda = Queda.new()
 	add_child(queda)
 	queda.soltar(self, velocidade, osso, impulso)

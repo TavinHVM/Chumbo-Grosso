@@ -180,9 +180,13 @@ func _assentar_sombra() -> void:
 	if not tombado:
 		_sombra.global_transform = Transform3D(Basis(Vector3.UP, global_rotation.y), baixo - Vector3.UP * 0.006)
 
+var _quieto := 0
 func _physics_process(d: float) -> void:
 	_mudo = maxf(0.0, _mudo - d)
-	_assentar_sombra()
+	# parado a sombra ja esta no lugar
+	_quieto = _quieto + 1 if sleeping or freeze else 0
+	if _quieto < 4:
+		_assentar_sombra()
 
 func _bateu(_c: Node) -> void:
 	var v := linear_velocity.length() + angular_velocity.length() * 0.15

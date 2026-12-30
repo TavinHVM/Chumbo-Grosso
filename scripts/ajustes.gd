@@ -19,7 +19,7 @@ var resolucao := 1           ## posicao em RESOLUCOES
 var esticar := true
 var vsync := true
 var limite_fps := 0          ## posicao em LIMITES
-var escala_3d := 1.5
+var escala_3d := 1.0          ## 1.0 = 1080 linhas: a pintura final tem 720, mais que isso so gastava placa
 var fracao_3d := 1.0          ## quanto o 3D encolhe quando a resolucao escolhida e menor que 900 linhas
 var suavizar := 4            ## 0 nada, 1 FXAA, 2 SMAA, 3 TAA, 4 MSAA 4x
 var sombra := 2
@@ -61,9 +61,9 @@ const NOMES_RES := ["Do monitor", "1920x1080", "1600x900", "1280x720", "1440x108
 const LIMITES := [0, 30, 60, 75, 120, 144, 165, 240]
 const NOMES_LIMITE := ["Sem limite", "30", "60", "75", "120", "144", "165", "240"]
 ## [escala, suavizar, sombra, espelho, nevoa, oclusao, clarao, desfoque]
-const PACOTES := [[0.75, 1, 0, 1, false, false, true, false], [1.0, 2, 1, 2, true, false, true, false], [1.5, 4, 2, 3, true, true, true, true]]
+const PACOTES := [[0.6, 1, 0, 1, false, false, true, false], [0.8, 2, 1, 2, true, false, true, false], [1.0, 4, 2, 3, true, true, true, true]]
 
-const VERSAO := 4
+const VERSAO := 5
 const REFEITOS := ["brilho", "qualidade", "desfoque", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao"]
 const LISTA := ["dificuldade", "mira_tipo", "mira_tamanho", "mira_grossura", "mira_vao", "mira_cor", "mira_matiz", "mira_forte", "mira_contorno", "mira_ponto", "mira_abre", "sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "visao"]
 

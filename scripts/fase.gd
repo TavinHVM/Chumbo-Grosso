@@ -852,6 +852,8 @@ func luz(pos: Vector3, cor: Color, forca: float, alcance: float, so_gente := tru
 	o.shadow_enabled = sombra
 	o.shadow_normal_bias = 3.0
 	o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID if Grafico.forte else OmniLight3D.SHADOW_CUBE
+	if sombra and not so_gente:
+		_vivas.append(o)
 	if so_gente:
 		o.light_cull_mask = SO_GENTE
 		o.light_volumetric_fog_energy = 0.0
@@ -1089,6 +1091,7 @@ func _malha_de_caminho(area: AABB) -> void:
 
 var _luzes_de_gente: Array[OmniLight3D] = []
 var _holofotes: Array[SpotLight3D] = []
+var _vivas: Array[OmniLight3D] = []      ## lampada de verdade com sombra: cada uma desenha a sala seis vezes
 var _rever_sombra := 0.0
 
 ## As lampadas mais fortes em volta do jogador fazem sombra no rosto e na roupa; as de longe nao precisam
@@ -1119,6 +1122,14 @@ func _escolher_sombras() -> void:
 				n *= 0.3
 			notas.append([n if s.is_visible_in_tree() else -1.0, s])
 	notas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+	var perto: Array = []
+	for l in _vivas:
+		if is_instance_valid(l) and l.is_visible_in_tree():
+			perto.append([l.global_position.distance_to(p) - l.omni_range * 0.5 - (1.5 if l.shadow_enabled else 0.0), l])
+	perto.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var teto: int = [2, 4, 6][Ajustes.sombra]
+	for i in perto.size():
+		(perto[i][1] as OmniLight3D).shadow_enabled = i < teto and perto[i][0] < 12.0
 	quantas = [3, 4, 6][Ajustes.sombra]
 	for i in notas.size():
 		(notas[i][1] as SpotLight3D).shadow_enabled = i < quantas and notas[i][0] > 0.0

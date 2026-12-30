@@ -13,6 +13,31 @@ var camera: Camera3D
 var espelho: Espelho
 var _desfoque: Desfoque
 var _compositor: Compositor
+var _alivio := 1.0            ## PC que nao segura 50 quadros: o 3D encolhe sozinho, ate um limite
+var _janela := 0.0
+var _quadros := 0
+var _pausa := 6.0
+
+## Mede de tres em tres segundos, so com o jogo andando. Cada degrau da uma travadinha, entao sao no maximo tres
+func _process(delta: float) -> void:
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	if camera == null or not is_instance_valid(camera) or get_tree().paused or OS.has_environment("SEM_TELA_CHEIA") or real > 0.25:
+		_janela = 0.0
+		_quadros = 0
+		return
+	_pausa -= real
+	if _pausa > 0.0 or _alivio < 0.68:
+		return
+	_janela += real
+	_quadros += 1
+	if _janela >= 3.0:
+		var fps := _quadros / _janela
+		_janela = 0.0
+		_quadros = 0
+		if fps < 50.0 and (Engine.max_fps == 0 or Engine.max_fps > 50):
+			_alivio -= 0.12
+			_pausa = 4.0
+			aplicar()
 
 func _enter_tree() -> void:
 	forte = RenderingServer.get_current_rendering_method() == "forward_plus"
@@ -31,7 +56,10 @@ func aplicar() -> void:
 	var v := get_viewport()
 	reflexo = Ajustes.espelho > 0
 	escala_reflexo = [0.25, 0.3, 0.4, 0.5][clampi(Ajustes.espelho, 0, 3)]
-	var escala: float = Ajustes.escala_3d * Ajustes.fracao_3d
+	# monitor 2K ou 4K nao paga mais por isso: o 3D sai em no maximo 1080 linhas vezes a escala, e a pintura estica
+	var w := get_window()
+	var linhas := float(w.size.y if w.content_scale_mode != Window.CONTENT_SCALE_MODE_VIEWPORT else int(v.get_visible_rect().size.y))
+	var escala: float = Ajustes.escala_3d * Ajustes.fracao_3d * minf(1.0, 1080.0 / maxf(linhas, 1.0)) * _alivio
 	v.scaling_3d_scale = escala
 	if forte:
 		v.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if escala < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
