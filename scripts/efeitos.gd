@@ -47,8 +47,8 @@ func _process(delta: float) -> void:
 
 ## Sangue de verdade no escuro e quase preto; o vermelho so aparece onde pega luz
 const GOTA := Color(1.15, 0.5, 0.5)
-const MANCHA := Color(0.62, 0.42, 0.42)
-const SANGUE_LUZ := Color(0.115, 0.0025, 0.002)
+const MANCHA := Color(0.85, 0.42, 0.42)
+const SANGUE_LUZ := Color(0.19, 0.004, 0.003)
 var _de_sangue := {}            ## material -> cor dele fora da camera lenta
 var _lento_visto := 0.0
 
