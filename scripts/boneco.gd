@@ -128,6 +128,10 @@ func _por_pistola() -> void:
 		_suporte.append(preso)
 	empunhar("pistola")
 
+## Coisa solta na mao: telefone, copo. Quem pos e que tira
+func segurar(n: Node3D) -> void:
+	_suporte[0].add_child(n)
+
 ## tipo vazio = mao livre
 func empunhar(tipo: String, dupla := false) -> void:
 	arma_tipo = tipo
