@@ -150,6 +150,9 @@ func _ver_andares() -> void:
 			c += "T" if escada else "R"
 	else:
 		v = "R" + ("T" if p.y < 7.6 else "") + ("1" if p.y < 9.4 else "") + ("2" if p.y < 12.4 else "") + "3"
+		# do meio da portaria, do salao e da copa nao se ve andar nenhum de cima: so da escada, do elevador e da rua
+		if p.y < 3.2 and p.z < -1.5 and p.z > -9.0 and not _na_cabine():
+			v = "RT"
 		# a escada que desce pra piscina aparece da portaria inteira, e a garagem existe inteira pra quem esta na rampa dela
 		if p.y < 4.0 and p.z < 0.6 and p.x < 8.3:
 			v += "S"

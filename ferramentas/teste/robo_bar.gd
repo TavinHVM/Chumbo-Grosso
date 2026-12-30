@@ -64,7 +64,7 @@ func _process(_d)->bool:
 				6: 
 					if j.global_position.y>2.5: ir(Vector3(-9.75,3.4,5.0),true)
 					else: Input.action_release("frente")
-				7: ir(Vector3(-38.6,0,12.8))
+				7: ir(Vector3(-40.0,0,13.6))
 				_: Input.action_release("frente")
 		if j.global_position.distance_to(ult)<0.02 and Input.is_action_pressed("frente"): preso+=1
 		if preso > 32 and preso % 60 < 24:
