@@ -2,6 +2,11 @@
 
 Aparece no instalador e no GitHub. Uma frase por linha, do jeito que você contaria pra um amigo. A linha de cima precisa ter o mesmo número de `config/version`, no `project.godot`.
 
+## 0.10.1
+Os inimigos têm voz: gritam, avisam os outros e reclamam, cada um com a sua.
+O Guto, a Celine e o Cido estão de rosto novo, pra quem tem o código da turma.
+O instalador agora pergunta o código dos rostos logo no começo.
+
 ## 0.10.0
 O Guto anda de lado olhando pra mira, com o corpo virado pro lado que vai.
 Arma comprida entra e sai das costas sempre por cima do ombro.

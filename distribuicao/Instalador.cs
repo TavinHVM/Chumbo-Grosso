@@ -28,7 +28,7 @@ namespace ChumboGrosso
     public static class Programa
     {
         /// Suba este numero quando mudar o instalador: e por ele que os instalados se trocam sozinhos
-        public const string VERSAO = "1.0.0";
+        public const string VERSAO = "1.0.1";
         public const string LANCADOR = "Chumbo Grosso.exe";
 
         public static string Raiz; public static bool Instalado; public static Rede Rede; public static bool Teste;
@@ -531,15 +531,25 @@ namespace ChumboGrosso
             Mostra(Tela.EmDia, "Você está em dia", "A versão " + _m.Versao + " é a mais nova que tem." + (_o.TemRostos() ? "\nOs rostos da turma estão instalados." : ""), "Jogar", Jogar, _o.TemRostos() ? null : BotaoCodigo(_m), PedirCodigo, null, null);
         }
 
+        // Tinha gente passando batido pelo botao e jogando com boneco generico: agora ele pergunta uma vez, sozinho
+        bool _perguntou, _segue;
+        bool FaltaPerguntar() { return !_perguntou && !_o.TemRostos() && BotaoCodigo(_m) != null; }
+
         void PedirCodigo()
         {
-            _antes = _t; _aviso = ""; _campo.Text = "";
-            Mostra(Tela.Codigo, "Os rostos da turma", "O Gustavo mandou um código? Cole aqui.\nSem ele o jogo funciona igual, com rostos genéricos.", "Confirmar", ConferirCodigo, "Voltar", VoltarDoCodigo, null, null);
+            _segue = false; _antes = _t; TelaDoCodigo("Voltar");
+        }
+
+        void TelaDoCodigo(string sai)
+        {
+            _perguntou = true; _aviso = ""; _campo.Text = "";
+            Mostra(Tela.Codigo, "Os rostos da turma", "O Gustavo mandou um código? Cole aqui.\nSem ele, entra um boneco qualquer no lugar do Guto, da Celine e do resto da turma.", "Confirmar", ConferirCodigo, sai, VoltarDoCodigo, null, null);
         }
 
         void VoltarDoCodigo()
         {
             _aviso = "";
+            if (_segue) { _segue = false; Trabalhar(); return; }
             if (_antes == Tela.Instalar) MostraInstalar(); else if (_antes == Tela.Novidade) MostraNovidade(); else if (_antes == Tela.Pronto) MostraPronto(); else MostraEmDia();
         }
 
@@ -566,7 +576,11 @@ namespace ChumboGrosso
             });
         }
 
-        void Trabalhar() { Roda(delegate { if (!Servico.Atualizar(_o, _m, _codigo)) Na(FecharDeVez); }, Trabalhar); }
+        void Trabalhar()
+        {
+            if (FaltaPerguntar()) { _segue = true; _antes = _t; TelaDoCodigo("Não tenho"); return; }
+            Roda(delegate { if (!Servico.Atualizar(_o, _m, _codigo)) Na(FecharDeVez); }, Trabalhar);
+        }
 
         void Roda(Action faz, Action deNovo)
         {
@@ -590,6 +604,7 @@ namespace ChumboGrosso
             _aviso = _o.AvisoRostos ?? "";
             _m = _o.Instalado();
             if (_m == null) return;
+            if (FaltaPerguntar()) { _segue = false; _antes = Tela.Pronto; TelaDoCodigo("Não tenho"); return; }
             Mostra(Tela.Pronto, "Pronto", "Versão " + _m.Versao + " instalada." + (_o.TemRostos() ? " Os rostos da turma também." : "") + "\n\nO atalho está na área de trabalho e no menu Iniciar. Quando sair versão nova, ele avisa.", "Jogar", Jogar, _o.TemRostos() ? null : BotaoCodigo(_m), PedirCodigo, null, null);
         }
 
