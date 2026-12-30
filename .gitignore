@@ -29,3 +29,13 @@ assets/cenario/tex/fotos.jpg
 assets/cenario/tex/fotos.jpg.import
 
 override.cfg
+
+# anotacao de trabalho, so nas maquinas de quem faz
+/contexto/
+/AGENTS.md
+/docs/HISTORIA*.md
+/docs/ROTEIRO.md
+/docs/DIRECAO_NOVA.md
+/docs/QUADRINHOS_E_CENAS.md
+/docs/ROSTOS.md
+/docs/PLANO*.md
