@@ -47,6 +47,13 @@ func _medir() -> void:
 	await _amostra("sem sombra", j, onde)
 	for l: Light3D in com:
 		l.shadow_enabled = true
+	for tipo: String in ["DirectionalLight3D", "SpotLight3D", "OmniLight3D"]:
+		var so := com.filter(func(l: Light3D) -> bool: return l.is_class(tipo))
+		for l: Light3D in so:
+			l.shadow_enabled = false
+		await _amostra("sem sombra de %s (%d)" % [tipo.left(4), so.size()], j, onde)
+		for l: Light3D in so:
+			l.shadow_enabled = true
 	for par: Array in [["Objeto", "sem objetos"], ["Boneco", "sem gente"], ["GPUParticles3D", "sem particula"], ["Decal", "sem decalque"], ["ReflectionProbe", "sem sonda"]]:
 		var ns := c.find_children("*", par[0], true, false).filter(func(n: Node3D) -> bool: return n.visible)
 		for n: Node3D in ns:
