@@ -10,6 +10,7 @@ static var marco := 0               ## ate onde o jogador ja chegou nesta fase; 
 ## o que cada um carrega de uma fase pra outra, e como estava no ultimo ponto de volta: {"guto": [armas, na mao, cafes]}
 static var mochila := {}
 static var no_marco := {}
+static var resolvidos: Array = []     ## segredo ja aberto nesta fase: quem morre depois nao abre de novo
 static var sem_fim := false         ## bar em ondas pra sempre, sem historia
 
 # ------------------------------------------------------------------ partida guardada
@@ -33,6 +34,7 @@ static func gravar_partida(cena: String, ate: int) -> void:
 	c.set_value("partida", "marco", ate)
 	c.set_value("partida", "mochila", mochila)
 	c.set_value("partida", "no_marco", no_marco if ate > 0 else {})
+	c.set_value("partida", "resolvidos", resolvidos if ate > 0 else [])
 	c.save(arq)
 
 static func apagar_partida() -> void:
@@ -50,7 +52,8 @@ static func partida() -> Dictionary:
 	for i in FASES.size():
 		if FASES[i][1] == cena and ResourceLoader.exists(cena):
 			return {"cena": cena, "nome": FASES[i][0], "numero": i + 1, "marco": int(c.get_value("partida", "marco", 0)),
-				"mochila": _so_o_que_existe(c.get_value("partida", "mochila", {})), "no_marco": _so_o_que_existe(c.get_value("partida", "no_marco", {}))}
+				"mochila": _so_o_que_existe(c.get_value("partida", "mochila", {})), "no_marco": _so_o_que_existe(c.get_value("partida", "no_marco", {})),
+				"resolvidos": c.get_value("partida", "resolvidos", [])}
 	return {}
 
 static func _so_o_que_existe(m: Variant) -> Dictionary:
@@ -75,6 +78,7 @@ static func continuar(arvore: SceneTree) -> void:
 	marco = p["marco"]
 	mochila = p["mochila"]
 	no_marco = p["no_marco"]
+	resolvidos = (p["resolvidos"] as Array).duplicate()
 	Tempo.zerar()
 	arvore.change_scene_to_file(p["cena"])
 
@@ -127,6 +131,7 @@ func _ready() -> void:
 	Efeitos.limpar()
 	if marco == 0:
 		no_marco.clear()
+		resolvidos.clear()
 	if scene_file_path == FASES[0][1]:
 		mochila.clear()
 	montar()
@@ -463,6 +468,7 @@ func escada_de_mao(pe: Vector3, topo: float, olha: Vector3) -> void:
 func ir_para_fase(cena: String) -> void:
 	marco = 0
 	no_marco.clear()
+	resolvidos.clear()
 	mochila[jogador.quem] = jogador.fechar_mochila()
 	pular_menu = true
 	jogador.ativo = false
@@ -600,12 +606,17 @@ func papo(quem: Array, falas: Array, alcance := 11.0) -> void:
 
 ## Fechadura de numero. faz roda quando acerta; errou roda a cada erro, com a conta de erros
 func segredo(pos: Vector3, texto: String, codigo: String, faz: Callable, errou := Callable()) -> void:
+	if resolvidos.has(texto):
+		faz.call_deferred()
+		return
 	var u := {}
 	var erros := [0]
 	u = usavel(pos, texto, func() -> void:
 		tela.pedir_senha(codigo.length(), func(t: String) -> void:
 			if t == codigo:
 				u["ligado"] = false
+				resolvidos.append(texto)
+				gravar_partida(scene_file_path, marco)
 				Som.tocar("recarga", -4.0, 0.8)
 				faz.call()
 			else:
