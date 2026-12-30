@@ -16,7 +16,11 @@ class Bala:
 	var andou: float
 	var no: MeshInstance3D
 	var do_jogador: bool
+	var tipo: String
 	var passou: bool
+
+var tipo := ""                  ## arma e distancia da bala que esta acertando agora; quem leva o tiro olha aqui
+var andou := 0.0
 
 signal tiro_dado                ## o jogador atirou
 
@@ -60,7 +64,7 @@ func _rastro() -> ArrayMesh:
 				st.add_vertex(pts[k][0])
 	return st.commit()
 
-func disparar(origem: Vector3, boca: Vector3, dir: Vector3, vel: float, dano: float, do_jogador: bool) -> void:
+func disparar(origem: Vector3, boca: Vector3, dir: Vector3, vel: float, dano: float, do_jogador: bool, arma := "") -> void:
 	if do_jogador and dano > 0.0:
 		tiro_dado.emit()
 	var b := Bala.new()
@@ -68,6 +72,7 @@ func disparar(origem: Vector3, boca: Vector3, dir: Vector3, vel: float, dano: fl
 	b.vel = dir * vel
 	b.dano = dano
 	b.do_jogador = do_jogador
+	b.tipo = arma
 	b.mascara = MUNDO | CAIDO | VIDRACA | (ALVO_INIMIGO if do_jogador else ALVO_JOGADOR)
 	b.vida = 2.0
 	# confere primeiro se nao tem parede entre o peito e a ponta da arma
@@ -112,13 +117,15 @@ func _testar(b: Bala, destino: Vector3) -> bool:
 	var dir := b.vel.normalized()
 	if c.has_meta("dono"):
 		var dono: Node = c.get_meta("dono")
-		dono.call("levar_tiro", b.dano, c.get_meta("parte"), c.get_meta("osso"), r.position, dir)
-		Efeitos.sangue(r.position, dir)
+		tipo = b.tipo
+		andou = b.andou + b.pos.distance_to(r.position)
+		dono.call("levar_tiro", b.dano * (Armas.quanto_doi(tipo, andou) if b.do_jogador else 1.0), c.get_meta("parte"), c.get_meta("osso"), r.position, dir)
+		Efeitos.sangue(r.position, dir, false, Armas.quanto_sangra(tipo, andou))
 		Efeitos.ferida((c as Node3D).get_parent() as Node3D, r.position, dir)
 		return true
 	if c.has_meta("carne"):
 		(c as RigidBody3D).apply_impulse(dir * 38.0, r.position - (c as RigidBody3D).global_position)
-		Efeitos.sangue(r.position, dir)
+		Efeitos.sangue(r.position, dir, false, Armas.quanto_sangra(b.tipo, b.andou))
 		Efeitos.ferida(c as Node3D, r.position, dir)
 		Som.em("carne", r.position, -4.0)
 		return true

@@ -624,6 +624,9 @@ func _comecar_rajada() -> void:
 	_espera = randf_range(0.22, 0.45) * float(Ajustes.dureza["espera"])     # tempinho pro jogador reagir
 
 func _disparar(solto := 1.0) -> void:
+	if not jogador.ativo and jogador.estado != Jogador.Estado.MORTO:
+		_rajada = 0       # o Guto esta em cena, conversando: ninguem atira em cima da conversa
+		return
 	_rajada -= 1
 	_pente -= 1
 	var j: Array = JEITOS[arma]
@@ -653,11 +656,16 @@ func levar_tiro(dano: float, parte: String, osso: String, pos: Vector3, dir: Vec
 		return
 	var mult: float = {"cabeca": 4.0, "tronco": 1.25, "membro": 0.75}[parte]
 	vida -= dano * mult
+	# escopeta de perto na cabeca nao deixa ninguem de pe, nem que so um chumbo tenha pegado ali
+	var some := parte == "cabeca" and Armas.estoura(Balas.tipo, Balas.andou)
+	if some and not bruto and Armas.T.get(Balas.tipo, {}).get("chumbos", 1) > 1:
+		vida = 0.0
 	Som.em("carne", pos, 0.0)
 	if parte == "cabeca":
 		Som.tocar("cabeca", -7.0)
 	if vida <= 0.0:
-		_morrer(parte == "cabeca", osso, dir)
+		_morrer(parte == "cabeca", osso, dir, some)
+		Efeitos.golfada(pos, dir, Armas.quanto_sangra(Balas.tipo, Balas.andou) * (1.5 if parte == "cabeca" else 1.0))
 		return
 	boneco.sentir()
 	Som.em("dor", pos, -5.0)
@@ -690,7 +698,7 @@ func levar_golpe(dano: float, dir: Vector3) -> void:
 	if estado == Estado.FOLGADO:
 		acordar()
 
-func _morrer(cabeca: bool, osso: String, dir: Vector3) -> void:
+func _morrer(cabeca: bool, osso: String, dir: Vector3, some := false) -> void:
 	_largar_abrigo()
 	boneco.recarga.parar()
 	boneco.recarga.peso = 0.0
@@ -708,7 +716,7 @@ func _morrer(cabeca: bool, osso: String, dir: Vector3) -> void:
 	solta.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-6, 6), randf_range(-5, 5))
 	boneco.empunhar("")
 	boneco.derrubar(velocity * 0.8, osso, (dir + Vector3.UP * 0.22) * 125.0 * perto)
-	if cabeca and boneco.queda:
+	if some and boneco.queda:
 		boneco.queda.estourar_cabeca(dir)
 	var texto := jogador.registrar_abate(cabeca, global_position.distance_to(jogador.global_position))
 	jogador.acertou.emit(cabeca, true)

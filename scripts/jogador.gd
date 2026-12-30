@@ -932,7 +932,7 @@ func _atirar(d: float) -> void:
 	var erro: float = f["erro"] * (0.5 if estado == Estado.MERGULHO else 1.0) + (0.0 if estado == Estado.MERGULHO else 0.010 * minf(velocity.length() / CORRIDA, 1.0)) + (0.006 if dupla else 0.0) + (0.035 * (1.0 - luneta) if f.has("luneta") else 0.0)
 	for i in int(f["chumbos"]):
 		var x := (dir + Vector3(randf_range(-erro, erro), randf_range(-erro, erro), randf_range(-erro, erro))).normalized()
-		Balas.disparar(peito, boca, x, f["vel"] * randf_range(0.92, 1.0) if f["chumbos"] > 1 else f["vel"], f["dano"], true)
+		Balas.disparar(peito, boca, x, f["vel"] * randf_range(0.92, 1.0) if f["chumbos"] > 1 else f["vel"], f["dano"], true, na_mao)
 	Efeitos.clarao(boca, dir, 1.0 if f["chumbos"] == 1 else 1.7)
 	arma.atirou(balas == 0)
 	if f.has("janela") and na_mao != "awm":

@@ -46,3 +46,33 @@ const LUGAR := {"pistola": 1, "revolver": 1, "aguia": 1, "doze": 2, "spas": 2, "
 
 static func lamina(t: String) -> bool:
 	return T.get(t, {}).get("lamina", false)
+
+## O que a bala faz na carne. sangue = quanto espirra; estoura = chance de levar a cabeca embora de perto; perto e longe = ate onde bate cheio e onde ja bateu o minimo; resto = o que sobra do dano la
+const ESTRAGO := {
+	"pistola": {"sangue": 1.0, "estoura": 0.0, "perto": 16.0, "longe": 48.0, "resto": 0.62},
+	"revolver": {"sangue": 1.25, "estoura": 0.0, "perto": 18.0, "longe": 50.0, "resto": 0.62},
+	"aguia": {"sangue": 1.7, "estoura": 0.0, "perto": 22.0, "longe": 60.0, "resto": 0.65},
+	"doze": {"sangue": 1.3, "estoura": 1.0, "perto": 7.0, "longe": 26.0, "resto": 0.22},
+	"spas": {"sangue": 1.3, "estoura": 1.0, "perto": 6.5, "longe": 24.0, "resto": 0.22},
+	"metralha": {"sangue": 1.1, "estoura": 0.0, "perto": 14.0, "longe": 42.0, "resto": 0.55},
+	"thompson": {"sangue": 1.3, "estoura": 0.0, "perto": 15.0, "longe": 44.0, "resto": 0.55},
+	"ak": {"sangue": 1.6, "estoura": 0.6, "perto": 32.0, "longe": 90.0, "resto": 0.7},
+	"m4": {"sangue": 1.45, "estoura": 0.45, "perto": 34.0, "longe": 95.0, "resto": 0.7},
+	"scar": {"sangue": 1.75, "estoura": 0.65, "perto": 34.0, "longe": 95.0, "resto": 0.72},
+	"awm": {"sangue": 2.2, "estoura": 0.95, "perto": 90.0, "longe": 220.0, "resto": 0.85},
+}
+
+## 0 = a queima-roupa, 1 = longe demais pra essa arma
+static func cansada(t: String, andou: float) -> float:
+	var e: Dictionary = ESTRAGO.get(t, ESTRAGO["pistola"])
+	return clampf((andou - e["perto"]) / (e["longe"] - e["perto"]), 0.0, 1.0)
+
+static func quanto_doi(t: String, andou: float) -> float:
+	return lerpf(1.0, ESTRAGO.get(t, ESTRAGO["pistola"])["resto"], cansada(t, andou))
+
+static func quanto_sangra(t: String, andou: float) -> float:
+	return ESTRAGO.get(t, ESTRAGO["pistola"])["sangue"] * lerpf(1.0, 0.6, cansada(t, andou))
+
+## Tiro na cabeca que mata: a cabeca vai embora?
+static func estoura(t: String, andou: float) -> bool:
+	return randf() < ESTRAGO.get(t, ESTRAGO["pistola"])["estoura"] * (1.0 - cansada(t, andou))

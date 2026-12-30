@@ -458,6 +458,9 @@ func _na_grade() -> void:
 		d["folga"] = maxf(dur - 1.2, 0.8)
 		d.merge(extra, true)
 		return d
+	# quem ficou vivo la atras nao entra na conversa dos dois
+	for x: Node in get_tree().get_nodes_in_group("capangas"):
+		(x as Capanga).sumir()
 	var vira := func() -> void:
 		c.gesto("ouve")
 		create_tween().tween_property(c, "rotation:y", 0.0, 0.9)

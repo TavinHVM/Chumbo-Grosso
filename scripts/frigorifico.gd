@@ -34,6 +34,8 @@ class Tampo extends StaticBody3D:
 		q.collide_with_areas = true
 		var r := get_world_3d().direct_space_state.intersect_ray(q)
 		if not r.is_empty() and r.collider.has_meta("dono") and fase.jogador.na_mao != "":
+			Balas.tipo = fase.jogador.na_mao
+			Balas.andou = fase.jogador.global_position.distance_to(r.position)
 			r.collider.get_meta("dono").call("levar_tiro", float(Armas.T[fase.jogador.na_mao]["dano"]) * 0.8, r.collider.get_meta("parte"), r.collider.get_meta("osso"), r.position, dir)
 			Efeitos.sangue(r.position, dir)
 			return true

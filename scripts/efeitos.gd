@@ -189,9 +189,10 @@ func furo_mole(pos: Vector3, normal: Vector3, dono: Node3D = null) -> void:
 	_jato(pos + normal * 0.02, normal, 6, 0.8, Vector2(0.4, 1.8), Vector2(0.05, 0.14), _mat("fumaca", Color(0.55, 0.52, 0.47, 0.45)), 34.0, -0.8, true, 2.6)
 	_marca(pos, normal, "furo", randf_range(0.05, 0.07), Color.WHITE, dono)
 
-func sangue(pos: Vector3, dir: Vector3, seco := false) -> void:
-	_jato(pos, dir, 20, 0.6, Vector2(1.2, 5.5), Vector2(0.04, 0.14), _mat("sangue", Color(2.0, 0.9, 0.9)), 28.0, -8.0)
-	_jato(pos, -dir, 12, 0.5, Vector2(0.6, 2.6), Vector2(0.03, 0.09), _mat("sangue", Color(2.2, 0.9, 0.9)), 42.0, -8.0)
+func sangue(pos: Vector3, dir: Vector3, seco := false, forca := 1.0) -> void:
+	forca = snappedf(clampf(forca, 0.6, 2.4), 0.2)
+	_jato(pos, dir, roundi(24 * forca), 0.6, Vector2(1.2, 5.5), Vector2(0.04, 0.14), _mat("sangue", Color(2.0, 0.9, 0.9)), 28.0, -8.0)
+	_jato(pos, -dir, roundi(13 * forca), 0.5, Vector2(0.6, 2.6), Vector2(0.03, 0.09), _mat("sangue", Color(2.2, 0.9, 0.9)), 42.0, -8.0)
 	_jato(pos, -dir, 7, 0.45, Vector2(0.4, 1.5), Vector2(0.16, 0.32), _mat("fumaca", Color(0.42, 0.025, 0.025, 0.7)), 35.0, -1.0, true, 1.6)
 	if seco:
 		return
@@ -199,7 +200,20 @@ func sangue(pos: Vector3, dir: Vector3, seco := false) -> void:
 	var q := PhysicsRayQueryParameters3D.create(pos, pos + (dir + Vector3(0, -0.25, 0)).normalized() * 3.0, 1)
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
-		_marca(r.position, r.normal, "sangue", randf_range(0.35, 0.8), Color.WHITE)
+		_marca(r.position, r.normal, "sangue", randf_range(0.35, 0.8) * lerpf(0.8, 1.5, clampf(forca - 0.8, 0.0, 1.0)), Color.WHITE)
+
+## O tiro que mata: sai mais sangue, e quanto mais forte a arma mais longe ele vai e mais suja a parede
+func golfada(pos: Vector3, dir: Vector3, forca := 1.0) -> void:
+	forca = snappedf(clampf(forca, 0.6, 3.2), 0.4)
+	var gota := _mat("sangue", Color(2.4, 0.85, 0.85))
+	_jato(pos, dir, roundi(26 * forca), 0.8, Vector2(1.6, 4.6 + forca * 1.4), Vector2(0.05, 0.13 + forca * 0.02), gota, 26.0, -8.5)
+	_jato(pos, (dir * 0.3 + Vector3.UP).normalized(), roundi(12 * forca), 0.75, Vector2(0.8, 2.4 + forca * 0.5), Vector2(0.04, 0.12), gota, 48.0, -9.0)
+	var espaco := get_world_3d().direct_space_state
+	for i in roundi(3 * forca):
+		var d := (dir * 1.5 + Vector3(randf_range(-1, 1), randf_range(-1.0, 0.35), randf_range(-1, 1)) * 0.55).normalized()
+		var r := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(pos, pos + d * (2.2 + forca * 0.7), 1))
+		if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
+			_marca(r.position, r.normal, "sangue", randf_range(0.2, 0.5) * lerpf(1.0, 1.7, clampf(forca - 1.0, 0.0, 1.0)), Color.WHITE)
 
 ## Tiro que arranca a cabeca: nuvem, pedaco, respingo em volta e o pescoco esguichando por mais de um segundo
 func cabeca(pos: Vector3, dir: Vector3, pescoco: Node3D) -> void:

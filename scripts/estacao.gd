@@ -290,6 +290,8 @@ func _tiro_de_longe() -> void:
 		Som.em("tiro_awm", Vector3(6.5, 9.0, -30.0), 6.0, 0.9)
 		var dir := (c.global_position - Vector3(6.5, 9.0, -30.0)).normalized()
 		Balas.disparar(c.global_position + Vector3.UP * 1.6 - dir * 9.0, c.global_position + Vector3.UP * 1.6 - dir * 9.0, dir, 300.0, 0.0, false)
+		Balas.tipo = "awm"
+		Balas.andou = 30.0
 		c.levar_tiro(999.0, "cabeca", "Head", c.global_position + Vector3.UP * 1.65, dir)
 		jogador.folego = 100.0
 		jogador._lento_ate = jogador._relogio + 1.8
