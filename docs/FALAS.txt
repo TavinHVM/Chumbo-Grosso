@@ -19,36 +19,36 @@ GUTO  (251 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
-1054  Eles iam mandar mais gente. Sempre mandam.
+1054  Esses não voltavam mais. Iam mandar outros.
 1055  Silêncio. Só a chuva e a geladeira.
-1056  Tonho nem saiu de trás do balcão. Passou mais um café.
-1057  O pastel já tinha esfriado. Eu também.
+1056  O Tonho não saiu de trás do balcão. Passou mais um café.
+1057  O Tonho pôs o pastel de volta na estufa.
 1001  Hoje não fecha.
-1002  Parei longe. Quem te chama de madrugada pode esperar você andar.
-1003  O rapaz do ponto continuava lá. Já tinham posto um saco de pão no braço dele.
-1004  Caroço. O freguês toma uma e trava. Um dia, dois. Alguns não voltam.
-1005  Orelhão sem fone. Alguém precisou mais do que eu.
-1006  Vinte anos de bar e o Tonho nunca me ligou. Vim armado.
-1018  Mão no paletó às três da manhã. O resto eu já sabia.
-1020  Três homens e quatro cafés. O Tonho já tinha passado o meu. Achei gentil.
-1021  Boné, crachá e macacão amarelo. Pistoleiro de carteira assinada.
-1025  Cortaram a luz. Ficou o letreiro, que o Tonho não paga desde maio.
-1028  E a cerveja?
-1030  Faltava um fusível. Levaram no bolso, com certeza.
-1031  O freezer parou de tremer. Foi o primeiro silêncio daquele bar em dez anos.
+1002  Parei longe e vim a pé. Queria ver quem estava na rua antes de entrar.
+1003  O rapaz continuava no ponto. Alguém tinha amarrado um plástico nele por causa da chuva.
+1004  Caroço. A pessoa usa e trava. Fica um dia, dois. Tem quem não volta.
+1005  Arrancaram o fone do orelhão. O corte no fio era de hoje.
+1006  O homem da Rua 8 também recebeu um telefonema. Por causa dele eu vim armado.
+1018  Ele pôs a mão no paletó.
+1020  Três homens e quatro cafés no balcão. O quarto devia ser o meu.
+1021  Macacão e crachá da Tamanduá. O mesmo bicho da porta da geladeira.
+1025  Cortaram a luz. Sobrou o letreiro, que é puxado do poste da rua.
+1028  Quem é essa gente, Tonho?
+1030  Sem fusível. O da geladeira servia.
+1031  A geladeira parou de tremer. Eu nunca tinha ouvido aquele bar quieto.
 1033  O casaco tá.
-1035  Que que tem?
-1037  Três homens por causa de mesa?
+1035  Cê conhecia?
+1037  E pediram quatro cafés?
 1039  No bolso do paletó do primeiro tinha um lacre de chumbo. 4471. O último que eu fechei pro Cido.
 1040  E um canhoto de carga: ESTAÇÃO, ARMAZÉM 2.
-1046  O caminhão da Tamanduá fechou a rua. Entrega às três e meia da manhã, e sem nota.
-1047  A Estação fica a oito quadras. Ninguém corre atrás de quem já vai pro lugar certo.
+1046  O caminhão da Tamanduá fechou a rua. Ninguém faz entrega às três e meia da manhã.
+1047  A Estação fica a oito quadras. Se a carga saía de madrugada, ainda estava lá.
 1048  Torneira aberta, navalha na pia, janela escancarada. Alguém saiu no meio da barba.
 1049  Mudo. O fio saía pela parede e ia pros fundos.
-1050  Veio doce de doer o dente. O Tonho sabe que eu tomo puro.
-1051  Corte limpo, de alicate. Conheço corte de alicate.
-1052  A conta do meu irmão continua aberta. Seis anos, cinco moedas. Nunca perguntei ao Tonho por quê.
-1053  Dona Lázara morreu em 91. O Tonho ainda põe dois pratos e janta um.
+1050  Doce demais. O Tonho sabe que eu tomo puro.
+1051  Corte de alicate, sem rebarba. Escutaram a minha conversa inteira antes.
+1052  A conta do meu irmão estava aberta fazia seis anos. Nunca perguntei ao Tonho por quê.
+1053  Dona Lázara morreu em 91. O Tonho ainda põe o prato dela.
 
 Fase 2. Estação
 2001  A Estação Ferroviária de Goiânia é de 1950. O trem parou de vir faz tempo. Esqueceram de avisar os passageiros.
@@ -516,11 +516,11 @@ Fase 1. Bar do Tonho
 1058  Guto! Não!
 1026  O quadro é lá no quintal. Levaram o fusível.
 1027  Tira o da geladeira. É emprestada mesmo.
-1029  Já era quente.
+1029  Primeiro a luz. Depois eu te conto.
 1032  Cê tá furado?
 1034  Guto, aqueles três ali...
-1036  Vieram cobrar a mesa.
-1038  Tem cadeira também. Sobe, sai pela janela. Vai, que a polícia daqui come aqui.
+1036  Não. Vieram cobrar a mesa.
+1038  Sobe e sai pela janela. Vai logo. O delegado que vem aí não é de ajudar a gente.
 
 Quadrinho A3
 9022  Vem tomar um café, Guto. Tem gente aqui querendo te ver.
@@ -561,10 +561,10 @@ TIÃO  (6 falas)
 
 Fase 1. Bar do Tonho
 1008  Diz que anda de sobretudo.
-1010  Em Goiânia.
-1012  Ele vem armado. Por isso que a gente é três.
-1014  Pra tratar bem.
-1016  Uai, Lourival. Larga esse pastel.
+1010  O Finado falou que ele não tira.
+1012  Vem. Por isso eu chamei vocês dois.
+1014  Aí eu mostro o que eu trouxe no bolso.
+1016  Tem que ser hoje. Larga esse pastel, Lourival.
 1017  Ó ele aí! É o do casaco!
 
 =====================================================
@@ -586,7 +586,7 @@ CRACHÁ  (5 falas)
 Fase 1. Bar do Tonho
 1041  Procura direito. O homem dormiu aqui três noites.
 1043  Papel. Mala. Qualquer trem do Finado.
-1045  Presépio deixa.
+1045  É da falecida. Nisso aí cê não mexe.
 
 Fase 2. Estação
 2012  E esse povo aí, não incomoda?
@@ -611,7 +611,7 @@ QUIRINO  (4 falas)
 
 Fase 1. Bar do Tonho
 1007  Como é que a gente vai saber que é ele?
-1009  Em Goiânia?
+1009  Com esse calor?
 1011  E se ele vier armado?
 1019  Ele tá armado, Tião!
 
@@ -621,7 +621,7 @@ BONÉ  (4 falas)
 
 Fase 1. Bar do Tonho
 1042  Procurar o quê?
-1044  Tem um presépio.
+1044  Aqui só tem roupa de mulher. Tudo dobrado.
 
 Fase 2. Estação
 2013  Travado? Melhor plateia que tem. Contei a do papagaio três vezes.
@@ -681,8 +681,8 @@ LOURIVAL  (2 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
-1013  O Finado falou o quê?
-1015  Tratar bem como?
+1013  E se ele não quiser escutar?
+1015  Podia ter deixado pra depois do Natal.
 
 =====================================================
 CANELA  (2 falas)
