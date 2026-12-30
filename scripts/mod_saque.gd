@@ -60,7 +60,7 @@ func _lugar(tipo: String, vaga: int, esquerda := false) -> Transform3D:
 		# a segunda fica por cima da primeira, mais em pe e um palmo pro lado do ombro
 		var cano := (Vector3(0.50, -0.866, 0.0) if vaga == 0 else Vector3(0.17, -0.985, 0.0)).normalized()
 		var z := Vector3(0, 0, 1)
-		return volta * Transform3D(Basis(cano, z.cross(cano), z), Vector3(-0.10, 1.42, _fundo - 0.035) if vaga == 0 else Vector3(-0.185, 1.40, _fundo - 0.095))
+		return volta * Transform3D(Basis(cano, z.cross(cano), z), Vector3(-0.10, 1.35, _fundo - 0.022) if vaga == 0 else Vector3(-0.18, 1.34, _fundo - 0.072))
 	if f.get("lamina", false):
 		var cano := Vector3(0.80, -0.60, 0.05).normalized()
 		var z := Vector3(0, 0, -1)
