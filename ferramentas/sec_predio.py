@@ -75,11 +75,11 @@ def guiche(x, n):
     V = [(x - .9 + i * .1, 2.36 - (.5 if j else 0) - .05 * abs(math.sin(i * 1.3)) * j, GZ + .03 * math.sin(i * 2)) for i in range(19) for j in (0, 1)]; por("lencol", dois_lados(np.array(V), [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(18)])); por("inox", torno([(0, 0), (.05, 0), (.05, .02), (.02, .05), (0, .06)], 12), (x + .6, 1.13, GZ + .15)); [cx("papel", (x - .3 + rs.normal(0, .08), 1.135 + k * .004, GZ - .1 + rs.normal(0, .03)), (.21, .003, .3), 0, (0, rs.normal(0, 20), 0)) for k in range(6)]
 for i in range(4): guiche(10.2 + i * 2.05, i + 1)
 cx("madeira", (18.3, .5, GZ), (1.0, 1.0, .06), .01) if False else None; [cx("madeira_escura", (x, .6, GZ), (.12, 1.2, .3), .02) for x in (17.45,)]; sol((17.45, .6, GZ), (.12, 1.2, .3))
-for z in (-3.0, -5.2, -7.4, -9.6):   # bancos de espera
-    for x in ((12.2, 16.8) if z != -7.4 else (12.2,)): cx("madeira", (x, .44, z), (2.8, .05, .42), .01, div=PASSO); cx("madeira", (x, .8, z + .22), (2.8, .4, .04), .01, (-8, 0, 0)); [cx("ferro", (x + d, .22, z), (.05, .44, .4), .008) for d in (-1.25, 1.25)]; sol((x, .5, z + .05), (2.8, 1.0, .5))
-cx("lata_cinza", (16.2, .25, -7.3), (2.8, .06, .46), .01, (0, 24, 78)); cx("preto", (14, 3.1, GZ + .1), (1.6, .74, .2), .03, seg=2); cx("vermelho", (14, 3.36, GZ + .21), (1.3, .02, .01), 0); por("branco", texto("SENHA", "bebas", .16, .004, 0), (14, 3.37, GZ + .215)); [tubo("ferro", [(14 + d, 3.45, GZ + .1), (14 + d, 4.0, GZ + .1)], .02, 6) for d in (-.6, .6)]
+for z in (-2.9, -6.0, -9.2):   # bancos de espera: tres fileiras com folga pra correr entre elas, e um corredor largo no meio
+    for x in ((12.0, 17.0) if z != -6.0 else (12.0,)): cx("madeira", (x, .44, z), (2.5, .05, .42), .01, div=PASSO); cx("madeira", (x, .8, z + .22), (2.5, .4, .04), .01, (-8, 0, 0)); [cx("ferro", (x + d, .22, z), (.05, .44, .4), .008) for d in (-1.1, 1.1)]; sol((x, .5, z + .05), (2.5, 1.0, .5))
+cx("madeira", (17.1, .25, -6.3), (2.5, .06, .46), .01, (0, 24, 78)); [cx("ferro", (17.1 + d * .91, .24, -6.3 - d * .41 - .2), (.05, .4, .4), .008, (0, 24, 78)) for d in (-1.1, 1.1)]; sol((17.1, .25, -6.35), (2.5, .5, .45), 24); cx("preto", (14, 3.1, GZ + .1), (1.6, .74, .2), .03, seg=2); cx("vermelho", (14, 3.36, GZ + .21), (1.3, .02, .01), 0); por("branco", texto("SENHA", "bebas", .16, .004, 0), (14, 3.37, GZ + .215)); [tubo("ferro", [(14 + d, 3.45, GZ + .1), (14 + d, 4.0, GZ + .1)], .02, 6) for d in (-.6, .6)]
 for z in (-15.6, -18.4):
-    for x in (11.6, 14.6, 17.4): mesa_esc(x, z, 180 if z > -17 else 0); cad(x + .1, z - .9 if z > -17 else z + .9, 0, 0)
+    for x in ((11.4, 17.2) if z > -17 else (11.4, 14.6, 17.8)): mesa_esc(x, z, 180 if z > -17 else 0); cad(x + .1, z - .9 if z > -17 else z + .9, 0, 0)
 [arquivo(10.0 + i * .5, -21.4, 0, ("lata_verde", "lata_cinza")[i % 2], (-1, 2, -1, 0, -1)[i % 5]) for i in range(8)]; estante(18.4, -21.6, 0, 2.6, 2.4); papeis(9.6, 19, -21, -1, .0, 26); cx("papelao", (19.8, 1.6, -5), (.03, 1.2, 2.0), .005); [cx("papel", (19.77, 1.6 + dy, -5 + dz), (.006, .3, .21), 0, (g, 0, 0)) for dy, dz, g in ((.3, -.6, 3), (.28, .1, -4), (-.2, .5, 2), (-.22, -.3, -6))]
 CHAVE = [18.4, 1.2, GZ - 2.6]; cx("lata_cinza", (19.76, 1.55, GZ - 2.6), (.1, .7, .5), .01); [cx("latao", (19.69, 1.75 - .16 * (i // 4), GZ - 2.75 + .11 * (i % 4)), (.012, .07, .03), .003) for i in range(12) if i != 6]
 for z in (-3, -9, -16, -20): fluor(14.5, 3.86, z, 0, z != -9)
@@ -91,9 +91,9 @@ parz(12, -24, -12, H1, 8.2, .16, [(-20.4, -19.0, H1, H1 + 2.2), (-17.6, -13.0, H
 def maquina_e(x, z, ry, y):
     q = loc(x, z, ry, y); g = (0, ry, 0); por(("lata_verde", "lata_cinza", "preto")[int(abs(x * 3 + z)) % 3], caixa(.36, .1, .34, .03, 2), q(0, .05, 0), g); por("preto", caixa(.3, .05, .16, .01), q(0, .1, .06), (12, ry, 0)); gira("borracha", [(0, 0), (.03, 0), (.03, .42), (0, .42)], q(-.21, .17, -.1), 10, (0, ry, -90)); por("papel", quadro(.21, .2), q(0, .3, -.11), (-12, ry, 0))
 MS = []
-for i, x in enumerate((-17.4, -14.2, -11.0, -7.8, -4.6, 4.6, 7.8)):
+for i, x in enumerate((-16.9, -12.8, -8.7, -4.6, 4.4, 8.4)):      # 2,5 m entre as filas, e uma avenida em z -20 que leva na porta do Carimbo
     for j, z in enumerate((-33.6, -30.4, -27.2, -24.0, -20.8, -17.4, -14.4)):
-        if (i, j) in ((2, 5), (4, 2), (5, 5), (0, 0), (6, 0), (3, 6)): continue
+        if j == 4 or (i, j) in ((1, 5), (3, 2), (4, 5), (0, 0), (5, 0), (2, 6)): continue
         ry = 0 if j % 2 else 180; ry += rs.normal(0, 3); MS.append((x, z, ry))
 def mesa_r(x, z, ry, k):
     q = loc(x, z, ry, H1); g = (0, ry, 0); m0 = ("madeira", "madeira_escura", "lata_cinza")[k % 3]; por(m0, caixa(1.5, .05, .78, .01), q(0, .75, 0), g); por(m0, caixa(.42, .66, .7, .01), q(.5, .4, 0), g); [por("ferro", caixa(.04, .74, .04, 0), q(-.7, .37, d), g) for d in (-.34, .34)]; [por("latao" if k % 2 else "preto", caixa(.12, .02, .02, .004), q(.5, .2 + i * .2, .36), g) for i in range(3)]; por(m0, caixa(.9, .4, .03, .005), q(-.2, .5, -.34), g); sol(q(0, .4, 0), (1.5, .8, .78), ry)
@@ -104,7 +104,7 @@ def mesa_r(x, z, ry, k):
 for k, (x, z, ry) in enumerate(MS): mesa_r(x, z, ry, k); a, _, b = loc(x, z, ry)(rs.normal(0, .12), 0, .78 + rs.random() * .3); cad(a, b, ry + 180 + rs.normal(0, 18), H1, k % 9 == 4)
 for x, z in ((-9.4, -29), (-9.4, -19.4), (6.2, -22.4), (-1, -31.5), (1.8, -15), (-16, -22.4)): gira("lata_branca", [(0, H1 + 3.2), (.12, H1 + 3.22), (.1, H1 + 3.4), (0, H1 + 3.4)], (x, 0, z), 12); [cx("lata_branca", (x + .5 * math.cos(a), H1 + 3.25, z + .5 * math.sin(a)), (.8, .012, .14), .003, (8, -math.degrees(a), 0)) for a in (0, 1.57, 3.14, 4.71)]; tubo("lata_branca", [(x, H1 + 3.4, z), (x, 8.2, z)], .012, 5)
 [acima(H1, arquivo, -19.6 + .0, z, 90, ("lata_verde", "lata_cinza", "lata_a")[i % 3], (-1, 0, -1, 2)[i % 4]) for i, z in enumerate((-33.0, -29.8, -23.4, -20.2, -17.0))]; [acima(H1, arquivo, -18 + i * .5, -35.6, 0, ("lata_verde", "lata_cinza")[i % 2], (-1, -1, 1)[i % 3]) for i in range(14)]; [acima(H1, arquivo, -1 + i * .5, -35.6, 0, "lata_cinza", (-1, 2, -1)[i % 3]) for i in range(10)]
-[parz(x, -28.6, -25.4, H1, H1 + 1.6, .06, (), [(None, "tabua_verde")], [(None, "tabua_verde")]) for x in (-9.4, 6.2)]; [parx(a, b, z, H1, H1 + 1.6, .06, (), [(None, "tabua_verde")], [(None, "tabua_verde")]) for a, b, z in ((-13, -10, -22.4), (-3, .6, -25.6), (3.4, 6.2, -28.6))]; papeis(-19, 11, -35, -13, H1, 60)
+[parz(x, -28.6, -25.4, H1, H1 + 1.6, .06, (), [(None, "tabua_verde")], [(None, "tabua_verde")]) for x in (-10.75, 6.4)]; [parx(a, b, z, H1, H1 + 1.6, .06, (), [(None, "tabua_verde")], [(None, "tabua_verde")]) for a, b, z in ((-14.2, -11.0, -20.5), (-3, .6, -25.6), (3.4, 6.2, -28.6), (4.2, 7.0, -20.9))]; papeis(-19, 11, -35, -13, H1, 60)
 for x in (-14, -4, 6):
     for z in (-32, -24, -16): fluor(x, 8.06, z, 0, (x, z) in ((-14, -24), (-4, -16), (6, -32), (6, -16), (-4, -32)))
 por("vermelho", texto("META DE AGOSTO: DEZEMBRO", "bebas", .5, .02, 0), (-6, H1 + 2.9, -35.76)); [fig("mapa", (3.6, H1 + 2.2, -35.76), 1.8, 1.2)]
