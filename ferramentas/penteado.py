@@ -33,7 +33,7 @@ class Glb:
         """joga fora os pedacos que ninguem usa mais"""
         usa = set(); ac = set()
         for m in s.g["meshes"]:
-            for p in m["primitives"]: ac |= {*p["attributes"].values(), *([p["indices"]] if "indices" in p else [])}
+            for p in m["primitives"]: ac |= {*p["attributes"].values(), *([p["indices"]] if "indices" in p else [])} | {v for t in p.get("targets", []) for v in t.values()}
         for k in s.g.get("skins", []): ac.add(k["inverseBindMatrices"])
         for a in s.g.get("animations", []):
             for q in a["samplers"]: ac |= {q["input"], q["output"]}
@@ -43,7 +43,7 @@ class Glb:
             while len(nb) % 4: nb.append(0)
             o = v.get("byteOffset", 0); nv.append(dict(v, byteOffset=len(nb))); nb.extend(s.b[o:o + v["byteLength"]]); na[i] = len(novos); novos.append(dict(a, bufferView=len(nv) - 1))
         for m in s.g["meshes"]:
-            for p in m["primitives"]: p["attributes"] = {k: na[v] for k, v in p["attributes"].items()}; p.update(indices=na[p["indices"]]) if "indices" in p else None
+            for p in m["primitives"]: p["attributes"] = {k: na[v] for k, v in p["attributes"].items()}; p.update(targets=[{k: na[v] for k, v in t.items()} for t in p["targets"]]) if "targets" in p else None; p.update(indices=na[p["indices"]]) if "indices" in p else None
         for k in s.g.get("skins", []): k["inverseBindMatrices"] = na[k["inverseBindMatrices"]]
         for a in s.g.get("animations", []):
             for q in a["samplers"]: q["input"], q["output"] = na[q["input"]], na[q["output"]]
