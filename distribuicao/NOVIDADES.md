@@ -3,11 +3,11 @@
 Aparece no instalador e no GitHub. Uma frase por linha, do jeito que você contaria pra um amigo. A linha de cima precisa ter o mesmo número de `config/version`, no `project.godot`.
 
 ## 0.9.1
-O hotel ficou mais largo: corredores, quartos, piscina e uma sala de recreio no terceiro andar.
-A rua do Bar do Tonho ganhou a calçada do outro lado.
+Mais espaço: Hotel, Bar do Tonho, Estação e Secretaria ficaram mais largos.
+O jogo está bem mais leve. O hotel roda perto de duas vezes mais rápido.
 O Guto está de cara nova.
 Alguém fala com ele no armazém da Estação, e o telefone da chefia toca.
-Tem um homem de terno olhando a carne passar.
+No frigorífico tem um homem de terno olhando a carne passar.
 
 ## 0.9.0
 Primeira versão com instalador. As próximas chegam por aqui e baixam só o que mudou.

@@ -317,8 +317,8 @@ func _armario() -> void:
 func _voz_nas_costas() -> void:
 	Som.em("passo", jogador.global_position + jogador.global_basis.z * 2.2, -4.0, 0.8)
 	conversa([["MULHER: Não se vire.", 1.8], ["GUTO: Foi você que atirou.", 1.4], ["MULHER: Conte até vinte antes de sair daí.", 2.6],
-		["Contei até vinte.\nQuando virei não tinha ninguém.", 3.0]])
-	depois(9.0, _fim_da_fase)
+		["Contei até vinte.\nQuando virei não tinha ninguém.", 3.0]], _fim_da_fase)
+	depois(24.0, _fim_da_fase)        # se outra fala cortou a conversa
 
 func _telefone_da_chefia() -> void:
 	var toca := func() -> void: Som.em("hot_telefone", Vector3(-8.78, 0.95, -7.1), 0.0)
@@ -333,7 +333,11 @@ func _telefone_da_chefia() -> void:
 		toca.call()
 		await get_tree().create_timer(4.2, false).timeout
 
+var _acabou := false
 func _fim_da_fase() -> void:
+	if _acabou:
+		return
+	_acabou = true
 	_tarefa("Abrir o freezer")
 	gatilho(Vector3(24.3, 1, 1.2), Vector3(2.8, 3, 1.8), func() -> void:
 		jogador.ativo = false
