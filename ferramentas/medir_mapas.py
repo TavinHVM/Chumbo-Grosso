@@ -11,7 +11,7 @@ ANDARES = {"bar": [("terreo", 0.), ("sobrado", 3.36)], "estacao": [("terreo", 0.
            "frigorifico": [("terreo", 0.), ("doca", 1.1), ("escritorio", 4.)], "praca": [("chao", 0.), ("p1", 3.4), ("p2", 6.8), ("gabinete", 7.6), ("terraco", 10.2)], "secretaria": [("subsolo", -4.2), ("terreo", 0.), ("reparticao", 4.2)], "galeria": [("tunel", 0.), ("salao", -.9)]}
 CEL = .1
 # o que segura o jogador e foi posto pelo roteiro, nao pela malha: [x, z, largura em x, em z]
-FORA = {"hotel": [[-31.6, 7.4, .3, 15], [34.6, 7.4, .3, 15], [0, 14.9, 64, .3], [-22, .1, 12, .3], [22, .1, 12, .3]], "secretaria": [[0, 3.6, 20, .3]], "estacao": [[-.5, 12.55, 31, .3], [-16, 5, .3, 18], [14.9, 7, .3, 14]], "bar": [[-43, 11, .3, 12]], "galeria": [[0, 2.4, 6, .3], [0, -150, 12, .3]]}
+FORA = {"hotel": [[-31.6, 7.4, .3, 15], [34.6, 7.4, .3, 15], [0, 14.9, 64, .3], [-22, .1, 12, .3], [22, .1, 12, .3]], "secretaria": [[0, 3.6, 20, .3]], "estacao": [[-.5, 12.55, 31, .3], [-16, 5, .3, 18], [14.9, 7, .3, 14]], "bar": [[-44.4, 13, .3, 14], [18, 12, .3, 14]], "galeria": [[0, 2.4, 6, .3], [0, -150, 12, .3]]}
 def percursos():
     t = open(os.path.dirname(os.path.abspath(__file__)) + "/teste/rodar.py", encoding="utf-8").read(); g = {}
     exec(t[t.index("ROTA_FRI ="):t.index("DESTINOS")], g); r = dict(g["PERCURSOS"]); r["frigorifico"] = g["ROTA_FRI"]; r["bar"] = r.pop("boteco"); return r
