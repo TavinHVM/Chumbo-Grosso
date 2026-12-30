@@ -90,7 +90,7 @@ func assumir(dono: Node, tom: Color) -> void:
 func montar(nome: String, dono: Node, camada: int, tom := Color.WHITE) -> void:
 	# os rostos de gente de verdade nao vao pro repositorio; sem eles entra um figurante no lugar
 	if not ResourceLoader.exists(PASTA + nome + ".glb"):
-		nome = "capanga5"
+		nome = {"celine": "trava3", "cido": "trava1"}.get(nome, "capanga5")
 	_nome = nome
 	modelo = (load(PASTA + nome + ".glb") as PackedScene).instantiate()
 	add_child(modelo)
