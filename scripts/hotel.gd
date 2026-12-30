@@ -123,7 +123,7 @@ func _sondas() -> void:
 func _separar_andares() -> void:
 	for k in ["R", "S", "T", "1", "2", "3"]:
 		_lotes[k] = []
-	for mi: MeshInstance3D in find_children("fixo_*", "MeshInstance3D", true, false):
+	for mi: MeshInstance3D in find_children("fixo_*", "MeshInstance3D", true, false):      # inclui as malhas so de sombra
 		_lotes[String(mi.name).trim_prefix("fixo_").trim_prefix("v_").split("_")[0]].append(mi)   # fixo_v = peca com luz no vertice
 	for l: Light3D in find_children("*", "Light3D", true, false):
 		if l is DirectionalLight3D:

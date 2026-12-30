@@ -183,14 +183,40 @@ static func ligar_luz(nome: String, d: Dictionary) -> bool:
 ## Poe o cenario parado na cena
 static func montar(pai: Node3D, arquivo: String) -> void:
 	var raiz: Node3D = (load(PASTA + arquivo + ".glb") as PackedScene).instantiate()
+	var juntas := {}
 	for mi: MeshInstance3D in raiz.find_children("*", "MeshInstance3D", true, false):
 		var nome := (mi.mesh.surface_get_material(0) as Material).resource_name
 		mi.material_override = material(nome)
+		var sm := mi.material_override as ShaderMaterial
+		if sm and mi.mesh.get_surface_count() == 1 and sm.shader.resource_path.get_file() in ["cenario.gdshader", "cenario_liso.gdshader"]:
+			var meio := mi.transform * mi.mesh.get_aabb().get_center()
+			var k := "%s_sombra_%d_%d" % [String(mi.name).trim_prefix("fixo_").trim_prefix("v_").split("_")[0], floori(meio.x / RETALHO), floori(meio.z / RETALHO)]
+			if not juntas.has(k):
+				juntas[k] = SurfaceTool.new()
+			(juntas[k] as SurfaceTool).append_from(mi.mesh, 0, mi.transform)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.layers = CAMADA
 		if nome.begins_with("luz_") or nome.begins_with("tela_") or nome.begins_with("fig_") or nome == "carimbo" or nome.begins_with("pixo_"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k: String in juntas:
+		var s := MeshInstance3D.new()
+		s.name = "fixo_" + k
+		s.mesh = (juntas[k] as SurfaceTool).commit()
+		s.material_override = _so_sombra()
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		s.layers = CAMADA
+		raiz.add_child(s)
 	raiz.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	pai.add_child(raiz)
+
+## A sombra do cenario sai de poucas malhas grandes, um retalho a cada tantos metros: peca por peca eram milhares de desenhos por quadro
+const RETALHO := 14.0
+static var _ms: StandardMaterial3D
+static func _so_sombra() -> StandardMaterial3D:
+	if _ms == null:
+		_ms = StandardMaterial3D.new()
+		_ms.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _ms
 
 ## Malhas de uma peca solta: lista de [malha, material]
 static func peca(nome: String, arquivo := "pecas") -> Array:
