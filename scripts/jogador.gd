@@ -225,6 +225,13 @@ func _ler_acoes(quer: Vector2) -> void:
 			var o: Array = opcoes_de_arma()[i]
 			trocar_arma(o[0], o[1])
 	if escolhendo:
+		# com a roda de armas aberta, a rodinha do mouse anda de fatia em fatia
+		var passo := int(Input.is_action_just_pressed("proxima_arma")) - int(Input.is_action_just_pressed("arma_anterior"))
+		if passo != 0:
+			var n := opcoes_de_arma().size()
+			var de := fatia() if fatia() >= 0 else maxi(0, opcoes_de_arma().find([na_mao, dupla]))
+			dedo = Vector2.from_angle(posmod(de + passo, n) * TAU / n - PI * 0.5) * 80.0
+			Som.tocar("vazio", -16.0, 1.6)
 		return
 	var quer_baixo := Input.is_action_pressed("agachar") and estado == Estado.NORMAL
 	if quer_baixo != agachado and (quer_baixo or _cabe(global_position, 1.7)):
