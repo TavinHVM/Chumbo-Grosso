@@ -197,10 +197,10 @@ Fase 7. Galeria do Botafogo
 7031  Ele pôs a mão no paletó.
 
 Qualquer fase, quando mata um travado
-8101  Esse não ia acordar tão cedo. Agora não acorda mais.
-8102  Ele nem viu chegar. Eu vi pelos dois.
-8103  Não tinha arma. Não tinha nem os olhos abertos.
-8104  Todo mundo aqui já estava meio morto. Eu só arredondei a conta.
+8101  Esse podia ter voltado amanhã.
+8102  Ele não viu de onde veio. Eu vi.
+8103  Não estava armado. Não estava nem aqui.
+8104  Alguém devia estar esperando esse em casa.
 
 Quadrinho A1
 9001  Trabalhei dezessete anos num posto fiscal, na saída de Goiânia.
@@ -411,43 +411,43 @@ CAPANGAS (todo amigo grava todas)  (25 falas)
 =====================================================
 
 Viram o Guto
-8001  Olha ele ali, uai!
-8002  É o fiscal! Passa fogo!
-8003  Achei o homem!
-8004  Tá aqui! Tá aqui!
-8005  Sai daí, ô barnabé!
+8001  Ali! Tá ali!
+8002  Tá armado! Atira!
+8003  Achei! Aqui, ó!
+8004  Gente! Aqui!
+8005  Larga essa arma!
 
 Levaram tiro
-8006  Pegou ni mim!
-8007  Ai, carai!
-8008  Tô furado, sô!
-8009  Esse desgraçado atira!
+8006  Me acertou! Me acertou!
+8007  Ai, caralho!
+8008  Tô sangrando, gente!
+8009  Minha perna, ai!
 
 Caiu um deles
-8010  Ele derrubou o outro!
-8011  Perdemo mais um!
-8012  Fecha nele! Fecha!
-8013  Cê vai pagar, moço!
+8010  Caiu! Caiu mais um!
+8011  Levanta, rapaz! Levanta!
+8012  Fecha! Não deixa sair!
+8013  Cê vai pagar por isso!
 
 Recarregando
 8014  Carregando!
-8015  Segura aí, tô seco!
-8016  Cobre eu!
+8015  Segura aí, acabou a bala!
+8016  Me cobre aqui!
 
 Perderam de vista
-8017  Cadê o trem?
-8018  Sumiu. Olha atrás do balcão.
-8019  Foi pra onde, hein?
+8017  Perdi de vista.
+8018  Sumiu. Olha do outro lado.
+8019  Cês tão vendo alguma coisa?
 
 Dando a volta
 8020  Vou pela beirada!
-8021  Dá a volta nele!
-8022  Aperta, aperta!
+8021  Dá a volta! Por trás!
+8022  Vai, vai, vai!
 
 Sobrou um só
-8023  Ô moço... vamo conversar?
-8024  Sobrou eu. Que beleza.
-8025  Eu nem queria vir hoje.
+8023  Moço, eu tenho família.
+8024  Tem alguém aí ainda?
+8025  Hoje nem era o meu turno.
 
 =====================================================
 CAPANGA  (12 falas)

@@ -721,8 +721,8 @@ func travado(p: Vector3, giro: float, tipo: int, jeito: Travado.Jeito, corpo := 
 	return t
 
 const PESO_MORTO := [
-	"Esse não ia acordar tão cedo.\nAgora não acorda mais.", "Ele nem viu chegar.\nEu vi pelos dois.", "Não tinha arma. Não tinha nem os olhos abertos.",
-	"Todo mundo aqui já estava meio morto.\nEu só arredondei a conta.",
+	"Esse podia ter voltado amanhã.", "Ele não viu de onde veio.\nEu vi.", "Não estava armado.\nNão estava nem aqui.",
+	"Alguém devia estar esperando esse em casa.",
 ]
 var _parados_mortos := 0
 

@@ -580,13 +580,13 @@ func escutar(segundos: float, quem: Node3D) -> void:
 		boneco.gesto(["ouve", "concorda", "ouve", "nega"].pick_random(), 0.5)
 
 const GRITOS := {
-	"viu": ["Olha ele ali, uai!", "É o fiscal! Passa fogo!", "Achei o homem!", "Tá aqui! Tá aqui!", "Sai daí, ô barnabé!"],
-	"ferido": ["Pegou ni mim!", "Ai, carai!", "Tô furado, sô!", "Esse desgraçado atira!"],
-	"morreu": ["Ele derrubou o outro!", "Perdemo mais um!", "Fecha nele! Fecha!", "Cê vai pagar, moço!"],
-	"carrega": ["Carregando!", "Segura aí, tô seco!", "Cobre eu!"],
-	"perdeu": ["Cadê o trem?", "Sumiu. Olha atrás do balcão.", "Foi pra onde, hein?"],
-	"beirada": ["Vou pela beirada!", "Dá a volta nele!", "Aperta, aperta!"],
-	"so_eu": ["Ô moço... vamo conversar?", "Sobrou eu. Que beleza.", "Eu nem queria vir hoje."],
+	"viu": ["Ali! Tá ali!", "Tá armado! Atira!", "Achei! Aqui, ó!", "Gente! Aqui!", "Larga essa arma!"],
+	"ferido": ["Me acertou! Me acertou!", "Ai, caralho!", "Tô sangrando, gente!", "Minha perna, ai!"],
+	"morreu": ["Caiu! Caiu mais um!", "Levanta, rapaz! Levanta!", "Fecha! Não deixa sair!", "Cê vai pagar por isso!"],
+	"carrega": ["Carregando!", "Segura aí, acabou a bala!", "Me cobre aqui!"],
+	"perdeu": ["Perdi de vista.", "Sumiu. Olha do outro lado.", "Cês tão vendo alguma coisa?"],
+	"beirada": ["Vou pela beirada!", "Dá a volta! Por trás!", "Vai, vai, vai!"],
+	"so_eu": ["Moço, eu tenho família.", "Tem alguém aí ainda?", "Hoje nem era o meu turno."],
 }
 static var _calado_ate := 0
 
