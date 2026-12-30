@@ -1,5 +1,5 @@
 CHUMBO GROSSO: FALAS PRA GRAVAR
-Versão 2: as sete fases e os quadrinhos
+Versão 3: as sete fases e os quadrinhos, com os diálogos novos. O número é o mesmo da versão 2; o texto mudou em muita fala
 
 COMO GRAVAR
 1. Um áudio só por personagem. Pode ser no Audacity ou no celular, bem perto da boca, num quarto com cama e cortina (não faz eco).
@@ -10,15 +10,19 @@ COMO GRAVAR
 Não precisa gravar tudo de uma vez. O que tiver voz fala, o que não tiver continua só com a legenda.
 
 O JEITO
-Dublagem de filme de madrugada. Sério demais, com pausa onde não precisa. Ninguém ri da própria piada.
+Fala baixo, como quem está cansado e com gente dormindo no quarto do lado. Ninguém ali acha que está sendo engraçado.
 Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (230 falas)
+GUTO  (251 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
+1054  Eles iam mandar mais gente. Sempre mandam.
+1055  Silêncio. Só a chuva e a geladeira.
+1056  Tonho nem saiu de trás do balcão. Passou mais um café.
+1057  O pastel já tinha esfriado. Eu também.
 1001  Hoje não fecha.
 1002  Parei longe. Quem te chama de madrugada pode esperar você andar.
 1003  O rapaz do ponto continuava lá. Já tinham posto um saco de pão no braço dele.
@@ -48,6 +52,7 @@ Fase 1. Bar do Tonho
 
 Fase 2. Estação
 2001  A Estação Ferroviária de Goiânia é de 1950. O trem parou de vir faz tempo. Esqueceram de avisar os passageiros.
+2030  O trem não andou um metro. Mesmo assim, teve gente que desceu.
 2002  Quinze pessoas na chuva e nenhum guarda-chuva. Ninguém reclamava.
 2003  O canhoto dizia armazém 2. Do outro lado da plataforma. Por dentro, a Estação ainda era bonita.
 2009  Abriu a porta com uma 12. Eu tinha batido.
@@ -60,7 +65,6 @@ Fase 2. Estação
 2025  Por quem?
 2028  As portas da plataforma estavam na corrente. Chave de estação fica com o chefe.
 2029  A porta da plataforma estava na chave. Chave de estação fica com o chefe.
-2030  O trem não andou um metro. Mesmo assim, teve gente que desceu.
 2031  Armazém 2. Portão azul.
 2032  Um caminhão parou lá fora. Ninguém desliga o motor quando a visita é curta.
 2033  Esse eu não atirei.
@@ -114,6 +118,9 @@ Fase 4. Frigorífico
 4027  Azul, espera, vermelho. Primeira ordem da noite que veio por escrito.
 4028  O ponteiro começou a cair.
 4029  Já estava fechado.
+4047  A sirene tocou. Era pra ler a placa antes.
+4048  Azul. Esperar o ponteiro. Vermelho. Não era difícil. Era só devagar.
+4049  O verde não faz nada. É por isso que ele é verde.
 4030  O ponteiro passou do zero. Lá na frente, o gelo largou a porta.
 4031  Vinte e cinco abaixo de zero. Falaram que ia esfriar.
 4034  Balança, saco, lacre. Era o meu serviço. Eles só tiraram a prancheta.
@@ -139,6 +146,16 @@ Fase 6. Secretaria do Frio
 6003  Já está aberto até onde dá.
 6008  Abriu um palmo. Dava pra ver, não dava pra passar.
 6009  Corredor F. Chutei. Funcionário público também chuta.
+6035  Alvarás de sorveteria. 1974.
+6036  Convites de inauguração. Do que não inaugurou.
+6037  Diárias. Três metros de diárias.
+6038  Editais. Todos vencidos.
+6039  Greves. Pasta fina, muito manuseada.
+6040  Homenagens. Metade é pra quem assinou.
+6041  Isenções. Essa é grossa.
+6042  Juninho. Tinha um corredor só dele.
+6043  Kombis, aluguel de.
+6044  Licitações. Vazio.
 6010  O chaveiro da escadaria ficava atrás dos guichês. Serviço essencial não fecha.
 6011  Quarenta mesas e nenhuma gaveta trancada. Quem ia querer aquilo?
 6012  Secretaria Extraordinária do Frio. Trinta graus à meia-noite.
@@ -177,6 +194,12 @@ Fase 7. Galeria do Botafogo
 7023  Cê tá vivo.
 7027  Eu achei o lacre.
 7031  Ele pôs a mão no paletó.
+
+Qualquer fase, quando mata um travado
+8101  Esse não ia acordar tão cedo. Agora não acorda mais.
+8102  Ele nem viu chegar. Eu vi pelos dois.
+8103  Não tinha arma. Não tinha nem os olhos abertos.
+8104  Todo mundo aqui já estava meio morto. Eu só arredondei a conta.
 
 Quadrinho A1
 9001  Trabalhei dezessete anos num posto fiscal, na saída de Goiânia.
@@ -226,7 +249,7 @@ Quadrinho F
 9039  O resto do rolo sumiu do posto na noite em que o Cido morreu.
 9040  Na época eu nem dei falta.
 9041  O Finado assinava as cargas com um F de perna comprida.
-9042  O Cido deixava bilhete na geladeira, com uma palavra só. "Fui.
+9042  O Cido deixava bilhete na geladeira, com uma palavra só. "Fui."
 9043  Era o mesmo F.
 
 Quadrinho C
@@ -289,7 +312,7 @@ Quadrinho Z2
 9106  Desci sem ela.
 
 =====================================================
-CELINE  (56 falas)
+CELINE  (55 falas)
 =====================================================
 
 Fase 4. Frigorífico
@@ -327,7 +350,6 @@ Fase 5. Praça Cívica
 5039  Todo mundo revista gaveta. Ninguém revista boia.
 5041  Vai deixar de ter.
 5042  Dez homens no palanque. Quatro cabos. Prefiro cabo.
-5043  5 pega o rifle. C olha pela luneta.
 5044  Embaixo da lona as lanternas andavam feito vaga-lume em saco de pão.
 5045  Bombom de licor em cima, onze desertores embaixo. A mesma gaveta.
 5046  O nome do meu pai era o quarto.
@@ -427,25 +449,26 @@ Sobrou um só
 8025  Eu nem queria vir hoje.
 
 =====================================================
-BOLETO  (11 falas)
+CAPANGA  (12 falas)
 =====================================================
 
-Fase 3. Hotel Beira-Mar
-3014  O Finado pede dois cafés todo domingo.
-3016  Ninguém. Esfria.
-3018  Uai. Dezembro.
-3019  Bom dia.
+Fase 1. Bar do Tonho
+1059  Uai.
+1060  Lá em cima! Na janela!
 
 Fase 4. Frigorífico
-4009  O Moacir.
-4011  Comprei uma toalha.
-4013  É. Combina.
+4004  Cê viu o homem que tá lá na doca?
+4005  Vi. Pediu café.
+4006  E cê deu?
+4007  Dei. Pôs quatro açúcar. Agora o turno tá tomando amargo.
+4032  Tá frio pra caralho, sô!
+4033  Por isso que o desgraçado veio de casaco!
 
-Fase 5. Praça Cívica
-5030  Esse aqui me deu aula.
-5032  História. Tirei seis.
-5034  O papel fala "local adequado".
-5036  É um buraco, Garapa.
+Fase 6. Secretaria do Frio
+6004  Fechou! Fechou comigo dentro!
+6005  Gira o outro, uai!
+6006  Que outro? Tem trinta!
+6007  O Finado sumiu na letra F!
 
 =====================================================
 PROFESSOR  (10 falas)
@@ -466,28 +489,31 @@ Fase 7. Galeria do Botafogo
 7016  Obrigado. O senhor é da Rede?
 
 =====================================================
-CAPANGA  (10 falas)
+BOLETO  (10 falas)
 =====================================================
+
+Fase 3. Hotel Beira-Mar
+3014  O Finado pede dois cafés todo domingo.
+3016  Ninguém. Esfria.
+3019  Bom dia.
 
 Fase 4. Frigorífico
-4004  Cê viu o homem que tá lá na doca?
-4005  Vi. Pediu café.
-4006  E cê deu?
-4007  Dei. Pôs quatro açúcar. Agora o turno tá tomando amargo.
-4032  Tá frio pra caralho, sô!
-4033  Por isso que o desgraçado veio de casaco!
+4009  O Moacir.
+4011  Comprei uma toalha.
+4013  É. Combina.
 
-Fase 6. Secretaria do Frio
-6004  Fechou! Fechou comigo dentro!
-6005  Gira o outro, uai!
-6006  Que outro? Tem trinta!
-6007  O Finado sumiu na letra F!
+Fase 5. Praça Cívica
+5030  Esse aqui me deu aula.
+5032  História. Tirei seis.
+5034  O papel fala "local adequado".
+5036  É um buraco, Garapa.
 
 =====================================================
-TONHO  (8 falas)
+TONHO  (9 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
+1058  Guto! Não!
 1026  O quadro é lá no quintal. Levaram o fusível.
 1027  Tira o da geladeira. É emprestada mesmo.
 1029  Já era quente.
@@ -500,12 +526,11 @@ Quadrinho A3
 9022  Vem tomar um café, Guto. Tem gente aqui querendo te ver.
 
 =====================================================
-GARAPA  (8 falas)
+GARAPA  (7 falas)
 =====================================================
 
 Fase 3. Hotel Beira-Mar
 3015  E quem vem?
-3017  E você tá trazendo panetone por quê?
 
 Fase 4. Frigorífico
 4008  Cê tirou quem no amigo secreto?
@@ -628,7 +653,7 @@ Fase 4. Frigorífico
 4002  E atenção. Choveu em Trindade, choveu em Goiânia. Em Anápolis a gente ainda está confirmando.
 
 Fase 7. Galeria do Botafogo
-7004  Garapa na escuta? Boleto na escuta? RÁDIO: Gente, alguém viu esses dois?
+7004  Garapa na escuta? Boleto na escuta? / Gente, alguém viu esses dois?
 7005  O magro foi pra grade. Segura quem vier.
 
 =====================================================
@@ -646,7 +671,7 @@ GUARDA  (3 falas)
 
 Fase 5. Praça Cívica
 5008  Ô, o coreto apagou! Vou lá ver.
-5009  Quem apagou? GUARDA: Foi o bicho, uai! O bicho deitou!
+5009  Quem apagou? / Foi o bicho, uai! O bicho deitou!
 
 Fase 6. Secretaria do Frio
 6002  Cem! Quem é cem?
