@@ -139,7 +139,13 @@ func _enxerga() -> bool:
 
 func _physics_process(delta: float) -> void:
 	boneco.perigo(0.0 if estado == Estado.MORTO or de_paz else 1.0)
-	if estado == Estado.MORTO or aguarda_entrada:
+	if estado == Estado.MORTO:
+		return
+	if aguarda_entrada:
+		# a turma espera o jogador chegar na sala. Mas ninguem fica de estatua com ele parado na frente
+		if visible and jogador.ativo and not has_meta("cena") and Engine.get_physics_frames() % 6 == get_instance_id() % 6 and global_position.distance_to(jogador.global_position) < 13.0 and absf(global_position.y - jogador.global_position.y) < 2.6 and _enxerga():
+			aguarda_entrada = false
+			acordar(0.35)
 		return
 	_espera -= delta
 	_cadencia -= delta
