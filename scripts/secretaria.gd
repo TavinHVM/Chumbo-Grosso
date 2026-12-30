@@ -240,7 +240,7 @@ func _girar(i: int) -> void:
 	Som.em("portao", Vector3(_estantes[i + 1].position.x, HS + 1.0, -19.0), 0.0, 0.62)
 	match _voltas:
 		1:
-			depois(1.2, func() -> void: conversa([["CAPANGA: Fechou! Fechou comigo dentro!", 1.0], ["CAPANGA: Gira o outro, uai!", 0.9], ["CAPANGA: Qual? Não tô vendo nada!", 1.2]]))
+			depois(1.2 if i != 4 else 14.0, func() -> void: conversa([["CAPANGA: Fechou! Fechou comigo dentro!", 1.0], ["CAPANGA: Gira o outro, uai!", 0.9], ["CAPANGA: Qual? Não tô vendo nada!", 1.2]]))
 			_reforco()
 		4:
 			conversa([["CAPANGA: O Finado sumiu foi aqui, perto do F!", 1.6]])
@@ -519,6 +519,17 @@ func _telefone() -> void:
 	n.add_child(_gancho)
 	Cenario.por_peca(_gancho, "gancho", Transform3D.IDENTITY, "hotel_pecas")
 
+var _fone_na_mao: Node3D
+func _na_orelha(sim: bool) -> void:
+	if is_instance_valid(_fone_na_mao):
+		_fone_na_mao.queue_free()
+	if not sim:
+		return
+	_fone_na_mao = Node3D.new()
+	jogador.boneco.segurar(_fone_na_mao)
+	# o fone corre ao longo da palma, com as duas pontas viradas pro rosto
+	Cenario.por_peca(_fone_na_mao, "gancho", Transform3D(Basis.from_euler(Vector3(0, PI * 0.5, PI * 0.5)), Vector3(0.10, 0.02, 0.0)), "hotel_pecas")
+
 func _papo_com_o_carimbo() -> void:
 	_carimbo.gesto("fala1")
 	var g := func(n: String) -> void:
@@ -542,13 +553,15 @@ func _papo_com_o_carimbo() -> void:
 		{"de": c.position + Vector3(-0.7, 1.68, -0.2), "ate": c.position + Vector3(-0.8, 1.68, -0.2), "pra": jogador.boneco, "lente": [32, 28], "dur": 2.6, "fala": "QUINTELA: Wanderson, ele já chegou?", "folga": 1.0, "faz": func() -> void:
 			Som.em("pegar_arma", MESA_DO_FONE, -8.0, 1.6)
 			_gancho.visible = false
-			jogador.boneco.gesto("telefone", 0.05)},
+			jogador.boneco.gesto("telefone", 0.05)
+			_na_orelha(true)},
 		{"de": c.position + Vector3(-0.8, 1.68, -0.2), "pra": jogador.boneco, "lente": 26, "dur": 1.8, "fala": "GUTO: Já.", "folga": 0.8},
 		{"de": Vector3(14.75, H1 + 1.6, -15.3), "pra": c, "lente": [32, 28], "dur": 2.6, "fala": "QUINTELA: Ah. Boa noite, seu Martins.", "folga": 1.0},
 		{"de": c.position + Vector3(-0.85, 1.67, -0.1), "ate": c.position + Vector3(-1.0, 1.67, -0.1), "pra": jogador.boneco, "lente": [26, 20], "dur": 3.8, "fala": "QUINTELA: Diga ao Wanderson\nque a escritura sai em janeiro.", "folga": 1.6},
 		{"de": Vector3(15.9, H1 + 1.6, -15.9), "pra": c, "lente": [28, 22], "dur": 2.0, "faz": func() -> void:
 			Som.em("cartucho", MESA_DO_FONE, -4.0, 0.7)
 			_gancho.visible = true
+			_na_orelha(false)
 			jogador.boneco.gesto("")
 			c.gesto("fala1")},
 		{"de": Vector3(14.0, H1 + 1.9, -18.6), "pra": c, "lente": 46, "dur": 5.2, "fala": "CARIMBO: A pasta? Se eu soubesse, tinha vendido.\nO Cido passou uma tarde no fichário e saiu rindo.", "folga": 1.6},

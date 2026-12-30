@@ -450,7 +450,7 @@ func _na_grade() -> void:
 	var c := _cido
 	var rosto_c := Vector3(-0.35, 1.62, -148.6)
 	var perto_c := {"de": Vector3(0.15, 1.6, -147.9), "ate": Vector3(0.02, 1.61, -148.05), "pra": c, "lente": [34, 28]}
-	var perto_g := {"de": Vector3(-0.25, 1.66, -148.1), "ate": Vector3(-0.15, 1.67, -147.9), "pra": g, "lente": [34, 28]}
+	var perto_g := {"de": Vector3(0.02, 1.66, -147.52), "ate": Vector3(0.06, 1.67, -147.46), "pra": g, "lente": [46, 40]}
 	var p := func(base: Dictionary, fala: String, dur: float, extra := {}) -> Dictionary:
 		var d := base.duplicate()
 		d["fala"] = fala
@@ -477,11 +477,11 @@ func _na_grade() -> void:
 		p.call(perto_c, "CIDO: Ele te mostrou o lacre? Eu falei:\nmeu irmão não acredita em conversa. Mostra o lacre.", 4.6),
 		p.call(perto_g, "GUTO: Eu achei o lacre.", 2.4),
 		p.call(perto_c, "CIDO: Achou como?", 2.6, {"faz": func() -> void: c.gesto("ouve")}),
-		p.call(perto_g, "", 2.6, {"lente": [28, 24]}),
+		p.call(perto_g, "", 2.6, {"lente": [38, 34]}),
 		p.call(perto_c, "CIDO: O Lourival guardou um pastel pra você.\nO Quirino nem queria ir, tava com medo.", 4.4, {"faz": func() -> void: c.gesto("fala1")}),
 		p.call(perto_c, "CIDO: Guto. Cadê os meninos?", 3.0, {"lente": [28, 22], "faz": func() -> void: c.gesto("ouve")}),
-		p.call(perto_g, "", 5.0, {"lente": [28, 16], "torce": [0.0, 0.6], "rola": [0, -5]}),
-		p.call(perto_g, "GUTO: Ele pôs a mão no paletó.", 3.4, {"lente": [16, 15], "torce": [0.6, 0.6], "rola": [-5, -5]}),
+		p.call(perto_g, "", 5.0, {"lente": [38, 24], "torce": [0.0, 0.6], "rola": [0, -5]}),
+		p.call(perto_g, "GUTO: Ele pôs a mão no paletó.", 3.4, {"lente": [24, 22], "torce": [0.6, 0.6], "rola": [-5, -5]}),
 		p.call(perto_c, "CIDO: Eu tava fazendo a barba.", 3.6, {"lente": [24, 26], "faz": func() -> void: create_tween().tween_property(c, "position:z", -150.3, 1.6)}),
 		p.call(perto_c, "CIDO: Eu só fui fazer a barba, Guto.", 3.8, {"lente": [26, 30]}),
 		{"de": Vector3(1.3, 1.8, -145.2), "ate": Vector3(1.2, 1.75, -145.0), "pra": Vector3(0, 1.4, -152.0), "lente": [48, 44], "dur": 4.4, "faz": func() -> void:
@@ -502,7 +502,7 @@ func _na_grade() -> void:
 			l.light_cull_mask = SO_GENTE
 			homens[0].expressao.falar(3.0)
 			depois(3.2, sorrir.bind(homens[0]))},
-		{"de": Vector3(-0.15, 1.5, -147.3), "ate": Vector3(-0.12, 1.5, -147.5), "pra": g, "lente": [30, 24], "dur": 2.6},
+		{"de": Vector3(0.0, 1.62, -147.5), "ate": Vector3(0.04, 1.64, -147.42), "pra": g, "lente": [40, 32], "dur": 2.6},
 	], func() -> void:
 		jogador.ativo = false
 		ir_para_fase("quadrinho:fim"))
