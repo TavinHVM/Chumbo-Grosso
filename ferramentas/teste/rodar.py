@@ -14,6 +14,7 @@
   python ferramentas/teste/rodar.py robo hotel "x,y,z;x,y,z,e" --marco 1     robo anda pela rota, atira e aperta E onde tem ,e
   python ferramentas/teste/rodar.py voltas                                    pausa e recomeca de cada ponto das sete fases
   python ferramentas/teste/rodar.py caminho                                   a malha de caminho liga a rota inteira de cada fase?
+  python ferramentas/teste/rodar.py grava [fase ...] --tam 960x540             o robo joga com a imagem ligada, tira foto o tempo todo (build/teste/grava) e anota defeito: camera atravessando, gente deslizando, inimigo que ve e nao atira
   python ferramentas/teste/rodar.py campanha                                  testa cada fase ate o quadrinho
   python ferramentas/teste/rodar.py partida                                  mede a fase 1 jogada em 1080p
   python ferramentas/teste/rodar.py robo_bar                                 joga a fase 1 inteira sozinho
@@ -159,6 +160,16 @@ def main():
             else:
                 print(f"{f} chegou a {fim[2]} no quadro {fim[1]}, aparições à vista {avistados}", flush=True)
         if falhas: sys.exit(1)
+    elif t == "grava":
+        # o robo joga com a imagem ligada, tira foto o tempo todo e anota o que parece defeito
+        sys.path.insert(0, str(AQUI)); from folha import folha
+        for f in r or FASES:
+            onde = SAIDA / "grava" / f; shutil.rmtree(onde, ignore_errors=True); onde.mkdir(parents=True)
+            dados = roda([*modo, "--disable-vsync", *s("robo_bar" if f == "boteco" else "robo_frigorifico")], True, a.tempo, CENA=cena(f), MARCO=a.marco, CAMPANHA=1,
+                         ROTA=PERCURSOS.get(f, ROTA_FRI), CODIGO="0715" if f == "estacao" else "", GRAVA=onde.as_posix())
+            (onde / "robo.log").write_text(dados, encoding="utf-8"); n = folha(str(onde), str(SAIDA / "grava" / f"{f}.jpg"), 72, 6)
+            fim = re.search(r"SAIU DA FASE quadro (\d+) quadrinho (\w+)", dados); achou = (onde / "achados.txt").read_text(encoding="utf-8") if (onde / "achados.txt").exists() else ""
+            print(f"== {f}: {n} fotos, " + (f"chegou a {fim[2]}" if fim else "NAO CHEGOU AO FIM " + limpo(dados)[-300:])); print(achou, flush=True)
     elif t == "partida":
         dados = roda([*modo, "--disable-vsync", *s("partida")], True, a.tempo, MARCO=a.marco)
         print(limpo(dados))

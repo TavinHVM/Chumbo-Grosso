@@ -157,6 +157,8 @@ func _ready() -> void:
 	jogador.acertou.connect(tela.acerto)
 	jogador.morreu.connect(func() -> void: tela.fim(onda, abates))
 	Som.ambiente()
+	if OS.has_environment("GRAVA") and ResourceLoader.exists("res://ferramentas/teste/gravador.gd"):
+		add_child((load("res://ferramentas/teste/gravador.gd") as GDScript).new())
 	_aquecer()
 
 ## Cadeira, tambor, lixo, garrafa: a lista de cada fase fica em assets/cenario/<fase>_objetos.json (ferramentas/teste/semeia.gd)
