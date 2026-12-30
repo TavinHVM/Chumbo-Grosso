@@ -368,6 +368,8 @@ func _papeis() -> void:
 		jogador.vida = minf(100.0, jogador.vida + 30.0)
 		Som.tocar("cafe", -4.0)
 		tela.narrar("Doce demais.\nO Tonho sabe que eu tomo puro.", 2.8), 1.2)
+	bilhete(Vector3(-12.4, PISO_CIMA + 0.5, 1.2), "ENVELOPE PARDO", "Conforme combinado.\nNome novo, foto velha.\nQueima este bilhete.\n\nSem compromisso.\nW.", -12, func() -> void:
+		conversa([["Era papel de despachante. O envelope estava vazio.", 2.6]]))
 	bilhete(Vector3(-15.0, 0.03, 2.6), "TAMANDUÁ BEBIDAS E FRIO", "Ficar de escuta no fio.\nQuando o Tonho chamar a visita do Finado, corta.\nEsperar a visita chegar. Aí entra e traz os dois.\n\nNo velho não mexe. Ele ainda tem que assinar a casa.", 30, func() -> void:
 		tela.narrar("Corte de alicate, sem rebarba.\nEscutaram a minha conversa inteira antes.", 2.6))
 	usavel(Vector3(-11.6, PISO_CIMA + 0.5, -2.0), "Caderno do fiado", func() -> void:

@@ -320,10 +320,10 @@ func _gente() -> void:
 	# o Moacir, em pe no patio da doca. a toalha chega no fim
 	_moacir = travado(Vector3(20.6, 0, 3.2), 200, 2, j.EM_PE, "trava1")
 	if marco < 6:
-		_vulto = travado(Vector3(15.2, 4.0, -19.0), -90, 4, j.NORMAL, "capanga5")
+		_vulto = travado(Vector3(15.2, 4.0, -19.0), -90, 4, j.NORMAL, "quintela")
 	usavel(Vector3(-16.0, 1.4, -10.7), "Ler o quadro de avisos", func() -> void: tela.ler("QUADRO DE AVISOS",
 		"ESTAMOS HÁ 4 DIAS SEM ACIDENTE.\n(o 4 foi escrito por cima de um 11)\n\nAMIGO SECRETO, O QUE CADA UM QUER\nMoacir: qualquer coisa.\nGarapa: um par de meia.\nBoleto: ferramenta."), 2.0, true)
-	bilhete(Vector3(-6.85, 0.8, -7.6), "ROMANEIO  CÂMARA 3", "15 de dezembro, turno da noite.\n\n44 volumes, saindo 4 por noite.\nLacre próprio. Não conferir.\nNão comentar.\n\nDestino: a Secretaria avisa.", 80)
+	bilhete(Vector3(-6.85, 0.8, -7.6), "ROMANEIO  CÂMARA 3", "15 de dezembro, turno da noite.\n\n44 volumes, saindo 4 por noite.\nLacre próprio. Não conferir.\nNão comentar.\n\nDestino: a Secretaria avisa.\n\nVisto: W. (colega)", 80)
 	usavel(Vector3(-6.4, 1.5, -38.2), "Ler a placa", func() -> void: tela.ler("DEGELO  CÂMARA 3",
 		"1. FECHAR LÍQUIDO (registro azul).\n\n2. ESPERAR O PONTEIRO ZERAR.\n    O verde fica aberto. Não mexer.\n\n3. ABRIR GÁS QUENTE (registro vermelho).\n\nFora de ordem toca a sirene\ne o Valdívio desce."), 1.9, true)
 	bilhete(Vector3(-17.0, 0.9, -45.45), "RECADO DO MAQUINISTA", "Compadre,\n\nno registro verde não precisa mexer.\nO vermelho só depois do ponteiro no zero.\nO Ademir teve pressa e perdeu a mão.\n\nVolto segunda.", 14)
@@ -585,7 +585,7 @@ func _ligar_trilho(fala := true) -> void:
 	_som_trilho.play()
 	Som.em("portao", Vector3(3, 3.4, -20), 2.0, 0.7)
 	if fala:
-		conversa([["O trilho começou a andar.\nDava pra ir escondido atrás da carne.", 2.4]])
+		conversa([["O trilho começou a andar.\nDava pra ir escondido atrás da carne.", 2.4]] + ([["Tinha um homem de terno atrás do vidro.\nOlhava a carne passar e sorria.", 3.0]] if is_instance_valid(_vulto) else []))
 
 func _ocupar_trilho() -> void:
 	if _conta_de.has("trilho"):

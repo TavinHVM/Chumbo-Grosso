@@ -596,6 +596,7 @@ func _montar_34() -> void:
 	_gancho.position = Vector3(q[0], q[1], q[2])
 	add_child(_gancho)
 	Cenario.por_peca(_gancho, "gancho", Transform3D.IDENTITY, "hotel_pecas")
+	bilhete(Vector3(-15.42, Y3 + 0.63, -3.7), "LEMBRAR", "O do 15 me segue.\nNão escuta do lado esquerdo.\nO Olímpio é bom. Gosta de pudim.\n\nPagar o Tonho.", 20)
 	bilhete(Vector3(-15.42, Y3 + 0.63, -4.3), "RASCUNHO", "Guto, senta antes de ler.\n\n\n\n\n", 70, func() -> void:
 		if not _viu.has("rascunho"):
 			_viu["rascunho"] = true

@@ -15,7 +15,7 @@ Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (252 falas)
+GUTO  (258 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
@@ -46,6 +46,7 @@ Fase 1. Bar do Tonho
 1048  Torneira aberta, navalha na pia, janela escancarada. Alguém saiu no meio da barba.
 1049  Mudo. O fio saía pela parede e ia pros fundos.
 1050  Doce demais. O Tonho sabe que eu tomo puro.
+1061  Era papel de despachante. O envelope estava vazio.
 1051  Corte de alicate, sem rebarba. Escutaram a minha conversa inteira antes.
 1052  A conta do meu irmão estava aberta fazia seis anos. Nunca perguntei ao Tonho por quê.
 1053  Dona Lázara morreu em 91. O Tonho ainda põe o prato dela.
@@ -71,6 +72,10 @@ Fase 2. Estação
 2034  Tinha alguém na caixa-d'água. No relâmpago seguinte, não tinha.
 2035  Quatro números. O chefe usou alguma coisa que não esquecia.
 2036  O velho lá fora só fala do trem das sete e quinze.
+2039  Foi você que atirou.
+2041  Contei até vinte. Quando virei não tinha ninguém.
+2043  Quem é?
+2045  Eu conhecia aquela voz. Não sabia de onde.
 2037  Caroço pra travar o Centro inteiro. E em cada saco um lacre dos meus.
 
 Fase 3. Hotel Beira-Mar
@@ -114,6 +119,7 @@ Fase 4. Frigorífico
 4021  Onde cê tá, moça?
 4023  O nevoeiro baixou. Nenhum deles era o Cido. No fundo tinha uma luz amarela.
 4024  O trilho começou a andar. Dava pra ir escondido atrás da carne.
+4053  Tinha um homem de terno atrás do vidro. Olhava a carne passar e sorria.
 4025  A trava da câmara 3 era um bloco de gelo. Do lado, uma placa apontava a casa de máquinas.
 4026  Congelada. No braço não ia.
 4027  Fechar o azul, esperar o ponteiro, abrir o vermelho. Estava escrito na parede.
@@ -313,8 +319,12 @@ Quadrinho Z2
 9106  Desci sem ela.
 
 =====================================================
-CELINE  (57 falas)
+CELINE  (59 falas)
 =====================================================
+
+Fase 2. Estação
+2038  Não se vire.
+2040  Conte até vinte antes de sair daí.
 
 Fase 4. Frigorífico
 4014  Quantos na sua frente?
@@ -530,6 +540,23 @@ Quadrinho A3
 9022  Vem tomar um café, Guto. Tem gente aqui querendo te ver.
 
 =====================================================
+VOZ  (7 falas)
+=====================================================
+
+Fase 2. Estação
+2042  Moço, não vai pela plataforma. Vai por dentro do vagão.
+2044  Um amigo. Cê me deve uma. Sem compromisso.
+
+Fase 3. Hotel Beira-Mar
+3025  Quem tá no meu quarto?
+3027  Cê veio de casaco.
+3029  Desce pela escada de serviço. Eles entraram agora.
+3031  Vai, Guto! Depois eu te...
+
+Fase 7. Galeria do Botafogo
+7034  Boa noite, seu Aparecido. O senhor saiu sem assinar.
+
+=====================================================
 GARAPA  (7 falas)
 =====================================================
 
@@ -595,19 +622,6 @@ Fase 1. Bar do Tonho
 Fase 2. Estação
 2012  Esse povo parado aí não te incomoda?
 2014  E cê falou pra mulher dele?
-
-=====================================================
-VOZ  (5 falas)
-=====================================================
-
-Fase 3. Hotel Beira-Mar
-3025  Quem tá no meu quarto?
-3027  Cê veio de casaco.
-3029  Desce pela escada de serviço. Eles entraram agora.
-3031  Vai, Guto! Depois eu te...
-
-Fase 7. Galeria do Botafogo
-7034  Boa noite, seu Aparecido. O senhor saiu sem assinar.
 
 =====================================================
 QUIRINO  (4 falas)

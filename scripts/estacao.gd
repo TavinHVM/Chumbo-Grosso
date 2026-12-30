@@ -172,7 +172,7 @@ func _liberar(sala: String) -> void:
 		"armazem":
 			_segunda_leva()
 		"final":
-			_fim_da_fase()
+			_voz_nas_costas()
 
 func bagagem() -> Dictionary:
 	return {"pistola": 1, "revolver": 1}
@@ -305,12 +305,33 @@ func _armario() -> void:
 		_tarefa("Sair pela plataforma")
 		for p: Node in get_children():
 			if p is Porta:
-				(p as Porta).trancada = false,
+				(p as Porta).trancada = false
+		depois(1.4, _telefone_da_chefia),
 		func(erros: int) -> void:
 			if erros == 1:
 				tela.narrar("Quatro números.\nO chefe usou alguma coisa que não esquecia.", 2.8)
 			elif erros >= 3:
 				tela.narrar("O velho lá fora só fala do trem das sete e quinze.", 2.6))
+
+## Quem atirou da viga fala com ele antes de ele saber quem e
+func _voz_nas_costas() -> void:
+	Som.em("passo", jogador.global_position + jogador.global_basis.z * 2.2, -4.0, 0.8)
+	conversa([["MULHER: Não se vire.", 1.8], ["GUTO: Foi você que atirou.", 1.4], ["MULHER: Conte até vinte antes de sair daí.", 2.6],
+		["Contei até vinte.\nQuando virei não tinha ninguém.", 3.0]])
+	depois(9.0, _fim_da_fase)
+
+func _telefone_da_chefia() -> void:
+	var toca := func() -> void: Som.em("hot_telefone", Vector3(-8.78, 0.95, -7.1), 0.0)
+	var u := usavel(Vector3(-8.78, 0.95, -7.1), "Atender", Callable())
+	u["faz"] = func() -> void:
+		u["ligado"] = false
+		conversa([["VOZ: Moço, não vai pela plataforma. Vai por dentro do vagão.", 1.8], ["GUTO: Quem é?", 1.0],
+			["VOZ: Um amigo. Cê me deve uma. Sem compromisso.", 2.0], ["Eu conhecia aquela voz.\nNão sabia de onde.", 2.8]])
+	for i in 4:
+		if not u["ligado"] or not is_inside_tree():
+			return
+		toca.call()
+		await get_tree().create_timer(4.2, false).timeout
 
 func _fim_da_fase() -> void:
 	_tarefa("Abrir o freezer")
