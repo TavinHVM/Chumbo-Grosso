@@ -271,7 +271,7 @@ func _mudar_postes(calado := false) -> void:
 		Som.em("tambor", jogador.global_position, 4.0, 0.5)
 	for c: Capanga in _rondas:
 		if is_instance_valid(c):
-			c.vista = 11.0 if acesos else 5.0
+			c.vista = 24.0 if acesos else 10.0
 
 func _mudar_fonte() -> void:
 	var on: bool = _chave["FONTE"]
@@ -489,7 +489,7 @@ func _hora_de_descer() -> void:
 func _ronda(pontos: Array, tipo: int, arma := "pistola") -> Capanga:
 	var c := por_capanga(pontos[0], randf() * TAU, tipo, false, arma)
 	c.ronda = pontos
-	c.vista = 11.0 if _chave["POSTES"] else 5.0
+	c.vista = 24.0 if _chave["POSTES"] else 10.0
 	c.ouvido = 3.4
 	_rondas.append(c)
 	_lanterna(c)
@@ -690,8 +690,8 @@ func _guardas_da_praca() -> void:
 	_ronda([Vector3(-12.4, 0, 10.6), Vector3(-8.0, 0, 9.6), Vector3(-1.6, 0, 11.6)], 9, "pistola")
 	for q: Array in [[Vector3(31.8, 0, -4.6), 0.4], [Vector3(-10.4, 0, 21.6), 2.0]]:
 		var d := por_capanga(q[0], q[1], 14, false, "pistola")
-		d.vista = 2.2
-		d.ouvido = 1.6
+		d.vista = 4.0
+		d.ouvido = 2.0
 		d.gesto_fixo = "espera1"
 		_rondas.append(d)
 	_plateia()
@@ -780,10 +780,22 @@ func _travessia() -> void:
 func _gaveta() -> void:
 	jogador.ativo = false
 	Som.tocar("papel", -4.0)
-	conversa([["Bombom de licor em cima, onze desertores embaixo.\nA mesma gaveta.", 3.2], ["O nome do meu pai era o quarto.", 3.0]], func() -> void: ir_para_fase("quadrinho:secretaria"))
+	conversa([["Bombom de licor em cima, onze desertores embaixo.\nA mesma gaveta.", 0.6], ["O nome do meu pai era o quarto.", 0.4]], func() -> void: ir_para_fase("quadrinho:secretaria"))
+
+## Quem esta no palanque tambem reage a quem chega pelo chao
+func _acordar_palanque() -> void:
+	if _palanque.is_empty() or not jogador.ativo or jogador.global_position.y > 4.0 or Vector2(jogador.global_position.x, jogador.global_position.z + 25.0).length() > 27.0:
+		return
+	for c: Variant in _palanque:
+		if is_instance_valid(c) and (c as Capanga).aguarda_entrada and (c as Capanga).visible:
+			(c as Capanga).aguarda_entrada = false
+			(c as Capanga).de_paz = false
+			(c as Capanga).vista = 30.0
 
 func _process(delta: float) -> void:
 	super(delta)
+	if Engine.get_process_frames() % 15 == 0:
+		_acordar_palanque()
 	if _bicho and _bicho.visible and _soltos == 0:
 		# respira: o ventilador empurra ar de tempo em tempo
 		var s := sin(_relogio * 1.3)

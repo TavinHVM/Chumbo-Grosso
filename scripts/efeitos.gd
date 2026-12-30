@@ -1,7 +1,7 @@
 extends Node3D
 ## Clarao, poeira, faisca, sangue, furo de bala, capsula no chao.
 
-const MAX_MARCAS := 90
+const MAX_MARCAS := 260
 const MAX_CAPSULAS := 40
 
 var _marcas: Array[MeshInstance3D] = []
@@ -37,6 +37,17 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_luz.light_energy = move_toward(_luz.light_energy, 0.0, delta * 60.0)
+	# na camera lenta o sangue ganha a mesma marca magenta de quem atira: o chumbo.gdshader pinta os dois de vermelho
+	var k := Tempo.intensidade()
+	if absf(k - _lento_visto) > 0.01:
+		_lento_visto = k
+		for m: StandardMaterial3D in _de_sangue:
+			m.emission = SANGUE_LUZ.lerp(Color(0.46, 0.0, 0.35), k)
+			m.albedo_color = (_de_sangue[m] as Color).lerp(Color(0, 0, 0, (_de_sangue[m] as Color).a), k)
+
+const SANGUE_LUZ := Color(0.30, 0.006, 0.005)
+var _de_sangue := {}            ## material -> cor dele fora da camera lenta
+var _lento_visto := 0.0
 
 func _mat(tex: String, cor: Color, soma := false, olha := true) -> StandardMaterial3D:
 	var k := "%s%s%s%s" % [tex, cor, soma, olha]
@@ -52,6 +63,11 @@ func _mat(tex: String, cor: Color, soma := false, olha := true) -> StandardMater
 		if olha:
 			m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 			m.billboard_keep_scale = true
+		if tex == "sangue":
+			m.emission_enabled = true
+			m.emission = SANGUE_LUZ
+			m.roughness = 0.25
+			_de_sangue[m] = cor
 		_mats[k] = m
 	return _mats[k]
 
@@ -141,6 +157,7 @@ func aquecer(pos: Vector3, frente: Vector3) -> void:
 		clarao(pos, -frente, 0.85)
 		parede(pos, -frente, true)
 		sangue(pos, frente, true)
+		_jato(pos, frente, 46, 0.85, Vector2(1.5, 7.5), Vector2(0.05, 0.19), _mat("sangue", Color(3.0, 0.8, 0.8)), 34.0, -8.5)
 		poeira_chao(pos)
 		vidro(pos, frente, Color(0.4, 0.6, 0.35), true)
 	for i in 6:
@@ -183,6 +200,33 @@ func sangue(pos: Vector3, dir: Vector3, seco := false) -> void:
 	var r := get_world_3d().direct_space_state.intersect_ray(q)
 	if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
 		_marca(r.position, r.normal, "sangue", randf_range(0.35, 0.8), Color.WHITE)
+
+## Tiro que arranca a cabeca: nuvem, pedaco, respingo em volta e o pescoco esguichando por mais de um segundo
+func cabeca(pos: Vector3, dir: Vector3, pescoco: Node3D) -> void:
+	var gota := _mat("sangue", Color(3.0, 0.8, 0.8))
+	var fina := _mat("fumaca", Color(0.62, 0.015, 0.012, 0.85))
+	_jato(pos, dir, 46, 0.85, Vector2(1.5, 7.5), Vector2(0.05, 0.19), gota, 34.0, -8.5)
+	_jato(pos, Vector3.UP, 34, 0.9, Vector2(1.0, 4.6), Vector2(0.04, 0.16), gota, 62.0, -9.0)
+	_jato(pos, dir, 12, 0.55, Vector2(0.4, 2.4), Vector2(0.28, 0.55), fina, 70.0, -0.8, true, 2.0)
+	cacos.espalhar(pos, dir, Color("5a0806"), 11, 0.034, 3.4, 0.9, 0.012)
+	Som.em("carne", pos, 3.0, 0.7)
+	# respinga em tudo que estiver em volta, mais forte pra onde a bala ia
+	var espaco := get_world_3d().direct_space_state
+	for i in 16:
+		var d := (dir * (1.6 if i < 9 else 0.1) + Vector3(randf_range(-1, 1), randf_range(-1.1, 0.5), randf_range(-1, 1)) * (0.62 if i < 9 else 1.0)).normalized()
+		var r := espaco.intersect_ray(PhysicsRayQueryParameters3D.create(pos, pos + d * 3.8, 1))
+		if not r.is_empty() and r.collider is StaticBody3D and not r.collider.has_method("levar_bala"):
+			_marca(r.position, r.normal, "sangue", randf_range(0.9, 1.5) if i < 2 else randf_range(0.18, 0.7), Color.WHITE)
+	for i in 11:
+		await get_tree().create_timer(0.11, false).timeout
+		if not is_instance_valid(pescoco) or not pescoco.is_inside_tree():
+			return
+		var forca := 1.0 - i / 12.0
+		var p := pescoco.global_position
+		var sobe := (((pescoco.get_parent() as Node3D).global_position.direction_to(p)) + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.2, 0.2))).normalized()
+		_jato(p, sobe, 12, 0.7, Vector2(1.2, 2.0) if forca < 0.5 else Vector2(2.2, 3.6), Vector2(0.03, 0.10), gota, 13.0, -8.5)
+		if i % 2 == 0:
+			pingo(p + Vector3(randf_range(-0.4, 0.4), 0.1, randf_range(-0.4, 0.4)))
 
 func poca(pos: Vector3) -> void:
 	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos + Vector3.DOWN * 2.0, 1)

@@ -184,7 +184,9 @@ func _physics_process(delta: float) -> void:
 		quer = Input.get_vector("esquerda", "direita", "tras", "frente")
 		_ler_acoes(quer)
 
-	match estado:
+	if not _salto.is_empty():
+		_saltando(d, v)
+	else: match estado:
 		Estado.NORMAL: _andar(quer, d, v)
 		Estado.MERGULHO: _mergulhar(d, v)
 		Estado.CHAO: _no_chao(quer, d, v)
@@ -371,6 +373,35 @@ func _comecar_mergulho(quer: Vector2) -> void:
 		folego -= FOLEGO_MERGULHO
 		_lento_ate = INF
 		_som_lento()
+
+var _salto := {}
+## Mergulho por dentro de uma janela: vai de onde esta ate o vao, passa pro lado de fora e dali segue caindo sozinho, tudo em camera lenta
+func saltar(vao: Vector3, fora: Vector3, embalo: Vector3, olha: float) -> void:
+	_levantar()
+	agachado = false
+	_salto = {"de": global_position, "vao": vao, "fora": fora, "embalo": embalo, "olha": olha, "t": 0.0, "guinada": guinada}
+	_comecar_mergulho(Vector2(0, 1))
+	_dir_acao = Vector3(fora.x - vao.x, 0, fora.z - vao.z).normalized()
+	_forma.disabled = true
+	_lento_ate = INF
+	_som_lento()
+
+func _saltando(d: float, v: float) -> void:
+	var s := _salto
+	s["t"] = minf(1.0, float(s["t"]) + d / 0.46)
+	var u: float = s["t"]
+	guinada = lerp_angle(s["guinada"], s["olha"], smoothstep(0.0, 0.9, u))
+	var antes := global_position
+	# o primeiro pedaco sobe ate o parapeito, o segundo atravessa
+	global_position = (s["de"] as Vector3).lerp(s["vao"], smoothstep(0.0, 1.0, u / 0.55)) if u < 0.55 else (s["vao"] as Vector3).lerp(s["fora"], (u - 0.55) / 0.45)
+	velocity = (global_position - antes) / maxf(d, 0.0001) * v
+	var pra := (_dir_acao as Vector3).slerp(Vector3((s["embalo"] as Vector3).x, 0, (s["embalo"] as Vector3).z).normalized(), clampf(u * 0.08, 0.0, 1.0))
+	_dir_acao = pra.normalized()
+	if u >= 1.0:
+		_forma.disabled = false
+		velocity = (s["embalo"] as Vector3) * v
+		_tempo_estado = 0.0
+		_salto = {}
 
 ## Recarregar voando: em vez de girar em pe, o corpo da uma volta so em torno dele mesmo, no compasso do voo, e chega no chao desvirado
 func _comecar_parafuso() -> void:

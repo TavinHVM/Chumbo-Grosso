@@ -86,6 +86,41 @@ func _jogador() -> Jogador:
 	var f := get_tree().current_scene as Fase
 	return f.jogador if f else null
 
+var _casa := INF                 ## pra onde ele estava virado antes de alguem chegar
+var _atende := false
+const SENTADO := ["sentado", "sentado_olha", "sentado_pensa", "mesa", "mesa2", "agachado", "agachado_fala"]
+
+## Chegou alguem pra conversar: larga o que esta fazendo e vira o corpo. Foi embora, volta pro que estava
+func _virar(j: Jogador, d: float) -> void:
+	if j == null or boneco.gesto_agora in SENTADO:
+		return
+	if _casa == INF:
+		_casa = rotation.y
+	var ate := j.global_position - global_position
+	var perto := absf(ate.y) < 1.4 and Vector2(ate.x, ate.z).length() < (4.6 if _atende else 3.8) and _medo_ate <= 0.0
+	if perto != _atende:
+		_atende = perto
+		if perto and boneco.gesto_agora in ["trabalha", "anota", "jornal", "telefone", "bate_porta"]:
+			_mandado = boneco.gesto_agora
+			boneco.gesto("ouve", 0.5)
+		elif not perto and _mandado != "" and boneco.gesto_agora == "ouve":
+			boneco.gesto(_mandado, 0.7)
+	var alvo := atan2(ate.x, ate.z) if perto else _casa
+	rotation.y += clampf(angle_difference(rotation.y, alvo), -2.6 * d, 2.6 * d)
+
+## A fase mudou ele de lugar
+func plantar(onde: Vector3, giro: float) -> void:
+	position = onde
+	rotation_degrees.y = giro
+	_casa = rotation.y
+
+func falar(segundos: float) -> void:
+	if morto:
+		return
+	boneco.expressao.falar(segundos)
+	if boneco.gesto_agora in ["ouve", "espera1", "espera2", "espera3", "olha", "olha2", "fala1", "fala2", "fala3"]:
+		boneco.gesto(["fala1", "fala2", "fala3"].pick_random(), 0.45)
+
 func _process(d: float) -> void:
 	if jeito != Jeito.NORMAL or morto:
 		return
@@ -107,6 +142,7 @@ func _process(d: float) -> void:
 		if ate.length() < 6.5 and absf(ate.y) < 2.0 and global_basis.z.angle_to(ate.slide(Vector3.UP)) < 1.45:
 			quer = 0.55
 			boneco.mira.alvo = boneco.mira.alvo.lerp(j.global_position + Vector3.UP * 1.55, 1.0 - exp(-5.0 * d)) if _olhar > 0.02 else j.global_position + Vector3.UP * 1.55
+	_virar(j, d)
 	_olhar = move_toward(_olhar, quer, d * 0.9)
 	boneco.mira.peso_tronco = _olhar
 

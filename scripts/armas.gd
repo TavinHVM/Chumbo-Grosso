@@ -4,13 +4,13 @@ class_name Armas
 ## Pontos em metros a partir do alto do cabo (X pro cano, Y pra cima, Z pra direita): boca, janela, mao_e (onde a esquerda segura), pente_em (onde ela pega o pente), puxa (ferrolho).
 
 const T := {
-	"pistola": {"nome": "pistola .45", "pente": 15, "reserva": -1, "cadencia": 0.155, "dano": 34.0, "vel": 280.0, "erro": 0.006, "chumbos": 1, "recarga": 1.25, "jeito": "pente", "anda": "recuo", "curso": 0.034,
+	"pistola": {"nome": "pistola .45", "pente": 15, "reserva": -1, "cadencia": 0.26, "dano": 34.0, "vel": 280.0, "erro": 0.006, "chumbos": 1, "recarga": 1.25, "jeito": "pente", "anda": "recuo", "curso": 0.034,
 		"som": "tiro", "coice": 0.005, "tremor": 0.12, "dupla": true, "longa": false, "auto": true,
 		"boca": Vector3(0.166, 0.044, 0), "janela": Vector3(0.045, 0.056, 0.012), "pente_em": Vector3(-0.022, -0.09, 0), "puxa": Vector3(-0.03, 0.047, 0), "sai": Vector3(-0.25, -0.97, 0)},
-	"revolver": {"nome": "revólver .38", "pente": 6, "reserva": 18, "cadencia": 0.34, "dano": 72.0, "vel": 260.0, "erro": 0.004, "chumbos": 1, "recarga": 1.9, "jeito": "tambor", "anda": "tambor",
+	"revolver": {"nome": "revólver .38", "pente": 6, "reserva": 18, "cadencia": 0.46, "dano": 72.0, "vel": 260.0, "erro": 0.004, "chumbos": 1, "recarga": 1.9, "jeito": "tambor", "anda": "tambor",
 		"som": "tiro_revolver", "coice": 0.013, "tremor": 0.24, "dupla": true, "longa": false,
 		"boca": Vector3(0.184, 0.0475, 0), "pente_em": Vector3(0.005, 0.035, -0.035), "sai": Vector3(-1, 0, 0)},
-	"aguia": {"nome": "Águia .50", "pente": 7, "reserva": 14, "cadencia": 0.36, "dano": 95.0, "vel": 300.0, "erro": 0.005, "chumbos": 1, "recarga": 1.45, "jeito": "pente", "anda": "recuo", "curso": 0.045,
+	"aguia": {"nome": "Águia .50", "pente": 7, "reserva": 14, "cadencia": 0.48, "dano": 95.0, "vel": 300.0, "erro": 0.005, "chumbos": 1, "recarga": 1.45, "jeito": "pente", "anda": "recuo", "curso": 0.045,
 		"som": "tiro_aguia", "coice": 0.021, "tremor": 0.36, "dupla": true, "longa": false,
 		"boca": Vector3(0.212, 0.0475, 0), "janela": Vector3(0.035, 0.05, 0.015), "pente_em": Vector3(-0.022, -0.11, 0), "puxa": Vector3(-0.05, 0.054, 0), "sai": Vector3(-0.22, -0.97, 0)},
 	"doze": {"nome": "escopeta 12", "pente": 7, "reserva": 14, "cadencia": 0.86, "dano": 17.0, "vel": 210.0, "erro": 0.052, "chumbos": 9, "recarga": 0.46, "jeito": "tubo", "anda": "bomba", "curso": 0.075,

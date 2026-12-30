@@ -13,15 +13,15 @@ var volume_chuva := 0.6
 var brilho := 1.0
 var inverter := false
 var tela_cheia := true
-var mostrar_fps := false
+var mostrar_fps := true
 
-var resolucao := 0           ## posicao em RESOLUCOES
+var resolucao := 1           ## posicao em RESOLUCOES
 var esticar := true
 var vsync := true
 var limite_fps := 0          ## posicao em LIMITES
-var escala_3d := 1.0
+var escala_3d := 1.5
 var fracao_3d := 1.0          ## quanto o 3D encolhe quando a resolucao escolhida e menor que 900 linhas
-var suavizar := 2            ## 0 nada, 1 FXAA, 2 SMAA, 3 TAA, 4 MSAA 4x
+var suavizar := 4            ## 0 nada, 1 FXAA, 2 SMAA, 3 TAA, 4 MSAA 4x
 var sombra := 2
 var espelho := 3
 var nevoa := true
@@ -42,13 +42,14 @@ var mira_contorno := true
 var mira_ponto := true
 var mira_abre := true         ## abre com o tiro e com a corrida
 
-var filtro := 5              ## a cara do jogo, na ordem de NOMES_FILTRO
-var pixel := 1               ## tamanho do ponto na cara Chumbo
-var filtro_forca := 1.0
+## A cara do jogo e uma so, escolhida pelo Gustavo: Chumbo, ponto fino, meia forca. Nao tem opcao no menu; so o brilho muda
+var filtro := 5              ## na ordem de NOMES_FILTRO (os outros so servem pra foto de teste)
+var pixel := 0
+var filtro_forca := 0.5
 ## Por dificuldade: vida deles, dano deles, erro na mira, pressa pra mirar, quanto adiantam o tiro em quem corre, espera antes da rajada, folga entre tiros andando
 const DUREZA := [
 	{"vida": 1.0, "dano": 0.75, "erro": 1.35, "pressa": 7.5, "adianta": 0.0, "espera": 1.4, "andando": 2.2},
-	{"vida": 1.3, "dano": 1.05, "erro": 0.92, "pressa": 11.0, "adianta": 0.05, "espera": 0.8, "andando": 1.0},
+	{"vida": 1.15, "dano": 0.88, "erro": 1.05, "pressa": 9.8, "adianta": 0.035, "espera": 0.95, "andando": 1.25},
 	{"vida": 1.5, "dano": 1.45, "erro": 0.72, "pressa": 14.0, "adianta": 0.08, "espera": 0.5, "andando": 0.65},
 ]
 const NOMES_DUREZA := ["Tranquilo", "Padrão", "No osso"]
@@ -60,11 +61,11 @@ const NOMES_RES := ["Do monitor", "1920x1080", "1600x900", "1280x720", "1440x108
 const LIMITES := [0, 30, 60, 75, 120, 144, 165, 240]
 const NOMES_LIMITE := ["Sem limite", "30", "60", "75", "120", "144", "165", "240"]
 ## [escala, suavizar, sombra, espelho, nevoa, oclusao, clarao, desfoque]
-const PACOTES := [[0.75, 1, 0, 1, false, false, true, false], [1.0, 2, 1, 2, true, false, true, false], [1.0, 2, 2, 3, true, true, true, true]]
+const PACOTES := [[0.75, 1, 0, 1, false, false, true, false], [1.0, 2, 1, 2, true, false, true, false], [1.5, 4, 2, 3, true, true, true, true]]
 
-const VERSAO := 3
-const REFEITOS := ["filtro", "filtro_forca"]
-const LISTA := ["dificuldade", "pixel", "mira_tipo", "mira_tamanho", "mira_grossura", "mira_vao", "mira_cor", "mira_matiz", "mira_forte", "mira_contorno", "mira_ponto", "mira_abre", "filtro", "filtro_forca", "sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "granulado", "cor_viva", "visao"]
+const VERSAO := 4
+const REFEITOS := ["brilho", "qualidade", "desfoque", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao"]
+const LISTA := ["dificuldade", "mira_tipo", "mira_tamanho", "mira_grossura", "mira_vao", "mira_cor", "mira_matiz", "mira_forte", "mira_contorno", "mira_ponto", "mira_abre", "sensibilidade", "volume", "volume_trilha", "volume_chuva", "brilho", "qualidade", "desfoque", "inverter", "tela_cheia", "mostrar_fps", "resolucao", "esticar", "vsync", "limite_fps", "escala_3d", "suavizar", "sombra", "espelho", "nevoa", "oclusao", "clarao", "visao"]
 
 func pacote(n: int) -> void:
 	qualidade = n
@@ -82,9 +83,9 @@ func pacote(n: int) -> void:
 ## Tudo que da pra trocar de tecla, na ordem do menu: [acao, o que faz, tecla de fabrica (numero de tecla, ou botao do mouse com sinal de menos)]
 const COMANDOS := [
 	["frente", "Andar pra frente", KEY_W], ["tras", "Andar pra trás", KEY_S], ["esquerda", "Andar pra esquerda", KEY_A], ["direita", "Andar pra direita", KEY_D],
-	["atirar", "Atirar", -MOUSE_BUTTON_LEFT], ["camera_lenta", "Câmera lenta", -MOUSE_BUTTON_RIGHT], ["mergulhar", "Mergulhar atirando", KEY_ALT],
+	["atirar", "Atirar", -MOUSE_BUTTON_LEFT], ["camera_lenta", "Câmera lenta", -MOUSE_BUTTON_RIGHT], ["mergulhar", "Mergulhar atirando", KEY_SHIFT],
 	["rolar", "Pular. Andando, rola", KEY_SPACE], ["agachar", "Agachar (segurar)", KEY_CTRL], ["usar", "Usar, pegar, ler", KEY_E], ["bater", "Bater", KEY_F],
-	["recarregar", "Recarregar", KEY_R], ["cafe", "Tomar café (vida)", KEY_G], ["luneta", "Olhar na luneta", KEY_C], ["guardar", "Guardar ou puxar a arma", KEY_H],
+	["recarregar", "Recarregar", KEY_R], ["cafe", "Tomar café (vida)", KEY_G], ["luneta", "Olhar na luneta", KEY_C], ["guardar", "Guardar ou puxar a arma", KEY_X],
 	["rodela", "Rodela de armas (segurar)", KEY_Q], ["trocar_ombro", "Trocar a câmera de ombro", KEY_V], ["pausar", "Pausar", KEY_ESCAPE],
 ]
 var teclas := {}

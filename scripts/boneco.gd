@@ -620,6 +620,7 @@ func _criar_areas(dono: Node, camada: int) -> void:
 
 func _process(delta: float) -> void:
 	_por_mancha()
+	_caminhar(delta)
 	if not queda:
 		expressao.atualizar(delta)
 	if _gesto_tem > 0.0 or _gesto_quer > 0.0:
@@ -646,6 +647,34 @@ var _pra_tras := false
 var _marcha := 0.0                ## -1 recuando, 0 parado, 1 correndo, ja suavizado
 var abaixado := 0.0               ## 0 em pe, 1 agachado
 const VIRA := 1.22                ## o maximo que o quadril vira (70 graus); o resto quem faz e a passada
+
+var _indo := []                   ## [pontos que faltam, velocidade, o que fazer quando chega]
+## Vai andando ate la pelas proprias pernas, passando por cada ponto
+func ir_ate(pontos: Array, vel := 1.5, no_fim := Callable()) -> void:
+	gesto("", 0.25)
+	_indo = [pontos.duplicate(), vel, no_fim]
+
+func _caminhar(d: float) -> void:
+	if _indo.is_empty():
+		return
+	var pts: Array = _indo[0]
+	var falta: Vector3 = (pts[0] as Vector3) - global_position
+	falta.y = 0.0
+	var passo: float = float(_indo[1]) * d
+	if falta.length() <= passo + 0.04:
+		pts.pop_front()
+		if pts.is_empty():
+			var f: Callable = _indo[2]
+			_indo = []
+			locomover(Vector2.ZERO)
+			if f.is_valid():
+				f.call()
+		return
+	var pra := falta.normalized()
+	global_position += pra * passo
+	global_position.y = move_toward(global_position.y, (pts[0] as Vector3).y, passo)
+	rotation.y = rotate_toward(rotation.y, atan2(pra.x, pra.z), d * 7.0)
+	locomover(Vector2(0, float(_indo[1]) / 5.2))
 
 const PASSO_LADO := 1.28          ## metros que o clipe de lado anda por ciclo
 const ABRE := 1.42                ## quanto a passada de lado abre a mais que a captada, que e de quem anda devagar

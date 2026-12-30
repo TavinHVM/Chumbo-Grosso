@@ -281,8 +281,7 @@ func _limpou_o_quintal() -> void:
 	etapa = Etapa.SOBRADO
 	_guardar(3)
 	if _tonho and is_instance_valid(_tonho) and not _tonho.morto:
-		_tonho.position = Vector3(1.0, 0, -11.9)
-		_tonho.rotation_degrees.y = 160
+		_tonho.plantar(Vector3(1.0, 0, -11.9), 160)
 		_tonho.boneco.gesto("fala_nervosa")
 	tela.onda("Sair pelo sobrado do Tonho")
 	gatilho(Vector3(-0.6, 1, -12.4), Vector3(5.4, 3, 4.2), func() -> void:
@@ -313,14 +312,9 @@ func _janela() -> void:
 			usavel(Vector3(-9.75, PISO_CIMA + 1.0, 5.6), "Pular a janela", _pular, 1.7)), 1.7)
 
 func _pular() -> void:
-	jogador.guinada = 1.35
-	jogador.position = Vector3(-9.9, PISO_CIMA + 0.45, 7.0)
-	jogador.reset_physics_interpolation()
-	jogador.velocity = Vector3(-3.4, 2.4, 1.6)
 	jogador.folego = 100.0
-	jogador._lento_ate = jogador._relogio + 2.6
-	jogador._som_lento()
-	Som.em("mergulho", jogador.position, 0.0)
+	# passa pelo vao, sai virado pra rua e so volta ao tempo normal quando encosta no chao
+	jogador.saltar(Vector3(-9.8, PISO_CIMA + 0.62, 6.1), Vector3(-10.1, PISO_CIMA + 0.72, 7.25), Vector3(-3.3, 3.3, 1.7), 1.35)
 	get_tree().call_group("capangas", "acordar", 0.45)
 	depois(0.6, func() -> void: tela.fala("Lá em cima! Na janela!", 1.4))
 	depois(5.0, func() -> void:

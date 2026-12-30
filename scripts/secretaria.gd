@@ -471,6 +471,8 @@ func _papo_com_o_carimbo() -> void:
 			_carimbo.gesto(n)
 	jogador.ativo = false
 	var c := _carimbo
+	var vira := jogador.global_position - c.global_position
+	create_tween().tween_property(c, "rotation:y", c.rotation.y + angle_difference(c.rotation.y, atan2(vira.x, vira.z)), 0.5).set_trans(Tween.TRANS_SINE)
 	filmar([
 		{"de": Vector3(14.4, H1 + 1.55, -15.2), "ate": Vector3(14.7, H1 + 1.55, -15.4), "pra": c, "lente": [42, 40], "dur": 3.0, "fala": "CARIMBO: Chumbo! Veio dar entrada ou pedir vista?", "folga": 1.0},
 		{"de": c.position + Vector3(-0.6, 1.7, 0.5), "ate": c.position + Vector3(-0.8, 1.66, 0.3), "pra": jogador.boneco, "lente": [38, 34], "dur": 2.0, "fala": "GUTO: Cadê o meu irmão?", "folga": 0.8},
@@ -490,14 +492,8 @@ func _papo_com_o_carimbo() -> void:
 		_servico.trancada = false
 		_atestado()
 		_tarefa("Descer pro arquivo morto")
-		# ele sai pela copa enquanto o Guto olha o papel
-		c.gesto("corre")
-		c.rotation.y = atan2(19.6 - c.position.x, -20.4 - c.position.z)
-		var t := create_tween()
-		t.tween_property(c, "position", Vector3(19.5, H1, -20.4), 1.5)
-		t.tween_callback(func() -> void:
-			Som.em("porta", Vector3(19.7, H1 + 1.2, -20.4), 6.0, 0.8)
-			c.queue_free()))
+		# ele sai correndo pela reparticao enquanto o Guto olha o papel, e so some quando ninguem mais esta vendo
+		c.ir_ate([Vector3(16.9, H1, -17.9), Vector3(13.4, H1, -19.7), Vector3(9.8, H1, -19.7), Vector3(9.6, H1, -31.0)], 3.5, c.queue_free))
 
 func _atestado() -> void:
 	bilhete(Vector3(18.5, H1 + 1.13, -13.2), "ATESTADO DE ÓBITO (XEROX)", "Nome: Aparecido Martins\nData: 23/12/1988\nReconhecido por: W. (colega)\n\nObservação: família preferiu não ver.", 10, func() -> void:

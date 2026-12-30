@@ -96,6 +96,33 @@ func soltar(b: Boneco, velocidade: Vector3, osso: String, impulso: Vector3) -> v
 	(corpos["peito"] as RigidBody3D).apply_central_impulse(impulso * 0.8)
 	(corpos["quadril"] as RigidBody3D).apply_central_impulse(impulso * 0.35)
 
+## Tiro na testa: a cabeca vai embora, o pescoco esguicha e o sangue fica na parede
+func estourar_cabeca(dir: Vector3) -> void:
+	var peito: RigidBody3D = corpos.get("peito")
+	var cabeca: RigidBody3D = corpos.get("cabeca")
+	if peito == null or cabeca == null:
+		return
+	var i := _sk.find_bone("Head")
+	for s: Array in _seguir:
+		if s[0] == i:
+			s[2] = (s[2] as Transform3D) * Transform3D(Basis.from_scale(Vector3.ONE * 0.015), Vector3(0, -0.015, 0))
+	var toco := MeshInstance3D.new()
+	var e := SphereMesh.new()
+	e.radius = 0.062
+	e.height = 0.075
+	e.radial_segments = 12
+	e.rings = 6
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.20, 0.008, 0.006)
+	m.roughness = 0.18
+	m.emission_enabled = true
+	m.emission = Color(0.12, 0.003, 0.002)
+	e.material = m
+	toco.mesh = e
+	peito.add_child(toco)
+	toco.global_position = (cabeca.global_transform * (Vector3.DOWN * 0.10))
+	Efeitos.cabeca(cabeca.global_position, dir, toco)
+
 func _process(delta: float) -> void:
 	_idade += delta
 	var inv := _sk.global_transform.affine_inverse()

@@ -314,6 +314,6 @@ func _fim_da_fase() -> void:
 	_tarefa("Abrir o freezer")
 	gatilho(Vector3(22.7, 1, 1.2), Vector3(2.8, 3, 1.8), func() -> void:
 		jogador.ativo = false
-		tela.narrar("Caroço pra travar o Centro inteiro.\nE em cada saco um lacre dos meus.", 5.0)
-		await get_tree().create_timer(8.6, false, false, true).timeout
+		tela.narrar("Caroço pra travar o Centro inteiro.\nE em cada saco um lacre dos meus.", 1.4)
+		await get_tree().create_timer(3.1, false, false, true).timeout
 		ir_para_fase("quadrinho:hotel"))

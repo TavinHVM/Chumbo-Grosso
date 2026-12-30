@@ -561,6 +561,11 @@ func conversa(falas: Array, no_fim := Callable()) -> void:
 		var tempo := Tela.tempo_da_frase(f[0], f[1])
 		if String(f[0]).begins_with(jogador.quem.to_upper() + ":"):
 			jogador.boneco.expressao.falar(tempo)
+		else:
+			var nome := String(f[0]).get_slice(":", 0).to_lower()
+			for t: Node in get_tree().get_nodes_in_group("parados"):
+				if t is Travado and (t as Travado).corpo == nome and (t as Travado).jeito == Travado.Jeito.NORMAL:
+					(t as Travado).falar(tempo)
 		tela.narrar(f[0], f[1])
 		await get_tree().create_timer(tempo + 0.3, false, false, true).timeout
 	if eu == _falando and no_fim.is_valid() and is_inside_tree():

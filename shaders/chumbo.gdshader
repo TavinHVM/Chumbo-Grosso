@@ -19,6 +19,7 @@ uniform float forca = 1.0;
 uniform float lento = 0.0;
 uniform float dano = 0.0;
 uniform float morto = 0.0;
+uniform float fraco = 0.0;                      // pouca vida: a cor vai embora
 uniform float relogio = 0.0;
 uniform float lente = 0.0;
 uniform float faixa = 0.0;
@@ -179,6 +180,7 @@ void fragment() {
 	float tr = clamp((bayer(casa) - 0.5) * pontilhado + 0.5, 0.0, 1.0);
 	vec3 saida = mistura(alvo, tr);
 
+	vec3 crua = filme(meio) * mix(0.7, 1.0, v);
 	if (lento > 0.01) {
 		// segunda pagina: chumbo sobre papel, em ponto de jornal
 		const vec3 CINZA[6] = vec3[](vec3(0.027, 0.031, 0.047), vec3(0.078, 0.102, 0.125), vec3(0.184, 0.227, 0.259), vec3(0.459, 0.471, 0.478), vec3(0.788, 0.749, 0.651), vec3(0.957, 0.918, 0.816));
@@ -189,24 +191,23 @@ void fragment() {
 		vec3 folha = nanquim > 0.42 ? CINZA[0] : CINZA[clamp(i, 0, 5)];
 		// a chapa vermelha entra um fio fora do lugar
 		vec3 f = textureLod(tela, uv + vec2(1.4, -0.8) * px, nivel).rgb * 0.6 + pinta * 0.4;
+		// so quem atira (e o sangue dele) vem marcado em magenta. Todo o resto, ate luz vermelha, sai em chumbo
 		float maior = max(f.r, max(f.g, f.b)) + 0.001;
-		float sat = (f.r - max(f.g, f.b)) / maior;
-		// inimigo vem marcado em magenta (personagem.gdshader). Sangue e vermelho pequeno; parede inteira vermelha e luz do lugar, e essa fica cinza
-		float gente = smoothstep(0.10, 0.22, (f.b - f.g) / maior) * step(f.b, f.r + 0.02) * smoothstep(0.03, 0.08, f.r);
-		float maior_volta = max(volta.r, max(volta.g, volta.b)) + 0.001;
-		float inundado = smoothstep(0.24, 0.46, (volta.r - max(volta.g, volta.b)) / maior_volta);
-		float quente = smoothstep(0.54, 0.74, sat) * smoothstep(0.08, 0.17, f.r) * (1.0 - inundado);
-		float fogo = smoothstep(0.62, 0.82, (f.r - f.b) / maior) * smoothstep(0.55, 0.85, f.r) * smoothstep(0.14, 0.26, sat) * (1.0 - inundado);
-		float chapa = max(gente, max(quente, fogo));
+		float chapa = smoothstep(0.10, 0.22, (f.b - f.g) / maior) * step(f.b, f.r + 0.02) * smoothstep(0.03, 0.08, f.r);
 		if (chapa > ponto(ivec2(casa.y + 3, casa.x)) * 0.8 + 0.08) {
 			float tv = f.r + (ponto(casa) - 0.5) * 0.16;
 			vec3 verm = tv < 0.36 ? vec3(0.361, 0.039, 0.055) : tv < 0.56 ? vec3(0.702, 0.082, 0.059) : vec3(0.910, 0.188, 0.110);
 			folha = nanquim > 0.6 ? CINZA[0] : verm;
 		}
+		float mm = max(meio.r, max(meio.g, meio.b)) + 0.001;
+		float marcado = smoothstep(0.10, 0.22, (meio.b - meio.g) / mm) * step(meio.b, meio.r + 0.02) * smoothstep(0.03, 0.08, meio.r);
+		crua = mix(crua, mix(vec3(dot(crua, LUZ)) * vec3(0.96, 1.0, 1.05), vec3(1.35, 0.16, 0.10) * meio.r, marcado), lento);
 		// a troca de pagina acontece ponto a ponto
 		saida = lento * 1.15 > ponto(casa.yx + ivec2(5)) ? folha : saida;
 	}
-	saida = mix(filme(meio) * mix(0.7, 1.0, v), saida, forca);
+	saida = mix(crua, saida, forca);
+	float cinza = dot(saida, LUZ);
+	saida = mix(saida, vec3(cinza) * vec3(0.93, 0.98, 1.04) * mix(1.0, 0.80, smoothstep(0.10, 0.45, r2)), fraco * 0.94);
 	saida *= smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, uv.y) * smoothstep(0.115 * faixa - 0.002, 0.115 * faixa, 1.0 - uv.y);
 	COLOR = vec4(saida, 1.0);
 }

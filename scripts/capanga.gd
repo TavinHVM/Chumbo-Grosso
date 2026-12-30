@@ -26,7 +26,7 @@ var boneco: Boneco
 var jogador: Jogador
 var tipo := 0
 var arma := ""               ## vazio = sorteia
-var vista := 17.0              ## a que distancia um folgado repara em quem chega pela frente
+var vista := 28.0              ## a que distancia um folgado repara em quem chega pela frente
 var ouvido := 3.6              ## e por tras
 var teimoso := false           ## a cena manda: nem vendo ele reage antes da hora
 var _suspeita := 0.0           ## vai enchendo enquanto ele ve o jogador; perto enche na hora
@@ -70,6 +70,12 @@ func _ready() -> void:
 	add_to_group("capangas")
 	Balas.tiro_dado.connect(func() -> void:
 		if aguarda_entrada:
+			return
+		if estado == Estado.FOLGADO and not teimoso and not de_paz:
+			# ninguem ouve tiro e continua olhando pro nada
+			var longe := global_position.distance_to(jogador.global_position)
+			if longe < 48.0:
+				acordar(longe / 60.0 + randf_range(0.1, 0.5))
 			return
 		if de_paz and estado == Estado.FOLGADO:
 			de_paz = false
@@ -270,7 +276,7 @@ func _atirar_andando(delta: float) -> void:
 	_passada_tiro -= delta
 	if _passada_tiro > 0.0 or Armas.lamina(arma) or _carregando > 0.0 or _pente <= 0 or _tonto > 0.0 or _peso_mira < 0.8 or _cadencia > 0.0 or arma == "awm" or jogador._vitima_t > 0.0:
 		return
-	if global_position.distance_to(jogador.global_position) > 24.0:
+	if global_position.distance_to(jogador.global_position) > 46.0:
 		return
 	if _rajada <= 0:
 		_rajada = mini(int(JEITOS[arma][0]) + 1, _pente)
@@ -696,6 +702,8 @@ func _morrer(cabeca: bool, osso: String, dir: Vector3) -> void:
 	solta.angular_velocity = Vector3(randf_range(-5, 5), randf_range(-6, 6), randf_range(-5, 5))
 	boneco.empunhar("")
 	boneco.derrubar(velocity * 0.8, osso, (dir + Vector3.UP * 0.22) * 125.0 * perto)
+	if cabeca and boneco.queda:
+		boneco.queda.estourar_cabeca(dir)
 	var texto := jogador.registrar_abate(cabeca, global_position.distance_to(jogador.global_position))
 	jogador.acertou.emit(cabeca, true)
 	jogador.talvez_filmar(self, cabeca, get_tree().get_nodes_in_group("capangas").filter(func(c: Capanga) -> bool: return c.estado != Estado.FOLGADO).is_empty())
