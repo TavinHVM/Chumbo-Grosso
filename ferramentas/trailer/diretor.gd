@@ -15,8 +15,8 @@ var livre := false                     ## camera de fora, mandada pela tomada
 var atira_de := INF
 var atira_ate := INF
 var feito := {}
-const FASE_DA := {"rua": "boteco", "doutor": "boteco", "rosto": "boteco", "janela": "boteco", "balcao": "boteco", "estacao": "estacao", "plataforma": "estacao", "hotel": "hotel", "corredor": "hotel",
-	"frio": "frigorifico", "camara": "frigorifico", "praca": "praca", "celine": "praca", "secretaria": "secretaria", "mesas": "secretaria", "galeria": "galeria", "tunel": "galeria", "facao": "galeria"}
+const FASE_DA := {"rua": "boteco", "doutor": "boteco", "rosto": "boteco", "janela": "boteco", "balcao": "boteco", "estacao": "estacao", "plataforma": "estacao", "hotel": "hotel", "corredor": "hotel", "voo": "hotel",
+	"frio": "frigorifico", "camara": "frigorifico", "praca": "praca", "celine": "praca", "secretaria": "secretaria", "mesas": "secretaria", "galeria": "galeria", "tunel": "galeria", "facao": "hotel"}
 const CENARIOS := ["rua", "estacao", "hotel", "frio", "praca", "secretaria", "galeria"]
 
 func _initialize() -> void:
@@ -160,9 +160,9 @@ func _montar() -> void:
 			pressa = 0.22
 		"balcao":
 			dura = 3.4
-			por(Vector3(-1.2, 0.05, 3.6), Vector3(5.2, 1.3, 0.6), "doze")
-			inimigo(Vector3(4.6, 0.05, 1.8), j.global_position, 1, "pistola", 60, 0.1)
-			inimigo(Vector3(6.4, 0.05, -0.6), j.global_position, 2, "revolver", 60, 0.2)
+			por(Vector3(-2.8, 0.05, 0.4), Vector3(3.0, 1.3, -0.8), "doze")
+			inimigo(Vector3(1.6, 0.05, -0.4), j.global_position, 9, "pistola", 40, 0.1)
+			inimigo(Vector3(3.2, 0.05, -1.8), j.global_position, 12, "revolver", 40, 0.2)
 			atira_de = 0.35
 		"plataforma":
 			dura = 4.0
@@ -177,6 +177,14 @@ func _montar() -> void:
 			inimigo(Vector3(1.6, 11.55, -10.1), j.global_position, 9)
 			inimigo(Vector3(3.4, 11.55, -8.9), j.global_position, 11, "revolver")
 			atira_de = 0.75
+		"voo":
+			dura = 3.2
+			por(Vector3(-7.6, 11.55, -9.4), Vector3(4, 12.8, -9.4), "pistola", true)
+			inimigo(Vector3(2.4, 11.55, -10.2), j.global_position, 9)
+			inimigo(Vector3(3.4, 11.55, -8.8), j.global_position, 11, "revolver")
+			c.luz(Vector3(-2.6, 13.2, -9.4), Color("ffd9a8"), 1.3, 5.0, false)
+			atira_de = 0.45
+			pressa = 0.3
 		"camara":
 			dura = 4.0
 			por(Vector3(2.0, 0.05, -17.0), Vector3(2.9, 1.3, -29.4), "spas")
@@ -192,10 +200,10 @@ func _montar() -> void:
 			atira_de = 0.8
 		"mesas":
 			dura = 4.0
-			por(Vector3(7.8, 0.05, -5.0), Vector3(17.6, 1.3, -7.8), "thompson")
-			inimigo(Vector3(14.6, 0.05, -6.0), j.global_position, 14)
-			inimigo(Vector3(17.2, 0.05, -8.4), j.global_position, 9, "metralha")
-			inimigo(Vector3(18.6, 0.05, -5.6), j.global_position, 14)
+			por(Vector3(12.4, 0.05, -5.0), Vector3(12.8, 1.3, -16.0), "thompson")
+			inimigo(Vector3(11.6, 0.05, -12.4), j.global_position, 9, "metralha")
+			inimigo(Vector3(14.4, 0.05, -14.6), j.global_position, 12)
+			inimigo(Vector3(12.4, 0.05, -16.4), j.global_position, 11)
 			atira_de = 0.6
 		"tunel":
 			dura = 4.6
@@ -205,8 +213,9 @@ func _montar() -> void:
 			atira_de = 0.7
 		"facao":
 			dura = 2.6
-			por(Vector3(0.0, 0.05, -24.0), Vector3(0, 1.3, -30), "machete")
-			inimigo(Vector3(0.15, 0.05, -26.6), j.global_position, 12, "pistola", 20, -1.0).teimoso = true
+			por(Vector3(-5.4, 11.55, -9.5), Vector3(4, 12.8, -9.5), "machete")
+			inimigo(Vector3(-2.8, 11.55, -9.6), j.global_position, 12, "pistola", 20, -1.0).teimoso = true
+			c.luz(Vector3(-3.4, 13.4, -9.2), Color("ffd9a8"), 1.3, 5.0, false)
 		_: dura = 3.0
 
 func _tomada() -> void:
@@ -236,10 +245,10 @@ func _tomada() -> void:
 			# de fora, debaixo da janela, subindo com ele
 			if t > 0.5:
 				var h: Vector3 = j.global_position
-				camera(Vector3(-5.6, 1.5 + minf(t, 2.0) * 0.5, 11.4), h + Vector3.UP * 0.4, 58.0)
+				camera(Vector3(-7.2, 1.7 + minf(t, 2.0) * 0.4, 12.6), h + Vector3.UP * 0.3, 50.0)
 		"balcao":
 			mirar()
-			tecla("direita", 0.2, 1.4)
+			tecla("frente", 0.0, 0.5)
 		"plataforma":
 			mirar()
 			tecla("esquerda", 0.1, 0.9)
@@ -249,6 +258,11 @@ func _tomada() -> void:
 			mirar()
 			tecla("frente", 0.0, 0.7)
 			tecla("mergulhar", 0.6, 0.7)
+		"voo":
+			mirar()
+			tecla("frente", 0.0, 0.5)
+			tecla("mergulhar", 0.35, 0.45)
+			camera(Vector3(-1.5 + t * 0.12, 11.95, -9.1), j.boneco.posicao("Chest") + Vector3.UP * 0.1, 44.0)
 		"camara":
 			mirar()
 			tecla("frente", 0.0, 1.0)
@@ -270,3 +284,4 @@ func _tomada() -> void:
 			tecla("frente", 0.0, 0.45)
 			uma_vez("corta", 0.45, func() -> void: j.bater_com("corte"))
 			uma_vez("corta2", 1.0, func() -> void: j.bater_com("corte_c"))
+			camera(Vector3(-0.9 - t * 0.2, 12.75, -8.95), Vector3(-4.2, 12.7, -9.5), 48.0)
