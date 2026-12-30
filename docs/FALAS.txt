@@ -15,7 +15,7 @@ Pode trocar palavra e botar gíria de vocês. Só mantém a ideia da frase.
 
 
 =====================================================
-GUTO  (251 falas)
+GUTO  (252 falas)
 =====================================================
 
 Fase 1. Bar do Tonho
@@ -132,6 +132,7 @@ Fase 4. Frigorífico
 4042  A pistola custava mais que o meu carro.
 4043  Diploma de doutor. O nome da faculdade estava em branco.
 4044  Quatro sachês. Ele adoçou o café amarrado.
+4051  Sou eu, moça.
 4045  Cê esqueceu uma caixa de fósforo no meu carro.
 
 Fase 5. Praça Cívica
@@ -312,14 +313,16 @@ Quadrinho Z2
 9106  Desci sem ela.
 
 =====================================================
-CELINE  (55 falas)
+CELINE  (57 falas)
 =====================================================
 
 Fase 4. Frigorífico
 4014  Quantos na sua frente?
 4016  São nove. Continue.
 4020  O senhor está vivo? Preciso anotar.
-4022  Já terminei o meu lado.
+4022  Longe do senhor. Já terminei o meu lado.
+4050  Pare aí. Mostre as mãos.
+4052  Eu sei quem é. As mãos.
 4046  Não esqueci.
 
 Fase 5. Praça Cívica

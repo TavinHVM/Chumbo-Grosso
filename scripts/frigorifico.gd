@@ -499,7 +499,7 @@ func _limpou(nome: String) -> void:
 			_porta_c.trancada = false
 			_tarefa("Atravessar o galpão do trilho")
 		"trilho":
-			conversa([["CELINE: O senhor está vivo? Preciso anotar.", 1.8], ["GUTO: Onde cê tá, moça?", 1.4], ["CELINE: Já terminei o meu lado.", 1.8]])
+			conversa([["CELINE: O senhor está vivo? Preciso anotar.", 1.8], ["GUTO: Onde cê tá, moça?", 1.4], ["CELINE: Longe do senhor. Já terminei o meu lado.", 1.8]])
 			_tarefa("Chegar na câmara 3")
 		"frio":
 			_friorentos.clear()
@@ -983,7 +983,7 @@ func _doca() -> void:
 	gatilho(Vector3(17.0, 2.0, -5.0), Vector3(3.4, 2.4, 3.4), func() -> void:
 		conversa([["Quatro sachês.\nEle adoçou o café amarrado.", 3.4]]))
 	gatilho(Vector3(20.2, 2.0, -7.0), Vector3(3.6, 2.4, 3.2), func() -> void:
-		conversa([["GUTO: Cê esqueceu uma caixa de fósforo no meu carro.", 2.4], ["CELINE: Não esqueci.", 1.8]], _abrir_doca))
+		conversa([["CELINE: Pare aí. Mostre as mãos.", 1.2], ["GUTO: Sou eu, moça.", 0.9], ["CELINE: Eu sei quem é. As mãos.", 1.8], ["GUTO: Cê esqueceu uma caixa de fósforo no meu carro.", 1.8], ["CELINE: Não esqueci.", 1.8]], _abrir_doca))
 	depois(28.0, _abrir_doca)
 
 func _abrir_doca() -> void:

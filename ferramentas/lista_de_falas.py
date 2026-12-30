@@ -19,6 +19,7 @@ def das_listas(t):
         if t[m.end()] != "[": yield from ((m.end() + k.start(), k[1]) for k in re.finditer(S, t[m.end():i]))
 def entra(quem, onde, base, frase, chave):
     if chave in mapa: return
+    if quem == "MULHER": quem = "CELINE"                              # antes de ela dizer o nome, a legenda tambem nao diz
     n = velho.get(chave)
     if n is None:
         # numero novo entra no fim da fila: buraco de fala cortada pode ter gravacao antiga com aquele numero
