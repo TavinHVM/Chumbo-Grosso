@@ -308,7 +308,7 @@ func pausar() -> void:
 func _notification(o: int) -> void:
 	if _lendo or not _senha.is_empty():
 		return
-	if o == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and DisplayServer.get_name() != "headless":
+	if o == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and DisplayServer.get_name() != "headless" and not OS.has_environment("GRAVA"):
 		pausar()
 
 func _input(e: InputEvent) -> void:
