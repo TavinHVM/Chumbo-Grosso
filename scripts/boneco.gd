@@ -744,6 +744,20 @@ static func andou_levantando(pra: String, u: float) -> Vector2:
 func parar_rolar() -> void:
 	arvore.set("parameters/rolar/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
+var _filtro_e_chute := false
+## Soco andando mexe so da cintura pra cima. Chute mexe o corpo todo menos os bracos, que sao do ModBracos
+func _filtrar_golpe(e_chute: bool) -> void:
+	if e_chute == _filtro_e_chute:
+		return
+	_filtro_e_chute = e_chute
+	for i in esqueleto.get_bone_count():
+		var n := esqueleto.get_bone_name(i)
+		if n.begins_with("Aba"):
+			continue
+		var perna := "Leg" in n or "Foot" in n or "PT." in n or n in ["Root", "Body", "Hips"]
+		var tronco := n in ["Abdomen", "Torso", "Chest", "Neck", "Head"]
+		_filtro_golpe.set_filter_path(NodePath("CharacterArmature/Skeleton3D:" + n), perna or tronco if e_chute else not perna)
+
 ## Comeca uma pancada. Devolve [quanto falta pro acerto, quanto dura]
 func golpear(qual: String, andando: bool) -> Array:
 	if qual == "coronhada":
@@ -751,7 +765,11 @@ func golpear(qual: String, andando: bool) -> Array:
 		return [0.23, 0.57]
 	var g: Array = GOLPES[qual]
 	_no_golpe.animation = qual
-	_filtro_golpe.filter_enabled = andando and not g[4]
+	_filtro_golpe.filter_enabled = andando and not g[4] or qual == "chute" and bracos != null
+	if _filtro_golpe.filter_enabled:
+		_filtrar_golpe(qual == "chute")
+	if qual == "chute" and bracos:
+		bracos.chute = 0.0
 	var ritmo: float = RITMOS[qual][0]
 	arvore.set("parameters/ritmo_golpe/scale", ritmo)
 	arvore.set("parameters/golpe/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
