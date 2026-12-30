@@ -51,26 +51,26 @@ Fase 1. Bar do Tonho
 1053  Dona Lázara morreu em 91. O Tonho ainda põe o prato dela.
 
 Fase 2. Estação
-2001  A Estação Ferroviária de Goiânia é de 1950. O trem parou de vir faz tempo. Esqueceram de avisar os passageiros.
-2030  O trem não andou um metro. Mesmo assim, teve gente que desceu.
-2002  Quinze pessoas na chuva e nenhum guarda-chuva. Ninguém reclamava.
-2003  O canhoto dizia armazém 2. Do outro lado da plataforma. Por dentro, a Estação ainda era bonita.
-2009  Abriu a porta com uma 12. Eu tinha batido.
-2010  Fecharam a plataforma com caixote. Restava o trem. Segunda classe. Passei a vida nela, só nunca entrei atirando.
-2011  Metralhadora em engradado de guaraná. Vasilhame retornável.
-2016  O caderno do chefe parou em 88. O do Caroço estava em dia. Quem assinava embaixo era o Finado.
-2017  VIANÓPOLIS, 07:15. SUPRIMIDO. Faz cinco anos que ele está dez minutos atrasado.
+2001  Meu pai trouxe a gente aqui uma vez, pra ver o trem. O Cido perguntou se dava pra ir embora nele.
+2030  Fiquei ouvindo se vinha mais alguém. Só a chuva no teto do vagão.
+2002  Contei quinze travados na praça. Na semana passada eram seis.
+2003  O canhoto dizia armazém 2. Fica do outro lado da plataforma.
+2009  Esse atirou antes de olhar quem era. Fiquei com a 12 dele.
+2010  Fecharam a plataforma com caixote. Dava pra passar por dentro do vagão.
+2011  Metralhadora dentro de engradado de guaraná. Passava em qualquer posto. Passava no meu.
+2016  Caderno de carga, escrito à mão, tudo conferido. Quem assinava era o Finado.
+2017  VIANÓPOLIS, 07:15. SUPRIMIDO. Foi o último trem de passageiro que saiu daqui.
 2019  Já.
 2022  Lacre de quê?
-2025  Por quem?
-2028  As portas da plataforma estavam na corrente. Chave de estação fica com o chefe.
-2029  A porta da plataforma estava na chave. Chave de estação fica com o chefe.
+2025  Que trem?
+2028  As portas da plataforma estavam na corrente. A chave devia ficar na sala do chefe.
+2029  A porta da plataforma estava trancada. A chave tinha que estar naquela sala.
 2031  Armazém 2. Portão azul.
-2032  Um caminhão parou lá fora. Ninguém desliga o motor quando a visita é curta.
-2033  Esse eu não atirei.
+2032  Um caminhão parou lá fora. Não desligaram o motor.
+2033  Esse não fui eu.
 2034  Tinha alguém na caixa-d'água. No relâmpago seguinte, não tinha.
 2035  Quatro números. O chefe usou alguma coisa que não esquecia.
-2036  Sete e quinze. O velho só fala nisso.
+2036  O velho lá fora só fala do trem das sete e quinze.
 2037  Caroço pra travar o Centro inteiro. E em cada saco um lacre dos meus.
 
 Fase 3. Hotel Beira-Mar
@@ -476,12 +476,12 @@ PROFESSOR  (10 falas)
 
 Fase 2. Estação
 2018  Moço. O das sete e quinze já passou?
-2020  Eu dava aula de História no Liceu. Agora eu espero ela passar.
-2021  As geladeiras saem do armazém 2, de madrugada. Tudo lacrado, direitinho. Gente séria.
-2023  De chumbo, uai.
-2024  O chefe da estação marcava tudo por ele. Até o cofre.
-2026  Pelo das sete e quinze.
-2027  Tem uma moça na caixa-d'água. Eu falo, mas ninguém confere.
+2020  Minha mulher embarcou nele. Era só uma semana. Eu dava aula no Liceu, não pude ir.
+2021  As geladeiras saem lacradas do armazém 2. Eles conversam aqui do lado. Acham que eu não escuto.
+2023  De chumbo, moço. Numerado.
+2024  O chefe da estação acertava tudo por aquele trem. Até o segredo da gaveta.
+2026  O das sete e quinze.
+2027  Tem uma moça em cima da caixa-d'água. Eu avisei os rapazes. Ninguém foi olhar.
 
 Fase 7. Galeria do Botafogo
 7013  Moço. O das sete e quinze tá atrasado.
@@ -589,8 +589,8 @@ Fase 1. Bar do Tonho
 1045  É da falecida. Nisso aí cê não mexe.
 
 Fase 2. Estação
-2012  E esse povo aí, não incomoda?
-2014  Riram?
+2012  Esse povo parado aí não te incomoda?
+2014  E cê falou pra mulher dele?
 
 =====================================================
 VOZ  (5 falas)
@@ -624,8 +624,8 @@ Fase 1. Bar do Tonho
 1044  Aqui só tem roupa de mulher. Tudo dobrado.
 
 Fase 2. Estação
-2013  Travado? Melhor plateia que tem. Contei a do papagaio três vezes.
-2015  Um piscou.
+2013  Acostuma. Aquele da ponta é meu vizinho de porta.
+2015  Falei que não tinha visto.
 
 =====================================================
 VOZ NA RUA  (3 falas)
@@ -642,8 +642,8 @@ MARRECO  (3 falas)
 
 Fase 2. Estação
 2004  O homem do casaco passou no Tonho.
-2006  Ficou lá.
-2008  Ficou no chão, Canela.
+2006  Ninguém voltou.
+2008  Eu sei quem tava, Canela. Olha a porta.
 
 =====================================================
 RÁDIO  (3 falas)
@@ -689,8 +689,8 @@ CANELA  (2 falas)
 =====================================================
 
 Fase 2. Estação
-2005  E o pessoal?
-2007  Ficou bebendo?
+2005  E o pessoal que foi pra lá?
+2007  O Dirceu tava com eles.
 
 =====================================================
 VENDEDOR  (2 falas)
